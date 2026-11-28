@@ -465,7 +465,9 @@ def politica_ejecucion_ia() -> list[iam.PolicyStatement]:
             resources=[ARN_PERFILES_DE_APLICACION]),
         _declaracion(sid="OrigenDeLosPerfilesPorCfn", actions=["bedrock:CreateInferenceProfile",
                                                                "bedrock:GetInferenceProfile"],
-                     resources=sorted({a for origen in set(perfiles_de_aplicacion().values())
+                     # With RUTEO=r1 the router's new profiles copy their candidates (week 20, activity 4): without
+                     # them semana19-ia was denied on 2026-11-28 ("Access denied ... ApplicationInferenceProfile").
+                     resources=sorted({a for origen in {*perfiles_de_aplicacion().values(), *perfiles_del_ruteo()}
                                        for a in arns_en_el_limite(origen)})),
         # Activity 8, stack semana19-eval: the judge's bucket and its service role. Creating the role needs the
         # boundary (RolesConLimite); its inline policy and deletion carry no boundary key, so they are listed here.

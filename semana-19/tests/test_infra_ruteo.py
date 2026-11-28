@@ -176,3 +176,31 @@ def test_r1_keeps_the_boundary_under_iams_limit(perfil):
     sys.path.insert(0, str(S19 / "tests"))
     from test_infra_cdk import _resuelto
     assert len(json.dumps(_resuelto(limite["Properties"]["PolicyDocument"]), separators=(",", ":"))) <= 6144
+
+
+def _ejecucion_ia(pl: dict) -> dict:
+    (pol,) = [r for r in pl["semana19-control"]["Resources"].values() if r["Type"] == "AWS::IAM::ManagedPolicy"
+              and r["Properties"].get("ManagedPolicyName") == "semana19-cfn-exec-ia"]
+    return pol
+
+
+@pytest.mark.parametrize("ruteo", ["off", "r1"])
+def test_cloudformation_may_create_every_application_profile_from_its_source(ruteo):
+    """2026-11-28, the first r1 deploy: semana19-ia failed with "Access denied for operation
+    'AWS::Bedrock::ApplicationInferenceProfile'" on the two new profiles. CreateInferenceProfile is authorized on the
+    source too, so each profile's source (its system profile and foundation model) must be in the execution policy."""
+    pl = _ensamblado(ruteo)["plantillas"]
+    (st,) = [s for s in _ejecucion_ia(pl)["Properties"]["PolicyDocument"]["Statement"]
+             if s["Sid"] == "OrigenDeLosPerfilesPorCfn"]
+    for lid, p in _perfiles(pl).items():
+        origen = _texto(p["ModelSource"]["CopyFrom"]).rsplit("inference-profile/", 1)[1].split('"')[0]
+        assert f":inference-profile/{origen}" in _texto(st["Resource"]), lid
+        assert f"bedrock:*::foundation-model/{origen.split('.', 1)[1]}" in _texto(st["Resource"]), lid
+
+
+@pytest.mark.parametrize("perfil", ["lab", "prod"])
+def test_r1_keeps_the_ia_execution_policy_under_iams_limit(perfil):
+    sys.path.insert(0, str(S19 / "tests"))
+    from test_infra_cdk import _resuelto
+    doc = _ejecucion_ia(_ensamblado("r1", perfil)["plantillas"])["Properties"]["PolicyDocument"]
+    assert len(json.dumps(_resuelto(doc), separators=(",", ":"))) <= 6144
