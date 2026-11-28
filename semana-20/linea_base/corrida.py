@@ -24,6 +24,7 @@ import argparse
 import importlib.util
 import json
 import os
+import posixpath
 import sys
 import time
 import urllib.request
@@ -117,11 +118,12 @@ def exigir_entorno(variables: dict, corrida: Corrida = CORREGIDA) -> None:
 
 def codigo_desplegado_al_dia(zip_bytes: bytes, raiz: Path, archivos: tuple[str, ...]) -> list[str]:
     """The files (relative to semana-19/) whose bytes in the deployed agent package differ from the repository's,
-    or that the package lacks."""
+    or that the package lacks. The package puts semana-19/ under app/ and the other weeks at its root, so a path that
+    leaves semana-19/ (../semana-17/...) maps onto the zip by normalizing it."""
     with zipfile.ZipFile(BytesIO(zip_bytes)) as z:
         presentes = set(z.namelist())
-        return [a for a in archivos
-                if PREFIJO_PAQUETE + a not in presentes or z.read(PREFIJO_PAQUETE + a) != (raiz / a).read_bytes()]
+        en_zip = {a: posixpath.normpath(PREFIJO_PAQUETE + a) for a in archivos}
+        return [a for a in archivos if en_zip[a] not in presentes or z.read(en_zip[a]) != (raiz / a).read_bytes()]
 
 
 def exigir_codigo(zip_bytes: bytes, corrida: Corrida = CORREGIDA, raiz: Path = S19) -> None:
