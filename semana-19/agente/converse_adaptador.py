@@ -77,6 +77,10 @@ def _con_cache(req: dict, modo: str, ttl: str) -> dict:
 # `description`, `title` and `additionalProperties` there can make it ignore the tool (Nova tool troubleshooting,
 # read 2026-11-27). Nova also calls tools best with greedy decoding (same page), and takes only the 5-minute TTL.
 CLAVES_NOVA = ("type", "properties", "required")
+# Nova refuses a cache point in a message that holds a tool result, and from step 2 on the history points always land
+# there: in the R1 run of 2026-11-28 Bedrock refused every such call ("Malformed input request:
+# #/messages/2/content/0: extraneous key [cachePoint] is not permitted", CloudTrail). Only the system point is left.
+MODOS_CACHE_NOVA = ("off", "sistema")
 
 
 def _sin_referencias(objeto, definiciones: dict):
@@ -101,9 +105,11 @@ def peticion_a_converse(cuerpo: dict, *, modelo_id: str, guardrail: dict | None 
     """The loop's body (Anthropic format) -> Converse request. `output_config.effort` has no Converse equivalent for
     this model and is dropped on purpose; the loop's own limits still apply. The request's lists are built here, so
     the cache points never touch the loop's history. `nova`: the request for a Nova model (ADR 0015): the tools'
-    schemas reduced, greedy decoding, and the 5-minute TTL only."""
+    schemas reduced, greedy decoding, the 5-minute TTL only, and no history cache point."""
     if nova and ttl != "5m":
         raise ValueError(f"Nova solo admite el TTL de 5 minutos, no {ttl}")
+    if nova and cache not in MODOS_CACHE_NOVA:
+        raise ValueError(f"Nova no admite el punto de caché junto a un toolResult: modo {cache}, solo {MODOS_CACHE_NOVA}")
     req: dict[str, Any] = {
         "modelId": modelo_id,
         "system": [{"text": cuerpo["system"]}],

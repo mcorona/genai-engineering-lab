@@ -82,7 +82,7 @@ RUTEO_REGLAS = {
     "pasos_presion": 7,
     "tokens_presion": 50_000,
 }
-CACHE_POR_MODELO = {NOVA_LITE: "historial+sistema", MODELO_ID: "historial", SONNET_46: "historial+sistema"}
+CACHE_POR_MODELO = {NOVA_LITE: "sistema", MODELO_ID: "historial", SONNET_46: "historial+sistema"}
 # Nova takes only the 5-minute TTL, and the ttl field must be omitted for it (prompt-caching docs, read 2026-11-27).
 TTLS_POR_MODELO = {NOVA_LITE: ("5m",), MODELO_ID: TTLS_CACHE, SONNET_46: TTLS_CACHE}
 # Each candidate's prices with the 5-minute TTL, USD per million tokens, regional (the us. profile), from the Price

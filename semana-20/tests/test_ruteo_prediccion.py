@@ -69,7 +69,10 @@ def test_nova_and_sonnet_read_the_warm_fixed_prefix_and_nova_writes_for_free():
     llamadas = _llamadas([2952, 4268], [10, 10], [NOVA, NOVA])
     frio = P.dividir(llamadas, modo_cache="historial", prefijo_fijo=2547, acierta=True, calientes=set())
     assert frio[0] == {"sin_cache": 2952 - 2547, "lectura": 0, "escritura": 2547}   # the system point, first use
-    assert frio[1] == {"sin_cache": 0, "lectura": 2547, "escritura": 4268 - 2547}   # the previous call's point
+    assert frio[1] == {"sin_cache": 4268 - 2547, "lectura": 2547, "escritura": 0}   # Nova: no history point
+    sonnet = P.dividir(_llamadas([2952, 4268], [10, 10], [SONNET, SONNET]), modo_cache="historial",
+                       prefijo_fijo=2547, acierta=True, calientes=set())
+    assert sonnet[1] == {"sin_cache": 0, "lectura": 2547, "escritura": 4268 - 2547}  # the previous call's point
     caliente = P.dividir(llamadas[:1], modo_cache="historial", prefijo_fijo=2547, acierta=True, calientes={NOVA})
     assert caliente[0] == {"sin_cache": 2952 - 2547, "lectura": 2547, "escritura": 0}
     assert K.PRECIOS_POR_MODELO[NOVA].cache_escritura_1m == 0.0

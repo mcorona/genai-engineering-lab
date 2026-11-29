@@ -82,7 +82,7 @@ def test_nova_keeps_the_guardrail_the_system_prompt_and_the_tool_result_status()
     assert req["messages"][2]["content"][0]["toolResult"]["status"] == "error"
 
 
-@pytest.mark.parametrize("modo", ["sistema", "historial", "historial+sistema"])
+@pytest.mark.parametrize("modo", ["off", "sistema"])
 def test_nova_cache_points_never_carry_a_ttl_and_never_go_in_the_tools(modo):
     cuerpo = dict(_cuerpo(), messages=[
         {"role": "user", "content": "pregunta"},
@@ -94,9 +94,32 @@ def test_nova_cache_points_never_carry_a_ttl_and_never_go_in_the_tools(modo):
     assert all("cachePoint" not in t for t in req["toolConfig"]["tools"])
 
 
+def _paso_2(cuerpo):
+    return dict(cuerpo, messages=[
+        {"role": "user", "content": "pregunta"},
+        {"role": "assistant", "content": [{"type": "text", "text": "veo el esquema"},
+                                          {"type": "tool_use", "id": "t1", "name": "describir_esquema", "input": {}}]},
+        {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "x"}]}])
+
+
+def test_nova_never_gets_a_cache_point_beside_a_tool_result_with_its_configured_mode():
+    """Bedrock refused every Nova call from step 2 on in the R1 run of 2026-11-28 (CloudTrail, 21 calls):
+    "Malformed input request: #/messages/2/content/0: extraneous key [cachePoint] is not permitted"."""
+    req = peticion_a_converse(_paso_2(_cuerpo()), modelo_id="m", cache=K.CACHE_POR_MODELO[NOVA], nova=True)
+    for m in req["messages"]:
+        assert not (any("toolResult" in b for b in m["content"]) and any("cachePoint" in b for b in m["content"]))
+    assert any("cachePoint" in b for b in req["system"])     # the fixed prefix is still cached (Nova's minimum is 1K)
+
+
+@pytest.mark.parametrize("modo", ["historial", "historial+sistema"])
+def test_nova_refuses_the_history_cache_modes(modo):
+    with pytest.raises(ValueError, match="Nova"):
+        peticion_a_converse(_paso_2(_cuerpo()), modelo_id="m", cache=modo, nova=True)
+
+
 def test_nova_refuses_the_one_hour_ttl():
     with pytest.raises(ValueError):
-        peticion_a_converse(_cuerpo(), modelo_id="m", cache="historial", ttl="1h", nova=True)
+        peticion_a_converse(_cuerpo(), modelo_id="m", cache="sistema", ttl="1h", nova=True)
 
 
 def test_the_claude_request_is_still_week_19s_byte_for_byte():

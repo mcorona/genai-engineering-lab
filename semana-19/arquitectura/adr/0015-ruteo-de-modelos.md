@@ -136,7 +136,7 @@ a router that saves money and loses success is rejected.
 
 | Model | Minimum per point (D) | TTL (D) | Points allowed in (D) | `CACHE_PROMPT` when caching is on |
 |---|---|---|---|---|
-| Nova Lite | 1K; at most 20K tokens cached | 5 minutes only. The `ttl` field must be omitted, or the call can fail with `ValidationException`. | `system` and `messages` | `historial+sistema`. Writes cost 0 (M), so a point never costs more than no point. The fixed prefix, about 2,700–2,900 tokens (ADR 0014), passes 1K. The largest prefix in the cache run (13,727 tokens) is under the 20K cap. |
+| Nova Lite | 1K; at most 20K tokens cached | 5 minutes only. The `ttl` field must be omitted, or the call can fail with `ValidationException`. | `system` and `messages`, but not beside a tool result (R1 run, 2026-11-28: `ValidationException` "extraneous key [cachePoint] is not permitted" on every step-2 call) | `sistema`. Writes cost 0 (M), so a point never costs more than no point. The fixed prefix, about 2,700–2,900 tokens (ADR 0014), passes 1K. A history point would land beside the step's tool result, so Nova keeps none (until 2026-11-28 the mode was `historial+sistema`). |
 | Haiku 4.5 | 4,096 | 5 min, 1 h | `system`, `messages`, `tools` | `historial`, as in ADR 0014. A `sistema` point caches nothing at 4,096. |
 | Sonnet 4.6 | 1,024 | 5 min, 1 h | `system`, `messages`, `tools` | `historial+sistema`. The fixed prefix passes 1,024. |
 

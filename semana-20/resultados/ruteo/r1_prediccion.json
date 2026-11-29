@@ -6,7 +6,7 @@
   "CACHE_PROMPT": "historial",
   "CACHE_TTL": "5m",
   "cache_por_modelo": {
-   "us.amazon.nova-lite-v1:0": "historial+sistema",
+   "us.amazon.nova-lite-v1:0": "sistema",
    "us.anthropic.claude-haiku-4-5-20251001-v1:0": "historial",
    "us.anthropic.claude-sonnet-4-6": "historial+sistema"
   },
@@ -24,30 +24,30 @@
  },
  "escenarios": {
   "solo_nova": {
-   "total": 0.016395,
-   "mediana": 0.000585,
-   "p95": 0.00231,
-   "maximo_tarea": 0.002575,
+   "total": 0.030512,
+   "mediana": 0.00098,
+   "p95": 0.004877,
+   "maximo_tarea": 0.006045,
    "llamadas": 104,
    "llamadas_por_modelo": {
     "us.amazon.nova-lite-v1:0": 104,
     "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0,
     "us.anthropic.claude-sonnet-4-6": 0
    },
-   "sin_acierto_total": 0.008974
+   "sin_acierto_total": 0.026402
   },
   "abstencion_al_final": {
-   "total": 0.260513,
-   "mediana": 0.010588,
-   "p95": 0.022797,
-   "maximo_tarea": 0.031747,
+   "total": 0.27463,
+   "mediana": 0.0109,
+   "p95": 0.02647,
+   "maximo_tarea": 0.033988,
    "llamadas": 124,
    "llamadas_por_modelo": {
     "us.amazon.nova-lite-v1:0": 104,
     "us.anthropic.claude-haiku-4-5-20251001-v1:0": 20,
     "us.anthropic.claude-sonnet-4-6": 0
    },
-   "sin_acierto_total": 0.253092
+   "sin_acierto_total": 0.27052
   },
   "nova_y_haiku_desde_el_paso_2": {
    "total": 0.429098,
@@ -90,13 +90,13 @@
   }
  },
  "ahorro_vs_haiku_pct": {
-  "solo_nova": 96.8,
-  "abstencion_al_final": 48.5,
+  "solo_nova": 94.0,
+  "abstencion_al_final": 45.7,
   "nova_y_haiku_desde_el_paso_2": 15.1,
   "nova_haiku_y_sonnet_desde_el_paso_3": -102.8,
   "peor": -128.8
  },
- "equilibrio_fraccion_peor": 0.429,
+ "equilibrio_fraccion_peor": 0.422,
  "exito": "N: nothing has measured Nova Lite on these 20 tasks; the run measures it, under week 10's rule (R0: Haiku 4.5 locally 16/20; activity 3 deployed 17/20)",
  "latencia": "N: the run measures it",
  "corrida": {
