@@ -2,14 +2,15 @@
 
 > Spanish names (folders, files, JSON keys, flags, stack names, status values) are explained in the [glossary](../docs/glossary.md). The documentation is in English. Spanish data and recorded results stay as they are: the README in each data or results folder describes them in English.
 
-## Status (2026-11-27)
+## Status (2026-11-29)
 
 | Activity | Status | Result | Evidence |
 |---|---|---|---|
 | 1. Baseline and regression gate | Closed | Corrected run: 16/20, 0 tasks cut by the budget, 1.008147 USD of model. Accepted as the baseline although it does not pass week 10's rule | [linea_base.md](resultados/linea_base.md) |
 | 2. Cost attribution | Closed | Cost Explorer shows 0.0985182 USD for `componente=agente`, the same as the spans and EMF | [atribucion.md](resultados/atribucion.md) |
 | 3. Prompt caching | Closed | 20 tasks: 0.505822 USD against 0.927825 (−45.5%), 17/20, 55 of 55 possible cache reads hit. Quotation v3 was off by −0.9%. Cost Explorer shows 0.54729378 USD for `componente=agente`, the same as the spans; the activity cost 0.69 USD against the authorized 0.73 to 1.34 | [cache.md](resultados/cache.md) |
-| 4–10 | Not started | Routing, batch, capacity, traces, the dashboard and the alarm, the optimized run, CI and the README | [Activities](#activities) |
+| 4. Model routing | Closed | The in-house router (R1): 16/20 against 17/20, no regression, but 0.885288 USD against 0.505822 (+75%), so it is rejected and `RUTEO` stays `off`. R2 (Intelligent Prompt Routing) not built. R3 (free models on the Mac): 18/20 and 19/20 at $0, a reference only | [ruteo.md](resultados/ruteo.md) |
+| 5–10 | Not started | Batch, capacity, traces, the dashboard and the alarm, the optimized run, CI and the README | [Activities](#activities) |
 
 Repo: `mcorona/genai-engineering-lab`. Folder: `semana-20/`. Each activity closes with a PR, green checks and a merge
 before moving on to the next. Documentation goes in separate PRs.
@@ -517,3 +518,15 @@ README (last).
   - Cost Explorer for 2026-11-26: `componente=agente` is 0.54729378 USD, the spans' 0.547294; cache reads and writes
     are their own usage types under the profile's tag. The day's total is 0.6805408 USD.
   - Real against authorized: 0.69 USD (with this call's 0.01) against 0.73 to 1.34.
+- 2026-11-27 to 2026-11-29: activity 4, model routing (`resultados/ruteo.md`).
+  - R0, Haiku 4.5 on week 17's local harness: 16/20, 0.829645 USD. The model's effect is c02 and c06; the port's is
+    r05.
+  - R1, the in-house router (ADR 0015): the design and the prediction were committed before the run. The first live
+    attempt failed (Nova refuses a cache point beside a tool result, 0.041952 USD) and was fixed. The second: 16/20,
+    no regression against the cache run, 0.885288 USD (+75%), 12 tasks ending on Sonnet 4.6. Both deploys were torn
+    down to `"quedan": "nada"`.
+  - R2, Intelligent Prompt Routing: no router with a usable Claude model, so it is documented and not built ($0).
+  - R3, free models through OmniRoute on the Mac: free-mix 18/20, auto/best-free 19/20, $0, one model per run and no
+    cascade. A reference, not a deployed path.
+  - **Decision: Haiku 4.5 alone with the cache. The router is rejected and `RUTEO` stays `off`.** Quotation v3 does not
+    change. Model spend for the activity: 1.758904 USD.

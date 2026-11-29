@@ -1,7 +1,7 @@
-# ADR 0015: the in-house router, Nova Lite first, escalating to Haiku 4.5 and Sonnet 4.6 for the rest of the task
+# ADR 0015: the in-house router, Nova Lite first, escalating to Haiku 4.5 and Sonnet 4.6 for the rest of the task; measured and rejected, `RUTEO` stays `off`
 
 Week 20, activity 4, R1. This is the design, fixed before any R1 run. The live run's result and the final decision are
-added at the end of the activity. Glossary: [in-house router](../../../docs/glossary.md).
+at the end ([Result and decision](#result-and-decision-2026-11-29)): **rejected, `RUTEO` stays `off`**. Glossary: [in-house router](../../../docs/glossary.md).
 
 **Marks:**
 - **D** is AWS documentation read on 2026-11-27, with its link.
@@ -270,3 +270,23 @@ checks that the two are equal.
 - **Profiles:** an application inference profile costs nothing by itself; only its calls are billed (activity 2).
 - **The live run** is estimated in the prediction (step 4), before any run. It needs Manuel's OK and runs under a hard
   cap in USD and tokens.
+
+## Result and decision (2026-11-29)
+
+**Status: rejected. `RUTEO` stays `off`, the default, and the agent runs Haiku 4.5 alone with ADR 0014's cache.**
+The full comparison is `semana-20/resultados/ruteo.md` §6 (R).
+
+- **The run (R, 2026-11-28, `ruteo/r1_comparacion.json`):** 16/20 against the cache run's 17/20, with no regression
+  under week 10's rule. English sat exactly at its threshold (0.7). The model cost 0.885288 USD against 0.505822
+  (+75%), the p50 per task 66% more and the p95 118% more, and Sonnet 4.6 took 74% of it. 12 tasks ended on Sonnet
+  4.6, against a predicted break-even of 42.2% of the tasks on the worst route. 0 silently-wrong answers.
+- **Why it is rejected:** it costs more and gains no success, so the trade this ADR set up (cheaper first, escalate
+  only when needed) did not happen on these tasks. Nova Lite finished 3 tasks alone and right, all in Spanish. The
+  model's gap that R0 found (c02 and c06) stays: c02 fails in both languages even on Sonnet 4.6, cut by the task budget.
+- **The rule in Consequences** ("rejected if it saves money and loses success") was not what decided it: R1 neither
+  saved money nor lost success under the rule.
+- **The alternatives, measured or documented in the same activity:** Intelligent Prompt Routing has no router with a
+  usable Claude model and is not built (R2). The free models on the Mac (R3) are an offline reference, not a deployed
+  path.
+- **What stays:** the router's code, behind the flag, with its tests. With `off`, the request, the budget and the
+  stacks are week 19's. A new candidate set needs a new prediction, a run under its own cap, and an update to this ADR.

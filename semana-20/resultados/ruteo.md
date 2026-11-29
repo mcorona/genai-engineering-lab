@@ -2,9 +2,9 @@
 
 [Glossary](../../docs/glossary.md) · [Week 20 plan](../Fas5Sema20.md)
 
-Status: in progress. R0 (2026-11-27), R1 (the in-house router, 2026-11-28), the R2 decision (Intelligent Prompt
-Routing, documented and not built) and R3 (free models on the Mac, both 2026-11-29) are done. The decision and the
-quotation (step 8) follow.
+Status: closed (2026-11-29). R0 (2026-11-27), R1 (the in-house router, 2026-11-28), the R2 decision (Intelligent
+Prompt Routing, documented and not built) and R3 (free models on the Mac) are done. **Decision (§6): Haiku 4.5 alone,
+with activity 3's cache. The in-house router is rejected and `RUTEO` stays `off`.**
 
 ## 1. R0: the local Haiku 4.5 baseline
 
@@ -269,3 +269,77 @@ come from §1 and §3.
   cannot reach a Mac or OpenRouter unless the network is rebuilt.
 - **Not the deployed request.** There is no guardrail and no cache point, the database is local, and `auto/best-free`
   picks its model per call. Both models are previews whose versions can change, so a rerun is not the same run.
+
+## 6. The decision (step 8): Haiku 4.5 alone, the router stays off
+
+### The three-way table
+
+Every figure comes from §1 to §5 and their JSON files. The p50 and p95 per task are `costos/modelo.py`'s
+`percentil` over the 20 main tasks (`r1_comparacion.json` `tareas`, `cache_detalle.jsonl`, and the R3 raw files'
+`segmentos`, whose 21st entry is the budget-exhaustion case at 0 s and is left out).
+
+| | Haiku 4.5 alone (cache run, the baseline) | R1, in-house router | R2, Intelligent Prompt Routing | R3 free-mix | R3 auto/best-free |
+|---|---|---|---|---|---|
+| Where it runs | AWS, deployed | AWS, deployed | not built (§4) | Mac, OmniRoute → OpenRouter | Mac, OmniRoute → OpenRouter |
+| Success, es · en · total | 9/10 · 8/10 · 17/20 | 9/10 · 7/10 · **16/20** | — | 9/10 · 9/10 · 18/20 | 10/10 · 9/10 · 19/20 |
+| Week 10's rule against the cache run | — | no regression; English at its threshold (0.7) | — | other harness (against R0: no regression) | other harness (against R0: no regression) |
+| Week 10's rule against week 17 | regression | regression | — | regression in the total | no regression |
+| Silently wrong | 1 (c06-en) | 0 | — | 0 | 0 |
+| Calls per model | Haiku 4.5: 104 (100%) | Nova Lite 70 (49%), Haiku 4.5 41 (29%), Sonnet 4.6 31 (22%); 13 discarded | — | nemotron-3.5-super-vl: 94 (100%) | ernie-5.5-flash-preview: 112 (100%) |
+| Tasks cut by the task budget | 1 | 3 (c02-es, c02-en, c06-en) | — | 1 (c02-en) | 1 (c02-en) |
+| Model cost, 20 tasks | 0.505822 USD | **0.885288 USD (+75%)** | at most 0.573313 USD at Nova Pro, not run | $0 | $0 |
+| Cost per task, p50 · p95 | 0.022060 · 0.050441 | 0.036694 · 0.109934 | — | $0 | $0 |
+| Latency per task, p50 · p95 | 19.50 s · 48.72 s | 31.78 s · 54.07 s | — | 20.78 s · 54.41 s | 13.51 s · 25.04 s |
+| Verdict | **kept** | **rejected** | not built | reference only (§5) | reference only (§5) |
+
+R3's latency is the Mac's path to OpenRouter, so it is not comparable with the deployed rows.
+
+### The decision
+
+**Haiku 4.5 alone, with activity 3's cache (`CACHE_PROMPT=historial`, 5-minute TTL). The in-house router is
+rejected. `RUTEO` stays `off`**, the default in `ia/config.py`, which `test_agente_ruteo_config.py` already pins.
+Activity 9 runs with routing off.
+
+The week plan rejects a router that saves money and loses success under week 10's rule. R1 is not that case. It
+loses no success under the rule, and it saves no money: it costs more for no gain, so there is no trade to weigh.
+
+1. **It costs more.** 0.885288 against 0.505822 USD (+75%). The p50 per task is 66% higher and the p95 118% higher.
+   Sonnet 4.6 took 74% of the cost (0.656157 USD). 12 of the 20 tasks ended on Sonnet 4.6, and the prediction's
+   break-even was 42.2% of the tasks on the worst route (§2, §3).
+2. **It gains no success.** 16/20 against 17/20. English sits exactly at its threshold (0.7), so one more English
+   failure would be a regression. R1 gains r05-en and loses c02-en and n01-en.
+3. **It does not close the model's gap.** R0 put four failures on the model: c02 and c06, in both languages (§1).
+   R1 passes only c06-es, as the cache run does. c02 fails in both languages even after escalating to Sonnet 4.6:
+   the task budget cuts it.
+4. **It is slower.** The p50 per task is 63% higher (31.78 s against 19.50 s). It made 142 model calls against 104,
+   and 13 of them were discarded and sent again to the next model.
+
+**R2 adds no option** (§4): no router keeps a Claude model the agent can use, and R1 already measured Nova Lite on
+these tasks. **R3 is not a deployed path** (§5): data residency, the client's account, and no route from the
+Lambda's isolated subnets. It says one thing that helps: two free models, each alone, passed 18 and 19 of the 20 tasks
+on the local harness, where Haiku 4.5 passed 16 (R0). In these runs, what moved success was which single model
+answered, not a cascade, because no cascade happened in R3. A single stronger model on Bedrock was not measured (N).
+
+**What stays in the code.** The router stays behind the flag. With `off`, the request, the budget and the stacks are
+week 19's, and the tests prove it (ADR 0015, Consequences). Another candidate set can be measured later with
+`ruteo/corrida.py` and no new code. Removing the router's code is a separate decision, Manuel's.
+
+**What stays open:**
+- n01-en's `error` (§3): the agent should log the exception's text.
+- The model's gap (c02, c06) is not closed in the deployed agent. Week 20's baseline stays 16/20 (corrected run) and
+  17/20 (with the cache), stated as not passing week 17's rule, as Manuel accepted in activity 1.
+
+### The quotation
+
+- **The prediction against the run (§2).** The prediction gave routes and a bound, not a single figure, because
+  nothing had measured how often each route would happen. R1's 0.885288 USD falls between "Nova Lite on step 1,
+  Haiku 4.5 from step 2" (0.429098) and "Sonnet 4.6 from step 3" (1.025042). It is 45% of the run's bound (1.951023),
+  under the 2.00 USD cap. The model behind it priced Haiku 4.5 alone at 0.505524 USD, −0.1% from the cache run.
+- **Quotation v3 does not change.** Routing is off, so the quoted cost per query stays v3's (0.02555523 USD at the
+  lab's 100 queries a day, 8 hours a day; `semana-19/resultados/cotizacion.md`), and there is no v4.
+- **What R1 would have cost per month.** At the quotation's 100 queries a day for 30 days (3,000 queries), with each
+  run's mean model cost per task: R1 132.79 USD, against 75.87 USD for the cache run, 56.92 USD more each month for
+  the model alone.
+- **What the activity spent on the model.** 1.758904 USD: R0 0.829645, R1's first attempt 0.041952 and the second
+  0.887307. R2 and R3 cost $0 in AWS. The infrastructure for 2026-11-28's two deploy-and-teardown cycles was not read
+  from Cost Explorer (N).
