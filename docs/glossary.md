@@ -78,6 +78,8 @@ without the plugin, on Haiku. Terms whose meaning is not the sum of their words 
 | `kb_envenenados/` | poisoned knowledge-base documents |
 | `legado/` | the legacy schema |
 | `linea_base/` | baseline (measurements and checks before a change) |
+| `lote/` | batch: the batch inference job's scripts (week 20, activity 5); in S3, the job's prefix |
+| `diccionario_enriquecido/` | the enriched data dictionary, for Manuel's review (not loaded into the KB or the loader) |
 | `multiagente/` | multi-agent |
 | `navegador/` | browser (browser automation) |
 | `observabilidad/` | observability stack |
@@ -266,6 +268,9 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `spans_modelo_validos` | the task's chat spans are its own and complete (one per step); when false, its per-call columns are null |
 | `codigo_al_dia`, `CODIGO_CACHE` | the agent files whose deployed code must equal the repository's before a run sends a task |
 | `exigir`, `exigir_entorno`, `exigir_codigo` | require: the Lambda environment and code a run checks before sending a task |
+| `descripcion`, `unidad_formato`, `reglas`, `pii`, `confianza`, `nota_confianza` | an enriched dictionary entry: description, unit or format, known rules or validations, personal data yes/no, confidence (`alta`, `media`, `baja`) and why (activity 5) |
+| `columna`, `_tabla` | column; `_tabla` in a `recordId` key marks a table record (no column) |
+| `recordId`, `modelInput`, `manifest.json.out` | Bedrock batch names (not Spanish): the record id, the request body, and the job summary with record and token counts |
 
 ## Command-line flags
 
@@ -333,7 +338,7 @@ scripts have English wrappers as well (`deploy.sh` runs `desplegar.sh`), listed 
 | `semana19-ia` | AI: the Bedrock Guardrail and the Prompt Management prompts (ES and EN), each at a fixed version |
 | `semana19-computo` | compute: Cognito, the HTTP API, the Lambda functions (queries, agent, tools, approver, order writer), DynamoDB, the Step Functions approval |
 | `semana19-gateway`, `semana19-agentes-comparacion` | disposable stacks of activity 7: the AgentCore Gateway, and the comparison of agent runtimes |
-| `semana19-eval` | disposable stack of activity 8: the LLM judge's bucket and role |
+| `semana19-eval` | disposable stack of activity 8: the LLM judge's bucket and role; week 20 activity 5 adds the batch job's role (`RolLote`) and the `lote/entrada/` and `lote/salida/` prefixes (input, output) |
 | `semana19-limite` | the permissions boundary of every role the stacks create |
 | `semana19-cfn-exec`, `semana19-cfn-exec-*` | CloudFormation execution policies, split by stack |
 | `semana19-cdktoolkit` | the CDK bootstrap stack of week 19 |
@@ -568,6 +573,8 @@ Spanish words used in folder names, file names, JSON and CSV keys and flags. Wor
 | abstencion | abstention | bloqueo | block | candidatos | candidates |
 | escalamientos | escalations | invalida | invalid | presion | pressure |
 | resto | rest | senales | signals | vacia, vacio | empty |
+| lote | batch | hechos | facts | muestras | samples |
+| enmascarado | masked | enriquecido | enriched | confianza | confidence |
 
 ## Term list: one English term per concept
 
@@ -622,3 +629,5 @@ on what a result does not cover is titled "Limitations", not "Limits".
 | escalation | model upgrade, model fallback | the in-house router sends the rest of the task to the next, stronger candidate model; it never goes back down |
 | request signal, response signal | escalation trigger | what makes the router escalate: read in the next call's request (the call goes to the next model), or in a model's response (the same request goes to the next model) |
 | prompt router, Intelligent Prompt Routing | smart router, Bedrock router, managed router | Bedrock's managed router (R2): per request, it picks one of two models of one family from the prompt alone; its fallback model is AWS's term, not the in-house router's escalation |
+| batch inference job | batch job (alone), bulk inference, offline inference (in prose) | a Bedrock `CreateModelInvocationJob`: one JSONL of `{recordId, modelInput}` records in S3, answered by one model within the timeout at half the on-demand price, with no tools and no cache (activity 5, ADR 0016) |
+| masked sample | redacted sample, anonymized sample | a sample value whose letters become `x`/`X` and digits `9`: the format stays, the value goes (personal-data columns and the load-time column) |

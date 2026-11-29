@@ -10,7 +10,8 @@
 | 2. Cost attribution | Closed | Cost Explorer shows 0.0985182 USD for `componente=agente`, the same as the spans and EMF | [atribucion.md](resultados/atribucion.md) |
 | 3. Prompt caching | Closed | 20 tasks: 0.505822 USD against 0.927825 (−45.5%), 17/20, 55 of 55 possible cache reads hit. Quotation v3 was off by −0.9%. Cost Explorer shows 0.54729378 USD for `componente=agente`, the same as the spans; the activity cost 0.69 USD against the authorized 0.73 to 1.34 | [cache.md](resultados/cache.md) |
 | 4. Model routing | Closed | The in-house router (R1): 16/20 against 17/20, no regression, but 0.885288 USD against 0.505822 (+75%), so it is rejected and `RUTEO` stays `off`. R2 (Intelligent Prompt Routing) not built. R3 (free models on the Mac): 18/20 and 19/20 at $0, a reference only | [ruteo.md](resultados/ruteo.md) |
-| 5–10 | Not started | Batch, capacity, traces, the dashboard and the alarm, the optimized run, CI and the README | [Activities](#activities) |
+| 5. Batch inference | In progress | Step 1 (inventory and design, $0): 46 columns in 9 tables, 101 records (the 46 in two languages plus 9 tables), ADR 0016 | [batch.md](resultados/batch.md) |
+| 6–10 | Not started | Capacity, traces, the dashboard and the alarm, the optimized run, CI and the README | [Activities](#activities) |
 
 Repo: `mcorona/genai-engineering-lab`. Folder: `semana-20/`. Each activity closes with a PR, green checks and a merge
 before moving on to the next. Documentation goes in separate PRs.
@@ -307,7 +308,7 @@ README (last).
   - the input and output are in the encrypted bucket (week 19 key), and the job runs under a role limited to that
     bucket and the enrichment profile.
 - **Comparison:**
-  - the same records on demand (a sample if the minimum makes the full on-demand run wasteful), and the batch job;
+  - the same records on demand (a sample if the minimum makes the full on-demand run wasteful), and the batch inference job;
   - cost per record, total cost, turnaround time, failures and retries;
   - quality, checked against the facts the audit already holds (a deterministic check where possible, the week 19
     judge on a sample where not).
@@ -530,3 +531,13 @@ README (last).
     cascade. A reference, not a deployed path.
   - **Decision: Haiku 4.5 alone with the cache. The router is rejected and `RUTEO` stays `off`.** Quotation v3 does not
     change. Model spend for the activity: 1.758904 USD.
+- 2026-11-29: activity 5, step 1 (inventory and design, $0).
+  - The 6 `legado` views have 26 columns, and the loader's `legado.sql` is the same file. The deployed schema adds
+    `artnot` (30). Week 16's audit has 46, with `prvcto` and `movinv`, and only those two hold personal data (5
+    columns). `ocpcab` has no rows in seed 42.
+  - Manuel's decisions: option (c) for the batch minimum, the audit's 46 columns in Spanish and English plus 9 table
+    records (101, no padding); base without its interface endpoints during the wait (0.002740 USD per hour against
+    0.022740).
+  - ADR 0016: the job runs in `semana19-eval`'s bucket under `lote/`, with a role of its own. The boundary and the
+    control stack do not change. The application inference profile is accepted by the API's pattern (D), and the live
+    job confirms it; the `us.` profile is the fallback.
