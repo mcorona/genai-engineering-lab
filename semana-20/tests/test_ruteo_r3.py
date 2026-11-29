@@ -35,13 +35,13 @@ def _entrada(modelo=GRATIS, status=200, usd=0.0, ms=900):
     return {"modelo": modelo, "status": status, "ms": ms, "usd": usd}
 
 
-def _api(*, entradas=None, tope=None, bitacora=None, enviados=None, respuesta=None):
+def _api(*, entradas=None, tope=None, bitacora=None, enviados=None, respuesta=None, combo=None):
     enviados = [] if enviados is None else enviados
     bitacora = bitacora or R3.Bitacora()
     tope = tope or R3.Tope(tokens=10**6, llamadas=100)
     api = R3.api_omniroute(lambda req: enviados.append(req) or (respuesta or _respuesta()),
                            leer=lambda desde: list(entradas if entradas is not None else [_entrada()]),
-                           tope=tope, bitacora=bitacora, espera_s=0)
+                           tope=tope, bitacora=bitacora, espera_s=0, combo=combo or R3.FREE_MIX)
     return api, enviados, bitacora, tope
 
 
@@ -292,10 +292,56 @@ def test_the_report_writes_the_comparison_from_the_raw_files(tmp_path, monkeypat
                                                   "fecha": "2026-11-29", "combo": "free-mix", "tokens": 110,
                                                   "llamadas": 1, "detenida": None, "segundos": 10.0}))
     (tmp_path / "r0.json").write_text(json.dumps({"filas": [_fila("s03-es", False)]}))
-    monkeypatch.setattr(R3, "CRUDO", tmp_path / "r3.json")
     monkeypatch.setattr(R3, "CRUDO_R0", tmp_path / "r0.json")
-    monkeypatch.setattr(R3, "COMPARACION", tmp_path / "comparacion.json")
     monkeypatch.setattr(R3.R0, "semana17", lambda: {"s03-es": True})
-    R3.informe()
+    R3.informe(R3.Combo("free-mix", R3.MODELOS_COMBO, tmp_path / "r3.json", tmp_path / "comparacion.json"))
     escrito = json.loads((tmp_path / "comparacion.json").read_text())
     assert escrito["cambios_vs_r0"] == {"gana": ["s03-es"], "pierde": []} and escrito["corrida"]["llamadas"] == 1
+
+
+# ---------------------------------------------------------------- the second combo: OmniRoute's auto/best-free
+
+OTRO_GRATIS = "baidu/ernie-5.5-flash-preview:free"
+
+
+def test_best_free_is_a_combo_omniroute_fills_per_call_so_it_has_no_fixed_list_and_its_own_files():
+    assert R3.BEST_FREE.nombre == "auto/best-free" and R3.BEST_FREE.modelos is None
+    assert R3.COMBOS == {"free-mix": R3.FREE_MIX, "auto/best-free": R3.BEST_FREE}
+    assert len({R3.FREE_MIX.crudo, R3.BEST_FREE.crudo, R3.FREE_MIX.comparacion, R3.BEST_FREE.comparacion}) == 4
+    assert R3.FREE_MIX.crudo.name == "r3_local.json"                       # free-mix keeps the merged script's names
+
+
+def test_best_free_sends_its_name_as_the_model_and_takes_any_free_variant_without_a_tier():
+    api, enviados, bitacora, _ = _api(entradas=[_entrada(modelo=OTRO_GRATIS)], combo=R3.BEST_FREE)
+    bitacora.empezar("s03-es")
+    api(CUERPO)
+    assert enviados[0]["model"] == "auto/best-free"
+    (llamada,) = bitacora.segmentos[0]["llamadas"]
+    assert llamada["modelo"] == OTRO_GRATIS and llamada["nivel"] is None
+
+
+@pytest.mark.parametrize("entradas", [[_entrada(modelo="baidu/ernie-5.5-flash-preview")],      # the paid variant
+                                      [_entrada(modelo=OTRO_GRATIS, usd=0.001)], [_entrada(modelo=None)]])
+def test_best_free_stops_the_run_on_a_model_that_is_not_a_free_variant_or_on_a_charge(entradas):
+    api, _, _, _ = _api(entradas=entradas, combo=R3.BEST_FREE)
+    with pytest.raises(R3.Detenida):
+        api(CUERPO)
+
+
+def test_free_mix_still_refuses_a_free_variant_outside_its_list():
+    api, _, _, _ = _api(entradas=[_entrada(modelo=OTRO_GRATIS)])
+    with pytest.raises(R3.Detenida):
+        api(CUERPO)
+
+
+def test_the_log_reader_reads_the_given_combos_entries_only(tmp_path):
+    base = {"duration": 5, "status": 200, "timestamp": "2026-11-29T10:00:06.000Z"}
+    _escribir(tmp_path, "a.json", dict(base, model=GRATIS, comboName="free-mix"))
+    _escribir(tmp_path, "b.json", dict(base, model=OTRO_GRATIS, comboName="auto/best-free"))
+    assert [e["modelo"] for e in R3.leer_registro(tmp_path, 0, "auto/best-free")] == [OTRO_GRATIS]
+    assert [e["modelo"] for e in R3.leer_registro(tmp_path, 0, "free-mix")] == [GRATIS]
+
+
+def test_the_entry_point_takes_only_the_two_combos():
+    with pytest.raises(SystemExit):
+        R3.main(["--combo", "OpusCombo"])
