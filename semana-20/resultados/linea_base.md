@@ -281,7 +281,7 @@ A quota alone does not prove the model can be called. Activity 4 checks each can
 - Activity 2: application inference profiles and their tags; the first Cost Explorer check of the split.
 - Activity 3: the cache point at the end of the history, with the 4,096-token minimum tested; the budget counting cache tokens.
 - Activity 4: R1 between Nova (Micro and Lite) and Sonnet, around Haiku 4.5. R2 only as the Nova router, measured separately. c02 and r05 are its first escalation cases (c06-en passed in the corrected run).
-- Activity 5: batch jobs of at least 100 records, without tools.
+- Activity 5: batch inference jobs of at least 100 records, without tools.
 - Activity 6: provisioned throughput priced with a commitment only; no purchase.
 - Activities 7 and 8: at most 10 metrics and 3 dashboards, inside the free tier.
 - Every comparison is against the corrected run (§3): 16/20, a regression under week 10's rule, accepted as the baseline.
