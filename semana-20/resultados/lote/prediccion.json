@@ -1,0 +1,50 @@
+{
+ "registros": 101,
+ "razones_caracteres_por_token": {
+  "mediana": 2.9370000000000003,
+  "min": 2.7,
+  "max": 3.57
+ },
+ "tokens": {
+  "caracteres_entrada": 246470,
+  "entrada": {
+   "esperado": 83919,
+   "minimo": 69039,
+   "maximo": 91285
+  },
+  "salida": {
+   "esperado": 30300,
+   "maximo": 70700
+  }
+ },
+ "modelo_usd": {
+  "on_demand": {
+   "esperado": 0.258961,
+   "maximo": 0.489263
+  },
+  "lote": {
+   "esperado": 0.12948,
+   "maximo": 0.244632
+  }
+ },
+ "cota_de_los_topes_usd": {
+  "on_demand": 0.524433,
+  "lote": 0.262216
+ },
+ "horas_usd": {
+  "por_hora": 0.00274,
+  "horas_maximas": 26,
+  "maximo": 0.071233,
+  "lineas": [
+   "KMS, customer managed keys (prorated)"
+  ],
+  "duracion_del_trabajo": "N"
+ },
+ "cost_explorer_usd": 0.01,
+ "s3_y_kms_requests": "N",
+ "juez": "estimated in step 5, before it runs",
+ "total_usd": {
+  "esperado": 0.469674,
+  "maximo": 0.867882
+ }
+}
