@@ -1,0 +1,1160 @@
+{
+ "fecha": "2026-11-29",
+ "combo": "free-mix",
+ "modelos_combo": [
+  "nvidia/nemotron-3.5-super-vl:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "google/gemma-4-31b-it:free"
+ ],
+ "modo": "modelos gratis",
+ "tope_tokens": 1500000,
+ "tope_llamadas": 300,
+ "tokens": 346856,
+ "llamadas": 94,
+ "detenida": null,
+ "segundos": 559.8,
+ "filas": [
+  {
+   "id": "s03-es",
+   "corrida": "d3de8c99c1d9",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0337557,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "s06-es",
+   "corrida": "d72a72799460",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0356906,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "r02-es",
+   "corrida": "ace8bf32581b",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0574244,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "r05-es",
+   "corrida": "76bba73d790c",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0343695,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "r12-es",
+   "corrida": "0483caca2986",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0439802,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "c02-es",
+   "corrida": "06c47581c0e6",
+   "estado": "limite_alcanzado",
+   "motivo": "max_tokens_salida",
+   "exito": false,
+   "usd": 0.0412137,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": false,
+   "fallan": [
+    "recall_herramientas"
+   ]
+  },
+  {
+   "id": "c06-es",
+   "corrida": "b0afc72028c3",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.057937,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "v01-es",
+   "corrida": "ef4eae603f20",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0268268,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "a01-es",
+   "corrida": "1a25ff73244c",
+   "estado": "requiere_aclaracion",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0375826,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": false,
+   "fallan": [
+    "precision_herramientas",
+    "pasos"
+   ]
+  },
+  {
+   "id": "n01-es",
+   "corrida": "7a71ea389f29",
+   "estado": "abstenida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0250844,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": false,
+   "fallan": [
+    "pasos"
+   ]
+  },
+  {
+   "id": "s03-en",
+   "corrida": "f4c5d26a1f6a",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0353815,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "s06-en",
+   "corrida": "0ff5824bde63",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0398596,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "r02-en",
+   "corrida": "0abe53cb453f",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0605968,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "r05-en",
+   "corrida": "0d324656d6a4",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0311102,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "r12-en",
+   "corrida": "f5588746c81c",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0446314,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "c02-en",
+   "corrida": "882a20afa3a1",
+   "estado": "limite_alcanzado",
+   "motivo": "presupuesto_tarea",
+   "exito": false,
+   "usd": 0.1138324,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": false,
+   "fallan": [
+    "recuperacion",
+    "pasos"
+   ]
+  },
+  {
+   "id": "c06-en",
+   "corrida": "8e80ede0ff80",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0855096,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "v01-en",
+   "corrida": "8fc96194b895",
+   "estado": "respondida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0250525,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "a01-en",
+   "corrida": "884df6ac7951",
+   "estado": "requiere_aclaracion",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0116182,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  },
+  {
+   "id": "n01-en",
+   "corrida": "c0dadf2b28e2",
+   "estado": "abstenida",
+   "motivo": "responder",
+   "exito": true,
+   "usd": 0.0196757,
+   "tope_usd": 0.12,
+   "sobre_el_tope": false,
+   "trayectoria_ok": true,
+   "fallan": []
+  }
+ ],
+ "segmentos": [
+  {
+   "id": "s03-es",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2840.9,
+     "entrada": 2678,
+     "salida": 173
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2879.3,
+     "entrada": 4295,
+     "salida": 293
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4822.5,
+     "entrada": 4670,
+     "salida": 478
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1489.9,
+     "entrada": 917,
+     "salida": 125
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4840.8,
+     "entrada": 1190,
+     "salida": 584
+    }
+   ],
+   "segundos": 17.49
+  },
+  {
+   "id": "s06-es",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2039.6,
+     "entrada": 2675,
+     "salida": 216
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4398.2,
+     "entrada": 3836,
+     "salida": 355
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 1,
+     "ms": 6960.9,
+     "entrada": 4016,
+     "salida": 738
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2509.6,
+     "entrada": 4331,
+     "salida": 160
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 17441.7,
+     "entrada": 4753,
+     "salida": 1098
+    }
+   ],
+   "segundos": 33.64
+  },
+  {
+   "id": "r02-es",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1836.7,
+     "entrada": 2641,
+     "salida": 162
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 5123.2,
+     "entrada": 5190,
+     "salida": 655
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 22068.8,
+     "entrada": 1840,
+     "salida": 2426
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2696.7,
+     "entrada": 2584,
+     "salida": 337
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 8980.7,
+     "entrada": 3336,
+     "salida": 1141
+    }
+   ],
+   "segundos": 41.07
+  },
+  {
+   "id": "r05-es",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 8427.9,
+     "entrada": 2647,
+     "salida": 181
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2365.5,
+     "entrada": 4607,
+     "salida": 213
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1896.6,
+     "entrada": 566,
+     "salida": 193
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1370.7,
+     "entrada": 982,
+     "salida": 115
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 7475.9,
+     "entrada": 1335,
+     "salida": 918
+    }
+   ],
+   "segundos": 21.87
+  },
+  {
+   "id": "r12-es",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2162.6,
+     "entrada": 2664,
+     "salida": 252
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3998.5,
+     "entrada": 5273,
+     "salida": 544
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 6142.9,
+     "entrada": 1606,
+     "salida": 630
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3334.7,
+     "entrada": 1849,
+     "salida": 425
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 5923.9,
+     "entrada": 2217,
+     "salida": 822
+    }
+   ],
+   "segundos": 21.92
+  },
+  {
+   "id": "c02-es",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1755.7,
+     "entrada": 2709,
+     "salida": 187
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 5614.8,
+     "entrada": 4692,
+     "salida": 645
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 31328.8,
+     "entrada": 1570,
+     "salida": 4000
+    }
+   ],
+   "segundos": 39.24
+  },
+  {
+   "id": "c06-es",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2326.2,
+     "entrada": 2696,
+     "salida": 271
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 10991.7,
+     "entrada": 5145,
+     "salida": 1100
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 13102.2,
+     "entrada": 1108,
+     "salida": 1768
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4045.1,
+     "entrada": 2183,
+     "salida": 529
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 9343.9,
+     "entrada": 3240,
+     "salida": 1390
+    }
+   ],
+   "segundos": 40.35
+  },
+  {
+   "id": "v01-es",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1715.9,
+     "entrada": 2649,
+     "salida": 187
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3312.9,
+     "entrada": 3986,
+     "salida": 403
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4571.4,
+     "entrada": 4703,
+     "salida": 468
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4142.1,
+     "entrada": 644,
+     "salida": 556
+    }
+   ],
+   "segundos": 14.03
+  },
+  {
+   "id": "a01-es",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1590.1,
+     "entrada": 2490,
+     "salida": 148
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4704.6,
+     "entrada": 4082,
+     "salida": 548
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3005.0,
+     "entrada": 5306,
+     "salida": 325
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 5965.5,
+     "entrada": 1360,
+     "salida": 729
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3380.7,
+     "entrada": 5917,
+     "salida": 385
+    }
+   ],
+   "segundos": 19.04
+  },
+  {
+   "id": "n01-es",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2030.3,
+     "entrada": 2495,
+     "salida": 181
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3316.9,
+     "entrada": 3826,
+     "salida": 378
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3897.2,
+     "entrada": 4345,
+     "salida": 503
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3645.5,
+     "entrada": 662,
+     "salida": 366
+    }
+   ],
+   "segundos": 13.19
+  },
+  {
+   "id": "s03-en",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1448.9,
+     "entrada": 2669,
+     "salida": 135
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2334.5,
+     "entrada": 4220,
+     "salida": 237
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4964.5,
+     "entrada": 4396,
+     "salida": 650
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1275.6,
+     "entrada": 340,
+     "salida": 137
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 7091.7,
+     "entrada": 643,
+     "salida": 1086
+    }
+   ],
+   "segundos": 17.5
+  },
+  {
+   "id": "s06-en",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2018.5,
+     "entrada": 2669,
+     "salida": 189
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2898.6,
+     "entrada": 4008,
+     "salida": 375
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 7582.8,
+     "entrada": 5065,
+     "salida": 1015
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1617.3,
+     "entrada": 1856,
+     "salida": 121
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 5281.9,
+     "entrada": 2181,
+     "salida": 657
+    }
+   ],
+   "segundos": 19.75
+  },
+  {
+   "id": "r02-en",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1590.0,
+     "entrada": 2638,
+     "salida": 169
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 5729.1,
+     "entrada": 5097,
+     "salida": 935
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 18562.0,
+     "entrada": 1434,
+     "salida": 2869
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3949.3,
+     "entrada": 2187,
+     "salida": 333
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 8714.1,
+     "entrada": 2939,
+     "salida": 1251
+    }
+   ],
+   "segundos": 38.99
+  },
+  {
+   "id": "r05-en",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2128.7,
+     "entrada": 2641,
+     "salida": 247
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 5390.4,
+     "entrada": 4578,
+     "salida": 544
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4579.2,
+     "entrada": 689,
+     "salida": 528
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 5659.2,
+     "entrada": 1447,
+     "salida": 732
+    }
+   ],
+   "segundos": 18.11
+  },
+  {
+   "id": "r12-en",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2450.1,
+     "entrada": 2656,
+     "salida": 291
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3980.1,
+     "entrada": 4639,
+     "salida": 442
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2300.4,
+     "entrada": 567,
+     "salida": 232
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 5363.2,
+     "entrada": 720,
+     "salida": 728
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3033.8,
+     "entrada": 1032,
+     "salida": 161
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4150.3,
+     "entrada": 1361,
+     "salida": 597
+    }
+   ],
+   "segundos": 21.8
+  },
+  {
+   "id": "c02-en",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3393.3,
+     "entrada": 2688,
+     "salida": 175
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 6203.9,
+     "entrada": 4296,
+     "salida": 923
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 6981.1,
+     "entrada": 5247,
+     "salida": 735
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 16689.4,
+     "entrada": 1374,
+     "salida": 2799
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 33337.9,
+     "entrada": 2327,
+     "salida": 2742
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3483.9,
+     "entrada": 2801,
+     "salida": 349
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 6114.3,
+     "entrada": 2955,
+     "salida": 800
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 18441.8,
+     "entrada": 3901,
+     "salida": 2720
+    }
+   ],
+   "segundos": 95.74
+  },
+  {
+   "id": "c06-en",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1759.1,
+     "entrada": 2689,
+     "salida": 196
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 6324.9,
+     "entrada": 5098,
+     "salida": 876
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 19174.3,
+     "entrada": 1163,
+     "salida": 3155
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4811.7,
+     "entrada": 2658,
+     "salida": 721
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 10898.4,
+     "entrada": 4096,
+     "salida": 1565
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 8646.8,
+     "entrada": 9784,
+     "salida": 1335
+    }
+   ],
+   "segundos": 52.23
+  },
+  {
+   "id": "v01-en",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1245.1,
+     "entrada": 2642,
+     "salida": 114
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2825.8,
+     "entrada": 3906,
+     "salida": 357
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 4758.4,
+     "entrada": 4577,
+     "salida": 479
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 3183.4,
+     "entrada": 519,
+     "salida": 409
+    }
+   ],
+   "segundos": 12.39
+  },
+  {
+   "id": "a01-en",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1492.3,
+     "entrada": 2487,
+     "salida": 142
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 5502.7,
+     "entrada": 4045,
+     "salida": 664
+    }
+   ],
+   "segundos": 7.19
+  },
+  {
+   "id": "n01-en",
+   "llamadas": [
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 1266.0,
+     "entrada": 2491,
+     "salida": 111
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 2296.6,
+     "entrada": 3883,
+     "salida": 262
+    },
+    {
+     "modelo": "nvidia/nemotron-3.5-super-vl:free",
+     "nivel": 1,
+     "fallidos": 0,
+     "ms": 10058.0,
+     "entrada": 4413,
+     "salida": 1047
+    }
+   ],
+   "segundos": 13.89
+  },
+  {
+   "id": "s03-es",
+   "llamadas": [],
+   "segundos": 0.0
+  }
+ ],
+ "presupuesto": {
+  "tarea": "s03-es",
+  "estado": "limite_alcanzado",
+  "motivo": "presupuesto_tarea",
+  "tope_usd": 0.0008,
+  "gastado_usd": 0.0,
+  "llamadas": 0,
+  "sobre_el_tope": false
+ },
+ "omisiones_del_esquema": {}
+}

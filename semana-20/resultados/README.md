@@ -44,6 +44,10 @@ Script paths are relative to `semana-20/`.
 | `ruteo/r1/crudo_eval_descartada_1.json` | Activity 4, step 5: the first R1 attempt (2026-11-28, 0/20: Nova Lite refused the history cache point), kept because its spend counts toward the run's cap | `ruteo/corrida.py --si` / [ruteo.md](ruteo.md) §3 |
 | `ruteo/r1_detalle.jsonl` | Activity 4, step 5: one line per task of the R1 run: the corrected run's columns plus each model call (call number, loop step, model, discarded or not, the route's reason, tokens, cost, duration) and the task's route | `ruteo/corrida.py --informe` / [ruteo.md](ruteo.md) §3 |
 | `ruteo/r1_comparacion.json` | Activity 4, step 5: the R1 run task by task against the cache run (week 10's rule) and week 17, and against the prediction: cost, routes, escalation reasons, latency | `ruteo/corrida.py --informe` / [ruteo.md](ruteo.md) §3 |
+| `ruteo/r3_local.json` | Activity 4, step 7: the raw R3 run (2026-11-29) of the 20 CI gold tasks on OmniRoute's `free-mix` combo (six OpenRouter `:free` models) from the Mac, with R0's harness: rows, one segment per task with each call's served model, tier, failed attempts, time and tokens. The rows' `usd` is the task budget's price at Haiku 4.5, not a charge. Ids, model names and numbers only | `ruteo/r3_local.py --si` / `ruteo/r3_local.py --informe` |
+| `ruteo/r3_comparacion.json` | Activity 4, step 7: the free-mix run against R0 and week 17: success, week 10's rule, silently-wrong tasks, calls per model, failed attempts, latency, task by task | `ruteo/r3_local.py --informe` / [ruteo.md](ruteo.md) §5 |
+| `ruteo/r3_best_free.json` | Activity 4, step 7: the same run on OmniRoute's `auto/best-free` combo (one free candidate per call, no tier) | `ruteo/r3_local.py --si --combo auto/best-free` |
+| `ruteo/r3_best_free_comparacion.json` | Activity 4, step 7: the best-free run against R0 and week 17, as above | `ruteo/r3_local.py --informe --combo auto/best-free` / [ruteo.md](ruteo.md) §5 |
 
 ## Keys
 

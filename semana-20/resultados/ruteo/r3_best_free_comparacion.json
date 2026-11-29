@@ -1,0 +1,265 @@
+{
+ "exito": {
+  "es": "10/10",
+  "en": "9/10",
+  "total": "19/20"
+ },
+ "regla_semana10": {
+  "vs_r0": {
+   "es": {
+    "base": 0.8,
+    "valor": 1.0,
+    "n": 10,
+    "umbral": 0.7,
+    "regresion": false
+   },
+   "en": {
+    "base": 0.8,
+    "valor": 0.9,
+    "n": 10,
+    "umbral": 0.7,
+    "regresion": false
+   },
+   "total": {
+    "base": 0.8,
+    "valor": 0.95,
+    "n": 20,
+    "umbral": 0.75,
+    "regresion": false
+   }
+  },
+  "vs_semana17": {
+   "es": {
+    "base": 1.0,
+    "valor": 1.0,
+    "n": 10,
+    "umbral": 0.9,
+    "regresion": false
+   },
+   "en": {
+    "base": 1.0,
+    "valor": 0.9,
+    "n": 10,
+    "umbral": 0.9,
+    "regresion": false
+   },
+   "total": {
+    "base": 1.0,
+    "valor": 0.95,
+    "n": 20,
+    "umbral": 0.95,
+    "regresion": false
+   }
+  }
+ },
+ "silenciosamente_equivocadas": {
+  "r3": [],
+  "r0": [
+   "c06-en"
+  ]
+ },
+ "cambios_vs_r0": {
+  "gana": [
+   "c02-es",
+   "c06-en",
+   "c06-es"
+  ],
+  "pierde": []
+ },
+ "llamadas_por_modelo": {
+  "baidu/ernie-5.5-flash-preview:free": 112
+ },
+ "intentos_fallidos": 0,
+ "latencia_s_mediana": 13.504999999999999,
+ "no_corridas": [],
+ "por_tarea": {
+  "s03-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 5,
+   "segundos": 12.43
+  },
+  "s06-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 4,
+   "segundos": 10.09
+  },
+  "r02-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 6,
+   "segundos": 15.45
+  },
+  "r05-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 4,
+   "segundos": 8.42
+  },
+  "r12-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 6,
+   "segundos": 12.04
+  },
+  "c02-es": {
+   "r3": true,
+   "r0": false,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 9,
+   "segundos": 23.33
+  },
+  "c06-es": {
+   "r3": true,
+   "r0": false,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 7,
+   "segundos": 24.37
+  },
+  "v01-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 4,
+   "segundos": 8.13
+  },
+  "a01-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 4,
+   "segundos": 10.23
+  },
+  "n01-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 4,
+   "segundos": 10.38
+  },
+  "s03-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 5,
+   "segundos": 18.81
+  },
+  "s06-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 6,
+   "segundos": 20.59
+  },
+  "r02-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 4,
+   "segundos": 14.08
+  },
+  "r05-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 5,
+   "segundos": 12.93
+  },
+  "r12-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 6,
+   "segundos": 16.71
+  },
+  "c02-en": {
+   "r3": false,
+   "r0": false,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 9,
+   "segundos": 37.68
+  },
+  "c06-en": {
+   "r3": true,
+   "r0": false,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 8,
+   "segundos": 22.69
+  },
+  "v01-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 5,
+   "segundos": 10.71
+  },
+  "a01-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 6,
+   "segundos": 15.24
+  },
+  "n01-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": null,
+   "modelo_final": "baidu/ernie-5.5-flash-preview:free",
+   "llamadas": 5,
+   "segundos": 9.71
+  }
+ },
+ "corrida": {
+  "fecha": "2026-11-29",
+  "combo": "auto/best-free",
+  "tokens": 176928,
+  "llamadas": 112,
+  "detenida": null,
+  "segundos": 314.4
+ }
+}
