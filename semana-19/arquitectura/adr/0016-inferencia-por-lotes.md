@@ -37,6 +37,16 @@ Week 20, activity 5. This is the design, fixed before any code or run. The resul
   tables `prvcto` and `movinv` of `semana-16/verdad/riesgos.sql`. The 5 columns the audit marks as personal data are all
   in `prvcto` and `movinv`.
 
+## Alternatives
+
+| Choice | Options | Chosen | Why |
+|---|---|---|---|
+| Reaching the 100-record minimum | (a) the 26 view columns × 2 languages × 2 styles (104); (b) 26 records plus 74 copies (100); (c) the audit's 46 columns × 2 languages plus 9 tables (101) | (c), Manuel, 2026-11-29 | no padding; every record checkable against the audit; the personal-data columns are in it |
+| Where the bucket and the role live | a new stack `semana19-lote`; or `semana19-eval`, extended | `semana19-eval` | its bucket already has the base key, the block, TLS and an expiry; the boundary (5,974 of 6,144 characters) and the execution policies already cover `semana19-eval-*`, so the control stack does not change |
+| Base during the wait | with its 2 interface endpoints; without them | without them, Manuel, 2026-11-29 | 0.002740 against 0.022740 USD per hour; nothing in the VPC runs during the job |
+| The job's model id | the application profile `semana19-enriquecimiento`; the `us.` system profile | the application profile, the `us.` one as fallback | the profile's tag attributes the cost, as in activities 2 and 3 |
+| The judge | in the same job; its own job | its own job (step 5) | a job runs one model, and the judge is Nova Pro |
+
 ## Decision
 
 ### 1. The records: 46 columns in two languages, plus 9 tables (101)
@@ -169,22 +179,27 @@ runs:
   no other stack's import changes.
 - `semana19-datos` (RDS, 0.016 USD per hour) and `semana19-computo` are not deployed: the samples come from the local
   database, and the job uses no tools.
-- The deploy and the teardown get one mode, `--solo-lote`:
-  - `desplegar.sh --solo-lote` deploys control, the bootstrap, base without interface endpoints, ia and eval. The
-    synth mode is `LOTE=1`: eval without computo, so no agent package is needed.
-  - `destruir.sh --si --solo-lote` first stops any `semana19` batch job that has not ended. It then empties the
-    bucket, including `lote/`, and destroys eval, ia, base and the bootstrap.
+- **The deploy gets one mode, `--solo-lote`:** `desplegar.sh --solo-lote` deploys control, the bootstrap, base
+  without interface endpoints, ia and eval.
+  - The synth mode is `LOTE=1`. It wins over the script's `COMPUTO=1`: eval is synthesized without computo, so no
+    agent package is needed.
+  - The mode is refused while `semana19-computo` is deployed, because a base synthesized without computo drops the
+    exports that computo imports.
+- **The teardown needs no new mode.** `destruir.sh --si` already skips the stacks that do not exist and destroys eval,
+  ia, base and the bootstrap.
+  - Before eval goes, its emptying step (`vaciar_eval.py`) now also stops any `semana19-lote-*` batch job that has not
+    ended. It then empties the bucket, `lote/` included.
   - Control stays unless `--todo` is given, as today.
 - On demand and the judge run in the same window, so they add no hours.
 
 ### 6. Inventory and teardown
 
-- **The inventory gets a category, `trabajos_lote`:** `ListModelInvocationJobs` for `semana19` names in a non-terminal
+- **The inventory gets a category, `trabajos_lote_sin_terminar`:** `ListModelInvocationJobs` for `semana19-lote-*` names in a non-terminal
   state (`Submitted`, `Validating`, `Scheduled`, `InProgress`, `Stopping`). Any of them makes `"quedan"` not `"nada"`.
   - A job that has ended (`Completed`, `PartiallyCompleted`, `Failed`, `Stopped`, `Expired`) remains in the list as a
     record (D, [API_ModelInvocationJobSummary](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_ModelInvocationJobSummary.html)).
-  - It has no API to delete it, no storage and no price, so the inventory reports it apart, as history, the way it
-    reports deleted stacks.
+  - It has no API to delete it, no storage and no price, so the inventory reports it apart (`trabajos_lote_terminados`, allowed), as
+    history.
 - **The objects** of `lote/` are deleted by `correr.py` after the download, by the emptying step of the destroy, and at
   worst by the 1-day expiry.
 - **The end state:** `"quedan": "nada"`, with the bucket and the job included.
@@ -198,3 +213,16 @@ runs:
   row per reason.
 - **`semana19-eval` now carries two roles.** The judge's role trusts only `evaluation-job/*`, and the job's role
   trusts only `model-invocation-job/*`. Neither role can act for the other.
+
+## Costs
+
+- **The hours** (§5, modelo.py, M): 0.002740 USD per hour for control, base without interface endpoints, ia and eval;
+  0.066 USD if the job takes its full 24 hours.
+- **The model** (M, Haiku 4.5 regional): batch at 0.55 and 2.75 USD per 1M input and output tokens, on demand at 1.10
+  and 5.50. For the 101 records, the upper bound (characters / 4 in, `maxTokens` 700 out) is 0.228 USD in batch and
+  0.457 on demand. Step 3 commits the expected figures before the run.
+- **The judge** (M, Nova Pro on demand, 0.0008 and 0.0032 USD per 1K): its own evaluation job on a sample, estimated in
+  step 5 before it runs.
+- **S3 and KMS:** a few hundred KB for one day, and a few requests: under 0.01 USD (N: below the Price List's smallest
+  unit of interest here).
+- **Cost Explorer:** one call the next day, 0.01 USD, with Manuel's OK.

@@ -570,7 +570,8 @@ def test_inventario_permitidos_son_explicitos():
     inv = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(inv)
     sin_control = inv.permitidos(False)
-    assert set(sin_control) == {"roles_iam", "llaves_pendientes_borrado"}
+    assert set(sin_control) == {"roles_iam", "llaves_pendientes_borrado", "trabajos_lote_terminados"}
+    assert sin_control["trabajos_lote_terminados"] is None   # an ended batch job is history (ADR 0016)
     assert sin_control["roles_iam"] == {"semana19-lectura"}
     con_control = inv.permitidos(True)
     assert con_control["stacks_cloudformation"] == {"semana19-control"}
@@ -1134,8 +1135,8 @@ def test_el_bucket_del_juez_esta_cifrado_cerrado_y_caduca(perfil):
     assert all(p["PublicAccessBlockConfiguration"][k] for k in ("BlockPublicAcls", "BlockPublicPolicy", "IgnorePublicAcls",
                                                                  "RestrictPublicBuckets"))
     assert "VersioningConfiguration" not in p and b["DeletionPolicy"] == "Delete"
-    (regla,) = p["LifecycleConfiguration"]["Rules"]
-    assert regla["ExpirationInDays"] == 7 and regla["Status"] == "Enabled"
+    (regla,) = [r for r in p["LifecycleConfiguration"]["Rules"] if r["Id"] == "caducan"]   # week 20 adds caduca-lote
+    assert regla["ExpirationInDays"] == 7 and regla["Status"] == "Enabled" and "Prefix" not in regla
     (politica,) = recursos(de_eval(perfil), "AWS::S3::BucketPolicy").values()
     (tls,) = politica["Properties"]["PolicyDocument"]["Statement"]
     assert tls["Effect"] == "Deny" and tls["Condition"] == {"Bool": {"aws:SecureTransport": "false"}}
@@ -1143,7 +1144,7 @@ def test_el_bucket_del_juez_esta_cifrado_cerrado_y_caduca(perfil):
 
 @pytest.mark.parametrize("perfil", PERFILES)
 def test_el_rol_del_juez_lo_asume_bedrock_de_esta_cuenta_solo_para_evaluaciones(perfil):
-    (rol,) = recursos(de_eval(perfil), "AWS::IAM::Role").values()
+    (rol,) = [r for k, r in recursos(de_eval(perfil), "AWS::IAM::Role").items() if k.startswith("RolJuez")]
     (confianza,) = rol["Properties"]["AssumeRolePolicyDocument"]["Statement"]
     assert confianza["Principal"] == {"Service": "bedrock.amazonaws.com"} and confianza["Action"] == "sts:AssumeRole"
     assert "AWS::AccountId" in texto(confianza["Condition"]["StringEquals"]["aws:SourceAccount"])
@@ -1153,7 +1154,8 @@ def test_el_rol_del_juez_lo_asume_bedrock_de_esta_cuenta_solo_para_evaluaciones(
 
 @pytest.mark.parametrize("perfil", PERFILES)
 def test_el_rol_del_juez_solo_puede_el_modelo_juez_su_bucket_y_la_llave_por_s3(perfil):
-    sts = {st["Sid"]: st for _, tipo, st in declaraciones(de_eval(perfil)) if tipo == "AWS::IAM::Policy"}
+    sts = {st["Sid"]: st for lid, tipo, st in declaraciones(de_eval(perfil))
+           if tipo == "AWS::IAM::Policy" and lid.startswith("RolJuez")}      # week 20 adds the batch job's RolLote
     assert set(sts) == {"ModeloDelJuez", "BucketDelJuez", "LlaveDelBucketViaS3"}
     assert _acciones(sts["ModeloDelJuez"]) == {"bedrock:InvokeModel", "bedrock:CreateModelInvocationJob",
                                                "bedrock:StopModelInvocationJob"}
@@ -1205,7 +1207,7 @@ def test_la_politica_de_ejecucion_cubre_el_stack_del_juez(perfil):
 
 @pytest.mark.parametrize("perfil", PERFILES)
 def test_el_stack_del_juez_da_lo_que_lee_juez_bedrock(perfil):
-    assert set(de_eval(perfil)["Outputs"]) == {"BucketJuez", "ArnRolJuez", "ArnLlave"}
+    assert set(de_eval(perfil)["Outputs"]) == {"BucketJuez", "ArnRolJuez", "ArnLlave", "ArnRolLote"}
     fuente = (S19 / "eval" / "juez_bedrock.py").read_text(encoding="utf-8")
     assert all(f'"{k}"' in fuente for k in ("BucketJuez", "ArnRolJuez", "ArnLlave"))
 

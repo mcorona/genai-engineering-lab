@@ -7,10 +7,10 @@
   },
   "por_perfil": {
     "lab": {
-      "documentos": 50,
+      "documentos": 52,
       "por_tipo": {
-        "IDENTITY_POLICY": 25,
-        "RESOURCE_POLICY": 25
+        "IDENTITY_POLICY": 26,
+        "RESOURCE_POLICY": 26
       },
       "hallazgos": {
         "ERROR": 2,
@@ -19,10 +19,10 @@
       }
     },
     "prod": {
-      "documentos": 50,
+      "documentos": 52,
       "por_tipo": {
-        "IDENTITY_POLICY": 25,
-        "RESOURCE_POLICY": 25
+        "IDENTITY_POLICY": 26,
+        "RESOURCE_POLICY": 26
       },
       "hallazgos": {
         "ERROR": 2,
@@ -569,6 +569,26 @@
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
         "huella": "9c5207972e77440a1150f567eabce43195830997cb43efec9f31a6be1f3ff3f6",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-eval",
+        "recurso": "RolLote8BE570ED",
+        "tipo": "AWS::IAM::Role",
+        "campo": "AssumeRolePolicyDocument",
+        "policyType": "RESOURCE_POLICY",
+        "validatePolicyResourceType": "AWS::IAM::AssumeRolePolicyDocument",
+        "huella": "ae44d5b1d4058fb72eca3f952789d33b788139875b86ec97bf84916435df28f0",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-eval",
+        "recurso": "RolLoteDefaultPolicy6848411B",
+        "tipo": "AWS::IAM::Policy",
+        "campo": "PolicyDocument",
+        "policyType": "IDENTITY_POLICY",
+        "validatePolicyResourceType": null,
+        "huella": "f52b1feb2ffdbabe2cfb7638d833076eee9691e2bd63f064cc1b473c58c77853",
         "hallazgos": []
       },
       {
@@ -1151,6 +1171,26 @@
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
         "huella": "9c5207972e77440a1150f567eabce43195830997cb43efec9f31a6be1f3ff3f6",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-eval",
+        "recurso": "RolLote8BE570ED",
+        "tipo": "AWS::IAM::Role",
+        "campo": "AssumeRolePolicyDocument",
+        "policyType": "RESOURCE_POLICY",
+        "validatePolicyResourceType": "AWS::IAM::AssumeRolePolicyDocument",
+        "huella": "ae44d5b1d4058fb72eca3f952789d33b788139875b86ec97bf84916435df28f0",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-eval",
+        "recurso": "RolLoteDefaultPolicy6848411B",
+        "tipo": "AWS::IAM::Policy",
+        "campo": "PolicyDocument",
+        "policyType": "IDENTITY_POLICY",
+        "validatePolicyResourceType": null,
+        "huella": "f52b1feb2ffdbabe2cfb7638d833076eee9691e2bd63f064cc1b473c58c77853",
         "hallazgos": []
       },
       {

@@ -11,9 +11,9 @@ ADR = sorted((S19 / "arquitectura" / "adr").glob("[0-9][0-9][0-9][0-9]-*.md"))
 SECCIONES = ["Context", "Alternatives", "Decision", "Consequences"]
 
 
-def test_hay_quince_adrs_numerados_del_0001_al_0015():
-    # 0014: week 20, activity 3 (prompt caching); 0015: week 20, activity 4 (model routing)
-    assert [a.name[:4] for a in ADR] == [f"{n:04d}" for n in range(1, 16)]
+def test_hay_dieciseis_adrs_numerados_del_0001_al_0016():
+    # 0014: week 20, activity 3 (prompt caching); 0015: activity 4 (model routing); 0016: activity 5 (batch inference)
+    assert [a.name[:4] for a in ADR] == [f"{n:04d}" for n in range(1, 17)]
 
 
 @pytest.mark.parametrize("ruta", ADR, ids=lambda p: p.name)
