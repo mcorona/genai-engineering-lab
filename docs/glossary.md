@@ -620,3 +620,4 @@ on what a result does not cover is titled "Limitations", not "Limits".
 | model effect, port effect | model impact, migration effect | the part of a regression the model explains (R0 against week 17) and the part the move to AWS explains (the deployed runs against R0) |
 | escalation | model upgrade, model fallback | the in-house router sends the rest of the task to the next, stronger candidate model; it never goes back down |
 | request signal, response signal | escalation trigger | what makes the router escalate: read in the next call's request (the call goes to the next model), or in a model's response (the same request goes to the next model) |
+| prompt router, Intelligent Prompt Routing | smart router, Bedrock router, managed router | Bedrock's managed router (R2): per request, it picks one of two models of one family from the prompt alone; its fallback model is AWS's term, not the in-house router's escalation |

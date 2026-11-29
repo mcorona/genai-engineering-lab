@@ -2,8 +2,8 @@
 
 [Glossary](../../docs/glossary.md) · [Week 20 plan](../Fas5Sema20.md)
 
-Status: in progress. R0 is done (2026-11-27). R1 (the in-house router), R2 (Intelligent Prompt Routing) and R3 (Cascada
-on the Mac) follow, in that order.
+Status: in progress. R0 (2026-11-27), R1 (the in-house router, 2026-11-28) and the R2 decision (Intelligent Prompt
+Routing, documented and not built, 2026-11-29) are done. R3 (Cascada on the Mac) follows.
 
 ## 1. R0: the local Haiku 4.5 baseline
 
@@ -176,3 +176,39 @@ with discarded calls included, and `corrida.py` had read it as the loop's step. 
 `--informe` rebuilt the detail and the comparison from the same `crudo_eval.json`. Only the parallel warm-up's
 s02-es still has mixed spans.
 
+## 4. R2: Intelligent Prompt Routing, documented and not built (step 6)
+
+**The rule.** The week plan builds R2 only if activity 1 found a prompt router whose models LegacyBridge can use, and
+otherwise documents it and does not build it. Activity 1 left the call to this activity, with the R1 numbers
+(`linea_base.md` §4.3). **Decision: R2 is not built, $0.** The reasons, each from a run or a document:
+
+1. **No router keeps the agent's model.** The account has three default routers (`precios.json`, `enrutadores`, read
+   2026-11-23): Nova (Lite and Pro, fallback Pro), Anthropic (Claude 3 Haiku and Claude 3.5 Sonnet) and Meta (Llama
+   3.1 8B and 70B). None holds Haiku 4.5 or a newer Claude. A configured router takes exactly two models of one family,
+   and the supported-model table lists only Nova Lite, Nova Pro and Llama 3.1/3.3
+   ([prompt-routing](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-routing.html), read 2026-11-29). So
+   R2 swaps the agent's model: Nova, Llama, or the older Claude 3 and 3.5 models. Their lifecycle status was not read
+   (N).
+2. **R1 already measured Nova Lite on these 20 tasks** (§3, `r1_detalle.jsonl`). Every task started on Nova Lite:
+   - it finished 3 tasks alone and right (s06-es, r05-es, r12-es), all in Spanish, and none in English;
+   - 16 tasks needed an escalation, and Haiku 4.5 or Sonnet 4.6 finished 13 of them right;
+   - the fourth task that ended on Nova Lite, n01-en, ended in `error` (§3, open finding).
+
+   The Nova router's other model, Nova Pro, would have to do what Haiku 4.5 and Sonnet 4.6 did there. Nova Pro has
+   never run the agent loop in this lab (N), so R2 would be a model family swap measured on its own, not a router.
+3. **It cannot see the signals that worked.** The first escalation of those 16 tasks came from the loop:
+   abstention 7, tool error 5, language 3, empty result 1. A prompt router predicts quality from the prompt alone, and
+   it "can't adjust routing decisions or responses based on application-specific performance data" (same page).
+4. **Half the gold set is Spanish.** The page says routing "is only optimized for English prompts".
+5. **The judge stops being independent.** The week 19 judge is Nova Pro (`ia/config.py`, `MODELO_JUEZ_ID`), chosen
+   as a model other than the agent's (week 19, activity 8). With the Nova router the agent would answer with the
+   judge's model.
+
+**Cost is not the reason.** Priced at Nova Pro on demand (input 0.0008 USD per 1K tokens, SKU 8X836UXRHN5Q5T2H;
+output 0.0032, SKU ARFVY95XGU794VBG), the cache run's tokens (568,869 input, with cache reads and writes counted as
+plain input, and 36,943 output; `cache_detalle.jsonl`) come to at most 0.573313 USD. The page states no charge for
+the router itself (N). If Manuel wants the swap measured anyway, it is a paid run with its own estimate and cap, after
+his OK, and not part of this activity.
+
+**What stays.** The in-house router (R1) is the only routing path measured in AWS. Whether the agent keeps it or goes
+back to Haiku 4.5 alone is this activity's decision, written with R3 in step 8.
