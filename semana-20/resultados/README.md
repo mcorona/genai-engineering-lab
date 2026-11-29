@@ -40,6 +40,10 @@ Script paths are relative to `semana-20/`.
 | `ruteo/r0_local.json` | Activity 4, R0: the raw local run (2026-11-27) of the 20 CI gold tasks on Haiku 4.5 through Bedrock, with week 17's harness. Ids and numbers only: no prompt, SQL, answer or row | `ruteo/r0_local.py --si` / `ruteo/r0_local.py --informe` |
 | `ruteo/r0_comparacion.json` | Activity 4, R0: the local run against week 17, the corrected run and the cache run, task by task, with week 10's rule, the silently-wrong answers, the model's and the port's effect, and what R1 is measured against | `ruteo/r0_local.py --informe` / [ruteo.md](ruteo.md) |
 | `ruteo/r1_prediccion.json` | Activity 4, step 4: the R1 prediction, versioned before the live run ($0): routes the router can take, priced on activity 3's per-step tokens at each candidate's Price List prices with ADR 0015's cache per model; the break-even mix and the run's bound and cap. No success figure (N) | `ruteo/prediccion.py` / [ruteo.md](ruteo.md) §2 |
+| `ruteo/r1/crudo_eval.json` | Activity 4, step 5: the raw R1 run (2026-11-28, second attempt) of the 2 warm-up and 20 gold-set tasks against the deployed router (`RUTEO=r1`, `CACHE_PROMPT=historial`), redacted as it was written | `ruteo/corrida.py --si` / `ruteo/corrida.py --informe`, [ruteo.md](ruteo.md) §3 |
+| `ruteo/r1/crudo_eval_descartada_1.json` | Activity 4, step 5: the first R1 attempt (2026-11-28, 0/20: Nova Lite refused the history cache point), kept because its spend counts toward the run's cap | `ruteo/corrida.py --si` / [ruteo.md](ruteo.md) §3 |
+| `ruteo/r1_detalle.jsonl` | Activity 4, step 5: one line per task of the R1 run: the corrected run's columns plus each model call (call number, loop step, model, discarded or not, the route's reason, tokens, cost, duration) and the task's route | `ruteo/corrida.py --informe` / [ruteo.md](ruteo.md) §3 |
+| `ruteo/r1_comparacion.json` | Activity 4, step 5: the R1 run task by task against the cache run (week 10's rule) and week 17, and against the prediction: cost, routes, escalation reasons, latency | `ruteo/corrida.py --informe` / [ruteo.md](ruteo.md) §3 |
 
 ## Keys
 

@@ -1,0 +1,598 @@
+{
+  "cambios": {
+    "gana": [
+      "r05-en"
+    ],
+    "pierde": [
+      "c02-en",
+      "n01-en"
+    ]
+  },
+  "costo": {
+    "ahorro_vs_cache_pct": -75.0,
+    "cache_usd": 0.505822,
+    "equilibrio_fraccion_peor_predicho": 0.422,
+    "predicho_usd": {
+      "abstencion_al_final": 0.27463,
+      "haiku_solo": 0.505524,
+      "nova_haiku_y_sonnet_desde_el_paso_3": 1.025042,
+      "nova_y_haiku_desde_el_paso_2": 0.429098,
+      "peor": 1.1568,
+      "solo_nova": 0.030512
+    },
+    "r1_usd": 0.885288
+  },
+  "exito": {
+    "cache": 17,
+    "r1": 16,
+    "tareas": 20
+  },
+  "latencia_s_mediana": {
+    "cache": 19.494999999999997,
+    "r1": 31.78
+  },
+  "regla_semana10_vs_cache": {
+    "en": {
+      "base": 0.8,
+      "n": 10,
+      "regresion": false,
+      "umbral": 0.7,
+      "valor": 0.7
+    },
+    "es": {
+      "base": 0.9,
+      "n": 10,
+      "regresion": false,
+      "umbral": 0.8,
+      "valor": 0.9
+    },
+    "total": {
+      "base": 0.85,
+      "n": 20,
+      "regresion": false,
+      "umbral": 0.8,
+      "valor": 0.8
+    }
+  },
+  "regla_semana10_vs_semana17": {
+    "actividad7": {
+      "actividad7": 2,
+      "aws": 2,
+      "tareas_comunes": [
+        "s03-es",
+        "s06-es"
+      ]
+    },
+    "linea_base": "semana 17 local (eval_ci_local.json)",
+    "regla": {
+      "en": {
+        "base": 1.0,
+        "n": 10,
+        "regresion": true,
+        "umbral": 0.9,
+        "valor": 0.7
+      },
+      "es": {
+        "base": 1.0,
+        "n": 10,
+        "regresion": false,
+        "umbral": 0.9,
+        "valor": 0.9
+      },
+      "total": {
+        "base": 1.0,
+        "n": 20,
+        "regresion": true,
+        "umbral": 0.95,
+        "valor": 0.8
+      }
+    },
+    "regresion": true,
+    "semana13": {
+      "en": {
+        "n": 10,
+        "tasa": 0.933
+      },
+      "es": {
+        "n": 10,
+        "tasa": 1.0
+      },
+      "total": {
+        "n": 20,
+        "tasa": 0.967
+      }
+    }
+  },
+  "ruta": {
+    "descartadas": 13,
+    "escalamientos": 28,
+    "motivos": {
+      "abstencion": 8,
+      "error_herramienta": 7,
+      "idioma": 3,
+      "presion_pasos": 4,
+      "respuesta_vacia": 2,
+      "resultado_vacio": 4
+    },
+    "por_modelo_final": {
+      "us.amazon.nova-lite-v1:0": 4,
+      "us.anthropic.claude-haiku-4-5-20251001-v1:0": 4,
+      "us.anthropic.claude-sonnet-4-6": 12
+    },
+    "tareas_con_ruta": 20
+  },
+  "tareas": [
+    {
+      "costo_cache_usd": 0.020076925000000002,
+      "costo_usd": 0.018756985,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "s03-es",
+      "pasos": 5,
+      "pasos_cache": 5,
+      "ruta": {
+        "descartadas": 0,
+        "escalamientos": 1,
+        "final": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "error_herramienta"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000298,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.018459
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.01842742,
+      "costo_usd": 0.00106713,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "s06-es",
+      "pasos": 5,
+      "pasos_cache": 5,
+      "ruta": {
+        "descartadas": 0,
+        "escalamientos": 0,
+        "final": "us.amazon.nova-lite-v1:0",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.001067
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.033713515,
+      "costo_usd": 0.086347185,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "r02-es",
+      "pasos": 8,
+      "pasos_cache": 5,
+      "ruta": {
+        "descartadas": 0,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "resultado_vacio",
+          "resultado_vacio"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000622,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.012973,
+          "us.anthropic.claude-sonnet-4-6": 0.072753
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.016117695,
+      "costo_usd": 0.00078606,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "r05-es",
+      "pasos": 4,
+      "pasos_cache": 3,
+      "ruta": {
+        "descartadas": 0,
+        "escalamientos": 0,
+        "final": "us.amazon.nova-lite-v1:0",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000785
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.024547600000000003,
+      "costo_usd": 0.000831075,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "r12-es",
+      "pasos": 4,
+      "pasos_cache": 5,
+      "ruta": {
+        "descartadas": 0,
+        "escalamientos": 0,
+        "final": "us.amazon.nova-lite-v1:0",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000831
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.022518375,
+      "costo_usd": 0.112697215,
+      "estado": "limite_alcanzado",
+      "exito": false,
+      "exito_cache": false,
+      "id": "c02-es",
+      "pasos": 12,
+      "pasos_cache": 5,
+      "ruta": {
+        "descartadas": 1,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "abstencion",
+          "presion_pasos"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.001107,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.012641,
+          "us.anthropic.claude-sonnet-4-6": 0.098948
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.0420486,
+      "costo_usd": 0.109788195,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "c06-es",
+      "pasos": 10,
+      "pasos_cache": 6,
+      "ruta": {
+        "descartadas": 0,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "error_herramienta",
+          "presion_pasos"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000568,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.01784,
+          "us.anthropic.claude-sonnet-4-6": 0.091381
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.01797785,
+      "costo_usd": 0.013058445,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "v01-es",
+      "pasos": 5,
+      "pasos_cache": 4,
+      "ruta": {
+        "descartadas": 1,
+        "escalamientos": 1,
+        "final": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "abstencion"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000526,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.012533
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.0092499,
+      "costo_usd": 0.02058712,
+      "estado": "requiere_aclaracion",
+      "exito": true,
+      "exito_cache": true,
+      "id": "a01-es",
+      "pasos": 3,
+      "pasos_cache": 2,
+      "ruta": {
+        "descartadas": 2,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "abstencion",
+          "respuesta_vacia"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000234,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.004909,
+          "us.anthropic.claude-sonnet-4-6": 0.015444
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.0099297,
+      "costo_usd": 0.058260990000000006,
+      "estado": "abstenida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "n01-es",
+      "pasos": 7,
+      "pasos_cache": 2,
+      "ruta": {
+        "descartadas": 1,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "error_herramienta",
+          "abstencion"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000411,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.020457,
+          "us.anthropic.claude-sonnet-4-6": 0.037394
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.01989339,
+      "costo_usd": 0.01665767,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "s03-en",
+      "pasos": 4,
+      "pasos_cache": 5,
+      "ruta": {
+        "descartadas": 1,
+        "escalamientos": 1,
+        "final": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "idioma"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000516,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.016143
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.0186252,
+      "costo_usd": 0.04804052,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "s06-en",
+      "pasos": 9,
+      "pasos_cache": 5,
+      "ruta": {
+        "descartadas": 1,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "idioma",
+          "presion_pasos"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000952,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.010989,
+          "us.anthropic.claude-sonnet-4-6": 0.036098
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.02904033,
+      "costo_usd": 0.056689165,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "r02-en",
+      "pasos": 8,
+      "pasos_cache": 6,
+      "ruta": {
+        "descartadas": 0,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "error_herramienta",
+          "error_herramienta"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.00082,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.008001,
+          "us.anthropic.claude-sonnet-4-6": 0.047867
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.049876199999999996,
+      "costo_usd": 0.04337514,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": false,
+      "id": "r05-en",
+      "pasos": 8,
+      "pasos_cache": 12,
+      "ruta": {
+        "descartadas": 1,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "abstencion",
+          "presion_pasos"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.001374,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.011808,
+          "us.anthropic.claude-sonnet-4-6": 0.030192
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.02356299,
+      "costo_usd": 0.050552435,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "r12-en",
+      "pasos": 8,
+      "pasos_cache": 6,
+      "ruta": {
+        "descartadas": 1,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "idioma",
+          "resultado_vacio"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000752,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.009273,
+          "us.anthropic.claude-sonnet-4-6": 0.040528
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.061179635,
+      "costo_usd": 0.09897732499999999,
+      "estado": "limite_alcanzado",
+      "exito": false,
+      "exito_cache": true,
+      "id": "c02-en",
+      "pasos": 9,
+      "pasos_cache": 10,
+      "ruta": {
+        "descartadas": 1,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "abstencion",
+          "resultado_vacio"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000491,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.016145,
+          "us.anthropic.claude-sonnet-4-6": 0.082341
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.033185295000000004,
+      "costo_usd": 0.10448352,
+      "estado": "limite_alcanzado",
+      "exito": false,
+      "exito_cache": false,
+      "id": "c06-en",
+      "pasos": 11,
+      "pasos_cache": 6,
+      "ruta": {
+        "descartadas": 0,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "error_herramienta",
+          "error_herramienta"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000592,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.020886,
+          "us.anthropic.claude-sonnet-4-6": 0.083005
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.02160235,
+      "costo_usd": 0.013917215,
+      "estado": "respondida",
+      "exito": true,
+      "exito_cache": true,
+      "id": "v01-en",
+      "pasos": 6,
+      "pasos_cache": 4,
+      "ruta": {
+        "descartadas": 1,
+        "escalamientos": 1,
+        "final": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "abstencion"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000666,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.013251
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.0088572,
+      "costo_usd": 0.030012275,
+      "estado": "requiere_aclaracion",
+      "exito": true,
+      "exito_cache": true,
+      "id": "a01-en",
+      "pasos": 3,
+      "pasos_cache": 2,
+      "ruta": {
+        "descartadas": 2,
+        "escalamientos": 2,
+        "final": "us.anthropic.claude-sonnet-4-6",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [
+          "abstencion",
+          "respuesta_vacia"
+        ],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 7e-05,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0": 0.009736,
+          "us.anthropic.claude-sonnet-4-6": 0.020206
+        }
+      }
+    },
+    {
+      "costo_cache_usd": 0.025392125,
+      "costo_usd": 0.000402225,
+      "estado": "error",
+      "exito": false,
+      "exito_cache": true,
+      "id": "n01-en",
+      "pasos": 3,
+      "pasos_cache": 6,
+      "ruta": {
+        "descartadas": 0,
+        "escalamientos": 0,
+        "final": "us.amazon.nova-lite-v1:0",
+        "inicial": "us.amazon.nova-lite-v1:0",
+        "motivos": [],
+        "usd_por_modelo": {
+          "us.amazon.nova-lite-v1:0": 0.000402
+        }
+      }
+    }
+  ]
+}

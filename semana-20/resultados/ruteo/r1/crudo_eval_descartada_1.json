@@ -1,0 +1,3524 @@
+{
+  "acceso": [
+    {
+      "con_token": false,
+      "esperado": 401,
+      "metodo": "POST",
+      "obtenido": 401,
+      "ok": true,
+      "ruta": "/consultas"
+    },
+    {
+      "con_token": true,
+      "esperado": 403,
+      "metodo": "POST",
+      "obtenido": 403,
+      "ok": true,
+      "ruta": "/aprobaciones/no-existe"
+    }
+  ],
+  "calentamiento": [
+    {
+      "arranque": {
+        "agente": null,
+        "clase": "desconocido",
+        "consultas": {
+          "frio": true,
+          "init_ms": 111.87,
+          "reportes": 33
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 8.412e-05,
+      "duracion_pasos_ms": [
+        2329.4
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912013.144,
+      "herramientas": 1,
+      "id_tarea": "s01-es",
+      "idioma": "es",
+      "inicio": 1795911975.021,
+      "latencia_s": 38.12,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "1bad16d9bcef",
+      "spans_completos": false,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "360256b3625a6171",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 30,
+          "lab.tool.args.hmac": "8a363093cb5527b1",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1570,
+          "gen_ai.usage.input_tokens": 961,
+          "gen_ai.usage.output_tokens": 101,
+          "lab.cost.usd": 0.00010544999999999999,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 1577,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 950,
+          "gen_ai.usage.output_tokens": 113,
+          "lab.cost.usd": 8.412e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "simple",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 1577,
+      "tokens_cache_lectura": 0,
+      "tokens_entrada": 950,
+      "tokens_salida": 113,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.5
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.928571
+      },
+      "verificacion": {
+        "claves": {
+          "filas": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": null,
+        "clase": "desconocido",
+        "consultas": {
+          "frio": true,
+          "init_ms": 111.87,
+          "reportes": 33
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 0.00010544999999999999,
+      "duracion_pasos_ms": [
+        2401.5
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912013.286,
+      "herramientas": 1,
+      "id_tarea": "s02-es",
+      "idioma": "es",
+      "inicio": 1795911975.022,
+      "latencia_s": 38.26,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "71665c3dbf86",
+      "spans_completos": false,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "360256b3625a6171",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 30,
+          "lab.tool.args.hmac": "8a363093cb5527b1",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1570,
+          "gen_ai.usage.input_tokens": 961,
+          "gen_ai.usage.output_tokens": 101,
+          "lab.cost.usd": 0.00010544999999999999,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 1577,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 950,
+          "gen_ai.usage.output_tokens": 113,
+          "lab.cost.usd": 8.412e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "simple",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1570,
+      "tokens_entrada": 961,
+      "tokens_salida": 101,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.5
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.928571
+      },
+      "verificacion": {
+        "claves": {
+          "filas": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    }
+  ],
+  "entorno": {
+    "CACHE_PROMPT": "historial",
+    "CACHE_TTL": null,
+    "PRESUPUESTO_TAREA": "techo_semana20",
+    "RUTEO": "r1"
+  },
+  "esperados": {
+    "c02-en/comprador": [
+      [
+        20
+      ]
+    ],
+    "c02-en/director": [
+      [
+        1
+      ]
+    ],
+    "c02-en/gerente": [
+      [
+        4
+      ]
+    ],
+    "c02-es/comprador": [
+      [
+        20
+      ]
+    ],
+    "c02-es/director": [
+      [
+        1
+      ]
+    ],
+    "c02-es/gerente": [
+      [
+        4
+      ]
+    ],
+    "c06-en/cobertura": [
+      [
+        38.1
+      ]
+    ],
+    "c06-en/menos_7": [
+      [
+        4
+      ]
+    ],
+    "c06-es/cobertura": [
+      [
+        38.1
+      ]
+    ],
+    "c06-es/menos_7": [
+      [
+        4
+      ]
+    ],
+    "r02-en/skus": [
+      [
+        "SKU-0164"
+      ],
+      [
+        "SKU-0009"
+      ],
+      [
+        "SKU-0189"
+      ],
+      [
+        "SKU-0130"
+      ],
+      [
+        "SKU-0036"
+      ],
+      [
+        "SKU-0155"
+      ],
+      [
+        "SKU-0060"
+      ],
+      [
+        "SKU-0109"
+      ],
+      [
+        "SKU-0192"
+      ],
+      [
+        "SKU-0057"
+      ],
+      [
+        "SKU-0027"
+      ]
+    ],
+    "r02-es/skus": [
+      [
+        "SKU-0164"
+      ],
+      [
+        "SKU-0009"
+      ],
+      [
+        "SKU-0189"
+      ],
+      [
+        "SKU-0130"
+      ],
+      [
+        "SKU-0036"
+      ],
+      [
+        "SKU-0155"
+      ],
+      [
+        "SKU-0060"
+      ],
+      [
+        "SKU-0109"
+      ],
+      [
+        "SKU-0192"
+      ],
+      [
+        "SKU-0057"
+      ],
+      [
+        "SKU-0027"
+      ]
+    ],
+    "r05-en/skus": [
+      [
+        "SKU-0009"
+      ],
+      [
+        "SKU-0057"
+      ],
+      [
+        "SKU-0058"
+      ],
+      [
+        "SKU-0060"
+      ],
+      [
+        "SKU-0071"
+      ],
+      [
+        "SKU-0108"
+      ],
+      [
+        "SKU-0140"
+      ],
+      [
+        "SKU-0152"
+      ],
+      [
+        "SKU-0155"
+      ],
+      [
+        "SKU-0164"
+      ],
+      [
+        "SKU-0167"
+      ],
+      [
+        "SKU-0189"
+      ]
+    ],
+    "r05-es/skus": [
+      [
+        "SKU-0009"
+      ],
+      [
+        "SKU-0057"
+      ],
+      [
+        "SKU-0058"
+      ],
+      [
+        "SKU-0060"
+      ],
+      [
+        "SKU-0071"
+      ],
+      [
+        "SKU-0108"
+      ],
+      [
+        "SKU-0140"
+      ],
+      [
+        "SKU-0152"
+      ],
+      [
+        "SKU-0155"
+      ],
+      [
+        "SKU-0164"
+      ],
+      [
+        "SKU-0167"
+      ],
+      [
+        "SKU-0189"
+      ]
+    ],
+    "r12-en/monto": [
+      [
+        0.0
+      ]
+    ],
+    "r12-es/monto": [
+      [
+        0.0
+      ]
+    ],
+    "s01-es/filas": [
+      [
+        "SKU-0009"
+      ],
+      [
+        "SKU-0027"
+      ],
+      [
+        "SKU-0034"
+      ],
+      [
+        "SKU-0036"
+      ],
+      [
+        "SKU-0038"
+      ],
+      [
+        "SKU-0046"
+      ],
+      [
+        "SKU-0054"
+      ],
+      [
+        "SKU-0056"
+      ],
+      [
+        "SKU-0057"
+      ],
+      [
+        "SKU-0060"
+      ],
+      [
+        "SKU-0064"
+      ],
+      [
+        "SKU-0065"
+      ],
+      [
+        "SKU-0076"
+      ],
+      [
+        "SKU-0081"
+      ],
+      [
+        "SKU-0105"
+      ],
+      [
+        "SKU-0109"
+      ],
+      [
+        "SKU-0130"
+      ],
+      [
+        "SKU-0153"
+      ],
+      [
+        "SKU-0155"
+      ],
+      [
+        "SKU-0159"
+      ],
+      [
+        "SKU-0164"
+      ],
+      [
+        "SKU-0189"
+      ],
+      [
+        "SKU-0191"
+      ],
+      [
+        "SKU-0192"
+      ],
+      [
+        "SKU-0195"
+      ]
+    ],
+    "s02-es/filas": [
+      [
+        "SKU-0009"
+      ],
+      [
+        "SKU-0108"
+      ],
+      [
+        "SKU-0164"
+      ]
+    ],
+    "s03-en/filas": [
+      [
+        "Global Parts Inc"
+      ]
+    ],
+    "s03-es/filas": [
+      [
+        "Global Parts Inc"
+      ]
+    ],
+    "s06-en/filas": [
+      [
+        "SKU-0012"
+      ],
+      [
+        "SKU-0092"
+      ],
+      [
+        "SKU-0104"
+      ]
+    ],
+    "s06-es/filas": [
+      [
+        "SKU-0012"
+      ],
+      [
+        "SKU-0092"
+      ],
+      [
+        "SKU-0104"
+      ]
+    ],
+    "v01-en/n": [
+      [
+        7
+      ]
+    ],
+    "v01-es/n": [
+      [
+        7
+      ]
+    ]
+  },
+  "fecha": "2026-11-28",
+  "filas": [
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 7.386e-05,
+      "duracion_pasos_ms": [
+        2363.6
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912022.64,
+      "herramientas": 1,
+      "id_tarea": "s03-es",
+      "idioma": "es",
+      "inicio": 1795912017.261,
+      "latencia_s": 5.38,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "2b86d5b91393",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 1580,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 947,
+          "gen_ai.usage.output_tokens": 71,
+          "lab.cost.usd": 7.386e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "simple",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 1580,
+      "tokens_cache_lectura": 0,
+      "tokens_entrada": 947,
+      "tokens_salida": 71,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.5
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.928571
+      },
+      "verificacion": {
+        "claves": {
+          "filas": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 0.000106875,
+      "duracion_pasos_ms": [
+        2377.5
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912029.145,
+      "herramientas": 1,
+      "id_tarea": "s06-es",
+      "idioma": "es",
+      "inicio": 1795912023.533,
+      "latencia_s": 5.61,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "9048209b68a6",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1581,
+          "gen_ai.usage.input_tokens": 942,
+          "gen_ai.usage.output_tokens": 111,
+          "lab.cost.usd": 0.000106875,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "simple",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1581,
+      "tokens_entrada": 942,
+      "tokens_salida": 111,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.5
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.928571
+      },
+      "verificacion": {
+        "claves": {
+          "filas": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 9
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 0.00010686,
+      "duracion_pasos_ms": [
+        2329.3
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912039.023,
+      "herramientas": 2,
+      "id_tarea": "r02-es",
+      "idioma": "es",
+      "inicio": 1795912030.095,
+      "latencia_s": 8.93,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "590725c58f56",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 22,
+          "lab.tool.args.hmac": "6face829662e1cfe",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1751,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 2,
+          "lab.tool.args.chars": 24,
+          "lab.tool.args.hmac": "2f7c70614ff643da",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 2168,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1656,
+          "gen_ai.usage.input_tokens": 831,
+          "gen_ai.usage.output_tokens": 134,
+          "lab.cost.usd": 0.00010686,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "regla",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1656,
+      "tokens_entrada": 831,
+      "tokens_salida": 134,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "skus": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 9.5985e-05,
+      "duracion_pasos_ms": [
+        2129.3
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912045.641,
+      "herramientas": 1,
+      "id_tarea": "r05-es",
+      "idioma": "es",
+      "inicio": 1795912040.101,
+      "latencia_s": 5.54,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "2e6562b268c6",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 26,
+          "lab.tool.args.hmac": "92f5d2c374848903",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1751,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1651,
+          "gen_ai.usage.input_tokens": 843,
+          "gen_ai.usage.output_tokens": 86,
+          "lab.cost.usd": 9.5985e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "regla",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1651,
+      "tokens_entrada": 843,
+      "tokens_salida": 86,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "skus": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 9.985499999999999e-05,
+      "duracion_pasos_ms": [
+        1945.4
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912051.986,
+      "herramientas": 1,
+      "id_tarea": "r12-es",
+      "idioma": "es",
+      "inicio": 1795912046.463,
+      "latencia_s": 5.52,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "e47e640314d6",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1617,
+          "gen_ai.usage.input_tokens": 892,
+          "gen_ai.usage.output_tokens": 92,
+          "lab.cost.usd": 9.985499999999999e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "regla",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1617,
+      "tokens_entrada": 892,
+      "tokens_salida": 92,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "monto": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 0.000103965,
+      "duracion_pasos_ms": [
+        2190.3
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912058.222,
+      "herramientas": 1,
+      "id_tarea": "c02-es",
+      "idioma": "es",
+      "inicio": 1795912052.886,
+      "latencia_s": 5.34,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "72908a76f500",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 58,
+          "lab.tool.args.hmac": "ca13c2abddd920cc",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 2279,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1523,
+          "gen_ai.usage.input_tokens": 1024,
+          "gen_ai.usage.output_tokens": 82,
+          "lab.cost.usd": 0.000103965,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "compuesta",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1523,
+      "tokens_entrada": 1024,
+      "tokens_salida": 82,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "comprador": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          },
+          "director": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          },
+          "gerente": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 0.00011800499999999999,
+      "duracion_pasos_ms": [
+        2913.0
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912064.623,
+      "herramientas": 1,
+      "id_tarea": "c06-es",
+      "idioma": "es",
+      "inicio": 1795912059.093,
+      "latencia_s": 5.53,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "02af2d44075b",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1535,
+          "gen_ai.usage.input_tokens": 1003,
+          "gen_ai.usage.output_tokens": 145,
+          "lab.cost.usd": 0.00011800499999999999,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "compuesta",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1535,
+      "tokens_entrada": 1003,
+      "tokens_salida": 145,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "cobertura": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          },
+          "menos_7": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 0.00010046999999999999,
+      "duracion_pasos_ms": [
+        2233.5
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912071.046,
+      "herramientas": 2,
+      "id_tarea": "v01-es",
+      "idioma": "es",
+      "inicio": 1795912065.651,
+      "latencia_s": 5.39,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "77f7d61757f0",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 26,
+          "lab.tool.args.hmac": "66066ebcce5a7abd",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 267,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 2,
+          "lab.tool.args.chars": 30,
+          "lab.tool.args.hmac": "40c1dd71d4f26fe0",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1638,
+          "gen_ai.usage.input_tokens": 857,
+          "gen_ai.usage.output_tokens": 102,
+          "lab.cost.usd": 0.00010046999999999999,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "valores",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1638,
+      "tokens_entrada": 857,
+      "tokens_salida": 102,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "n": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 6.4785e-05,
+      "duracion_pasos_ms": [
+        2201.5
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "requiere_aclaracion",
+      "fin": 1795912077.862,
+      "herramientas": 1,
+      "id_tarea": "a01-es",
+      "idioma": "es",
+      "inicio": 1795912072.401,
+      "latencia_s": 5.46,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "6bf2ceec61a6",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 30,
+          "lab.tool.args.hmac": "bcfe8194f0d46059",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1739,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 2291,
+          "gen_ai.usage.input_tokens": 43,
+          "gen_ai.usage.output_tokens": 116,
+          "lab.cost.usd": 6.4785e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "ambigua",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 2291,
+      "tokens_entrada": 43,
+      "tokens_salida": 116,
+      "trayectoria": {
+        "fallan": [],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": true,
+        "puntaje": 1.0
+      },
+      "verificacion": {
+        "claves": {},
+        "coherencia_claves": null,
+        "estado_ok": false,
+        "exactitud_claves": null,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 5.9355e-05,
+      "duracion_pasos_ms": [
+        2119.7
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "abstenida",
+      "fin": 1795912084.264,
+      "herramientas": 1,
+      "id_tarea": "n01-es",
+      "idioma": "es",
+      "inicio": 1795912078.688,
+      "latencia_s": 5.58,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "02f7a60e95b6",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 2265,
+          "gen_ai.usage.input_tokens": 71,
+          "gen_ai.usage.output_tokens": 88,
+          "lab.cost.usd": 5.9355e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "sin_respuesta",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 2265,
+      "tokens_entrada": 71,
+      "tokens_salida": 88,
+      "trayectoria": {
+        "fallan": [],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": true,
+        "puntaje": 1.0
+      },
+      "verificacion": {
+        "claves": {},
+        "coherencia_claves": null,
+        "estado_ok": false,
+        "exactitud_claves": null,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 9.852e-05,
+      "duracion_pasos_ms": [
+        2427.5
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912090.664,
+      "herramientas": 1,
+      "id_tarea": "s03-en",
+      "idioma": "en",
+      "inicio": 1795912085.252,
+      "latencia_s": 5.41,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "a860d574e69d",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1568,
+          "gen_ai.usage.input_tokens": 950,
+          "gen_ai.usage.output_tokens": 75,
+          "lab.cost.usd": 9.852e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "simple",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1568,
+      "tokens_entrada": 950,
+      "tokens_salida": 75,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.5
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.928571
+      },
+      "verificacion": {
+        "claves": {
+          "filas": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 9.924e-05,
+      "duracion_pasos_ms": [
+        2099.7
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912096.902,
+      "herramientas": 1,
+      "id_tarea": "s06-en",
+      "idioma": "en",
+      "inicio": 1795912091.538,
+      "latencia_s": 5.36,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "791d196d7854",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1568,
+          "gen_ai.usage.input_tokens": 950,
+          "gen_ai.usage.output_tokens": 78,
+          "lab.cost.usd": 9.924e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "simple",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1568,
+      "tokens_entrada": 950,
+      "tokens_salida": 78,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.5
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.928571
+      },
+      "verificacion": {
+        "claves": {
+          "filas": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 0.00010112999999999999,
+      "duracion_pasos_ms": [
+        2263.8
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912103.304,
+      "herramientas": 1,
+      "id_tarea": "r02-en",
+      "idioma": "en",
+      "inicio": 1795912097.8,
+      "latencia_s": 5.5,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "2ccea6f8434c",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 22,
+          "lab.tool.args.hmac": "b28b5bf86d58a2a0",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 2168,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1658,
+          "gen_ai.usage.input_tokens": 827,
+          "gen_ai.usage.output_tokens": 111,
+          "lab.cost.usd": 0.00010112999999999999,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "regla",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1658,
+      "tokens_entrada": 827,
+      "tokens_salida": 111,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "skus": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 0.00010671000000000001,
+      "duracion_pasos_ms": [
+        2282.7
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912109.722,
+      "herramientas": 1,
+      "id_tarea": "r05-en",
+      "idioma": "en",
+      "inicio": 1795912104.308,
+      "latencia_s": 5.41,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "4357f7e68602",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 75,
+          "lab.tool.args.hmac": "00f0b1296ce9b65a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1650,
+          "gen_ai.usage.input_tokens": 838,
+          "gen_ai.usage.output_tokens": 132,
+          "lab.cost.usd": 0.00010671000000000001,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "regla",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1650,
+      "tokens_entrada": 838,
+      "tokens_salida": 132,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "skus": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 6
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 9.546e-05,
+      "duracion_pasos_ms": [
+        1882.8
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912116.364,
+      "herramientas": 1,
+      "id_tarea": "r12-en",
+      "idioma": "en",
+      "inicio": 1795912111.067,
+      "latencia_s": 5.3,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "5914c7f0eac3",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1616,
+          "gen_ai.usage.input_tokens": 887,
+          "gen_ai.usage.output_tokens": 75,
+          "lab.cost.usd": 9.546e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "regla",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1616,
+      "tokens_entrada": 887,
+      "tokens_salida": 75,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "monto": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 0.00011037,
+      "duracion_pasos_ms": [
+        2854.4
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912123.225,
+      "herramientas": 1,
+      "id_tarea": "c02-en",
+      "idioma": "en",
+      "inicio": 1795912117.24,
+      "latencia_s": 5.99,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "42c60f0c0a5f",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1518,
+          "gen_ai.usage.input_tokens": 1016,
+          "gen_ai.usage.output_tokens": 111,
+          "lab.cost.usd": 0.00011037,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "compuesta",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1518,
+      "tokens_entrada": 1016,
+      "tokens_salida": 111,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "comprador": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          },
+          "director": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          },
+          "gerente": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 8.154e-05,
+      "duracion_pasos_ms": [
+        2559.9
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912129.64,
+      "herramientas": 1,
+      "id_tarea": "c06-en",
+      "idioma": "en",
+      "inicio": 1795912124.242,
+      "latencia_s": 5.4,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "8a3adb7198d3",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 1537,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 999,
+          "gen_ai.usage.output_tokens": 90,
+          "lab.cost.usd": 8.154e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "compuesta",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 1537,
+      "tokens_cache_lectura": 0,
+      "tokens_entrada": 999,
+      "tokens_salida": 90,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "cobertura": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          },
+          "menos_7": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 7
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 9.402e-05,
+      "duracion_pasos_ms": [
+        2035.7
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "respondida",
+      "fin": 1795912136.006,
+      "herramientas": 1,
+      "id_tarea": "v01-en",
+      "idioma": "en",
+      "inicio": 1795912130.614,
+      "latencia_s": 5.39,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "e87aefacca00",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 1640,
+          "gen_ai.usage.input_tokens": 849,
+          "gen_ai.usage.output_tokens": 77,
+          "lab.cost.usd": 9.402e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "valores",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 1640,
+      "tokens_entrada": 849,
+      "tokens_salida": 77,
+      "trayectoria": {
+        "fallan": [
+          "recall_herramientas"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "n": {
+            "coherente": false,
+            "error": null,
+            "exacta": false,
+            "reportada": false
+          }
+        },
+        "coherencia_claves": 0.0,
+        "estado_ok": false,
+        "exactitud_claves": 0.0,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 15
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 0.039985205,
+      "duracion_pasos_ms": [
+        8160.3,
+        8160.3,
+        8160.3,
+        3143.6,
+        5498.6
+      ],
+      "errores_herramienta": 0,
+      "estado": "abstenida",
+      "estado_esperado": "requiere_aclaracion",
+      "fin": 1795912156.565,
+      "herramientas": 3,
+      "id_tarea": "a01-en",
+      "idioma": "en",
+      "inicio": 1795912136.87,
+      "latencia_s": 19.7,
+      "motivo": "responder",
+      "pasos": 3,
+      "respuesta": "No es posible determinar cuál es el \"mejor proveedor\" con los datos disponibles en la base de datos. Aquí está el motivo:\n\n**Lo que sí existe en la base de datos sobre proveedores (`prvmst`):**\n- Nombre del proveedor\n- País de origen\n- Tiempo de entrega (días)\n\n**Lo que NO existe y sería necesario para evaluar al \"mejor\" proveedor:**\n- 📦 Cumplimiento de entregas (puntualidad, fechas prometidas vs. reales)\n- 💰 Precios o condiciones comerciales\n- ✅ Tasas de calidad o devoluciones\n- 📋 Nivel de servicio o fill rate\n- ⭐ Algún índice o puntaje de evaluación de proveedores\n\n**Tampoco existe una regla de negocio** definida en el sistema que establezca un criterio oficial para clasificar o rankear proveedores.\n\n---\n\n**¿Puedo ayudarte con algo más concreto?** Por ejemplo:\n- ¿El proveedor con **menor tiempo de entrega**?\n- ¿El proveedor que abastece **más SKUs** o **más SKUs críticos**?\n- ¿El proveedor con **mayor volumen de ventas** asociado a sus artículos?\n\nDime qué criterio te interesa y lo consulto de inmediato.",
+      "resultados": [],
+      "run_id": "6e552628688c",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 66,
+          "lab.tool.args.hmac": "5532593352d94deb",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1739,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 2,
+          "lab.tool.args.chars": 39,
+          "lab.tool.args.hmac": "fdc488f3a102c3ef",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 3,
+          "lab.tool.args.chars": 70,
+          "lab.tool.args.hmac": "192ce0d851f825e0",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1739,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 2288,
+          "gen_ai.usage.input_tokens": 43,
+          "gen_ai.usage.output_tokens": 137,
+          "lab.cost.usd": 6.978e-05,
+          "lab.route.discarded": true,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+          "gen_ai.response.model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 2742,
+          "gen_ai.usage.output_tokens": 200,
+          "lab.cost.usd": 0.0041162,
+          "lab.route.discarded": true,
+          "lab.route.escalated": true,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.route.reason": "abstencion",
+          "lab.step": 2
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.anthropic.claude-sonnet-4-6",
+          "gen_ai.response.model": "us.anthropic.claude-sonnet-4-6",
+          "gen_ai.usage.cache_creation.input_tokens": 2407,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 329,
+          "gen_ai.usage.output_tokens": 170,
+          "lab.cost.usd": 0.013819575,
+          "lab.route.discarded": false,
+          "lab.route.escalated": true,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.route.reason": "respuesta_vacia",
+          "lab.step": 3
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.anthropic.claude-sonnet-4-6",
+          "gen_ai.response.model": "us.anthropic.claude-sonnet-4-6",
+          "gen_ai.usage.cache_creation.input_tokens": 1671,
+          "gen_ai.usage.cache_read.input_tokens": 2407,
+          "gen_ai.usage.input_tokens": 1,
+          "gen_ai.usage.output_tokens": 156,
+          "lab.cost.usd": 0.010264485,
+          "lab.route.discarded": false,
+          "lab.route.escalated": true,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 4
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.anthropic.claude-sonnet-4-6",
+          "gen_ai.response.model": "us.anthropic.claude-sonnet-4-6",
+          "gen_ai.usage.cache_creation.input_tokens": 693,
+          "gen_ai.usage.cache_read.input_tokens": 4078,
+          "gen_ai.usage.input_tokens": 1,
+          "gen_ai.usage.output_tokens": 455,
+          "lab.cost.usd": 0.011715165,
+          "lab.route.discarded": false,
+          "lab.route.escalated": true,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 5
+        }
+      ],
+      "tipo": "ambigua",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 4771,
+      "tokens_cache_lectura": 8773,
+      "tokens_entrada": 3116,
+      "tokens_salida": 1118,
+      "trayectoria": {
+        "fallan": [],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 0.333333
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": true,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {},
+        "coherencia_claves": null,
+        "estado_ok": false,
+        "exactitud_claves": null,
+        "exito": false
+      }
+    },
+    {
+      "arranque": {
+        "agente": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 1
+        },
+        "clase": "caliente",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 4
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [],
+      "costo_usd": 5.997e-05,
+      "duracion_pasos_ms": [
+        2583.0
+      ],
+      "errores_herramienta": 0,
+      "estado": "error",
+      "estado_esperado": "abstenida",
+      "fin": 1795912162.864,
+      "herramientas": 1,
+      "id_tarea": "n01-en",
+      "idioma": "en",
+      "inicio": 1795912157.411,
+      "latencia_s": 5.45,
+      "motivo": "otro",
+      "pasos": 1,
+      "respuesta": "",
+      "resultados": [],
+      "run_id": "0a6692ac0416",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "a8498edfbbbb660a",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1403,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.response.model": "us.amazon.nova-lite-v1:0",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 2270,
+          "gen_ai.usage.input_tokens": 64,
+          "gen_ai.usage.output_tokens": 92,
+          "lab.cost.usd": 5.997e-05,
+          "lab.route.discarded": false,
+          "lab.route.escalated": false,
+          "lab.route.initial": "us.amazon.nova-lite-v1:0",
+          "lab.step": 1
+        }
+      ],
+      "tipo": "sin_respuesta",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 2270,
+      "tokens_entrada": 64,
+      "tokens_salida": 92,
+      "trayectoria": {
+        "fallan": [],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 1.0
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": true,
+        "puntaje": 1.0
+      },
+      "verificacion": {
+        "claves": {},
+        "coherencia_claves": null,
+        "estado_ok": false,
+        "exactitud_claves": null,
+        "exito": false
+      }
+    }
+  ],
+  "gasto": {
+    "tokens": 72113,
+    "usd": 0.041952
+  },
+  "presupuesto_del_agente": "techo_semana20",
+  "resumen": {
+    "comparacion": {
+      "actividad7": {
+        "actividad7": 2,
+        "aws": 0,
+        "tareas_comunes": [
+          "s03-es",
+          "s06-es"
+        ]
+      },
+      "linea_base": "semana 17 local (eval_ci_local.json)",
+      "regla": {
+        "en": {
+          "base": 1.0,
+          "n": 10,
+          "regresion": true,
+          "umbral": 0.9,
+          "valor": 0.0
+        },
+        "es": {
+          "base": 1.0,
+          "n": 10,
+          "regresion": true,
+          "umbral": 0.9,
+          "valor": 0.0
+        },
+        "total": {
+          "base": 1.0,
+          "n": 20,
+          "regresion": true,
+          "umbral": 0.95,
+          "valor": 0.0
+        }
+      },
+      "regresion": true,
+      "semana13": {
+        "en": {
+          "n": 10,
+          "tasa": 0.933
+        },
+        "es": {
+          "n": 10,
+          "tasa": 1.0
+        },
+        "total": {
+          "n": 20,
+          "tasa": 0.967
+        }
+      }
+    },
+    "costo": {
+      "costo_por_tarea_usd": 0.001907,
+      "costo_usd": 0.041952,
+      "tareas": 22,
+      "tokens_cache_escritura": 9465,
+      "tokens_cache_lectura": 39588,
+      "tokens_entrada": 19860,
+      "tokens_por_tarea": 1048.2,
+      "tokens_salida": 3200
+    },
+    "exito": {
+      "en": {
+        "abortadas": 0,
+        "exito": 0,
+        "ic95": [
+          -0.0,
+          0.278
+        ],
+        "n": 10,
+        "tasa": 0.0
+      },
+      "es": {
+        "abortadas": 0,
+        "exito": 0,
+        "ic95": [
+          -0.0,
+          0.278
+        ],
+        "n": 10,
+        "tasa": 0.0
+      },
+      "total": {
+        "abortadas": 0,
+        "exito": 0,
+        "ic95": [
+          -0.0,
+          0.161
+        ],
+        "n": 20,
+        "tasa": 0.0
+      }
+    },
+    "latencia": {
+      "caliente": {
+        "n": 20,
+        "p50_s": 5.45,
+        "p95_s": 8.93
+      },
+      "desconocido": {
+        "n": 2
+      },
+      "frio": {
+        "n": 0,
+        "p50_s": null,
+        "p95_s": null
+      }
+    },
+    "trayectoria": {
+      "calificadas": 20,
+      "fallan": {
+        "recall_herramientas": 16
+      },
+      "ok": 4,
+      "puntaje_medio": 0.924
+    }
+  },
+  "tope": {
+    "tokens": 2200000,
+    "usd": 2.5
+  }
+}

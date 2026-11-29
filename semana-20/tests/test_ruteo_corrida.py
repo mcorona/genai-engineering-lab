@@ -82,9 +82,10 @@ def _span(paso, modelo, *, descartada=False, motivo=None, usd=0.001, entrada=100
 
 
 # Three loop steps, four calls: Nova at step 1, a tool error moves step 2 to Haiku, whose answer at step 3 abstains
-# and is resent to Sonnet. The spans come back in no order.
+# and is resent to Sonnet. The spans come back in no order. As the agent writes them (agente/presupuesto.py), a chat
+# span's lab.step is the call's number in the task, 1 to 4, the discarded call included: not the loop's step.
 FILA = {"id_tarea": "c02-es", "pasos": 3, "spans_completos": True, "duracion_pasos_ms": [400.0, 900.0, 800.0, 1500.0],
-        "spans_modelo": [_span(3, SONNET, motivo="abstencion", usd=0.02),
+        "spans_modelo": [_span(4, SONNET, motivo="abstencion", usd=0.02),
                          _span(1, NOVA, usd=0.0002),
                          _span(3, HAIKU, descartada=True, motivo="error_herramienta", usd=0.006),
                          _span(2, HAIKU, motivo="error_herramienta", usd=0.005)]}
@@ -96,6 +97,17 @@ def test_each_call_keeps_its_model_and_route_in_call_order():
            [(1, NOVA, False), (2, HAIKU, False), (3, HAIKU, True), (3, SONNET, False)]
     assert [x["ms"] for x in llamadas] == [400.0, 900.0, 800.0, 1500.0]
     assert [x["motivo"] for x in llamadas] == [None, "error_herramienta", "error_herramienta", "abstencion"]
+    assert [x["llamada"] for x in llamadas] == [1, 2, 3, 4]
+
+
+def test_a_task_the_budget_stopped_has_one_loop_step_without_a_call():
+    """When the budget stops a task, the loop counts the step it refused (no call, no span): the R1 run's c06-en has
+    11 steps and 10 calls."""
+    fila = {**FILA, "pasos": 4, "motivo": "presupuesto_tarea"}
+    (l,) = CORR.columnas({"filas": [fila]}, [{"id": "c02-es", "fase": "principal"}])
+    assert l["spans_modelo_validos"] is True and l["ruta"]["final"] == SONNET
+    (l,) = CORR.columnas({"filas": [{**fila, "motivo": "responder"}]}, [{"id": "c02-es", "fase": "principal"}])
+    assert l["spans_modelo_validos"] is False
 
 
 def test_the_task_line_says_its_route():
@@ -110,6 +122,7 @@ def test_the_task_line_says_its_route():
                                   {**FILA, "spans_completos": False},         # not the task's own spans
                                   {**FILA, "spans_modelo": FILA["spans_modelo"][:3]},     # a call is missing
                                   {**FILA, "spans_modelo": [*FILA["spans_modelo"], _span(2, HAIKU)]},   # one too many
+                                  {**FILA, "spans_modelo": [*FILA["spans_modelo"][:3], _span(5, SONNET)]},  # a gap
                                   {**FILA, "spans_modelo": [{**s, "gen_ai.request.model": "otro"}
                                                             for s in FILA["spans_modelo"]]}])   # not a candidate
 def test_spans_that_do_not_match_the_task_give_no_route(fila):
