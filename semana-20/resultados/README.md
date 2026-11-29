@@ -22,7 +22,7 @@ Script paths are relative to `semana-20/`.
 
 | File(s) | What it is | Written by / Read by |
 |---|---|---|
-| `*.md` | The English reports: [linea_base.md](linea_base.md) (activity 1: baseline, regression gate, prices and limits), [atribucion.md](atribucion.md) (activity 2: cost attribution), [cache.md](cache.md) (activity 3) and [ruteo.md](ruteo.md) (activity 4: model routing) | Written by hand from the raw files |
+| `*.md` | The English reports: [linea_base.md](linea_base.md) (activity 1: baseline, regression gate, prices and limits), [atribucion.md](atribucion.md) (activity 2: cost attribution), [cache.md](cache.md) (activity 3) and [ruteo.md](ruteo.md) (activity 4: model routing) and [batch.md](batch.md) (activity 5: batch inference) | Written by hand from the raw files |
 | `corrida_corregida/crudo_eval.json` | Activity 1: the raw corrected run of week 19's 20 gold-set tasks against the deployed endpoint, with the per-task budget raised to its ceiling | `linea_base/corrida.py --si` / `linea_base/verificar.py`, `cache/medir.py` |
 | `corrida_corregida_detalle.jsonl` | Activity 1: one row per task of the corrected run (20 tasks and 2 warm-up rows), in the same schema as week 19's `eval_aws_detalle.jsonl` | `linea_base/corrida.py` (`--informe` rewrites it from the raw file) / `tests/test_atribucion_corrida.py` |
 | `linea_base_verificacion.json` | Activity 1: the checks of the baseline, the regression gate and its decision, and the handoff items from week 19 | `linea_base/verificar.py` / `tests/test_linea_base.py` |
@@ -48,6 +48,8 @@ Script paths are relative to `semana-20/`.
 | `ruteo/r3_comparacion.json` | Activity 4, step 7: the free-mix run against R0 and week 17: success, week 10's rule, silently-wrong tasks, calls per model, failed attempts, latency, task by task | `ruteo/r3_local.py --informe` / [ruteo.md](ruteo.md) §5 |
 | `ruteo/r3_best_free.json` | Activity 4, step 7: the same run on OmniRoute's `auto/best-free` combo (one free candidate per call, no tier) | `ruteo/r3_local.py --si --combo auto/best-free` |
 | `ruteo/r3_best_free_comparacion.json` | Activity 4, step 7: the best-free run against R0 and week 17, as above | `ruteo/r3_local.py --informe --combo auto/best-free` / [ruteo.md](ruteo.md) §5 |
+| `lote/hechos.json` | Activity 5, step 2: the facts of the 46 columns and 9 tables sent to the batch inference job: the week 16 audit's meaning, type, keys, unit and personal data, the rules and risks that cite them, and the counts and samples of the local seed 42 database (personal data masked, the injected notes withheld) | `lote/hechos.py --escribir` / `lote/construir.py`, `tests/test_lote_construir.py` |
+| `lote/entrada.jsonl` | Activity 5, step 2: the 101 batch records (`recordId` and the Converse `modelInput`), uploaded as is by the batch run and sent one by one by the on-demand run | `lote/construir.py --escribir` / `lote/correr.py`, `lote/on_demand.py`, `tests/test_lote_construir.py` |
 
 ## Keys
 
