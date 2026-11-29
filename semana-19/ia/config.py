@@ -69,7 +69,9 @@ RUTEO_REGLAS = {
 # The cache mode of each candidate when CACHE_PROMPT is not "off" and RUTEO is "r1" (ADR 0015 section 3): Nova's
 # minimum is 1K and its writes cost 0, Sonnet 4.6's minimum is 1,024, so both also cache the fixed prefix; Haiku 4.5
 # keeps ADR 0014's mode (its minimum, 4,096, is above the fixed prefix). Nova takes only the 5-minute TTL.
-CACHE_POR_MODELO = {"us.amazon.nova-lite-v1:0": "historial+sistema", MODELO_ID: "historial",
+# Nova caches only the fixed prefix: it refuses a cache point beside a tool result, where every history point lands
+# from step 2 on (R1 run, 2026-11-28; agente/converse_adaptador.py MODOS_CACHE_NOVA).
+CACHE_POR_MODELO = {"us.amazon.nova-lite-v1:0": "sistema", MODELO_ID: "historial",
                     "us.anthropic.claude-sonnet-4-6": "historial+sistema"}
 # With RUTEO=r1 the ia stack makes one application inference profile per candidate, named semana19-<this> and tagged
 # componente=agente (Haiku 4.5 keeps activity 2's `agente`), and the agent's stack passes each profile's ARN to the

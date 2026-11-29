@@ -128,7 +128,7 @@ def test_a_routed_query_starts_on_nova_and_moves_to_haiku_after_a_tool_error():
     assert [p["modelId"] for p in converse.pedidos] == [ARN[NOVA], ARN[HAIKU]]
     nova, haiku = converse.pedidos
     assert nova["inferenceConfig"]["temperature"] == 0 and "additionalModelRequestFields" in nova
-    assert any("cachePoint" in b for b in nova["system"])          # historial+sistema on Nova
+    assert any("cachePoint" in b for b in nova["system"])          # sistema on Nova
     assert not any("cachePoint" in b for b in haiku["system"])     # historial on Haiku 4.5
     assert "temperature" not in haiku["inferenceConfig"]
     spans = [json.loads(x) for x in lineas]

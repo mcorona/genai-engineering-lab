@@ -313,7 +313,7 @@ def test_each_model_gets_its_own_cache_mode_and_nova_never_a_ttl():
     _paso(e)
     _paso(e, ERROR)
     nova, haiku = m.peticiones
-    assert any("cachePoint" in b for b in nova["system"])            # historial+sistema: the fixed prefix
+    assert any("cachePoint" in b for b in nova["system"])            # sistema: the fixed prefix
     assert not any("cachePoint" in b for b in haiku["system"])       # historial: Haiku's minimum is 4,096
     assert '"ttl"' not in json.dumps(nova)
 

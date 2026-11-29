@@ -45,7 +45,7 @@ def test_the_rules_are_fixed_and_equal_in_the_copy():
 
 def test_the_cache_mode_per_model_is_the_adrs_and_equal_in_the_copy():
     assert config.CACHE_POR_MODELO == K.CACHE_POR_MODELO == {
-        NOVA: "historial+sistema", HAIKU: "historial", SONNET: "historial+sistema"}
+        NOVA: "sistema", HAIKU: "historial", SONNET: "historial+sistema"}
     assert set(K.CACHE_POR_MODELO.values()) <= set(K.MODOS_CACHE)
 
 
