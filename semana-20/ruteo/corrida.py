@@ -70,26 +70,34 @@ def linea_base():
 # ---------------------------------------------------------------- pure parts (tested)
 
 def llamadas_de(fila: dict) -> list[dict]:
-    """Each model call of a task in call order: by step, a discarded call before the one that replaced it, with the
-    durations from the agent line (one per call)."""
-    chat = sorted(fila.get("spans_modelo") or [],
-                  key=lambda a: (int(a.get("lab.step") or 0), 0 if a.get("lab.route.discarded") else 1))
+    """Each model call of a task in call order, with the durations from the agent line (one per call). A chat span's
+    lab.step is the call's number in the task, the discarded call included (agente/presupuesto.py counts calls), so
+    `llamada` is that number and `paso` is the loop's step: a discarded call is on the step of the call that replaced
+    it."""
+    chat = sorted(fila.get("spans_modelo") or [], key=lambda a: int(a.get("lab.step") or 0))
     ms = list(fila.get("duracion_pasos_ms") or [])
-    return [{"paso": a.get("lab.step"), "modelo": a.get("gen_ai.request.model"),
-             "descartada": bool(a.get("lab.route.discarded")), "motivo": a.get("lab.route.reason"),
-             "entrada": a.get("gen_ai.usage.input_tokens"), "salida": a.get("gen_ai.usage.output_tokens"),
-             "lectura": a.get("gen_ai.usage.cache_read.input_tokens") or 0,
-             "escritura": a.get("gen_ai.usage.cache_creation.input_tokens") or 0,
-             "usd": a.get("lab.cost.usd"), "ms": ms[i] if i < len(ms) else None} for i, a in enumerate(chat)]
+    llamadas, paso = [], 1
+    for i, a in enumerate(chat):
+        descartada = bool(a.get("lab.route.discarded"))
+        llamadas.append({"llamada": a.get("lab.step"), "paso": paso, "modelo": a.get("gen_ai.request.model"),
+                         "descartada": descartada, "motivo": a.get("lab.route.reason"),
+                         "entrada": a.get("gen_ai.usage.input_tokens"), "salida": a.get("gen_ai.usage.output_tokens"),
+                         "lectura": a.get("gen_ai.usage.cache_read.input_tokens") or 0,
+                         "escritura": a.get("gen_ai.usage.cache_creation.input_tokens") or 0,
+                         "usd": a.get("lab.cost.usd"), "ms": ms[i] if i < len(ms) else None})
+        paso += not descartada
+    return llamadas
 
 
 def _validas(fila: dict, llamadas: list[dict]) -> bool:
-    """The spans are the task's own and complete: one per step plus one per discarded call, every step present and
-    every call on a candidate."""
+    """The spans are the task's own and complete: calls numbered 1 to N with no gap, every call on a candidate, and
+    one call that was not discarded per loop step. When the budget stopped the task, the loop counted one more step,
+    the one it refused, which has no call."""
     pasos = fila.get("pasos") or 0
-    descartadas = sum(x["descartada"] for x in llamadas)
-    return (fila.get("spans_completos") is not False and len(llamadas) == pasos + descartadas
-            and {x["paso"] for x in llamadas} == set(range(1, pasos + 1))
+    servidas = sum(not x["descartada"] for x in llamadas)
+    sin_llamada = 1 if str(fila.get("motivo") or "").startswith("presupuesto") else 0
+    return (fila.get("spans_completos") is not False and servidas == pasos - sin_llamada
+            and [x["llamada"] for x in llamadas] == list(range(1, len(llamadas) + 1))
             and all(x["modelo"] in K.RUTEO_CANDIDATOS for x in llamadas))
 
 
