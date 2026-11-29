@@ -2,8 +2,9 @@
 
 [Glossary](../../docs/glossary.md) · [Week 20 plan](../Fas5Sema20.md)
 
-Status: in progress. R0 (2026-11-27), R1 (the in-house router, 2026-11-28) and the R2 decision (Intelligent Prompt
-Routing, documented and not built, 2026-11-29) are done. R3 (Cascada on the Mac) follows.
+Status: in progress. R0 (2026-11-27), R1 (the in-house router, 2026-11-28), the R2 decision (Intelligent Prompt
+Routing, documented and not built) and R3 (free models on the Mac, both 2026-11-29) are done. The decision and the
+quotation (step 8) follow.
 
 ## 1. R0: the local Haiku 4.5 baseline
 
@@ -212,3 +213,59 @@ his OK, and not part of this activity.
 
 **What stays.** The in-house router (R1) is the only routing path measured in AWS. Whether the agent keeps it or goes
 back to Haiku 4.5 alone is this activity's decision, written with R3 in step 8.
+
+## 5. R3: free models on the Mac, an offline reference (step 7)
+
+**What it is.** The same 20 tasks with R0's harness (week 17's `correr_subconjunto`: the guarded agent, the real tools
+on the local CI database, Docker with seed 42, the week 13 verifier, the deployed per-task ceiling). Only the model
+changes: every call goes to OmniRoute on Manuel's Mac (`ruteo/r3_local.py`), in two variants (Manuel's decisions,
+2026-11-29):
+
+- **free-mix**: a priority chain of six OpenRouter `:free` models. Manuel removed the models that may charge before the
+  run.
+- **auto/best-free**: OmniRoute picks one candidate per call among those it tiers as free, so it has no fixed list and no
+  tier number.
+
+Cascada's LiteLLM proxy was not used. Its chain climbs to paid OpenRouter models, Claude among them, and Anthropic
+outside Bedrock is not allowed without asking. Both runs cost $0 in AWS. Each one has a probe first (`--prueba`: one
+toy tool call, no lab data), and both probes returned a correct `tool_use`.
+
+| | R3 free-mix | R3 auto/best-free | R0 (Haiku 4.5, local) | Cache run (baseline) | R1 |
+|---|---|---|---|---|---|
+| Success, es / en / total | 9/10 · 9/10 · **18/20** | 10/10 · 9/10 · **19/20** | 8/10 · 8/10 · 16/20 | 9/10 · 8/10 · 17/20 | 9/10 · 7/10 · 16/20 |
+| Silently wrong | 0 | 0 | 1 (c06-en) | 1 (c06-en) | 0 |
+| Week 10's rule against R0 | no regression (total 0.90, threshold 0.75) | no regression (total 0.95) | — | — | — |
+| Week 10's rule against week 17 | regression in the total (0.90, threshold 0.95) | no regression (0.95, threshold 0.95) | regression | — | regression |
+| Model that served the calls | `nvidia/nemotron-3.5-super-vl:free`, all 94, tier 1 | `baidu/ernie-5.5-flash-preview:free`, all 112 | Haiku 4.5 | Haiku 4.5 | Nova Lite → Haiku 4.5 → Sonnet 4.6 |
+| Failed attempts before the served model | 1 | 0 | — | — | — |
+| Median latency per task | 20.8 s | 13.5 s | not recorded (N) | 19.5 s | 31.8 s |
+| Calls · tokens | 94 · 346,856 | 112 · 176,928 | 101 · 609,643 | — | 142 · 733,983 (with warm-up) |
+| Model cost | $0 (below) | $0 (below) | 0.8296 USD | 0.5058 USD | 0.8853 USD |
+
+The R3 figures come from `ruteo/r3_comparacion.json` and `ruteo/r3_best_free_comparacion.json`. The other columns
+come from §1 and §3.
+
+- **Failures.** free-mix fails c02-es (`limite_alcanzado`, output tokens) and c02-en (`limite_alcanzado`, the task
+  budget). best-free fails only c02-en (the task budget). The budget is week 20's deployed ceiling priced at Haiku 4.5
+  (0.12 USD, 100,000 tokens), as in R0. For a free model it works as a token cap, and the rows' `usd` is that price,
+  not a charge. c02 fails in every variant except best-free's c02-es.
+- **Against R0.** free-mix gains c06-es and c06-en. best-free gains c02-es, c06-es and c06-en. Neither loses a task.
+- **No cascade happened.** In each run one model served every call, with one failed attempt in free-mix and none in
+  best-free. So R3 measures two free models against Haiku 4.5, not escalation. With n = 20 and one repetition, 18 or
+  19 against 16 is two or three tasks.
+- **The $0.** The guard stopped neither run. All 206 calls were served by OpenRouter `:free` variants, which the guard
+  requires. OmniRoute's log carries no charge field on almost all of the runs' entries (null, not 0): of the day's
+  entries for the two combos, the 19 that carry one say 0. So the $0 rests on the `:free` variants. OpenRouter's
+  activity page was not checked (N).
+
+**Why it stays a reference and not a deployed path.**
+- **Data residency.** The tasks' schema, SQL and synthetic rows left the Mac to OpenRouter's free providers. Manuel
+  accepted that for synthetic data. A client's data stays in the client's AWS account, and Bedrock keeps the calls
+  there.
+- **The client's account.** The free path has no IAM, no guardrail, no CloudTrail and no AWS bill to attribute (week 20,
+  activity 2). It has daily limits per account. What the free providers keep or train on was not read (N).
+- **The network path from Lambda.** The agent's Lambda runs in private isolated subnets with no NAT gateway
+  (`semana-19/infra/cdk/app.py`, `nat_gateways=0`, `PRIVATE_ISOLATED`). It reaches Bedrock through the VPC, and it
+  cannot reach a Mac or OpenRouter unless the network is rebuilt.
+- **Not the deployed request.** There is no guardrail and no cache point, the database is local, and `auto/best-free`
+  picks its model per call. Both models are previews whose versions can change, so a rerun is not the same run.

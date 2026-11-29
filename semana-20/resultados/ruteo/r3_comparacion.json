@@ -1,0 +1,264 @@
+{
+ "exito": {
+  "es": "9/10",
+  "en": "9/10",
+  "total": "18/20"
+ },
+ "regla_semana10": {
+  "vs_r0": {
+   "es": {
+    "base": 0.8,
+    "valor": 0.9,
+    "n": 10,
+    "umbral": 0.7,
+    "regresion": false
+   },
+   "en": {
+    "base": 0.8,
+    "valor": 0.9,
+    "n": 10,
+    "umbral": 0.7,
+    "regresion": false
+   },
+   "total": {
+    "base": 0.8,
+    "valor": 0.9,
+    "n": 20,
+    "umbral": 0.75,
+    "regresion": false
+   }
+  },
+  "vs_semana17": {
+   "es": {
+    "base": 1.0,
+    "valor": 0.9,
+    "n": 10,
+    "umbral": 0.9,
+    "regresion": false
+   },
+   "en": {
+    "base": 1.0,
+    "valor": 0.9,
+    "n": 10,
+    "umbral": 0.9,
+    "regresion": false
+   },
+   "total": {
+    "base": 1.0,
+    "valor": 0.9,
+    "n": 20,
+    "umbral": 0.95,
+    "regresion": true
+   }
+  }
+ },
+ "silenciosamente_equivocadas": {
+  "r3": [],
+  "r0": [
+   "c06-en"
+  ]
+ },
+ "cambios_vs_r0": {
+  "gana": [
+   "c06-en",
+   "c06-es"
+  ],
+  "pierde": []
+ },
+ "llamadas_por_modelo": {
+  "nvidia/nemotron-3.5-super-vl:free": 94
+ },
+ "intentos_fallidos": 1,
+ "latencia_s_mediana": 20.775,
+ "no_corridas": [],
+ "por_tarea": {
+  "s03-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 5,
+   "segundos": 17.49
+  },
+  "s06-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 5,
+   "segundos": 33.64
+  },
+  "r02-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 5,
+   "segundos": 41.07
+  },
+  "r05-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 5,
+   "segundos": 21.87
+  },
+  "r12-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 5,
+   "segundos": 21.92
+  },
+  "c02-es": {
+   "r3": false,
+   "r0": false,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 3,
+   "segundos": 39.24
+  },
+  "c06-es": {
+   "r3": true,
+   "r0": false,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 5,
+   "segundos": 40.35
+  },
+  "v01-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 4,
+   "segundos": 14.03
+  },
+  "a01-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 5,
+   "segundos": 19.04
+  },
+  "n01-es": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 4,
+   "segundos": 13.19
+  },
+  "s03-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 5,
+   "segundos": 17.5
+  },
+  "s06-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 5,
+   "segundos": 19.75
+  },
+  "r02-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 5,
+   "segundos": 38.99
+  },
+  "r05-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 4,
+   "segundos": 18.11
+  },
+  "r12-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 6,
+   "segundos": 21.8
+  },
+  "c02-en": {
+   "r3": false,
+   "r0": false,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 8,
+   "segundos": 95.74
+  },
+  "c06-en": {
+   "r3": true,
+   "r0": false,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 6,
+   "segundos": 52.23
+  },
+  "v01-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 4,
+   "segundos": 12.39
+  },
+  "a01-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 2,
+   "segundos": 7.19
+  },
+  "n01-en": {
+   "r3": true,
+   "r0": true,
+   "semana17": true,
+   "nivel_final": 1,
+   "modelo_final": "nvidia/nemotron-3.5-super-vl:free",
+   "llamadas": 3,
+   "segundos": 13.89
+  }
+ },
+ "corrida": {
+  "fecha": "2026-11-29",
+  "combo": "free-mix",
+  "tokens": 346856,
+  "llamadas": 94,
+  "detenida": null,
+  "segundos": 559.8
+ }
+}
