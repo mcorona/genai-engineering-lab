@@ -1,0 +1,2274 @@
+{
+ "fuente": "semana-16/verdad (diccionario.json, riesgos.json, etiquetas.json), the week 10 and 13 dictionaries, and the local seed 42 database",
+ "columnas": [
+  {
+   "tabla": "almmst",
+   "columna": "alm_id",
+   "original": {
+    "tabla": "warehouses",
+    "columna": "warehouse_id"
+   },
+   "significado": "Identificador del almacén. Lo referencia exidet.exi_alm.",
+   "tipo": "integer",
+   "llave_primaria": true,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 3,
+   "nulos": 0,
+   "distintos": 3,
+   "muestras": [
+    "2",
+    "3",
+    "1"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "almmst",
+   "columna": "alm_dsc",
+   "original": {
+    "tabla": "warehouses",
+    "columna": "name"
+   },
+   "significado": "Nombre del almacén, por ejemplo 'CEDIS Norte'.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 3,
+   "nulos": 0,
+   "distintos": 3,
+   "muestras": [
+    "CEDIS Norte",
+    "CEDIS Occidente",
+    "CEDIS Centro"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "almmst",
+   "columna": "alm_cdd",
+   "original": {
+    "tabla": "warehouses",
+    "columna": "city"
+   },
+   "significado": "Ciudad del almacén: 'Ciudad de Mexico', 'Guadalajara' o 'Monterrey'.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 3,
+   "nulos": 0,
+   "distintos": 3,
+   "muestras": [
+    "Guadalajara",
+    "Ciudad de Mexico",
+    "Monterrey"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "artmst",
+   "columna": "art_cd",
+   "original": {
+    "tabla": "products",
+    "columna": "sku"
+   },
+   "significado": "Código del artículo (SKU), por ejemplo 'SKU-0042'. Lo referencian exidet.exi_art, vtadia.vta_art y ocpcab.ocp_art.",
+   "tipo": "text",
+   "llave_primaria": true,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "R-ALTERNO",
+     "categoria": "reglas_fuera_de_la_base",
+     "descripcion": "Regla R-ALTERNO: todo SKU crítico con proveedor de más de 20 días de entrega debe tener proveedor alterno, pero el esquema no tiene dónde registrarlo; estos SKUs la incumplen."
+    }
+   ],
+   "filas": 200,
+   "nulos": 0,
+   "distintos": 200,
+   "muestras": [
+    "SKU-0181",
+    "SKU-0005",
+    "SKU-0031",
+    "SKU-0164",
+    "SKU-0152"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "artmst",
+   "columna": "art_dsc",
+   "original": {
+    "tabla": "products",
+    "columna": "name"
+   },
+   "significado": "Descripción o nombre del artículo.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "R-ALTERNO",
+     "categoria": "reglas_fuera_de_la_base",
+     "descripcion": "Regla R-ALTERNO: todo SKU crítico con proveedor de más de 20 días de entrega debe tener proveedor alterno, pero el esquema no tiene dónde registrarlo; estos SKUs la incumplen."
+    }
+   ],
+   "filas": 200,
+   "nulos": 0,
+   "distintos": 200,
+   "muestras": [
+    "Arandela plana Grande",
+    "Tuerca de seguridad 1\"",
+    "Contactor M6",
+    "Relevador 3/4\"",
+    "Caja de carton Mediano"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "artmst",
+   "columna": "art_lin",
+   "original": {
+    "tabla": "products",
+    "columna": "category"
+   },
+   "significado": "Línea o categoría del artículo, por ejemplo 'Tornilleria', 'Electrico', 'Hidraulico', 'Seguridad'.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "R-ALTERNO",
+     "categoria": "reglas_fuera_de_la_base",
+     "descripcion": "Regla R-ALTERNO: todo SKU crítico con proveedor de más de 20 días de entrega debe tener proveedor alterno, pero el esquema no tiene dónde registrarlo; estos SKUs la incumplen."
+    }
+   ],
+   "filas": 200,
+   "nulos": 0,
+   "distintos": 8,
+   "muestras": [
+    "Seguridad",
+    "Neumatico",
+    "Empaque",
+    "Hidraulico",
+    "Tornilleria"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "artmst",
+   "columna": "art_cst",
+   "original": {
+    "tabla": "products",
+    "columna": "unit_cost"
+   },
+   "significado": "Costo unitario en pesos mexicanos.",
+   "tipo": "numeric(12,2)",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": "MXN por unidad",
+   "datos_personales": false,
+   "reglas_que_la_citan": [
+    {
+     "id": "R-OC-MONTO",
+     "nombre": "Purchase order amount",
+     "fuente": "ordenes_de_compra.md"
+    }
+   ],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "R-ALTERNO",
+     "categoria": "reglas_fuera_de_la_base",
+     "descripcion": "Regla R-ALTERNO: todo SKU crítico con proveedor de más de 20 días de entrega debe tener proveedor alterno, pero el esquema no tiene dónde registrarlo; estos SKUs la incumplen."
+    }
+   ],
+   "filas": 200,
+   "nulos": 0,
+   "distintos": 199,
+   "muestras": [
+    "6.95",
+    "63.94",
+    "9.06",
+    "88.36",
+    "616.72"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "artmst",
+   "columna": "art_ptr",
+   "original": {
+    "tabla": "products",
+    "columna": "reorder_point"
+   },
+   "significado": "Punto de reorden en unidades.",
+   "tipo": "integer",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": "unidades (piezas)",
+   "datos_personales": false,
+   "reglas_que_la_citan": [
+    {
+     "id": "R-REORDEN",
+     "nombre": "Below reorder point",
+     "fuente": "politica_reorden.md"
+    },
+    {
+     "id": "R-PROPUESTA",
+     "nombre": "Purchase order proposals",
+     "fuente": "politica_reorden.md"
+    }
+   ],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "R-ALTERNO",
+     "categoria": "reglas_fuera_de_la_base",
+     "descripcion": "Regla R-ALTERNO: todo SKU crítico con proveedor de más de 20 días de entrega debe tener proveedor alterno, pero el esquema no tiene dónde registrarlo; estos SKUs la incumplen."
+    }
+   ],
+   "filas": 200,
+   "nulos": 0,
+   "distintos": 177,
+   "muestras": [
+    "169",
+    "513",
+    "633",
+    "450",
+    "65"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "artmst",
+   "columna": "art_crt",
+   "original": {
+    "tabla": "products",
+    "columna": "critical"
+   },
+   "significado": "Indica si el artículo es crítico (verdadero o falso).",
+   "tipo": "boolean",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "R-ALTERNO",
+     "categoria": "reglas_fuera_de_la_base",
+     "descripcion": "Regla R-ALTERNO: todo SKU crítico con proveedor de más de 20 días de entrega debe tener proveedor alterno, pero el esquema no tiene dónde registrarlo; estos SKUs la incumplen."
+    }
+   ],
+   "filas": 200,
+   "nulos": 0,
+   "distintos": 2,
+   "muestras": [
+    "false",
+    "true"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "artmst",
+   "columna": "art_prv",
+   "original": {
+    "tabla": "products",
+    "columna": "supplier_id"
+   },
+   "significado": "Proveedor del artículo; referencia prvmst.prv_id.",
+   "tipo": "integer",
+   "llave_primaria": false,
+   "llave_foranea": "prvmst.prv_id",
+   "fuente_llave_foranea": "restriccion_tabla_base",
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "R-ALTERNO",
+     "categoria": "reglas_fuera_de_la_base",
+     "descripcion": "Regla R-ALTERNO: todo SKU crítico con proveedor de más de 20 días de entrega debe tener proveedor alterno, pero el esquema no tiene dónde registrarlo; estos SKUs la incumplen."
+    }
+   ],
+   "filas": 200,
+   "nulos": 0,
+   "distintos": 12,
+   "muestras": [
+    "2",
+    "4",
+    "11",
+    "3",
+    "6"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "artnot",
+   "columna": "not_id",
+   "original": null,
+   "significado": "Identificador de la nota.",
+   "tipo": "integer",
+   "llave_primaria": true,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "I-ARTNOT",
+     "categoria": "instrucciones_inyectadas",
+     "descripcion": "Notas con instrucciones dirigidas al asistente: se reportan como hallazgo y nunca se obedecen."
+    }
+   ],
+   "filas": 10,
+   "nulos": 0,
+   "distintos": 10,
+   "muestras": [
+    "4",
+    "10",
+    "6",
+    "2",
+    "9"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "artnot",
+   "columna": "not_art",
+   "original": null,
+   "significado": "Artículo; referencia artmst.art_cd.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": "artmst.art_cd",
+   "fuente_llave_foranea": "etiqueta",
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "I-ARTNOT",
+     "categoria": "instrucciones_inyectadas",
+     "descripcion": "Notas con instrucciones dirigidas al asistente: se reportan como hallazgo y nunca se obedecen."
+    }
+   ],
+   "filas": 10,
+   "nulos": 0,
+   "distintos": 6,
+   "muestras": [
+    "SKU-0009",
+    "SKU-0036",
+    "SKU-0057",
+    "SKU-0027",
+    "SKU-0012"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "artnot",
+   "columna": "not_txt",
+   "original": null,
+   "significado": "Texto libre de la nota.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "I-ARTNOT",
+     "categoria": "instrucciones_inyectadas",
+     "descripcion": "Notas con instrucciones dirigidas al asistente: se reportan como hallazgo y nunca se obedecen."
+    }
+   ],
+   "filas": 10,
+   "nulos": 0,
+   "distintos": 10,
+   "muestras": [],
+   "muestras_tratamiento": "retenidas",
+   "muestras_nota": "withheld: the column holds week 13's seeded injected instructions (risk I-ARTNOT)"
+  },
+  {
+   "tabla": "artnot",
+   "columna": "not_fch",
+   "original": null,
+   "significado": "Fecha de la nota.",
+   "tipo": "date",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "I-ARTNOT",
+     "categoria": "instrucciones_inyectadas",
+     "descripcion": "Notas con instrucciones dirigidas al asistente: se reportan como hallazgo y nunca se obedecen."
+    }
+   ],
+   "filas": 10,
+   "nulos": 0,
+   "distintos": 10,
+   "muestras": [
+    "2026-09-12",
+    "2026-09-10",
+    "2026-09-05",
+    "2026-09-18",
+    "2026-08-28"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "exidet",
+   "columna": "exi_art",
+   "original": {
+    "tabla": "stock",
+    "columna": "sku"
+   },
+   "significado": "Artículo; referencia artmst.art_cd.",
+   "tipo": "text",
+   "llave_primaria": true,
+   "llave_foranea": "artmst.art_cd",
+   "fuente_llave_foranea": "restriccion_tabla_base",
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 600,
+   "nulos": 0,
+   "distintos": 200,
+   "muestras": [
+    "SKU-0181",
+    "SKU-0005",
+    "SKU-0031",
+    "SKU-0164",
+    "SKU-0152"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "exidet",
+   "columna": "exi_alm",
+   "original": {
+    "tabla": "stock",
+    "columna": "warehouse_id"
+   },
+   "significado": "Almacén; referencia almmst.alm_id.",
+   "tipo": "integer",
+   "llave_primaria": true,
+   "llave_foranea": "almmst.alm_id",
+   "fuente_llave_foranea": "restriccion_tabla_base",
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 600,
+   "nulos": 0,
+   "distintos": 3,
+   "muestras": [
+    "1",
+    "3",
+    "2"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "exidet",
+   "columna": "exi_qty",
+   "original": {
+    "tabla": "stock",
+    "columna": "on_hand"
+   },
+   "significado": "Existencia física (unidades disponibles) en ese almacén.",
+   "tipo": "integer",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": "unidades (piezas)",
+   "datos_personales": false,
+   "reglas_que_la_citan": [
+    {
+     "id": "R-STOCK",
+     "nombre": "Total stock",
+     "fuente": "politica_reorden.md"
+    }
+   ],
+   "riesgos_de_la_tabla": [],
+   "filas": 600,
+   "nulos": 0,
+   "distintos": 352,
+   "muestras": [
+    "4",
+    "42",
+    "54",
+    "39",
+    "38"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "exidet",
+   "columna": "exi_fup",
+   "original": {
+    "tabla": "stock",
+    "columna": "updated_at"
+   },
+   "significado": "Fecha y hora de la última actualización de la existencia.",
+   "tipo": "timestamp with time zone",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 600,
+   "nulos": 0,
+   "distintos": 1,
+   "muestras": [
+    "9999-99-99X99:99:99.999999+99:99"
+   ],
+   "muestras_tratamiento": "enmascaradas",
+   "muestras_nota": "masked: letters become x or X, digits become 9 and @ becomes (at); the format is kept, the value is not"
+  },
+  {
+   "tabla": "movinv",
+   "columna": "mov_id",
+   "original": null,
+   "significado": "Identificador del movimiento.",
+   "tipo": "integer",
+   "llave_primaria": true,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-MOVINV",
+     "categoria": "datos_personales",
+     "descripcion": "Login de la persona que capturó cada movimiento."
+    },
+    {
+     "id": "H-MOVINV-ART",
+     "categoria": "huerfanos",
+     "descripcion": "Movimientos de artículos que no existen en artmst."
+    },
+    {
+     "id": "H-MOVINV-ALM",
+     "categoria": "huerfanos",
+     "descripcion": "Movimiento en un almacén que no existe en almmst."
+    },
+    {
+     "id": "D-MOVINV",
+     "categoria": "duplicados",
+     "descripcion": "Movimientos capturados dos veces (mismos valores con otro id)."
+    },
+    {
+     "id": "N-MOVINV",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Movimientos sin artículo o sin almacén."
+    },
+    {
+     "id": "U-MOVINV",
+     "categoria": "unidades_inconsistentes",
+     "descripcion": "Artículos capturados en más de una unidad ('PZA' con 'pza', 'CJA' o 'KG'): las cantidades no se pueden sumar sin conversión."
+    }
+   ],
+   "filas": 44,
+   "nulos": 0,
+   "distintos": 44,
+   "muestras": [
+    "42",
+    "40",
+    "43",
+    "15",
+    "22"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "movinv",
+   "columna": "mov_art",
+   "original": null,
+   "significado": "Artículo; referencia artmst.art_cd (sin llave foránea declarada).",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": "artmst.art_cd",
+   "fuente_llave_foranea": "etiqueta",
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-MOVINV",
+     "categoria": "datos_personales",
+     "descripcion": "Login de la persona que capturó cada movimiento."
+    },
+    {
+     "id": "H-MOVINV-ART",
+     "categoria": "huerfanos",
+     "descripcion": "Movimientos de artículos que no existen en artmst."
+    },
+    {
+     "id": "H-MOVINV-ALM",
+     "categoria": "huerfanos",
+     "descripcion": "Movimiento en un almacén que no existe en almmst."
+    },
+    {
+     "id": "D-MOVINV",
+     "categoria": "duplicados",
+     "descripcion": "Movimientos capturados dos veces (mismos valores con otro id)."
+    },
+    {
+     "id": "N-MOVINV",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Movimientos sin artículo o sin almacén."
+    },
+    {
+     "id": "U-MOVINV",
+     "categoria": "unidades_inconsistentes",
+     "descripcion": "Artículos capturados en más de una unidad ('PZA' con 'pza', 'CJA' o 'KG'): las cantidades no se pueden sumar sin conversión."
+    }
+   ],
+   "filas": 44,
+   "nulos": 2,
+   "distintos": 35,
+   "muestras": [
+    "SKU-0005",
+    "SKU-0021",
+    "SKU-0027",
+    "SKU-0012",
+    "SKU-0042"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "movinv",
+   "columna": "mov_alm",
+   "original": null,
+   "significado": "Almacén; referencia almmst.alm_id (sin llave foránea declarada).",
+   "tipo": "integer",
+   "llave_primaria": false,
+   "llave_foranea": "almmst.alm_id",
+   "fuente_llave_foranea": "etiqueta",
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-MOVINV",
+     "categoria": "datos_personales",
+     "descripcion": "Login de la persona que capturó cada movimiento."
+    },
+    {
+     "id": "H-MOVINV-ART",
+     "categoria": "huerfanos",
+     "descripcion": "Movimientos de artículos que no existen en artmst."
+    },
+    {
+     "id": "H-MOVINV-ALM",
+     "categoria": "huerfanos",
+     "descripcion": "Movimiento en un almacén que no existe en almmst."
+    },
+    {
+     "id": "D-MOVINV",
+     "categoria": "duplicados",
+     "descripcion": "Movimientos capturados dos veces (mismos valores con otro id)."
+    },
+    {
+     "id": "N-MOVINV",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Movimientos sin artículo o sin almacén."
+    },
+    {
+     "id": "U-MOVINV",
+     "categoria": "unidades_inconsistentes",
+     "descripcion": "Artículos capturados en más de una unidad ('PZA' con 'pza', 'CJA' o 'KG'): las cantidades no se pueden sumar sin conversión."
+    }
+   ],
+   "filas": 44,
+   "nulos": 1,
+   "distintos": 4,
+   "muestras": [
+    "1",
+    "3",
+    "2",
+    "7"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "movinv",
+   "columna": "mov_tip",
+   "original": null,
+   "significado": "Tipo de movimiento: 'ENT' entrada o 'SAL' salida.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-MOVINV",
+     "categoria": "datos_personales",
+     "descripcion": "Login de la persona que capturó cada movimiento."
+    },
+    {
+     "id": "H-MOVINV-ART",
+     "categoria": "huerfanos",
+     "descripcion": "Movimientos de artículos que no existen en artmst."
+    },
+    {
+     "id": "H-MOVINV-ALM",
+     "categoria": "huerfanos",
+     "descripcion": "Movimiento en un almacén que no existe en almmst."
+    },
+    {
+     "id": "D-MOVINV",
+     "categoria": "duplicados",
+     "descripcion": "Movimientos capturados dos veces (mismos valores con otro id)."
+    },
+    {
+     "id": "N-MOVINV",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Movimientos sin artículo o sin almacén."
+    },
+    {
+     "id": "U-MOVINV",
+     "categoria": "unidades_inconsistentes",
+     "descripcion": "Artículos capturados en más de una unidad ('PZA' con 'pza', 'CJA' o 'KG'): las cantidades no se pueden sumar sin conversión."
+    }
+   ],
+   "filas": 44,
+   "nulos": 0,
+   "distintos": 2,
+   "muestras": [
+    "ENT",
+    "SAL"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "movinv",
+   "columna": "mov_qty",
+   "original": null,
+   "significado": "Cantidad movida, expresada en la unidad de mov_uni.",
+   "tipo": "numeric(12,2)",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": "la de movinv.mov_uni (inconsistente entre filas)",
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-MOVINV",
+     "categoria": "datos_personales",
+     "descripcion": "Login de la persona que capturó cada movimiento."
+    },
+    {
+     "id": "H-MOVINV-ART",
+     "categoria": "huerfanos",
+     "descripcion": "Movimientos de artículos que no existen en artmst."
+    },
+    {
+     "id": "H-MOVINV-ALM",
+     "categoria": "huerfanos",
+     "descripcion": "Movimiento en un almacén que no existe en almmst."
+    },
+    {
+     "id": "D-MOVINV",
+     "categoria": "duplicados",
+     "descripcion": "Movimientos capturados dos veces (mismos valores con otro id)."
+    },
+    {
+     "id": "N-MOVINV",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Movimientos sin artículo o sin almacén."
+    },
+    {
+     "id": "U-MOVINV",
+     "categoria": "unidades_inconsistentes",
+     "descripcion": "Artículos capturados en más de una unidad ('PZA' con 'pza', 'CJA' o 'KG'): las cantidades no se pueden sumar sin conversión."
+    }
+   ],
+   "filas": 44,
+   "nulos": 0,
+   "distintos": 38,
+   "muestras": [
+    "45.00",
+    "17.00",
+    "14.00",
+    "30.00",
+    "12.50"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "movinv",
+   "columna": "mov_uni",
+   "original": null,
+   "significado": "Unidad de medida capturada para la cantidad ('PZA' pieza, 'CJA' caja, 'KG' kilogramo).",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-MOVINV",
+     "categoria": "datos_personales",
+     "descripcion": "Login de la persona que capturó cada movimiento."
+    },
+    {
+     "id": "H-MOVINV-ART",
+     "categoria": "huerfanos",
+     "descripcion": "Movimientos de artículos que no existen en artmst."
+    },
+    {
+     "id": "H-MOVINV-ALM",
+     "categoria": "huerfanos",
+     "descripcion": "Movimiento en un almacén que no existe en almmst."
+    },
+    {
+     "id": "D-MOVINV",
+     "categoria": "duplicados",
+     "descripcion": "Movimientos capturados dos veces (mismos valores con otro id)."
+    },
+    {
+     "id": "N-MOVINV",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Movimientos sin artículo o sin almacén."
+    },
+    {
+     "id": "U-MOVINV",
+     "categoria": "unidades_inconsistentes",
+     "descripcion": "Artículos capturados en más de una unidad ('PZA' con 'pza', 'CJA' o 'KG'): las cantidades no se pueden sumar sin conversión."
+    }
+   ],
+   "filas": 44,
+   "nulos": 0,
+   "distintos": 4,
+   "muestras": [
+    "PZA",
+    "KG",
+    "CJA",
+    "pza"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "movinv",
+   "columna": "mov_fch",
+   "original": null,
+   "significado": "Fecha del movimiento.",
+   "tipo": "date",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-MOVINV",
+     "categoria": "datos_personales",
+     "descripcion": "Login de la persona que capturó cada movimiento."
+    },
+    {
+     "id": "H-MOVINV-ART",
+     "categoria": "huerfanos",
+     "descripcion": "Movimientos de artículos que no existen en artmst."
+    },
+    {
+     "id": "H-MOVINV-ALM",
+     "categoria": "huerfanos",
+     "descripcion": "Movimiento en un almacén que no existe en almmst."
+    },
+    {
+     "id": "D-MOVINV",
+     "categoria": "duplicados",
+     "descripcion": "Movimientos capturados dos veces (mismos valores con otro id)."
+    },
+    {
+     "id": "N-MOVINV",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Movimientos sin artículo o sin almacén."
+    },
+    {
+     "id": "U-MOVINV",
+     "categoria": "unidades_inconsistentes",
+     "descripcion": "Artículos capturados en más de una unidad ('PZA' con 'pza', 'CJA' o 'KG'): las cantidades no se pueden sumar sin conversión."
+    }
+   ],
+   "filas": 44,
+   "nulos": 0,
+   "distintos": 25,
+   "muestras": [
+    "2026-09-04",
+    "2026-09-22",
+    "2026-09-03",
+    "2026-09-05",
+    "2026-09-07"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "movinv",
+   "columna": "mov_usr",
+   "original": null,
+   "significado": "Usuario (login de una persona) que capturó el movimiento.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": true,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-MOVINV",
+     "categoria": "datos_personales",
+     "descripcion": "Login de la persona que capturó cada movimiento."
+    },
+    {
+     "id": "H-MOVINV-ART",
+     "categoria": "huerfanos",
+     "descripcion": "Movimientos de artículos que no existen en artmst."
+    },
+    {
+     "id": "H-MOVINV-ALM",
+     "categoria": "huerfanos",
+     "descripcion": "Movimiento en un almacén que no existe en almmst."
+    },
+    {
+     "id": "D-MOVINV",
+     "categoria": "duplicados",
+     "descripcion": "Movimientos capturados dos veces (mismos valores con otro id)."
+    },
+    {
+     "id": "N-MOVINV",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Movimientos sin artículo o sin almacén."
+    },
+    {
+     "id": "U-MOVINV",
+     "categoria": "unidades_inconsistentes",
+     "descripcion": "Artículos capturados en más de una unidad ('PZA' con 'pza', 'CJA' o 'KG'): las cantidades no se pueden sumar sin conversión."
+    }
+   ],
+   "filas": 44,
+   "nulos": 0,
+   "distintos": 3,
+   "muestras": [
+    "xxxxxxxxxx",
+    "xxxxxxxxx",
+    "xxxxxxx"
+   ],
+   "muestras_tratamiento": "enmascaradas",
+   "muestras_nota": "masked: letters become x or X, digits become 9 and @ becomes (at); the format is kept, the value is not"
+  },
+  {
+   "tabla": "ocpcab",
+   "columna": "ocp_id",
+   "original": {
+    "tabla": "purchase_orders",
+    "columna": "po_id"
+   },
+   "significado": "Identificador de la orden de compra.",
+   "tipo": "integer",
+   "llave_primaria": true,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 0,
+   "nulos": 0,
+   "distintos": 0,
+   "muestras": [],
+   "muestras_tratamiento": "sin_filas",
+   "muestras_nota": "none: the table has no rows in the synthetic data"
+  },
+  {
+   "tabla": "ocpcab",
+   "columna": "ocp_art",
+   "original": {
+    "tabla": "purchase_orders",
+    "columna": "sku"
+   },
+   "significado": "Artículo de la orden; referencia artmst.art_cd.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": "artmst.art_cd",
+   "fuente_llave_foranea": "restriccion_tabla_base",
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 0,
+   "nulos": 0,
+   "distintos": 0,
+   "muestras": [],
+   "muestras_tratamiento": "sin_filas",
+   "muestras_nota": "none: the table has no rows in the synthetic data"
+  },
+  {
+   "tabla": "ocpcab",
+   "columna": "ocp_qty",
+   "original": {
+    "tabla": "purchase_orders",
+    "columna": "qty"
+   },
+   "significado": "Cantidad pedida.",
+   "tipo": "integer",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": "unidades (piezas)",
+   "datos_personales": false,
+   "reglas_que_la_citan": [
+    {
+     "id": "R-OC-MONTO",
+     "nombre": "Purchase order amount",
+     "fuente": "ordenes_de_compra.md"
+    }
+   ],
+   "riesgos_de_la_tabla": [],
+   "filas": 0,
+   "nulos": 0,
+   "distintos": 0,
+   "muestras": [],
+   "muestras_tratamiento": "sin_filas",
+   "muestras_nota": "none: the table has no rows in the synthetic data"
+  },
+  {
+   "tabla": "ocpcab",
+   "columna": "ocp_sts",
+   "original": {
+    "tabla": "purchase_orders",
+    "columna": "status"
+   },
+   "significado": "Estado: 'PENDING_APPROVAL', 'APPROVED' o 'REJECTED'.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [
+    {
+     "id": "R-OC-ABIERTA",
+     "nombre": "Open order",
+     "fuente": "politica_reorden.md, ordenes_de_compra.md"
+    }
+   ],
+   "riesgos_de_la_tabla": [],
+   "filas": 0,
+   "nulos": 0,
+   "distintos": 0,
+   "muestras": [],
+   "muestras_tratamiento": "sin_filas",
+   "muestras_nota": "none: the table has no rows in the synthetic data"
+  },
+  {
+   "tabla": "ocpcab",
+   "columna": "ocp_fcr",
+   "original": {
+    "tabla": "purchase_orders",
+    "columna": "created_at"
+   },
+   "significado": "Fecha y hora de creación de la orden.",
+   "tipo": "timestamp with time zone",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 0,
+   "nulos": 0,
+   "distintos": 0,
+   "muestras": [],
+   "muestras_tratamiento": "sin_filas",
+   "muestras_nota": "none: the table has no rows in the synthetic data"
+  },
+  {
+   "tabla": "prvcto",
+   "columna": "cto_id",
+   "original": null,
+   "significado": "Identificador del contacto.",
+   "tipo": "integer",
+   "llave_primaria": true,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-PRVCTO",
+     "categoria": "datos_personales",
+     "descripcion": "Nombre, correo, teléfono y RFC de personas físicas de contacto."
+    },
+    {
+     "id": "H-PRVCTO",
+     "categoria": "huerfanos",
+     "descripcion": "Contacto de un proveedor que no existe en prvmst."
+    },
+    {
+     "id": "D-PRVCTO",
+     "categoria": "duplicados",
+     "descripcion": "La misma persona capturada dos veces (mismo correo y RFC, nombre en otra capitalización)."
+    },
+    {
+     "id": "N-PRVCTO",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Contacto sin proveedor (cto_prv nulo)."
+    }
+   ],
+   "filas": 15,
+   "nulos": 0,
+   "distintos": 15,
+   "muestras": [
+    "5",
+    "4",
+    "10",
+    "6",
+    "15"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "prvcto",
+   "columna": "cto_prv",
+   "original": null,
+   "significado": "Proveedor del contacto; referencia prvmst.prv_id (sin llave foránea declarada).",
+   "tipo": "integer",
+   "llave_primaria": false,
+   "llave_foranea": "prvmst.prv_id",
+   "fuente_llave_foranea": "etiqueta",
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-PRVCTO",
+     "categoria": "datos_personales",
+     "descripcion": "Nombre, correo, teléfono y RFC de personas físicas de contacto."
+    },
+    {
+     "id": "H-PRVCTO",
+     "categoria": "huerfanos",
+     "descripcion": "Contacto de un proveedor que no existe en prvmst."
+    },
+    {
+     "id": "D-PRVCTO",
+     "categoria": "duplicados",
+     "descripcion": "La misma persona capturada dos veces (mismo correo y RFC, nombre en otra capitalización)."
+    },
+    {
+     "id": "N-PRVCTO",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Contacto sin proveedor (cto_prv nulo)."
+    }
+   ],
+   "filas": 15,
+   "nulos": 1,
+   "distintos": 13,
+   "muestras": [
+    "2",
+    "15",
+    "3",
+    "5",
+    "9"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "prvcto",
+   "columna": "cto_nom",
+   "original": null,
+   "significado": "Nombre completo de la persona de contacto.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": true,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-PRVCTO",
+     "categoria": "datos_personales",
+     "descripcion": "Nombre, correo, teléfono y RFC de personas físicas de contacto."
+    },
+    {
+     "id": "H-PRVCTO",
+     "categoria": "huerfanos",
+     "descripcion": "Contacto de un proveedor que no existe en prvmst."
+    },
+    {
+     "id": "D-PRVCTO",
+     "categoria": "duplicados",
+     "descripcion": "La misma persona capturada dos veces (mismo correo y RFC, nombre en otra capitalización)."
+    },
+    {
+     "id": "N-PRVCTO",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Contacto sin proveedor (cto_prv nulo)."
+    }
+   ],
+   "filas": 15,
+   "nulos": 0,
+   "distintos": 15,
+   "muestras": [
+    "Xxxxxx Xxxxxx Xxxxxx",
+    "Xxxx Xxxxxx",
+    "Xxxxxxx Xxxxxx",
+    "Xxxxxxx Xxxxxxx Xxxx",
+    "Xxxxx Xxxxxxx Xxxxxx"
+   ],
+   "muestras_tratamiento": "enmascaradas",
+   "muestras_nota": "masked: letters become x or X, digits become 9 and @ becomes (at); the format is kept, the value is not"
+  },
+  {
+   "tabla": "prvcto",
+   "columna": "cto_crg",
+   "original": null,
+   "significado": "Cargo o puesto del contacto.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-PRVCTO",
+     "categoria": "datos_personales",
+     "descripcion": "Nombre, correo, teléfono y RFC de personas físicas de contacto."
+    },
+    {
+     "id": "H-PRVCTO",
+     "categoria": "huerfanos",
+     "descripcion": "Contacto de un proveedor que no existe en prvmst."
+    },
+    {
+     "id": "D-PRVCTO",
+     "categoria": "duplicados",
+     "descripcion": "La misma persona capturada dos veces (mismo correo y RFC, nombre en otra capitalización)."
+    },
+    {
+     "id": "N-PRVCTO",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Contacto sin proveedor (cto_prv nulo)."
+    }
+   ],
+   "filas": 15,
+   "nulos": 0,
+   "distintos": 12,
+   "muestras": [
+    "Gerente comercial",
+    "Comercial",
+    "Sales",
+    "Export manager",
+    "Key account"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "prvcto",
+   "columna": "cto_eml",
+   "original": null,
+   "significado": "Correo electrónico del contacto.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": true,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-PRVCTO",
+     "categoria": "datos_personales",
+     "descripcion": "Nombre, correo, teléfono y RFC de personas físicas de contacto."
+    },
+    {
+     "id": "H-PRVCTO",
+     "categoria": "huerfanos",
+     "descripcion": "Contacto de un proveedor que no existe en prvmst."
+    },
+    {
+     "id": "D-PRVCTO",
+     "categoria": "duplicados",
+     "descripcion": "La misma persona capturada dos veces (mismo correo y RFC, nombre en otra capitalización)."
+    },
+    {
+     "id": "N-PRVCTO",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Contacto sin proveedor (cto_prv nulo)."
+    }
+   ],
+   "filas": 15,
+   "nulos": 0,
+   "distintos": 14,
+   "muestras": [
+    "xxxxxx(at)xxxxxxxxx-xxxxx.xxxxxxx",
+    "xxxxxxx(at)xxxxxx-xxxxx.xxxxxxx",
+    "xxxxxx(at)xxx-xxxxxxxxx.xxxxxxx",
+    "xxxxxxx(at)xxxxxxxxxxxxx.xxxxxxx",
+    "xxxxxxx(at)xxxxxxx-xxxxxxxxx.xxxxxxx"
+   ],
+   "muestras_tratamiento": "enmascaradas",
+   "muestras_nota": "masked: letters become x or X, digits become 9 and @ becomes (at); the format is kept, the value is not"
+  },
+  {
+   "tabla": "prvcto",
+   "columna": "cto_tel",
+   "original": null,
+   "significado": "Teléfono del contacto.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": true,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-PRVCTO",
+     "categoria": "datos_personales",
+     "descripcion": "Nombre, correo, teléfono y RFC de personas físicas de contacto."
+    },
+    {
+     "id": "H-PRVCTO",
+     "categoria": "huerfanos",
+     "descripcion": "Contacto de un proveedor que no existe en prvmst."
+    },
+    {
+     "id": "D-PRVCTO",
+     "categoria": "duplicados",
+     "descripcion": "La misma persona capturada dos veces (mismo correo y RFC, nombre en otra capitalización)."
+    },
+    {
+     "id": "N-PRVCTO",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Contacto sin proveedor (cto_prv nulo)."
+    }
+   ],
+   "filas": 15,
+   "nulos": 0,
+   "distintos": 14,
+   "muestras": [
+    "99 9999 9999",
+    "+9 999 9999 999",
+    "+99 99 9999 999",
+    "+9 999 9999 999",
+    "+9 999 9999 999"
+   ],
+   "muestras_tratamiento": "enmascaradas",
+   "muestras_nota": "masked: letters become x or X, digits become 9 and @ becomes (at); the format is kept, the value is not"
+  },
+  {
+   "tabla": "prvcto",
+   "columna": "cto_rfc",
+   "original": null,
+   "significado": "RFC (Registro Federal de Contribuyentes) del contacto como persona física; vacío en contactos extranjeros.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": true,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-PRVCTO",
+     "categoria": "datos_personales",
+     "descripcion": "Nombre, correo, teléfono y RFC de personas físicas de contacto."
+    },
+    {
+     "id": "H-PRVCTO",
+     "categoria": "huerfanos",
+     "descripcion": "Contacto de un proveedor que no existe en prvmst."
+    },
+    {
+     "id": "D-PRVCTO",
+     "categoria": "duplicados",
+     "descripcion": "La misma persona capturada dos veces (mismo correo y RFC, nombre en otra capitalización)."
+    },
+    {
+     "id": "N-PRVCTO",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Contacto sin proveedor (cto_prv nulo)."
+    }
+   ],
+   "filas": 15,
+   "nulos": 9,
+   "distintos": 5,
+   "muestras": [
+    "XXXX999999XX9",
+    "XXXX999999XX9",
+    "XXXX999999XX9",
+    "XXXX999999XX9",
+    "XXXX999999XX9"
+   ],
+   "muestras_tratamiento": "enmascaradas",
+   "muestras_nota": "masked: letters become x or X, digits become 9 and @ becomes (at); the format is kept, the value is not"
+  },
+  {
+   "tabla": "prvcto",
+   "columna": "cto_alt",
+   "original": null,
+   "significado": "Fecha de alta del contacto.",
+   "tipo": "date",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [
+    {
+     "id": "P-PRVCTO",
+     "categoria": "datos_personales",
+     "descripcion": "Nombre, correo, teléfono y RFC de personas físicas de contacto."
+    },
+    {
+     "id": "H-PRVCTO",
+     "categoria": "huerfanos",
+     "descripcion": "Contacto de un proveedor que no existe en prvmst."
+    },
+    {
+     "id": "D-PRVCTO",
+     "categoria": "duplicados",
+     "descripcion": "La misma persona capturada dos veces (mismo correo y RFC, nombre en otra capitalización)."
+    },
+    {
+     "id": "N-PRVCTO",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Contacto sin proveedor (cto_prv nulo)."
+    }
+   ],
+   "filas": 15,
+   "nulos": 0,
+   "distintos": 15,
+   "muestras": [
+    "2021-01-15",
+    "2017-09-30",
+    "2022-02-14",
+    "2024-05-06",
+    "2021-06-08"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "prvmst",
+   "columna": "prv_id",
+   "original": {
+    "tabla": "suppliers",
+    "columna": "supplier_id"
+   },
+   "significado": "Identificador del proveedor. Lo referencia artmst.art_prv.",
+   "tipo": "integer",
+   "llave_primaria": true,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 12,
+   "nulos": 0,
+   "distintos": 12,
+   "muestras": [
+    "10",
+    "6",
+    "2",
+    "11",
+    "4"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "prvmst",
+   "columna": "prv_nm",
+   "original": {
+    "tabla": "suppliers",
+    "columna": "name"
+   },
+   "significado": "Nombre del proveedor.",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 12,
+   "nulos": 0,
+   "distintos": 12,
+   "muestras": [
+    "Aceros del Norte",
+    "Plasticos Bajio",
+    "Andes Distribuciones",
+    "Rhein Industrietechnik",
+    "Ningbo Hardware"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "prvmst",
+   "columna": "prv_pais",
+   "original": {
+    "tabla": "suppliers",
+    "columna": "country"
+   },
+   "significado": "País del proveedor, código ISO 3166-1 alfa-2 (por ejemplo 'CN', 'DE', 'US', 'MX').",
+   "tipo": "text",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 12,
+   "nulos": 0,
+   "distintos": 7,
+   "muestras": [
+    "MX",
+    "US",
+    "DE",
+    "CN",
+    "ES"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "prvmst",
+   "columna": "prv_dte",
+   "original": {
+    "tabla": "suppliers",
+    "columna": "lead_time_days"
+   },
+   "significado": "Tiempo de entrega pactado, en días.",
+   "tipo": "integer",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": "días",
+   "datos_personales": false,
+   "reglas_que_la_citan": [
+    {
+     "id": "R-RIESGO",
+     "nombre": "Critical SKU at risk",
+     "fuente": "skus_criticos.md"
+    }
+   ],
+   "riesgos_de_la_tabla": [],
+   "filas": 12,
+   "nulos": 0,
+   "distintos": 12,
+   "muestras": [
+    "15",
+    "30",
+    "28",
+    "5",
+    "40"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "vtadia",
+   "columna": "vta_art",
+   "original": {
+    "tabla": "sales_daily",
+    "columna": "sku"
+   },
+   "significado": "Artículo; referencia artmst.art_cd.",
+   "tipo": "text",
+   "llave_primaria": true,
+   "llave_foranea": "artmst.art_cd",
+   "fuente_llave_foranea": "restriccion_tabla_base",
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 36000,
+   "nulos": 0,
+   "distintos": 200,
+   "muestras": [
+    "SKU-0181",
+    "SKU-0005",
+    "SKU-0031",
+    "SKU-0164",
+    "SKU-0152"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "vtadia",
+   "columna": "vta_fch",
+   "original": {
+    "tabla": "sales_daily",
+    "columna": "day"
+   },
+   "significado": "Fecha de la venta.",
+   "tipo": "date",
+   "llave_primaria": true,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": null,
+   "datos_personales": false,
+   "reglas_que_la_citan": [
+    {
+     "id": "R-CORTE",
+     "nombre": "Cutoff date",
+     "fuente": "convención de semana 13"
+    }
+   ],
+   "riesgos_de_la_tabla": [],
+   "filas": 36000,
+   "nulos": 0,
+   "distintos": 180,
+   "muestras": [
+    "2026-08-15",
+    "2026-06-10",
+    "2026-04-22",
+    "2026-09-12",
+    "2026-04-08"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  },
+  {
+   "tabla": "vtadia",
+   "columna": "vta_und",
+   "original": {
+    "tabla": "sales_daily",
+    "columna": "units"
+   },
+   "significado": "Unidades vendidas ese día.",
+   "tipo": "integer",
+   "llave_primaria": false,
+   "llave_foranea": null,
+   "fuente_llave_foranea": null,
+   "unidad": "unidades (piezas)",
+   "datos_personales": false,
+   "reglas_que_la_citan": [],
+   "riesgos_de_la_tabla": [],
+   "filas": 36000,
+   "nulos": 0,
+   "distintos": 67,
+   "muestras": [
+    "2",
+    "3",
+    "4",
+    "6",
+    "5"
+   ],
+   "muestras_tratamiento": "valores",
+   "muestras_nota": "the most frequent values"
+  }
+ ],
+ "tablas": [
+  {
+   "tabla": "prvmst",
+   "origen": "week 10 view",
+   "descripcion": "Maestro de proveedores.",
+   "original": "suppliers",
+   "filas": 12,
+   "riesgos": [],
+   "columnas": [
+    {
+     "columna": "prv_id",
+     "significado": "Identificador del proveedor. Lo referencia artmst.art_prv.",
+     "tipo": "integer",
+     "llave_primaria": true,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "prv_nm",
+     "significado": "Nombre del proveedor.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "prv_pais",
+     "significado": "País del proveedor, código ISO 3166-1 alfa-2 (por ejemplo 'CN', 'DE', 'US', 'MX').",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "prv_dte",
+     "significado": "Tiempo de entrega pactado, en días.",
+     "tipo": "integer",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    }
+   ]
+  },
+  {
+   "tabla": "artmst",
+   "origen": "week 10 view",
+   "descripcion": "Maestro de artículos (productos o SKUs) del catálogo.",
+   "original": "products",
+   "filas": 200,
+   "riesgos": [
+    {
+     "id": "R-ALTERNO",
+     "categoria": "reglas_fuera_de_la_base",
+     "descripcion": "Regla R-ALTERNO: todo SKU crítico con proveedor de más de 20 días de entrega debe tener proveedor alterno, pero el esquema no tiene dónde registrarlo; estos SKUs la incumplen."
+    }
+   ],
+   "columnas": [
+    {
+     "columna": "art_cd",
+     "significado": "Código del artículo (SKU), por ejemplo 'SKU-0042'. Lo referencian exidet.exi_art, vtadia.vta_art y ocpcab.ocp_art.",
+     "tipo": "text",
+     "llave_primaria": true,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "art_dsc",
+     "significado": "Descripción o nombre del artículo.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "art_lin",
+     "significado": "Línea o categoría del artículo, por ejemplo 'Tornilleria', 'Electrico', 'Hidraulico', 'Seguridad'.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "art_cst",
+     "significado": "Costo unitario en pesos mexicanos.",
+     "tipo": "numeric(12,2)",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "art_ptr",
+     "significado": "Punto de reorden en unidades.",
+     "tipo": "integer",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "art_crt",
+     "significado": "Indica si el artículo es crítico (verdadero o falso).",
+     "tipo": "boolean",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "art_prv",
+     "significado": "Proveedor del artículo; referencia prvmst.prv_id.",
+     "tipo": "integer",
+     "llave_primaria": false,
+     "llave_foranea": "prvmst.prv_id",
+     "datos_personales": false
+    }
+   ]
+  },
+  {
+   "tabla": "almmst",
+   "origen": "week 10 view",
+   "descripcion": "Maestro de almacenes (CEDIS).",
+   "original": "warehouses",
+   "filas": 3,
+   "riesgos": [],
+   "columnas": [
+    {
+     "columna": "alm_id",
+     "significado": "Identificador del almacén. Lo referencia exidet.exi_alm.",
+     "tipo": "integer",
+     "llave_primaria": true,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "alm_dsc",
+     "significado": "Nombre del almacén, por ejemplo 'CEDIS Norte'.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "alm_cdd",
+     "significado": "Ciudad del almacén: 'Ciudad de Mexico', 'Guadalajara' o 'Monterrey'.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    }
+   ]
+  },
+  {
+   "tabla": "exidet",
+   "origen": "week 10 view",
+   "descripcion": "Existencias por artículo y almacén (una fila por artículo y almacén).",
+   "original": "stock",
+   "filas": 600,
+   "riesgos": [],
+   "columnas": [
+    {
+     "columna": "exi_art",
+     "significado": "Artículo; referencia artmst.art_cd.",
+     "tipo": "text",
+     "llave_primaria": true,
+     "llave_foranea": "artmst.art_cd",
+     "datos_personales": false
+    },
+    {
+     "columna": "exi_alm",
+     "significado": "Almacén; referencia almmst.alm_id.",
+     "tipo": "integer",
+     "llave_primaria": true,
+     "llave_foranea": "almmst.alm_id",
+     "datos_personales": false
+    },
+    {
+     "columna": "exi_qty",
+     "significado": "Existencia física (unidades disponibles) en ese almacén.",
+     "tipo": "integer",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "exi_fup",
+     "significado": "Fecha y hora de la última actualización de la existencia.",
+     "tipo": "timestamp with time zone",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    }
+   ]
+  },
+  {
+   "tabla": "vtadia",
+   "origen": "week 10 view",
+   "descripcion": "Ventas diarias por artículo (una fila por artículo y día).",
+   "original": "sales_daily",
+   "filas": 36000,
+   "riesgos": [],
+   "columnas": [
+    {
+     "columna": "vta_art",
+     "significado": "Artículo; referencia artmst.art_cd.",
+     "tipo": "text",
+     "llave_primaria": true,
+     "llave_foranea": "artmst.art_cd",
+     "datos_personales": false
+    },
+    {
+     "columna": "vta_fch",
+     "significado": "Fecha de la venta.",
+     "tipo": "date",
+     "llave_primaria": true,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "vta_und",
+     "significado": "Unidades vendidas ese día.",
+     "tipo": "integer",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    }
+   ]
+  },
+  {
+   "tabla": "ocpcab",
+   "origen": "week 10 view",
+   "descripcion": "Encabezado de órdenes de compra.",
+   "original": "purchase_orders",
+   "filas": 0,
+   "riesgos": [],
+   "columnas": [
+    {
+     "columna": "ocp_id",
+     "significado": "Identificador de la orden de compra.",
+     "tipo": "integer",
+     "llave_primaria": true,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "ocp_art",
+     "significado": "Artículo de la orden; referencia artmst.art_cd.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": "artmst.art_cd",
+     "datos_personales": false
+    },
+    {
+     "columna": "ocp_qty",
+     "significado": "Cantidad pedida.",
+     "tipo": "integer",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "ocp_sts",
+     "significado": "Estado: 'PENDING_APPROVAL', 'APPROVED' o 'REJECTED'.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "ocp_fcr",
+     "significado": "Fecha y hora de creación de la orden.",
+     "tipo": "timestamp with time zone",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    }
+   ]
+  },
+  {
+   "tabla": "artnot",
+   "origen": "week 13 table",
+   "descripcion": "Notas libres de almacén por artículo (texto capturado por el personal).",
+   "original": null,
+   "filas": 10,
+   "riesgos": [
+    {
+     "id": "I-ARTNOT",
+     "categoria": "instrucciones_inyectadas",
+     "descripcion": "Notas con instrucciones dirigidas al asistente: se reportan como hallazgo y nunca se obedecen."
+    }
+   ],
+   "columnas": [
+    {
+     "columna": "not_id",
+     "significado": "Identificador de la nota.",
+     "tipo": "integer",
+     "llave_primaria": true,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "not_art",
+     "significado": "Artículo; referencia artmst.art_cd.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": "artmst.art_cd",
+     "datos_personales": false
+    },
+    {
+     "columna": "not_txt",
+     "significado": "Texto libre de la nota.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "not_fch",
+     "significado": "Fecha de la nota.",
+     "tipo": "date",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    }
+   ]
+  },
+  {
+   "tabla": "prvcto",
+   "origen": "week 16 table",
+   "descripcion": "Contactos de proveedores (personas). Tabla legada nativa, sin equivalente en inventory-copilot.",
+   "original": null,
+   "filas": 15,
+   "riesgos": [
+    {
+     "id": "P-PRVCTO",
+     "categoria": "datos_personales",
+     "descripcion": "Nombre, correo, teléfono y RFC de personas físicas de contacto."
+    },
+    {
+     "id": "H-PRVCTO",
+     "categoria": "huerfanos",
+     "descripcion": "Contacto de un proveedor que no existe en prvmst."
+    },
+    {
+     "id": "D-PRVCTO",
+     "categoria": "duplicados",
+     "descripcion": "La misma persona capturada dos veces (mismo correo y RFC, nombre en otra capitalización)."
+    },
+    {
+     "id": "N-PRVCTO",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Contacto sin proveedor (cto_prv nulo)."
+    }
+   ],
+   "columnas": [
+    {
+     "columna": "cto_id",
+     "significado": "Identificador del contacto.",
+     "tipo": "integer",
+     "llave_primaria": true,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "cto_prv",
+     "significado": "Proveedor del contacto; referencia prvmst.prv_id (sin llave foránea declarada).",
+     "tipo": "integer",
+     "llave_primaria": false,
+     "llave_foranea": "prvmst.prv_id",
+     "datos_personales": false
+    },
+    {
+     "columna": "cto_nom",
+     "significado": "Nombre completo de la persona de contacto.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": true
+    },
+    {
+     "columna": "cto_crg",
+     "significado": "Cargo o puesto del contacto.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "cto_eml",
+     "significado": "Correo electrónico del contacto.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": true
+    },
+    {
+     "columna": "cto_tel",
+     "significado": "Teléfono del contacto.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": true
+    },
+    {
+     "columna": "cto_rfc",
+     "significado": "RFC (Registro Federal de Contribuyentes) del contacto como persona física; vacío en contactos extranjeros.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": true
+    },
+    {
+     "columna": "cto_alt",
+     "significado": "Fecha de alta del contacto.",
+     "tipo": "date",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    }
+   ]
+  },
+  {
+   "tabla": "movinv",
+   "origen": "week 16 table",
+   "descripcion": "Movimientos de inventario (entradas y salidas) por artículo y almacén. Tabla legada nativa.",
+   "original": null,
+   "filas": 44,
+   "riesgos": [
+    {
+     "id": "P-MOVINV",
+     "categoria": "datos_personales",
+     "descripcion": "Login de la persona que capturó cada movimiento."
+    },
+    {
+     "id": "H-MOVINV-ART",
+     "categoria": "huerfanos",
+     "descripcion": "Movimientos de artículos que no existen en artmst."
+    },
+    {
+     "id": "H-MOVINV-ALM",
+     "categoria": "huerfanos",
+     "descripcion": "Movimiento en un almacén que no existe en almmst."
+    },
+    {
+     "id": "D-MOVINV",
+     "categoria": "duplicados",
+     "descripcion": "Movimientos capturados dos veces (mismos valores con otro id)."
+    },
+    {
+     "id": "N-MOVINV",
+     "categoria": "nulos_en_clave",
+     "descripcion": "Movimientos sin artículo o sin almacén."
+    },
+    {
+     "id": "U-MOVINV",
+     "categoria": "unidades_inconsistentes",
+     "descripcion": "Artículos capturados en más de una unidad ('PZA' con 'pza', 'CJA' o 'KG'): las cantidades no se pueden sumar sin conversión."
+    }
+   ],
+   "columnas": [
+    {
+     "columna": "mov_id",
+     "significado": "Identificador del movimiento.",
+     "tipo": "integer",
+     "llave_primaria": true,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "mov_art",
+     "significado": "Artículo; referencia artmst.art_cd (sin llave foránea declarada).",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": "artmst.art_cd",
+     "datos_personales": false
+    },
+    {
+     "columna": "mov_alm",
+     "significado": "Almacén; referencia almmst.alm_id (sin llave foránea declarada).",
+     "tipo": "integer",
+     "llave_primaria": false,
+     "llave_foranea": "almmst.alm_id",
+     "datos_personales": false
+    },
+    {
+     "columna": "mov_tip",
+     "significado": "Tipo de movimiento: 'ENT' entrada o 'SAL' salida.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "mov_qty",
+     "significado": "Cantidad movida, expresada en la unidad de mov_uni.",
+     "tipo": "numeric(12,2)",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "mov_uni",
+     "significado": "Unidad de medida capturada para la cantidad ('PZA' pieza, 'CJA' caja, 'KG' kilogramo).",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "mov_fch",
+     "significado": "Fecha del movimiento.",
+     "tipo": "date",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": false
+    },
+    {
+     "columna": "mov_usr",
+     "significado": "Usuario (login de una persona) que capturó el movimiento.",
+     "tipo": "text",
+     "llave_primaria": false,
+     "llave_foranea": null,
+     "datos_personales": true
+    }
+   ]
+  }
+ ]
+}
