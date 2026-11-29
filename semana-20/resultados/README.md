@@ -50,6 +50,7 @@ Script paths are relative to `semana-20/`.
 | `ruteo/r3_best_free_comparacion.json` | Activity 4, step 7: the best-free run against R0 and week 17, as above | `ruteo/r3_local.py --informe --combo auto/best-free` / [ruteo.md](ruteo.md) §5 |
 | `lote/hechos.json` | Activity 5, step 2: the facts of the 46 columns and 9 tables sent to the batch inference job: the week 16 audit's meaning, type, keys, unit and personal data, the rules and risks that cite them, and the counts and samples of the local seed 42 database (personal data masked, the injected notes withheld) | `lote/hechos.py --escribir` / `lote/construir.py`, `tests/test_lote_construir.py` |
 | `lote/entrada.jsonl` | Activity 5, step 2: the 101 batch records (`recordId` and the Converse `modelInput`), uploaded as is by the batch run and sent one by one by the on-demand run | `lote/construir.py --escribir` / `lote/correr.py`, `lote/on_demand.py`, `tests/test_lote_construir.py` |
+| `lote/prediccion.json` | Activity 5, step 3: the prediction of the on-demand and batch runs, versioned before them: input tokens from activity 3's fitted ratios, 300 output tokens per record (assumption) and 700 at most, the Price List prices, the hours of the `--solo-lote` stacks (`modelo.py`), Cost Explorer; S3 and KMS requests N | `lote/prediccion.py --escribir` / `tests/test_lote_prediccion.py`, [batch.md](batch.md) |
 
 ## Keys
 

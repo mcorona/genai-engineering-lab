@@ -174,7 +174,27 @@ records run on demand too: at ≈0.17 USD, a sample would save little and lose t
 
 ## 3. Prediction against the real cost
 
-Step 3.
+The prediction was committed before any run: [lote/prediccion.json](lote/prediccion.json), written by
+`lote/prediccion.py`. The real column is filled after step 4.
+
+Marks: M is measured or read from the Price List, S is a stated assumption, and N is not measured (listed, never
+added as 0).
+
+| Line | How | Expected (USD) | Bound (USD) | Real (USD) |
+|---|---|---|---|---|
+| On demand, 101 records | input 83,919 tokens (246,470 characters / 2.937, activity 3's median ratio, M); output 300 per record (S) | 0.258961 | 0.524433 (the cap's bound: characters / 2.0 in, 700 out) | step 4 |
+| Batch, the same 101 records | the same tokens at the batch price, half of on demand (M) | 0.129480 | 0.262216 | step 4 |
+| Stack hours | only the two prorated KMS keys, 0.00274 USD per hour (`modelo.py`, M), for at most 26 hours: the 24-hour timeout plus 2 hours | 0.071233 | 0.071233 | step 4 |
+| Cost Explorer | one request the next day (M) | 0.01 | 0.01 | step 4 |
+| S3 and KMS requests | a 251 KB input, its output and a few hundred requests for one day | N | N | Cost Explorer |
+| **Total** | | **0.469674** | **0.867882** | |
+
+- **The input range:** activity 3's highest and lowest fitted ratios (3.57 and 2.70) give 69,039 to 91,285 tokens.
+  The cap's bound, at 2.0, gives 123,257.
+- **The output** is the least known line. 300 tokens per record is an assumption; 700 is the hard maximum
+  (`maxTokens`). The on-demand run measures the real figure before the batch inference job is created.
+- **The job's duration is N:** no source states a turnaround. The hours line takes the full timeout.
+- **The judge** (step 5) is estimated separately, before it runs.
 
 ## 4. On demand against batch
 
