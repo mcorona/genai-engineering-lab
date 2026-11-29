@@ -272,6 +272,16 @@ def nombre_perfil_de_aplicacion(componente: str) -> str:
     return f"semana19-{componente}"
 
 
+def sin_endpoints_de_interfaz() -> bool:
+    """Week 20, activity 5 (ADR 0016): base without its interface endpoints during a batch job's wait."""
+    return os.environ.get("SIN_ENDPOINTS_DE_INTERFAZ") == "1"
+
+
+def modo_lote() -> bool:
+    """Week 20, activity 5 (ADR 0016): LOTE=1 synthesizes semana19-eval without computo, for the batch job."""
+    return os.environ.get("LOTE") == "1"
+
+
 def ruteo() -> str:
     """The router's mode (week 20, activity 4; ADR 0015), chosen at synth time like the cache: RUTEO overrides
     ia/config.py for one deploy. Unknown values stop the synth; so does a 1-hour TTL with a Nova candidate (Nova takes
@@ -978,7 +988,10 @@ class Base(Stack):
             self, "EndpointS3", vpc_id=red.vpc_id, service_name=f"com.amazonaws.{region}.s3",
             vpc_endpoint_type="Gateway", route_table_ids=tablas, policy_document=politica_cuenta)
 
-        for nombre, servicio in [("Logs", "logs"), ("StepFunctions", "states")]:
+        # Week 20, activity 5 (ADR 0016): SIN_ENDPOINTS_DE_INTERFAZ=1 leaves the two interface endpoints out, for a batch
+        # job's wait (0.02 USD per hour, and nothing inside the VPC runs then). The security groups and the key stay.
+        interfaz = [] if sin_endpoints_de_interfaz() else [("Logs", "logs"), ("StepFunctions", "states")]
+        for nombre, servicio in interfaz:
             ec2.CfnVPCEndpoint(
                 self, f"Endpoint{nombre}", vpc_id=red.vpc_id, service_name=f"com.amazonaws.{region}.{servicio}",
                 vpc_endpoint_type="Interface", subnet_ids=ids_una_az,
@@ -1902,14 +1915,15 @@ class Eval(Stack):
     profile, which passes this role.
     """
 
-    def __init__(self, scope: Construct, id: str, *, llave: kms.IKey, **kwargs) -> None:
+    def __init__(self, scope: Construct, id: str, *, llave: kms.IKey, perfil_enriquecimiento: str, **kwargs) -> None:
         super().__init__(scope, id, **kwargs)
         bucket = s3.Bucket(
             self, "Juez", encryption=s3.BucketEncryption.KMS, encryption_key=llave, bucket_key_enabled=True,
             block_public_access=s3.BlockPublicAccess.BLOCK_ALL, enforce_ssl=True, versioned=False,
             removal_policy=RemovalPolicy.DESTROY, auto_delete_objects=False,
             lifecycle_rules=[s3.LifecycleRule(id="caducan", expiration=Duration.days(7),
-                                              abort_incomplete_multipart_upload_after=Duration.days(1))])
+                                              abort_incomplete_multipart_upload_after=Duration.days(1)),
+                             s3.LifecycleRule(id="caduca-lote", prefix=PREFIJO_LOTE, expiration=Duration.days(1))])
         NagSuppressions.add_resource_suppressions(bucket, [NagPackSuppression(
             id="AwsSolutions-S1", reason="Access logs off in the lab: the bucket only holds the judge's dataset and output, redacted, for one run; the events are in CloudTrail.")])
         saltar_checkov(bucket, {
@@ -1930,9 +1944,41 @@ class Eval(Stack):
             sid="LlaveDelBucketViaS3", actions=["kms:Decrypt", "kms:GenerateDataKey", "kms:DescribeKey"],
             resources=[llave.key_arn], conditions={"StringEquals": {"kms:ViaService": f"s3.{REGION}.amazonaws.com"}}))
         suprimir_iam5(rol, ["BucketDelJuez"])
+        self._rol_del_lote(bucket, llave, perfil_enriquecimiento)
         cdk.CfnOutput(self, "BucketJuez", value=bucket.bucket_name)
         cdk.CfnOutput(self, "ArnRolJuez", value=rol.role_arn)
         cdk.CfnOutput(self, "ArnLlave", value=llave.key_arn)
+
+
+    def _rol_del_lote(self, bucket: s3.IBucket, llave: kms.IKey, perfil_enriquecimiento: str) -> None:
+        """Week 20, activity 5 (ADR 0016): the batch job's service role (batch-iam-sr.html). Trusted by Bedrock for this
+        account's batch jobs only; it reads the one input file, writes under the output prefix (Bedrock adds a folder per
+        job id), lists this bucket, uses the base key only through S3, and invokes only the enrichment profile, its
+        us. profile and the foundation model in the profile's Regions."""
+        rol = iam.Role(
+            self, "RolLote", description="Service role of the batch job (week 20 activity 5): its prefix the key and the enrichment profile only.",
+            assumed_by=iam.ServicePrincipal("bedrock.amazonaws.com", conditions={
+                "StringEquals": {"aws:SourceAccount": Aws.ACCOUNT_ID},
+                "ArnLike": {"aws:SourceArn": f"arn:{Aws.PARTITION}:bedrock:{REGION}:{Aws.ACCOUNT_ID}:model-invocation-job/*"}}))
+        rol.add_to_policy(_declaracion(sid="LeerEntradaDelLote", actions=["s3:GetObject"],
+                                       resources=[bucket.arn_for_objects(ENTRADA_LOTE)]))
+        rol.add_to_policy(_declaracion(sid="EscribirSalidaDelLote", actions=["s3:PutObject"],
+                                       resources=[bucket.arn_for_objects(f"{SALIDA_LOTE}*")]))
+        rol.add_to_policy(_declaracion(sid="ListarBucketDelLote", actions=["s3:ListBucket"], resources=[bucket.bucket_arn],
+                                       conditions={"StringEquals": {"aws:ResourceAccount": Aws.ACCOUNT_ID}}))
+        rol.add_to_policy(_declaracion(
+            sid="LlaveDelLoteViaS3", actions=["kms:Decrypt", "kms:GenerateDataKey"], resources=[llave.key_arn],
+            conditions={"StringEquals": {"kms:ViaService": f"s3.{REGION}.amazonaws.com"}}))
+        rol.add_to_policy(_declaracion(sid="ModeloDelLote", actions=["bedrock:InvokeModel"],
+                                       resources=[perfil_enriquecimiento, *arns_modelo_del_agente()]))
+        suprimir_iam5(rol, ["EscribirSalidaDelLote"])
+        cdk.CfnOutput(self, "ArnRolLote", value=rol.role_arn)
+
+
+# Week 20, activity 5: the batch job's objects in the judge's bucket (correr.py uses the same names).
+PREFIJO_LOTE = "lote/"
+ENTRADA_LOTE = "lote/entrada/registros.jsonl"
+SALIDA_LOTE = "lote/salida/"
 
 
 def etiquetas(nombre_pila: str) -> dict[str, str]:
@@ -1951,7 +1997,7 @@ def construir(app: cdk.App) -> None:
     ia = Ia(app, "semana19-ia", llave=base.llave, env=cdk.Environment(region=REGION),
             synthesizer=cdk.DefaultStackSynthesizer(qualifier="s19"))
     pilas = [control, base, datos, ia]
-    if os.environ.get("COMPUTO") == "1":
+    if os.environ.get("COMPUTO") == "1" and not modo_lote():   # LOTE=1 wins: desplegar.sh exports COMPUTO=1 always
         computo = Computo(app, "semana19-computo", llave=base.llave, red=base.red, bd=datos.bd, sg_bd=datos.sg_bd,
                           sg_endpoints=base.sg_endpoints, guardrail_id=ia.guardrail_id,
                           guardrail_version=ia.guardrail_version,
@@ -1966,9 +2012,10 @@ def construir(app: cdk.App) -> None:
                                      guardrail_id=ia.guardrail_id, guardrail_version=ia.guardrail_version,
                                      env=cdk.Environment(region=REGION),
                                      synthesizer=cdk.DefaultStackSynthesizer(qualifier="s19"))
-        evaluacion = Eval(app, "semana19-eval", llave=base.llave, env=cdk.Environment(region=REGION),
-                          synthesizer=cdk.DefaultStackSynthesizer(qualifier="s19"))
-        pilas += [computo, gateway, agentes, evaluacion]
+        pilas += [computo, gateway, agentes]
+    if os.environ.get("COMPUTO") == "1" or modo_lote():
+        pilas.append(Eval(app, "semana19-eval", llave=base.llave, perfil_enriquecimiento=ia.perfiles["enriquecimiento"],
+                          env=cdk.Environment(region=REGION), synthesizer=cdk.DefaultStackSynthesizer(qualifier="s19")))
     for pila in pilas:
         for clave, valor in etiquetas(pila.stack_name).items():
             Tags.of(pila).add(clave, valor)

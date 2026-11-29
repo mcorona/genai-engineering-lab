@@ -288,6 +288,9 @@ documentation:
 | `--tope`, `--tope-usd` | `--cap`, `--max-usd` | spending cap, in USD |
 | `--salida` | `--output` | output path |
 | `--informe` | `--report` | report path |
+| `--solo-lote` | `--batch-only` | `desplegar.sh`: only the stacks a batch inference job needs (control, the bootstrap, base without its interface endpoints, ia, eval; ADR 0016) |
+| `--esperar` | `--wait` | `lote/correr.py`: resume the wait for the last batch inference job created |
+| `LOTE=1`, `SIN_ENDPOINTS_DE_INTERFAZ=1` | (environment) | CDK synth switches: batch mode (eval without computo), and base without its interface endpoints |
 | `--modelo`, `--modelos` | `--model`, `--models` | model(s) |
 | `--esfuerzo` | `--effort` | reasoning effort |
 | `--perfil` | `--profile` | AWS profile, or deployment profile (`lab`, `prod`) |

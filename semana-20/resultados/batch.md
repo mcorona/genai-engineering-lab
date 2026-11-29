@@ -118,7 +118,7 @@ produce them.
 - **Stacks during the wait:** control, base without its interface endpoints, ia and eval. That is 0.002740 USD per hour,
   against 0.022740 with the endpoints.
 - **What is not deployed:** datos and computo.
-- **The teardown:** `desplegar.sh --solo-lote` and `destruir.sh --si --solo-lote`. The inventory gets the batch jobs, and
+- **The deploy and the teardown:** `desplegar.sh --solo-lote`, then `destruir.sh --si`. The inventory gets the batch jobs, and
   ends in `"quedan": "nada"`.
 
 ### 2.2 The record

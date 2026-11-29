@@ -74,6 +74,25 @@ def borrar_trabajos(bedrock, lista: list[dict], si: bool) -> dict:
     return informe
 
 
+# Week 20, activity 5 (ADR 0016): the batch job runs in this stack's bucket with this stack's role. A job that has not
+# ended is stopped before the stack goes; an ended one is a record (no delete API) and stays.
+PREFIJO_LOTE = "semana19-lote-"
+TERMINALES_LOTE = ("Completed", "PartiallyCompleted", "Failed", "Stopped", "Expired")
+
+
+def detener_lotes(bedrock, si: bool) -> dict:
+    sin_terminar = [j for p in bedrock.get_paginator("list_model_invocation_jobs").paginate(nameContains=PREFIJO_LOTE.rstrip("-"))
+                    for j in p.get("invocationJobSummaries", [])
+                    if j["jobName"].startswith(PREFIJO_LOTE) and j["status"] not in TERMINALES_LOTE]
+    informe = {"sin_terminar": len(sin_terminar), "detenidos": 0}
+    if si:
+        for j in sin_terminar:
+            if j["status"] != "Stopping":
+                bedrock.stop_model_invocation_job(jobIdentifier=j["jobArn"])
+                informe["detenidos"] += 1
+    return informe
+
+
 def main() -> int:  # pragma: no cover - live only
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--perfil", "--profile", required=True, metavar="PROFILE")
@@ -88,8 +107,9 @@ def main() -> int:  # pragma: no cover - live only
         informe["bucket"] = vaciar(sesion.client("s3"), bucket, a.si)
     bedrock = sesion.client("bedrock")
     informe["trabajos"] = borrar_trabajos(bedrock, trabajos(bedrock), a.si)
+    informe["trabajos_lote"] = detener_lotes(bedrock, a.si)
     print(json.dumps(informe, indent=2, ensure_ascii=False))
-    pendientes = informe["trabajos"]["detenidos"] + len(informe["trabajos"]["errores"])
+    pendientes = informe["trabajos"]["detenidos"] + len(informe["trabajos"]["errores"]) + informe["trabajos_lote"]["detenidos"]
     return 0 if not pendientes else 1
 
 

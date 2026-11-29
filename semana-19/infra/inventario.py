@@ -197,6 +197,12 @@ def categorias(sesion, region: str) -> dict:
         return [j["jobName"] for p in cli.get_paginator("list_evaluation_jobs").paginate(nameContains=PREFIJO)
                 for j in p["jobSummaries"] if j["jobName"].startswith(PREFIJO)]
 
+    def trabajos_lote_sin_terminar():   # week 20, activity 5: a batch job still running is left over
+        return trabajos_de_lote(sesion.client("bedrock", region_name=region))["sin_terminar"]
+
+    def trabajos_lote_terminados():     # an ended job stays listed as a record: no delete API, no storage, no price
+        return trabajos_de_lote(sesion.client("bedrock", region_name=region))["terminados"]
+
     def runtimes():
         cli = sesion.client("bedrock-agentcore-control", region_name=region)
         return [r["agentRuntimeName"] for p in cli.get_paginator("list_agent_runtimes").paginate()
@@ -280,7 +286,7 @@ def categorias(sesion, region: str) -> dict:
         "user_pools": user_pools, "rds": rds, "buckets_s3": buckets, "vector_buckets_s3vectors": vector_buckets,
         "knowledge_bases": kbs, "guardrails": guardrails, "prompts": prompts, "gateways_agentcore": gateways,
         "motores_de_politicas_agentcore": motores_de_politicas, "agentes_bedrock": agentes_bedrock,
-        "trabajos_evaluacion_bedrock": trabajos_de_evaluacion, "perfiles_inferencia_aplicacion": perfiles_de_aplicacion, "runtimes_agentcore": runtimes, "log_groups": log_groups,
+        "trabajos_evaluacion_bedrock": trabajos_de_evaluacion, "trabajos_lote_sin_terminar": trabajos_lote_sin_terminar, "trabajos_lote_terminados": trabajos_lote_terminados, "perfiles_inferencia_aplicacion": perfiles_de_aplicacion, "runtimes_agentcore": runtimes, "log_groups": log_groups,
         "etiquetados_tagging_api": etiquetados,
         "presupuestos": presupuestos, "acciones_presupuesto": acciones_presupuesto,
         "politicas_iam_locales": politicas_iam, "flow_logs": flow_logs,
@@ -297,10 +303,26 @@ def contar(valor) -> int:
 # Leftovers that are allowed after a teardown, by category. The bootstrap and the control stack are allowed only
 # when they are kept (--con-control). A pending-deletion key is allowed with its date (free while pending: D, see
 # resultados/base.md). The read-only role of activity 1 is registered as an exception (linea_base.md section 9).
+# Week 20, activity 5 (ADR 0016): the batch jobs correr.py names semana19-lote-<time>, and the states they end in
+# (ModelInvocationJobSummary, read 2026-11-29).
+PREFIJO_LOTE = "semana19-lote-"
+TERMINALES_LOTE = {"Completed", "PartiallyCompleted", "Failed", "Stopped", "Expired"}
+
+
+def trabajos_de_lote(bedrock) -> dict[str, list[str]]:
+    nombres = {"sin_terminar": [], "terminados": []}
+    for p in bedrock.get_paginator("list_model_invocation_jobs").paginate(nameContains=PREFIJO_LOTE.rstrip("-")):
+        for j in p.get("invocationJobSummaries", []):
+            if j["jobName"].startswith(PREFIJO_LOTE):
+                nombres["terminados" if j["status"] in TERMINALES_LOTE else "sin_terminar"].append(j["jobName"])
+    return nombres
+
+
 def permitidos(con_control: bool, con_base: bool = False) -> dict:
     base = {
         "roles_iam": {"semana19-lectura"},
         "llaves_pendientes_borrado": None,  # any name; the date is in the name
+        "trabajos_lote_terminados": None,   # week 20, activity 5: history, not a resource (ADR 0016 section 6)
     }
     if con_control:
         base.update({

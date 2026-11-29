@@ -7,6 +7,8 @@
 #   English names: deploy.sh runs this script; --yes = --si, --control-only = --solo-control.
 #   add --solo-control to --diff or --si: only semana19-control and the bootstrap (steps 1 and 2); base, datos, ia, the
 #   loader and the ingestion are not touched. For changes to the budget, the boundary or the execution policies.
+#   add --solo-lote (--batch-only) to --diff or --si: week 20 activity 5's batch job (ADR 0016): control, the bootstrap,
+#   base WITHOUT its interface endpoints, ia and eval. No datos, no computo, no loader. Refused if computo is deployed.
 #
 # Environment:
 #   PERFIL=lab|prod                  profile in semana-19/spike/perfiles.json (default lab; only lab is deployed)
@@ -32,15 +34,22 @@ REGION="us-east-1"
 PERFIL="${PERFIL:-lab}"
 MODO="simulacion"
 SOLO_CONTROL=0
+SOLO_LOTE=0
 
 for argumento in "$@"; do
   case "$argumento" in
     --si|--yes) MODO="si" ;;
     --diff) MODO="diff" ;;
     --solo-control|--control-only) SOLO_CONTROL=1 ;;
+    --solo-lote|--batch-only) SOLO_LOTE=1 ;;
     *) echo "unrecognized argument: $argumento (use --diff or --si; with no argument it simulates)" >&2; exit 2 ;;
   esac
 done
+
+if [[ "$SOLO_CONTROL" == 1 && "$SOLO_LOTE" == 1 ]]; then
+  echo "--solo-control and --solo-lote cannot be combined." >&2
+  exit 2
+fi
 
 if [[ "$PERFIL" != "lab" ]]; then
   echo "Activity 3 deploys only the lab profile (PERFIL=$PERFIL)." >&2
@@ -52,6 +61,11 @@ fi
 # without it would try to remove exports in use. The foundation is synthesized and deployed the way destruir.sh destroys
 # it. The synth needs the agent package (python3 semana-19/infra/paquete_agente.py) and stops at step 0 without it.
 export COMPUTO=1
+# Week 20, activity 5 (ADR 0016): the batch job's synth. LOTE=1 leaves computo out (it wins over COMPUTO=1 in app.py)
+# and keeps eval; SIN_ENDPOINTS_DE_INTERFAZ=1 leaves base's two interface endpoints out for the wait.
+if [[ "$SOLO_LOTE" == 1 ]]; then
+  export LOTE=1 SIN_ENDPOINTS_DE_INTERFAZ=1
+fi
 
 OUT="$(mktemp -d "${TMPDIR:-/tmp}/s19-desplegar.XXXXXX")"
 trap 'rm -rf "$OUT"' EXIT
@@ -79,7 +93,11 @@ echo "   templates: $(ls "$OUT" | grep -c 'template.json') in the temporary fold
 if [[ "$MODO" == "simulacion" ]]; then
   echo
   echo "== Simulation. No AWS calls were made."
-  echo "Order: 1) semana19-control (aws cloudformation deploy)  2) bootstrap s19 (cdk bootstrap)  3) semana19-base (cdk deploy)  4) semana19-datos (cdk deploy)"
+  if [[ "$SOLO_LOTE" == 1 ]]; then
+    echo "Order (--solo-lote): 1) semana19-control  2) bootstrap s19  3) semana19-base without interface endpoints  4) semana19-ia  5) semana19-eval"
+  else
+    echo "Order: 1) semana19-control (aws cloudformation deploy)  2) bootstrap s19 (cdk bootstrap)  3) semana19-base (cdk deploy)  4) semana19-datos (cdk deploy)"
+  fi
   for plantilla in semana19-control semana19-base; do
     echo "-- $plantilla: resources by type"
     "$PYTHON_CDK" - "$OUT/$plantilla.template.json" <<'PY'
@@ -156,6 +174,11 @@ fi
 
 CUENTA="$(aws sts get-caller-identity --profile "$PERFIL_ADMIN" --query Account --output text)"
 echo "== Account: <account> (resolved at run time, not printed)"
+# A base synthesized without computo drops the exports computo imports: refused while computo is deployed.
+if [[ "$SOLO_LOTE" == 1 ]] && existe_stack semana19-computo "$PERFIL_ADMIN"; then
+  echo "--solo-lote: semana19-computo is deployed; tear it down first (destruir.sh --si) or deploy without --solo-lote." >&2
+  exit 2
+fi
 
 # The control template is larger than 51,200 bytes, so CloudFormation needs an S3 bucket to stage it. The bootstrap
 # bucket does not exist yet at this step (the bootstrap trusts the role this stack creates). S19_BUCKET_PLANTILLAS names
@@ -215,6 +238,18 @@ cdk bootstrap "aws://$CUENTA/$REGION" --profile "$PERFIL_ADMIN" --qualifier s19 
 registrar "bootstrap" $(( $(date +%s) - inicio ))
 if [[ "$SOLO_CONTROL" == 1 ]]; then
   echo "== Done (--solo-control): semana19-control and the bootstrap. Base, datos and ia were not touched."
+  exit 0
+fi
+
+if [[ "$SOLO_LOTE" == 1 ]]; then
+  for pila in semana19-base semana19-ia semana19-eval; do
+    inicio=$(date +%s)
+    echo "== --solo-lote: $pila"
+    cdk deploy "$pila" --exclusively --app "$PYTHON_CDK $APP" --profile "$PERFIL_DESPLIEGUE" --region "$REGION" \
+      --toolkit-stack-name semana19-cdktoolkit --require-approval never
+    registrar "lote-${pila#semana19-}" $(( $(date +%s) - inicio ))
+  done
+  echo "== Done (--solo-lote): control, bootstrap, base without interface endpoints, ia and eval. Check with the inventory."
   exit 0
 fi
 

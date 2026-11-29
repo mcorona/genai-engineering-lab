@@ -271,7 +271,7 @@ checks that the two are equal.
 - **The live run** is estimated in the prediction (step 4), before any run. It needs Manuel's OK and runs under a hard
   cap in USD and tokens.
 
-## Result and decision (2026-11-29)
+### Result and decision (2026-11-29)
 
 **Status: rejected. `RUTEO` stays `off`, the default, and the agent runs Haiku 4.5 alone with ADR 0014's cache.**
 The full comparison is `semana-20/resultados/ruteo.md` §6 (R).
