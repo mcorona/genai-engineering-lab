@@ -73,8 +73,8 @@ def cargar_tareas(detalle: Path = DETALLE, medicion: Path = MEDICION) -> list[di
 def dividir(llamadas: list[Llamada], *, modo_cache: str, prefijo_fijo: int, acierta: bool,
             calientes: set[str]) -> list[dict]:
     """Each call's input split into uncached, read and written, ADR 0015 section 3, with the model's own mode
-    (CACHE_POR_MODELO) when caching is on. A history point goes on every call but the task's first; Nova and Sonnet
-    also put a point after the system prompt, which covers the fixed prefix. A call reads the longest prefix its
+    (CACHE_POR_MODELO) when caching is on. A history point goes on every call but the task's first (not on Nova, which
+    refuses it beside a tool result); Nova and Sonnet also put a point after the system prompt, which covers the fixed prefix. A call reads the longest prefix its
     model holds: the previous call on that model, or the fixed prefix when `calientes` says it is warm (another task
     wrote it). With `acierta` False it reads nothing (another server each time). `calientes` is updated."""
     cacheado: dict[str, int] = {}
@@ -83,7 +83,7 @@ def dividir(llamadas: list[Llamada], *, modo_cache: str, prefijo_fijo: int, acie
         modo = "off" if modo_cache == "off" else K.CACHE_POR_MODELO[c.modelo]
         minimo = MINIMO[c.modelo]
         historial = modo in ("historial", "historial+sistema") and c.paso > 0
-        sistema = modo == "historial+sistema" and prefijo_fijo >= minimo
+        sistema = modo in ("sistema", "historial+sistema") and prefijo_fijo >= minimo
         if modo == "off" or not (historial or sistema):
             pasos.append({"sin_cache": c.entrada, "lectura": 0, "escritura": 0})
             continue

@@ -75,11 +75,19 @@ Written by [`ruteo/prediccion.py`](../ruteo/prediccion.py) into [`ruteo/r1_predi
 
 | Model | Cache mode | Minimum per point |
 |---|---|---|
-| Nova Lite | `historial+sistema` | 1K |
+| Nova Lite | `sistema` | 1K |
 | Haiku 4.5 | `historial` | 4,096 |
 | Sonnet 4.6 | `historial+sistema` | 1,024 |
 
 On an escalation, the new model writes the task's prefix again.
+
+**Revised on 2026-11-28, after the first live attempt (§3).** Nova Lite's mode was `historial+sistema`. Bedrock
+refuses a cache point in a message that holds a tool result, and from step 2 on every history point lands there. So
+Nova Lite now caches only the fixed prefix (`sistema`). The prediction's split also put the system point only with
+`historial+sistema`; it now puts it with `sistema` too. Only the routes that keep Nova Lite past step 1 change: "Nova
+Lite serves every step" goes from 0.016395 to 0.030512 USD, the abstention route from 0.260513 to 0.274630 USD, and
+the break-even from 42.9% to 42.2%. The run's bound (1.951023 USD) and its cap do not change. The first version is in
+git history (#376).
 
 **The model checks itself:**
 - Haiku 4.5 alone on the same 20 tasks gives 0.505524 USD. Activity 3 measured 0.505822 USD, so the model is off by
@@ -92,14 +100,14 @@ every model.
 
 | Route (20 tasks) | USD, every read hits | USD, no read hits | vs Haiku 4.5 alone | Calls: Nova / Haiku / Sonnet |
 |---|---|---|---|---|
-| Nova Lite serves every step | 0.016395 | 0.008974 | −96.8% | 104 / 0 / 0 |
-| Nova Lite, its last answer abstains and is resent to Haiku 4.5 | 0.260513 | 0.253092 | −48.5% | 104 / 20 / 0 |
+| Nova Lite serves every step | 0.030512 | 0.026402 | −94.0% | 104 / 0 / 0 |
+| Nova Lite, its last answer abstains and is resent to Haiku 4.5 | 0.274630 | 0.270520 | −45.7% | 104 / 20 / 0 |
 | Nova Lite on step 1, Haiku 4.5 from step 2 | 0.429098 | 0.881484 | −15.1% | 20 / 84 / 0 |
 | Nova Lite, Haiku 4.5 on step 2, Sonnet 4.6 from step 3 | 1.025042 | 2.375846 | +102.8% | 20 / 20 / 64 |
 | Worst: step 1 resent twice, Sonnet 4.6 on every step | 1.156800 | 3.033599 | +128.8% | 20 / 20 / 104 |
 
 - **Break-even:** suppose each task either stays on Nova Lite or takes the worst route. R1 costs what Haiku 4.5
-  alone does when 42.9% of the tasks take the worst route.
+  alone does when 42.2% of the tasks take the worst route.
 - **Cheapest route with no reads:** "Nova Lite serves every step" costs less with no reads than with reads. Nova's
   cache write is priced 0 by its SKU, and a read costs 0.015 per million tokens.
 - **Success: N.** The run measures it under week 10's rule, against the cache run (17/20) and week 17 (20/20). See
@@ -109,3 +117,23 @@ every model.
 **The live run's bound.** For each task, the bound is its dearest route, with or without reads. The 20 bounds add up
 to 3.033599 USD. But the budget stops a task at its 0.12 USD ceiling (`techo_semana20`). Nine tasks would reach that
 ceiling, so the run cannot pass **1.951023 USD**. The run's hard cap is **2.00 USD**.
+
+## 3. R1: the live run (step 5)
+
+### First attempt, 2026-11-28: 0/20, stopped by a request Nova refuses
+
+The run sent the 22 tasks (2 warm-up and 20 main) through the deployed router. It spent **0.041952 USD and 72,113
+tokens** (`gasto` in that run's `crudo_eval.json`). No main task passed: 19 ended in `error` after one step, and
+a01-en abstained; it is the only task that reached the Claude models (4 calls in CloudTrail).
+
+**Cause.** CloudTrail has 21 `Converse` calls to Nova Lite refused with `ValidationException`, one per task but
+a01-en: "Malformed input request: #/messages/2/content/0: extraneous key [cachePoint] is not permitted" (19 calls;
+2 more at `content/1`). Step 1 worked: Nova called `describir_esquema` and the tool answered. Step 2 carries that tool result,
+and `historial+sistema` put a cache point beside it. The week 13 loop turns a failed model call into `error`, and the
+router does not treat an exception as a signal (ADR 0015). So no task escalated. The offline tests never sent Nova a
+second step with a tool result: in the routed end-to-end test, the tool error moves step 2 to Haiku 4.5.
+
+**Fix.** Nova Lite caches only the fixed prefix (`sistema`, §2). The adapter refuses the history modes for Nova
+(`MODOS_CACHE_NOVA`), and a test sends Nova a step 2 with its configured mode. The attempt's figures are not R1's
+result. The run is repeated with the fix, and its cap still counts this attempt's spend.
+
