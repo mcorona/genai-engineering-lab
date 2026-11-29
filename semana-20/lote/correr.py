@@ -35,9 +35,8 @@ ENTRADA_S3 = "lote/entrada/registros.jsonl"   # app.py ENTRADA_LOTE: the role re
 SALIDA_S3 = "lote/salida/"                    # app.py SALIDA_LOTE
 PERFIL_DE_SISTEMA = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 TOPE_REGISTROS = 110
-# The upper bound of the 101 records at the batch price is about 0.23 USD (characters / 4 in, 700 tokens out each).
-TOPE_USD = 0.25
-TOPE_TOKENS = 150_000
+TOPE_USD = 0.27        # the batch bound, 0.262216 USD (costo.estimar), rounded up; Manuel's OK in step 3
+TOPE_TOKENS = 200_000  # the bound is 193,957 tokens (123,257 in, 70,700 out)
 TIMEOUT_H = 24
 TERMINALES = {"Completed", "PartiallyCompleted", "Failed", "Stopped", "Expired"}
 ETIQUETAS = [{"key": "proyecto", "value": "semana19"}, {"key": "componente", "value": "enriquecimiento"}]

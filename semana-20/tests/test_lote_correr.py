@@ -205,3 +205,12 @@ def test_on_demand_para_antes_de_pasar_su_tope(tmp_path, monkeypatch):
 
 def test_el_tope_de_on_demand_cabe_con_los_101():
     assert costo.estimar(REGISTROS, "on_demand")["usd_max"] < OD.TOPE_USD
+
+
+def test_la_cota_de_entrada_usa_menos_caracteres_por_token_que_el_minimo_medido():
+    """chars / 4 under-counted: activity 3 fitted 2.70 to 3.57 characters per token on this project's prompts."""
+    medicion = json.loads((S20 / "resultados" / "cache_medicion.json").read_text(encoding="utf-8"))
+    assert costo.CARACTERES_POR_TOKEN_COTA < medicion["razon_por_tarea"]["min"]
+    r = REGISTROS[0]
+    caracteres = len(json.dumps(r["modelInput"], ensure_ascii=False))
+    assert costo.tokens_maximos(r)[0] >= caracteres / medicion["razon_por_tarea"]["min"]

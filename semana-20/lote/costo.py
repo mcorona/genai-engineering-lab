@@ -2,7 +2,10 @@
 
 Prices come from the Price List rows committed in activity 1 (resultados/precios.json), by SKU: Claude Haiku 4.5,
 us-east-1, regional (the us. cross-Region profile is priced as the calling Region). The token estimate for a cap is
-the upper bound: the request's characters / 4 for the input, maxTokens for the output.
+the upper bound: the request's characters / CARACTERES_POR_TOKEN_COTA for the input, maxTokens for the output.
+
+The bound's ratio is 2.0 characters per token, below the lowest ratio activity 3 fitted on this project's prompts
+(2.70, resultados/cache_medicion.json; median 2.94). The first version used 4, which under-counts these prompts.
 """
 from __future__ import annotations
 
@@ -12,6 +15,7 @@ from pathlib import Path
 
 S20 = Path(__file__).resolve().parents[1]
 PRECIOS = S20 / "resultados" / "precios.json"
+CARACTERES_POR_TOKEN_COTA = 2.0
 SKUS = {"lote": ("8GAKPXRDT9CSGWEC", "E56Y3URFEMX4ZGDC"), "on_demand": ("JQDUC8Q4K8C6GSGH", "X629GDA2GXAP6R54")}
 
 
@@ -28,7 +32,7 @@ def usd(modo: str, tokens_entrada: int, tokens_salida: int) -> float:
 
 def tokens_maximos(registro: dict) -> tuple[int, int]:
     mi = registro["modelInput"]
-    return math.ceil(len(json.dumps(mi, ensure_ascii=False)) / 4), mi["inferenceConfig"]["maxTokens"]
+    return math.ceil(len(json.dumps(mi, ensure_ascii=False)) / CARACTERES_POR_TOKEN_COTA), mi["inferenceConfig"]["maxTokens"]
 
 
 def estimar(registros: list[dict], modo: str) -> dict:

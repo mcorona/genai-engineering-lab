@@ -219,8 +219,10 @@ runs:
 - **The hours** (§5, modelo.py, M): 0.002740 USD per hour for control, base without interface endpoints, ia and eval;
   0.066 USD if the job takes its full 24 hours.
 - **The model** (M, Haiku 4.5 regional): batch at 0.55 and 2.75 USD per 1M input and output tokens, on demand at 1.10
-  and 5.50. For the 101 records, the upper bound (characters / 4 in, `maxTokens` 700 out) is 0.228 USD in batch and
-  0.457 on demand. Step 3 commits the expected figures before the run.
+  and 5.50. For the 101 records, the upper bound (characters / 2.0 in, `maxTokens` 700 out) is 0.262 USD in batch and
+  0.524 on demand. Step 3 commits the expected figures before the run.
+  - The first bound divided by 4 (0.228 and 0.457). Activity 3 fitted 2.70 to 3.57 characters per token on this
+    project's prompts, so 4 under-counts; the bound now uses 2.0, below the lowest fitted ratio.
 - **The judge** (M, Nova Pro on demand, 0.0008 and 0.0032 USD per 1K): its own evaluation job on a sample, estimated in
   step 5 before it runs.
 - **S3 and KMS:** a few hundred KB for one day, and a few requests: under 0.01 USD (N: below the Price List's smallest

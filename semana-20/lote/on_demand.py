@@ -10,8 +10,8 @@ any other error is recorded as the record's failure and the run goes on. A recor
 sent again (a rerun resumes).
 
 Caps over this script's own file (resultados/lote/on_demand.jsonl): before each call, the USD and tokens already
-spent there plus the call's upper bound (characters / 4 in, maxTokens out, at the on-demand price) must stay within
-TOPE_USD and TOPE_TOKENS; otherwise the run stops before that call.
+spent there plus the call's upper bound (costo.tokens_maximos: characters / 2.0 in, maxTokens out, at the on-demand
+price) must stay within TOPE_USD and TOPE_TOKENS; otherwise the run stops before that call.
 
     .venv/bin/python semana-20/lote/on_demand.py                                 simulation: plan and caps, no AWS
     S19_PERFIL=manuel-admin .venv/bin/python semana-20/lote/on_demand.py --si    the run (Manuel runs it)
@@ -30,9 +30,8 @@ S20 = Path(__file__).resolve().parents[1]
 RAIZ = S20.parent
 SALIDA = S20 / "resultados" / "lote" / "on_demand.jsonl"
 REGION = "us-east-1"
-# The prediction's upper bound for the 101 records is about 0.46 USD (characters / 4 in, 700 tokens out each).
-TOPE_USD = 0.50
-TOPE_TOKENS = 150_000
+TOPE_USD = 0.53        # the on-demand bound, 0.524433 USD (costo.estimar), rounded up; Manuel's OK in step 3
+TOPE_TOKENS = 200_000  # the bound is 193,957 tokens (123,257 in, 70,700 out)
 REINTENTOS = 3
 ESPERAS_S = (2, 4, 8)
 REINTENTABLES = {"ThrottlingException", "ServiceUnavailableException", "InternalServerException",
