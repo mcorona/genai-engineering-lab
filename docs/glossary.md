@@ -449,6 +449,7 @@ Spanish words used in folder names, file names, JSON and CSV keys and flags. Wor
 | desplegado | deployed | desplegar | deploy | despliegue | deployment |
 | despues | after | destilacion | distillation | destino | destination |
 | destruido | destroyed | destruir | destroy | detalle | detail |
+| detenida | stopped (R3's run, by its $0 guard) | fallidos | failed (attempts before the model that served) | gratis | free (models that charge $0) |
 | detener | stop | determinista | deterministic | devoluciones | returns |
 | dia, dias | day(s) | diagrama | diagram | diccionario | dictionary |
 | directo | direct | diseno | design | dispara | triggers |
