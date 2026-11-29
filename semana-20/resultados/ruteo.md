@@ -137,3 +137,42 @@ second step with a tool result: in the routed end-to-end test, the tool error mo
 (`MODOS_CACHE_NOVA`), and a test sends Nova a step 2 with its configured mode. The attempt's figures are not R1's
 result. The run is repeated with the fix, and its cap still counts this attempt's spend.
 
+### Second attempt, 2026-11-28: 16/20, no regression against the cache run, 75% dearer
+
+Same 22 tasks, with the fix deployed (#379). The run spent **0.887307 USD and 733,983 tokens** (`gasto` in
+`ruteo/r1/crudo_eval.json`), under the 2.50 USD cap together with the first attempt. CloudTrail has 147 `Converse`
+calls for it and none was refused. The figures below are from `r1_comparacion.json` and `r1_detalle.jsonl`.
+
+| | R1 | Cache run (baseline, §1) | Week 17 |
+|---|---|---|---|
+| Success, 20 main tasks | **16/20** | 17/20 | 20/20 |
+| Week 10's rule, es / en / total | 0.9 / 0.7 / 0.8: no regression (thresholds 0.8 / 0.7 / 0.8) | 0.9 / 0.8 / 0.85 | regression in en and in total (thresholds 0.9 / 0.9 / 0.95) |
+| Model cost, 20 main tasks | **0.885288 USD** | 0.505822 USD | — |
+| Median latency | 31.78 s | 19.50 s | — |
+
+- **Changes against the cache run.** R1 gains r05-en. It loses c02-en (`limite_alcanzado`, the task budget) and
+  n01-en (`error`, below). English sits exactly at its threshold (0.7).
+- **Final states:** 13 `respondida`, 3 `limite_alcanzado` (c02-es, c02-en, c06-en: the task budget), 2
+  `requiere_aclaracion`, 1 `abstenida`, 1 `error`.
+- **Routes.** Every main task has its route. Every task starts on Nova Lite.
+  - Which model ended each task: Nova Lite 4 (s06-es, r05-es, r12-es, n01-en), Haiku 4.5 4, Sonnet 4.6 12.
+  - 28 escalations: 12 tasks used both escalations they are allowed, 4 used one.
+  - Reasons: abstention 8, tool error 7, step pressure 4, empty result 4, language 3, empty answer 2.
+  - 142 calls: 70 on Nova Lite (10 of them discarded and resent) and 72 on the Claude models (3 discarded).
+- **Where the cost went:** Sonnet 4.6 0.656157 USD (74%), Haiku 4.5 0.216044 USD, Nova Lite 0.013084 USD for 70
+  calls.
+- **Against the prediction (§2).** 0.885288 USD falls between "Nova Lite on step 1, Haiku 4.5 from step 2"
+  (0.429098) and "Sonnet 4.6 from step 3" (1.025042), and is 75% above Haiku 4.5 alone. Under the prediction's
+  break-even (42.2% of tasks on the worst route), R1 would cost what Haiku alone does. Here 12 of 20 tasks ended on
+  Sonnet 4.6: the mix is on the expensive side of it. The prediction gave no success figure (N); it is 16/20.
+
+**Open finding: n01-en's `error`.** Nova Lite served 3 steps, and each tool call came back `ok`. Then the task ended
+in `error` (reason `otro`) with no fourth `Converse` call in CloudTrail. So the exception was raised in the agent
+before or around the call, not by Bedrock. The week 13 loop keeps the exception's text (`api: ...`) only in its
+trace, and no log group holds it. The cause is unknown. The fix to measure it is for the agent to log that text.
+
+**Measurement fix.** The first report had a null route on 12 tasks. A chat span's `lab.step` is the call's number,
+with discarded calls included, and `corrida.py` had read it as the loop's step. Fixed in `corrida.py`, with tests.
+`--informe` rebuilt the detail and the comparison from the same `crudo_eval.json`. Only the parallel warm-up's
+s02-es still has mixed spans.
+
