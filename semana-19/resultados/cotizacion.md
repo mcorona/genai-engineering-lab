@@ -214,3 +214,18 @@ The same 20 tasks with `CACHE_PROMPT=historial` and the 5-minute TTL (`semana-20
   against 11; c02-en: 10 against 6), and v3 prices the corrected run's calls. Over 20 tasks those differences cancel.
 - Latency, N in the prediction: no gain at these prefix sizes (task latency over its calls 4.08 s, against 4.11 s
   without the cache).
+
+## Week 20, activity 4: routing, not adopted (no v4)
+
+The in-house router (R1, ADR 0015) was measured on the same 20 tasks and rejected (`semana-20/resultados/ruteo.md`
+§6). The quotation keeps v3 with routing off, so the quoted cost per query stays 0.02555523 USD.
+
+| 20 tasks, model only | Mean per task | p50 | p95 | Total |
+|---|---|---|---|---|
+| Cache run, Haiku 4.5 alone (v3's real row) | 0.025291 | 0.022060 | 0.050441 | 0.505822 |
+| R1, the in-house router | 0.044264 | 0.036694 | 0.109934 | 0.885288 |
+
+- At 100 queries a day for 30 days (3,000 queries) and each run's mean per task, R1 would add 56.92 USD a month of
+  model: 132.79 against 75.87 USD.
+- R1's prediction gave routes and a bound, not a central figure, so there is no predicted-vs-real error to report. The
+  run fell between two predicted routes (0.429098 and 1.025042 USD) and at 45% of the bound (1.951023).
