@@ -125,3 +125,12 @@
 {"fecha": "2026-11-28", "paso": "destruir-base-retenido", "segundos": 34, "modo": "destruir-si"}
 {"fecha": "2026-11-28", "paso": "destruir-bootstrap", "segundos": 33, "modo": "destruir-si"}
 {"fecha": "2026-11-28", "paso": "destruir-control", "segundos": 66, "modo": "destruir-si"}
+{"fecha": "2026-11-29", "paso": "control", "segundos": 69, "modo": "si"}
+{"fecha": "2026-11-29", "paso": "bootstrap", "segundos": 56, "modo": "si"}
+{"fecha": "2026-11-29", "paso": "lote-base", "segundos": 79, "modo": "si"}
+{"fecha": "2026-11-29", "paso": "lote-ia", "segundos": 80, "modo": "si"}
+{"fecha": "2026-11-29", "paso": "lote-eval", "segundos": 62, "modo": "si"}
+{"fecha": "2026-11-29", "paso": "destruir-eval", "segundos": 30, "modo": "destruir-si"}
+{"fecha": "2026-11-29", "paso": "destruir-base-retenido", "segundos": 33, "modo": "destruir-si"}
+{"fecha": "2026-11-29", "paso": "destruir-bootstrap", "segundos": 33, "modo": "destruir-si"}
+{"fecha": "2026-11-29", "paso": "destruir-control", "segundos": 65, "modo": "destruir-si"}
