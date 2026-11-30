@@ -2,7 +2,7 @@
 
 > Spanish names (folders, files, JSON keys, flags, stack names, status values) are explained in the [glossary](../docs/glossary.md). The documentation is in English. Spanish data and recorded results stay as they are: the README in each data or results folder describes them in English.
 
-## Status (2026-11-29)
+## Status (2026-11-30)
 
 | Activity | Status | Result | Evidence |
 |---|---|---|---|
@@ -10,7 +10,7 @@
 | 2. Cost attribution | Closed | Cost Explorer shows 0.0985182 USD for `componente=agente`, the same as the spans and EMF | [atribucion.md](resultados/atribucion.md) |
 | 3. Prompt caching | Closed | 20 tasks: 0.505822 USD against 0.927825 (−45.5%), 17/20, 55 of 55 possible cache reads hit. Quotation v3 was off by −0.9%. Cost Explorer shows 0.54729378 USD for `componente=agente`, the same as the spans; the activity cost 0.69 USD against the authorized 0.73 to 1.34 | [cache.md](resultados/cache.md) |
 | 4. Model routing | Closed | The in-house router (R1): 16/20 against 17/20, no regression, but 0.885288 USD against 0.505822 (+75%), so it is rejected and `RUTEO` stays `off`. R2 (Intelligent Prompt Routing) not built. R3 (free models on the Mac): 18/20 and 19/20 at $0, a reference only | [ruteo.md](resultados/ruteo.md) |
-| 5. Batch inference | In progress | Step 1 (inventory and design, $0): 46 columns in 9 tables, 101 records (the 46 in two languages plus 9 tables), ADR 0016 | [batch.md](resultados/batch.md) |
+| 5. Batch inference | In progress (batch inference job pending AWS) | On demand: 101 of 101, 0.210676 USD (−18.6% against the prediction). Deterministic check 98/101; judge on 30: Correctness 1.00, Faithfulness 0.89. `CreateModelInvocationJob` refused at the account level; a support case is open. The data dictionary is drafted for Manuel's review | [batch.md](resultados/batch.md) |
 | 6–10 | Not started | Capacity, traces, the dashboard and the alarm, the optimized run, CI and the README | [Activities](#activities) |
 
 Repo: `mcorona/genai-engineering-lab`. Folder: `semana-20/`. Each activity closes with a PR, green checks and a merge
@@ -541,3 +541,33 @@ README (last).
   - ADR 0016: the job runs in `semana19-eval`'s bucket under `lote/`, with a role of its own. The boundary and the
     control stack do not change. The application inference profile is accepted by the API's pattern (D), and the live
     job confirms it; the `us.` profile is the fallback.
+- 2026-11-29: activity 5, steps 2 and 3 ($0).
+  - #388: `RolLote` in `semana19-eval`, base without its interface endpoints (`SIN_ENDPOINTS_DE_INTERFAZ=1`),
+    `desplegar.sh --solo-lote`, inventory and cleanup of batch inference jobs; one IAM5 suppression, recorded.
+  - #389: the runners and their offline tests. The cap's upper bound was wrong: characters / 4 under-counts the
+    measured 2.70 to 3.57 characters per token. It now divides by 2.0, with a test.
+  - #390: the prediction, committed before the runs: 0.469674 USD expected, 0.867882 at the bound. Manuel's OK.
+- 2026-11-29: activity 5, step 4, the runs (`resultados/batch.md` §4).
+  - The `--solo-lote` deploy took 346 s; the control stack was recreated, since the week before ended with `--todo`.
+  - **On demand: 101 of 101 valid, 0 failures, 0 retries, 0.210676 USD**, median latency 1.75 s. All 101 answers
+    came in a code fence. The input was 3.64 characters per token, outside activity 3's range.
+  - **Batch: `CreateModelInvocationJob` refused** ("Your account is not authorized to perform this action. Please
+    create a support case"). The input was deleted, no job exists, and the quotas are AWS's defaults.
+  - Teardown with `--todo`; the inventory ended in `"quedan": "nada"`.
+  - #391: an answer gave a placeholder address as a format example, so stored outputs write email shapes with `(at)`.
+- 2026-11-30: activity 5, step 5 (`resultados/batch.md` §5).
+  - #392: ten deterministic rules, merged before any answer was read for quality.
+  - #393: **98 of 101 pass.** The 3 failures are `pii` on supplier contact columns: the model carried the table's
+    personal-data risk down to the column.
+  - #394, #395: the week 19 judge (Nova Pro, an evaluation job) on 30 records, Manuel's OK at a 0.34 USD cap.
+    **Correctness 1.00; Faithfulness 0.89, none below 0.75.** It found 2 of the 3 rule failures. Deployed and torn
+    down again to `"quedan": "nada"`.
+  - Manuel sent the support case to AWS (Account and billing).
+- 2026-11-30: activity 5, step 6 ($0). `batch_detalle.jsonl` and the enriched dictionary for review
+  (`resultados/diccionario_enriquecido/`, not loaded without Manuel's OK). The quote:
+  - on demand is −18.6% against the prediction, so the model stands;
+  - per record, 0.002086 USD on demand and 0.001043 in batch (S) (`semana-19/resultados/cotizacion.md`).
+
+  Also `batch.md` §6 (where batch fits) and §7, and AIP-C01 D1 and D4.
+  - **Open:** the batch inference job, the record-by-record comparison, and the one Cost Explorer call. They wait for
+    AWS's answer.

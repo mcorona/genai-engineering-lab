@@ -4,7 +4,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D1: Foundation model integration, data management and compliance (31%)
 
-11 concepts.
+16 concepts (11 from week 19, 5 from week 20's activity 5).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -19,6 +19,11 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | Two tools paths on the same tasks: direct loop against the gateway | 7 | `agentes/comparar.py` | `agentes.md`: (a) 10/10, p50 18.51 s, 0.2405 USD; (b) 9/10, p50 15.76 s, 0.2410 USD | measured 2026-11-18 |
 | Bedrock Agents with the same tools as an action group, as a comparison | 7 | stack `semana19-agentes-comparacion` (#253), its offline tests | `agentes.md`: `CreateAgent` refused by the service ("Maintenance Mode ... accounts without prior service usage"); nothing measured | fails (AWS restriction on the account) |
 | Which week 13 to 17 controls survive each orchestration option | 7 | `agentes.md`, "What survives on each path" | (a) and (b) keep budgets, deterministic layer and spans; (c) from the design: loses them | documented (c from the design) |
+| An FM enriching a data dictionary from governed facts: personal-data samples masked, injected notes withheld | week 20, 5 | `semana-20/lote/hechos.py`, `lote/construir.py` (101 Converse records) | `tests/test_lote_construir.py`: no personal value and no injected note in the prompt; masks keep the format (`@` → `(at)`) | tested |
+| A batch inference job through an application inference profile, with one fallback to the `us.` profile | week 20, 5 | `lote/correr.py`, ADR 0016; `RolLote` in `semana19-eval` (trust on `model-invocation-job/*`, KMS through S3) | `CreateModelInvocationJob` refused: "Your account is not authorized to perform this action" (`semana-20/resultados/batch.md` §4.3); support case sent | fails (AWS restriction on the account) |
+| The model's output validated against the audit's facts by deterministic rules fixed before reading it | week 20, 5 | `lote/calidad.py` (10 rules, merged in #392 before the run) | 98 of 101 pass; the 3 failures are `pii` on supplier contact columns (`batch.md` §5.2) | measured 2026-11-30 |
+| A judge model, different from the one that answered, on a sample with its size and reason | week 20, 5 | `lote/juez.py` (week 19's evaluation job, Nova Pro, BYOIR) | 30 of 101: Correctness 1.00, Faithfulness 0.89, none below 0.75; it found 2 of the 3 rule failures (`batch.md` §5.3) | measured 2026-11-30 |
+| Generated metadata held for human review before it reaches the KB | week 20, 5 | `semana-20/resultados/diccionario_enriquecido/` | its README: not loaded into the KB or the loader without Manuel's OK; each entry lists what to review | documented |
 
 ## D2: Implementation and integration (26%)
 
@@ -74,7 +79,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D4: Operational efficiency and optimization (12%)
 
-20 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3).
+24 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 4 from its activity 5).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -93,6 +98,10 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | Caching saving measured on the same tasks | week 20, 3 | `semana-20/cache/corrida.py` | 20 tasks: 0.927825 → 0.505822 USD (−45.5%), p95 −52.5%, 55 of 55 possible reads hit, success 17/20 against 16/20 (`semana-20/resultados/cache.md`) | measured 2026-11-26 |
 | Cache tokens in the task budget, the span cost and EMF, at their prices | week 20, 3 | `agente/presupuesto.py`, `agente/handler.py` | read 0.1× and write 1.25× input; the test's hand case is 0.007744 USD and 6,240 equivalent tokens (`tests/test_agente_cache.py`) | tested |
 | Latency effect of caching | week 20, 3 | the chat spans' durations (`cache_detalle.jsonl`) | no gain at 3,000 to 12,000-token prefixes: task latency over its calls 4.08 s against 4.11 s without the cache | measured 2026-11-26 |
+| Batch inference at half the on-demand price: minimum 100 records, a 24 to 168-hour window, no tools, no prompt cache | week 20, 5 | ADR 0016, `semana-20/lote/costo.py` (prices by SKU) | 0.55 / 2.75 against 1.10 / 5.50 USD per 1M tokens (Haiku 4.5); the job was refused by the account, so its turnaround and real price are not measured | partial (price read; job not run) |
+| Cost per record on demand, and batch projected from it | week 20, 5 | `lote/on_demand.py` | 101 of 101, 0 failures, 0 retries, median latency 1.75 s; 0.002086 USD per record measured; batch 0.001043 (S) (`semana-19/resultados/cotizacion.md`) | measured 2026-11-29 (on demand) |
+| Prediction before the run and its error; the bound used for the caps | week 20, 5 | `lote/prediccion.py`; caps in `correr.py`, `on_demand.py`, `juez.py` | on demand −18.6%, within ±20%; the input was 3.64 characters per token against activity 3's 2.70 to 3.57, and the cap's bound (2.0) held | measured 2026-11-29 |
+| Where batch fits and where it does not (the interactive loop) | week 20, 5 | `semana-20/resultados/batch.md` §6 | enrichment, offline answers, nightly reports: yes; the agent loop and approvals: no | documented |
 | Per-task token budget calibrated per model | 8 | `agente/construccion.py` (week 17's 46,000 tokens, Haiku 5.5) | 5 of 20 tasks stopped by it on Haiku 4.5 | fails |
 | Real cost per query from the bill, reconciled with the spans (other activities' runs on the same UTC day set apart) | 8 | `eval/costo_real.py` | `resultados/costo_real.md`: 0.030913 USD per task for the model alone, 0.038562 USD with every per-query line (upper bound), 57 tasks; the Haiku line minus activity 7's runs equals the spans to the cent | measured 2026-11-21 |
 | Quotation error and the model's correction, both versions kept | 8 | `costos/modelo.py --version v1/v2` | `cotizacion.md`: v1 −61.3% per query (model part), v2 −0.1%; per hour −10.3% (lab), prod n/a | measured 2026-11-21 |
@@ -131,7 +140,7 @@ and 24; the weeks that already plan an item are named.
 | 1.3.1, 1.3.2 | Data quality pipelines (Glue Data Quality) and multimodal inputs | weeks 23–24 |
 | 1.4.3, 1.4.5, 1.5.4, 1.5.5 | Vector index tuning, keeping the KB current, hybrid search with reranking, query expansion. The KB is deployed but off the request path (H2) | week 20 (H2), weeks 23–24 |
 | 1.6.2, 1.6.6, 2.1.1 | Conversational memory and Prompt Flows; agent frameworks with memory (Strands, Agent Squad) | weeks 23–24 |
-| 2.2.1, 4.1.3, 4.2.3 | Provisioned throughput, batch inference and capacity planning | week 20 (batch inference) |
+| 2.2.1, 4.1.3, 4.2.3 | Provisioned throughput, batch inference and capacity planning. Batch inference was built and its on-demand side measured in week 20's activity 5; the job itself was refused by the account | week 20 (batch inference, pending AWS), activity 6 (capacity) |
 | 2.3.5 | CI/CD with CodePipeline and CodeBuild: the lab's CI is GitHub Actions | weeks 23–24 |
 | 2.4.2, 2.5.1 | Streaming responses: the API is asynchronous with polling (ADR 0007) | weeks 23–24 |
 | 2.4.3, 2.5.6, 5.2.5 | X-Ray tracing: spans go to CloudWatch Logs only | week 20 |

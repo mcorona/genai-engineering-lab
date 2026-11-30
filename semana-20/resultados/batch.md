@@ -377,8 +377,29 @@ The batch side and the record-by-record comparison wait for batch inference to b
 
 ## 6. Where batch fits in LegacyBridge
 
-Step 6.
+Batch inference answers within a 24-hour window, at half the on-demand price, with no tools and no prompt cache
+(ADR 0016). That decides where it fits:
+
+| Use in LegacyBridge | Batch? | Why |
+|---|---|---|
+| Enriching the data dictionary (this activity) | Yes | Hundreds to thousands of independent records, no user waiting, no tools: the job's shape exactly |
+| Offline evals (gold set answers, then the judge) | Yes, for the answers | The agent's tasks need tools, which batch does not allow. Single-turn answers and the judge's inputs fit. The judge itself runs as an evaluation job |
+| Nightly reports (summaries of the day's movements, stock alerts) | Yes | Scheduled and not interactive; the 24-hour window is longer than the night, so a late job is a risk to state |
+| Back-filling descriptions after a schema change | Yes | The same shape as the dictionary, a few hundred records |
+| The interactive agent loop (a user's question, tool calls, an answer) | No | A user waits for each answer, every step uses tools, and the agent's prompt cache (activity 3) would be lost |
+| Purchase order proposals with human approval | No | Interactive, with tools and an approval in the loop |
+| Fewer than 100 records | No | Below the job's minimum (section 2.3); on demand is simpler at that size |
 
 ## 7. Cost, authorized against real
 
-Step 6.
+| Item | Authorized | Real | How |
+|---|---|---|---|
+| On demand, 101 records | cap 0.53 USD | 0.210676 USD | tokens × Price List (M); Cost Explorer pending |
+| Batch, 101 records | cap 0.27 USD | 0: refused at creation | no job ran |
+| Stack hours | 0.071233 USD (26 h) | N | up about 21 min on 2026-11-29 and 25 min on 2026-11-30 |
+| Judge, 30 records | cap 0.34 USD | N | the evaluation job reports no tokens; Cost Explorer |
+| Cost Explorer | 0.01 USD, one call | not spent yet | after the batch inference job runs |
+| **Step 3's total** | **0.867882 USD** (judge apart) | **0.210676 USD measured**, the rest N | |
+
+The quote, predicted against real with the error, is in `semana-19/resultados/cotizacion.md` (week 20, activity 5): on
+demand −18.6%, within ±20%, so the model stands.

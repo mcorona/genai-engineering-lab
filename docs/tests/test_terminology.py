@@ -39,6 +39,10 @@ EXCEPTIONS: dict[str, dict[str, str]] = {
         "golden set": "generated: a verbatim quote of a Spanish comment in semana-13/golden/construir_tareas.py",
         "read only": "generated: a verbatim quote of a Spanish comment (SQL READ ONLY) in test_plugin_auditoria.py",
     },
+    "semana-20/resultados/diccionario_enriquecido/diccionario.md": {
+        # Written by semana-20/lote/publicar.py: the model's answers verbatim, kept as they are for Manuel's review.
+        "on-hand stock": "generated: the model's own words in a column description (exidet.exi_qty, en)",
+    },
 }
 
 
