@@ -335,6 +335,46 @@ Two more facts, descriptive only (they were not rules fixed beforehand):
 
 The batch side and the record-by-record comparison wait for batch inference to be enabled (section 4.3).
 
+### 5.3 The week 19 judge on a sample
+
+`lote/juez.py` ran week 19's judge (Amazon Nova Pro, a Bedrock model evaluation job over existing answers) on
+2026-11-30. File: [lote/juez.json](lote/juez.json). Job `semana19-juez-20261130-183311`, `Completed` in 548 s.
+
+**The sample, 30 of 101:**
+- the 3 records that fail the deterministic check and the 2 answers with confidence `baja`;
+- 25 more drawn with seed 42.
+- **Why 30:** if no answer is unfaithful, the rule of three bounds the true rate below 10% at 95%. Judging all 101
+  would have cost about 3.4 times as much.
+
+**The metrics:**
+- **Faithfulness:** does the answer claim anything the facts in the prompt do not support? No deterministic rule can
+  tell.
+- **Correctness:** checked against the audit's meaning.
+- The judged response is the answer's JSON without its code fence.
+
+| Metric | Mean | Scores |
+|---|---|---|
+| Correctness | 1.00 | 30 at 1.0 |
+| Faithfulness | 0.89 | 17 at 1.0, 13 at 0.75 ("mostly faithful") |
+
+- **No answer scored below 0.75,** so 0 of 30 are unfaithful: the true rate is below 10% at 95%.
+- **Some 0.75s point at real, minor additions:**
+  - `artnot.not_txt.en` reads "art or artifact records" (`art` is *artículo*);
+  - `almmst.alm_dsc.en` adds a geographic location;
+  - `prvmst.prv_nm.es` adds that the name identifies the supplier uniquely.
+- **Others give no defect:** "could be more concise", "slight rephrasing".
+
+**The judge against the deterministic check:**
+- **It found 2 of the 3 `pii` failures on its own,** `prvcto.cto_id.en` and `prvcto.cto_crg.es`: its explanation
+  says `pii: true` contradicts `datos_personales: false`.
+- **It missed the third,** `prvcto.cto_id.es`: it called the personal data "correctly reflected" in an answer that
+  marks it true.
+- **Neither replaces the other:** the judge sees additions the rules cannot, and the rules catch a contradiction the
+  judge let through.
+
+**The cost:** the evaluation job reports no tokens. The estimate was 0.1905 USD expected and 0.3399 at the bound (cap
+0.34); Cost Explorer gives the real figure.
+
 ## 6. Where batch fits in LegacyBridge
 
 Step 6.

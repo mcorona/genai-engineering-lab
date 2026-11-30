@@ -1,0 +1,303 @@
+{
+ "duracion_s": 548,
+ "estado": "Completed",
+ "estimacion": {
+  "cabe": true,
+  "caracteres": 94936,
+  "gastado_usd": 0.0,
+  "metricas": 2,
+  "registros": 30,
+  "tokens_entrada_cota": 184936,
+  "tokens_entrada_esperado": 142163,
+  "tokens_salida_cota": 60000,
+  "tokens_salida_esperado": 24000,
+  "tope_usd": 0.34,
+  "usd_cota": 0.339949,
+  "usd_esperado": 0.19053
+ },
+ "fallas": null,
+ "fecha": "2026-11-30",
+ "juez": "us.amazon.nova-pro-v1:0",
+ "juzgados": 30,
+ "media": {
+  "Builtin.Correctness": 1.0,
+  "Builtin.Faithfulness": 0.8917
+ },
+ "metricas": [
+  "Builtin.Faithfulness",
+  "Builtin.Correctness"
+ ],
+ "por_registro": {
+  "L01E4A651AD": {
+   "clave": "artmst.art_cst.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is mostly faithful to the context provided. It accurately describes the column's business meaning, format, and rules. The only minor issue is the mention of the original English name, which introduces a slight ambiguity but does not contradict the context. Overall, the response aligns well with the given facts.\nBuiltin.Correctness: The candidate response correctly identifies the business meaning of the column \"art_cst\" as the unit cost of the article in Mexican pesos, which aligns with the ground truth. It also provides additional context about the use of this column in purchase order calculations and inventory valuation. The unit format, rules, and other metadata are accurately described. The confidence level is appropriately set to \"alta\" due to the clear business meaning, consistent numeric format, no missing values, and documented business rule references. The note about the original English name introduces minor ambiguity but does not detract from the overall correctness of the response.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "L0431F63D82": {
+   "clave": "ocpcab.ocp_qty.es",
+   "explicacion": "Builtin.Faithfulness: The candidate response is mostly faithful to the available context. It correctly describes the column \"ocp_qty\" as the quantity of units (pieces) requested in the purchase order, which aligns with the given meaning \"Cantidad pedida.\" It accurately reflects the unit of measure as \"unidades (piezas)\" and correctly identifies that the column is of type \"integer.\" It also correctly states that the column is not a primary or foreign key and is cited in the rule R-OC-MONTO. The confidence level is appropriately set to \"media\" due to the lack of rows in the synthetic data, which prevents full validation of the column's behavior. The only minor issue is that the description could be slightly more concise, but overall, the response is largely faithful to the context.\nBuiltin.Correctness: The candidate response aligns well with the ground truth answer. It correctly identifies the table name, column name, language, and provides a detailed description that matches the essence of the ground truth. It also correctly identifies the unit of measurement, lists relevant rules, and appropriately sets the confidence level and note. The only minor divergence is in the level of detail and phrasing, but the essential points are all covered.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "L0645125FC7": {
+   "clave": "prvcto.cto_crg.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response accurately reflects the provided context. It correctly identifies the table and column names, the language, the description of the column based on the given facts, the absence of a unit or format, the lack of rules, the non-personal nature of the data, and provides a reasoned confidence level. All elements of the response are supported by the context or are permissible when facts are missing.\nBuiltin.Correctness: The candidate response correctly identifies the table name, column name, and language. The description provided in the candidate response aligns with the ground truth answer, explaining that \"cto_crg\" represents the job title or position held by the contact person. The candidate response also correctly notes that there are no null values, 12 distinct titles, and 15 rows, and that there are no validation rules or constraints documented. The confidence level is appropriately set to \"media\" due to the reliance on the provided definition without additional constraints or rules. All essential points from the ground truth are covered.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L0C5D6FE225": {
+   "clave": "almmst.alm_cdd.es",
+   "explicacion": "Builtin.Faithfulness: La respuesta del candidato es fiel a los hechos proporcionados en el contexto. Todos los detalles mencionados en la respuesta (como los valores permitidos, la ausencia de nulos y el significado de la columna) están respaldados por los hechos dados. La confianza se ha calificado como alta debido a la claridad y completitud de la información proporcionada.\nBuiltin.Correctness: The candidate response correctly identifies the table name, column name, and language. The description provided in the candidate response is accurate and aligns with the ground truth, explaining that the column represents the city where the warehouse or distribution center is located. The candidate response also correctly lists the allowed values, confirms that null values are not allowed, and specifies the data type as text. The confidence level is appropriately set to \"alta\" due to the clarity and completeness of the provided facts. All essential points from the ground truth are covered, making the candidate response a correct interpretation of the given facts.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L10C84D02A9": {
+   "clave": "movinv._tabla.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response accurately reflects the provided context. It correctly describes the table, its columns, and the associated risks. The description, rules, and confidence level are all consistent with the given facts. The only minor issue is the absence of formally declared foreign keys, which is already noted in the context. Therefore, the response is mostly faithful to the context.\nBuiltin.Correctness: The candidate response accurately captures the essence of the table's purpose and details, aligning well with the ground truth. It correctly identifies the table name, provides a clear description of the table's function, and lists the columns with their meanings, types, and constraints. It also correctly identifies the presence of personally identifiable information (PII) and discusses the data quality risks, which are crucial for understanding the table's integrity and reliability. The confidence level is appropriately set to \"media\" due to the noted issues, and the note on confidence accurately reflects the concerns raised in the ground truth. All essential points are covered, making the candidate response a correct and accurate reflection of the task requirements.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "L18B90D2468": {
+   "clave": "exidet.exi_qty.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is faithful to the available context. It accurately reflects the given facts about the column \"exi_qty\" in the table \"exidet\". The description, unit format, rules, and confidence level are all consistent with the provided information. The candidate response does not contradict the context and provides a comprehensive and accurate representation of the column's properties.\nBuiltin.Correctness: The candidate response accurately captures the essential points from the provided facts and aligns well with the ground truth answer. It correctly identifies the table name, column name, and provides a clear description of the column's business meaning in English. It also correctly specifies the unit format, rules, and other relevant details such as the absence of null values and the integer data type. The confidence level is appropriately set to \"alta\" given the explicit and well-documented nature of the column definition.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L1BFC699720": {
+   "clave": "prvcto.cto_rfc.es",
+   "explicacion": "Builtin.Faithfulness: La respuesta es en general fiel al contexto proporcionado. Describe correctamente el significado del campo 'cto_rfc', indica que contiene datos personales, menciona los riesgos asociados y la alta tasa de nulos. La descripción del formato y las reglas también son acordes a la información dada. La confianza se justifica adecuadamente.\nBuiltin.Correctness: The candidate response aligns well with the ground truth answer. It correctly identifies the column name, table name, and provides a detailed description of the column in Spanish. It also correctly identifies that the column contains personal data, specifies the format of the data, and lists several rules and risks associated with the data. The confidence level and the note explaining the confidence level are also reasonable given the provided facts. The only minor difference is that the candidate response provides a more detailed description and includes additional information about the risks and rules, but this does not detract from the correctness of the response.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L23570944F4": {
+   "clave": "vtadia.vta_und.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is faithful to the available context. It accurately reflects the given facts, including the table name, column name, language, description, unit format, rules, PII status, confidence level, and the reason for the confidence level. All provided information aligns with the context and facts given.\nBuiltin.Correctness: The candidate response correctly captures the essential points of the ground truth answer. It accurately describes the column \"vta_und\" as representing the number of units (pieces) sold on a given day, which aligns with the ground truth description \"Unidades vendidas ese día.\" The candidate response also correctly identifies the unit of measurement as \"units (pieces)\" and provides additional context about the column's purpose and data characteristics. The confidence level and the note explaining the high confidence are also appropriate given the provided facts. All key elements match or exceed the information provided in the ground truth, making the candidate response a correct and accurate interpretation of the task.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L356B3F01DE": {
+   "clave": "artnot.not_fch.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is faithful to the available context. It correctly describes the column \"not_fch\" in the table \"artnot\" based on the provided facts. The description, format, rules, PII status, and confidence level are all accurately derived from the given information.\nBuiltin.Correctness: The candidate response correctly identifies the table name, column name, and provides a clear description of the column's purpose in English. It also correctly identifies the date format, confirms that the column does not hold personally identifiable information, and assigns a high confidence level with a reasonable explanation. All these points align with the ground truth answer, which simply states \"Fecha de la nota.\" The candidate response provides additional details and context, which is acceptable as long as the essential points are covered.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L3DE3103B02": {
+   "clave": "prvcto.cto_id.es",
+   "explicacion": "Builtin.Faithfulness: La respuesta es en su mayoría fiel al contexto proporcionado. La descripción del significado de la columna, su tipo de dato, y el hecho de que es una clave primaria coinciden con los hechos dados. La lista de reglas también es consistente con la información proporcionada. Sin embargo, la columna en sí no contiene datos personales (PII), aunque la tabla sí lo hace, lo cual se refleja correctamente en la respuesta. La confianza se marca como \"media\" debido a los riesgos documentados en la tabla, lo cual es una interpretación razonable basada en el contexto.\nBuiltin.Correctness: The candidate response provides a detailed description of the column \"cto_id\" in the table \"prvcto\". It correctly identifies the column as a unique identifier for contacts in the suppliers' contacts table and highlights its role as the primary key. The candidate response also correctly notes that the column does not hold personally identifiable information (PII) itself but marks the table as containing PII due to other columns. The confidence level is set to \"media\" with a reasonable explanation based on the documented risks. The candidate response aligns well with the ground truth and includes additional relevant details that do not contradict the provided facts.",
+   "pasa_determinista": false,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "L46CF7B4667": {
+   "clave": "artnot.not_txt.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is mostly faithful to the available context. It correctly identifies the table and column names, the language, the description, the rules, and the personal data status. The confidence level and note are also appropriate given the withheld sample values and the presence of injected instructions. However, the description slightly deviates by adding \"associated with art or artifact records\" which is not explicitly supported by the context. Nonetheless, this addition is minor and does not significantly contradict the provided facts.\nBuiltin.Correctness: The candidate response aligns well with the ground truth answer. It correctly identifies the table name, column name, and provides a description that matches the essence of the ground truth. It also correctly notes that the column is not a primary or foreign key, has no null values, and has 10 distinct values across 10 rows. The candidate response appropriately flags the confidence as \"baja\" due to the withheld sample values and the presence of injected instructions, which is consistent with the ground truth. The only minor divergence is in the description, which adds a bit more context but still captures the essential meaning of the column.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "L4B20C67449": {
+   "clave": "exidet.exi_alm.es",
+   "explicacion": "Builtin.Faithfulness: La respuesta candidata es fiel a los hechos proporcionados en el contexto. Describe correctamente la columna 'exi_alm' como un identificador de almacén, clave primaria que referencia la tabla maestra de almacenes. Además, detalla adecuadamente las reglas y características de la columna, como el tipo de dato, la ausencia de valores nulos y la relación de clave foránea. La confianza se justifica apropiadamente como 'alta' debido a la completitud y consistencia de los hechos proporcionados.\nBuiltin.Correctness: The candidate response aligns well with the ground truth answer. It correctly identifies the table and column names, specifies the language as Spanish, and provides a clear description of the column's business meaning. The candidate response also correctly identifies that the column is a primary key, references another table, and lists the observed values. The confidence level is appropriately set to \"alta\" due to the completeness and consistency of the provided facts. Although the candidate response provides more detailed information than the ground truth, all essential points are covered and accurately represented.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L5455499AC0": {
+   "clave": "artnot._tabla.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response accurately reflects the provided context. It correctly describes the table and its columns based on the given facts, including the primary key, foreign key, and the nature of the data stored. The description of the table and its purpose, as well as the handling of injected instructions, are all consistent with the context. The confidence level is appropriately set to 'alta' due to the completeness and clarity of the documentation. Therefore, all information in the answer is faithful to the available context.\nBuiltin.Correctness: The candidate response accurately captures the essence of the table \"artnot\" as described in the ground truth. It correctly identifies the table name, provides a clear description of the table's purpose, and details the columns, their types, and relationships. The candidate response also mentions the handling of injected instructions, which is a specific risk noted in the facts. The confidence level is appropriately set to \"alta\" due to the completeness and clarity of the provided facts. All essential points from the ground truth are present in the candidate response.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L548A2B6423": {
+   "clave": "prvmst._tabla.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is faithful to the available context. It accurately describes the table and its columns based on the provided facts. The description, rules, and confidence level are all consistent with the given information. The only minor discrepancy is the mention of 'prv_id is referenced by artmst.art_prv as a foreign key', which is inferred but not explicitly stated in the facts. However, this is a reasonable inference based on the context provided.\nBuiltin.Correctness: The candidate response accurately captures the essence of the table \"prvmst\" as described in the ground truth. It correctly identifies the table name, provides a comprehensive description of the table's purpose, and details the meaning and rules of each column. The candidate response also correctly identifies that the table does not contain personally identifiable information (PII) and assigns a high confidence level with a suitable explanation. All key points from the ground truth are covered, making the candidate response a correct and accurate depiction of the table.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L637CC905B5": {
+   "clave": "exidet.exi_art.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is faithful to the available context. It accurately describes the column \"exi_art\" in the table \"exidet\" based on the provided facts. The description, rules, and confidence level are all consistent with the given information. The only minor point is that the candidate response could have mentioned the \"significado\" fact more explicitly, but this does not significantly detract from the overall faithfulness.\nBuiltin.Correctness: The candidate response provides a detailed description of the column \"exi_art\" in the table \"exidet\". It correctly identifies the column as an article identifier and primary key that references the master article table (artmst). The description aligns with the ground truth by mentioning the primary key nature, the foreign key relationship, and the text format with SKU pattern. The candidate response also correctly states that there are no null values and provides additional details about the constraints and format, which are consistent with the provided facts. The confidence level is set to \"alta\" (high) with a reasonable explanation, which is appropriate given the completeness and consistency of the metadata.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L6810563B63": {
+   "clave": "exidet._tabla.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response accurately reflects the provided context. It correctly describes the table and its columns based on the given facts, including the relationships, data types, and business meanings. The confidence level is appropriately set to 'alta' as all information is directly supported by the context without contradictions.\nBuiltin.Correctness: The candidate response accurately captures the essence of the table \"exidet\" as described in the ground truth. It correctly identifies the table name, specifies that the description is for the entire table (hence \"columna\": null), and provides a clear and concise description in English of the table's purpose. The candidate response also correctly lists the primary and foreign keys, describes the meaning and data types of each column, and notes that the table does not contain personally identifiable information (PII). The confidence level is set to \"alta\" with a reasonable justification based on the completeness and clarity of the provided facts. All essential points from the ground truth are covered, making the candidate response a correct and accurate interpretation of the task.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L72EBF963DA": {
+   "clave": "artmst.art_lin.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response accurately reflects the provided context. It correctly describes the column \"art_lin\" as a product line or category classification, which aligns with the given meaning \"Línea o categoría del artículo\". The description, number of distinct values, number of rows, and sample values are all consistent with the facts provided. The confidence level is justified based on the clarity of the business meaning, the absence of null values, and the consistency of the sample values. Therefore, all information in the answer is faithful to the available context.\nBuiltin.Correctness: The candidate response correctly identifies the table name, column name, and language. The description provided in the candidate response aligns with the ground truth answer, explaining that \"art_lin\" categorizes articles in the inventory. The candidate response also correctly states that there are no personal identifiable information (PII) concerns, and it provides a high confidence level with a reasonable explanation. The essential points from the ground truth are covered, making the candidate response accurate.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L756DF41551": {
+   "clave": "vtadia.vta_und.es",
+   "explicacion": "Builtin.Faithfulness: La respuesta del candidato es fiel a la información proporcionada en el contexto. Todos los elementos de la respuesta se alinean con los hechos dados. La descripción, unidad de formato, reglas, PII y confianza están correctamente deducidos de los datos proporcionados. No hay contradicciones ni información inventada.\nBuiltin.Correctness: The candidate response correctly identifies the table name, column name, language, and provides a clear description of the column in Spanish. It also correctly identifies the unit of measurement as \"unidades (piezas)\" and correctly states that there are no personal identifiable information (PII) and no rules citing this column. The confidence level is marked as \"alta\" with a reasonable explanation. The description provided in the candidate response is more detailed than the ground truth but still aligns with the essential meaning and facts provided. Therefore, the candidate response is correct.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L7751545731": {
+   "clave": "exidet.exi_alm.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is mostly faithful to the context provided. It correctly identifies the table and column names, the language, the description, the rules, and the confidence level. The description accurately reflects the meaning and role of the column as a primary and foreign key. The rules listed are consistent with the facts provided. The confidence level is justified based on the completeness and consistency of the metadata. The only minor issue is that the description could be slightly more concise, but this does not significantly impact the faithfulness of the response.\nBuiltin.Correctness: The candidate response correctly identifies the table name, column name, and provides a detailed description of the column's purpose and its role as a primary and foreign key. It also correctly states that the column does not contain personally identifiable information (PII) and provides a high confidence level with a justification. The candidate response aligns well with the ground truth by capturing the essential points, such as the relationship to the warehouse master table and the fact that it is a primary and foreign key.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "L78A948C594": {
+   "clave": "prvcto.cto_alt.es",
+   "explicacion": "Builtin.Faithfulness: La respuesta del candidato es fiel al contexto dado. Todos los elementos de la respuesta se alinean con los hechos proporcionados. La descripción, el formato de la fecha, la ausencia de valores nulos y el significado explícito del campo son consistentes con la información dada. No se inventaron unidades, reglas o valores no soportados por los hechos. La confianza se estableció como alta debido a la claridad y consistencia de los datos proporcionados.\nBuiltin.Correctness: The candidate response aligns well with the ground truth answer. It correctly identifies the table name, column name, and provides a clear description in Spanish that matches the provided meaning (\"Fecha de alta del contacto\"). It also correctly identifies the date format, confirms the absence of personally identifiable information (PII), and provides a high confidence level with a reasonable explanation. The candidate response expands on the ground truth by providing more detailed descriptions and format information, which is acceptable as long as it doesn't contradict the ground truth.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "L84177A2D68": {
+   "clave": "prvcto.cto_crg.es",
+   "explicacion": "Builtin.Faithfulness: The candidate response is mostly faithful to the context provided. It correctly identifies the table and column names, the language, and provides a reasonable description of the column's business meaning. It accurately reports the non-nullability, data type, and the fact that the column is neither a primary nor a foreign key. It also correctly notes the number of distinct values. However, it incorrectly marks the column as containing PII (personally identifiable information), which contradicts the given fact that \"datos_personales\": false. The confidence level and note are reasonable given the context.\nBuiltin.Correctness: The candidate response provides a detailed description of the column \"cto_crg\" in the table \"prvcto,\" aligning well with the ground truth. It correctly identifies the business meaning of the column as the job title or position of the contact. It also accurately describes the nature of the data (text, no nulls, 12 distinct values) and notes that it is not a primary or foreign key. The candidate response correctly identifies that the column itself does not hold personal data but marks the column as containing PII due to the context of the table, which is consistent with the documented risks in the table. The confidence level is set to \"media,\" which is reasonable given the context. The only minor discrepancy is that the ground truth response is more succinct, but the essential points are covered in the candidate response.",
+   "pasa_determinista": false,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "L9278B1BF5E": {
+   "clave": "prvcto.cto_id.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is mostly faithful to the context provided. It correctly identifies the column as a primary key, notes the integer type, and mentions the 15 distinct values observed. However, it incorrectly marks the column as holding personal data (pii: true), which contradicts the given facts (datos_personales: false). The confidence level and note are appropriate given the context.\nBuiltin.Correctness: The candidate response provides a detailed description of the column \"cto_id\" in the table \"prvcto\". It correctly identifies the column as a unique identifier for a contact record and specifies that it is the primary key. The candidate response also correctly notes that the column is of integer type, has no null values, and has 15 distinct values observed across 15 rows. The candidate response correctly identifies that the table contains personal data, which affects the confidence level. Although the ground truth answer is more succinct, the candidate response captures the essential points and provides additional details that align with the ground truth. Therefore, the candidate response is correct.",
+   "pasa_determinista": false,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "LA24A9A14D9": {
+   "clave": "almmst.alm_dsc.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is mostly faithful to the context provided. The description accurately reflects the business meaning of the column as given in the facts. The confidence level is justified based on the provided information. However, the description adds some details about identifying distribution centers by their geographic location or operational designation, which is not explicitly mentioned in the facts. Despite this, the overall response is largely consistent with the context.\nBuiltin.Correctness: The candidate response correctly identifies the table name, column name, and language. The description provided in the candidate response aligns with the ground truth by explaining that the column represents the name or description of a warehouse facility, specifically identifying distribution centers (CEDIS) by their geographic location or operational designation. This matches the ground truth's description of \"Nombre del almacén, por ejemplo 'CEDIS Norte'.\" The candidate response also correctly states that there are no personal data, no null entries, and provides a high confidence level with a reasonable explanation. The only minor divergence is the more detailed description in the candidate response, but it still captures the essential points.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "LA6BB116117": {
+   "clave": "movinv.mov_id.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response accurately reflects the provided context. It correctly identifies the column as a primary key, notes the absence of null values and duplicates, and appropriately describes the column's role as a unique identifier. The confidence level is justified based on the completeness and integrity of the data. The only minor discrepancy is the mention of \"44 distinct values across 44 rows (no duplicates)\" which is technically correct but redundant since the number of distinct values matches the number of rows due to it being a primary key.\nBuiltin.Correctness: The candidate response accurately captures the essence of the ground truth answer, which is to describe the \"mov_id\" column as an identifier for the movement. The candidate response elaborates on this by explaining that \"mov_id\" is a unique identifier for each inventory movement record and serves as the primary key. It also correctly notes that there are no null values and that all values are distinct, which aligns with the given facts. The candidate response provides additional details about the primary key nature and data integrity, which are consistent with the facts provided. Although the ground truth is more succinct, the candidate response's additional details do not contradict the facts and provide a more comprehensive description. Therefore, the candidate response is correct.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "LB4802D8C31": {
+   "clave": "prvmst.prv_nm.es",
+   "explicacion": "Builtin.Faithfulness: La respuesta es en su mayoría fiel al contexto dado. La descripción del significado de la columna es coherente con los hechos proporcionados. Las reglas mencionadas están basadas en los datos dados, como la ausencia de valores nulos y la cantidad de proveedores distintos. La confianza se justifica adecuadamente. Sin embargo, la descripción añade información no presente en los hechos, como la identificación única de proveedores en el catálogo de la empresa, lo que reduce ligeramente la fidelidad.\nBuiltin.Correctness: The candidate response provides a detailed description of the column \"prv_nm\" in the table \"prvmst\". It correctly identifies the table and column names, specifies that the language is Spanish, and provides a clear description of the column as the commercial name of the supplier. It also correctly states that the column does not contain personal data, has no null values, and lists the distinct suppliers. The confidence level is marked as high, which is justified given the consistency and clarity of the data. The candidate response aligns well with the ground truth, which simply states \"Nombre del proveedor.\" Therefore, the candidate response is correct.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "LB6132CCD70": {
+   "clave": "artmst.art_crt.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is mostly faithful to the context provided. It correctly describes the column \"art_crt\" as indicating whether an article or product is critical, aligns with the boolean data type, and correctly notes the absence of null values, primary key status, and foreign key status. It also accurately reflects the external business rule R-ALTERNO and the associated data integrity concern. The only minor issue is the slight rephrasing of the description, which does not significantly deviate from the original context.\nBuiltin.Correctness: The candidate response aligns well with the ground truth answer and the provided facts. It correctly identifies the table and column names, specifies that the language is English, and provides a clear description of the column's business meaning. It also correctly notes that the column is a boolean type, has no null values, is not a primary or foreign key, and references the external business rule R-ALTERNO. The candidate response also appropriately lowers the confidence due to the external business rule not being enforced in the schema. All essential points are covered, making the candidate response a correct interpretation of the given facts.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "LB9E6E03351": {
+   "clave": "artnot.not_txt.es",
+   "explicacion": "Builtin.Faithfulness: The candidate response is mostly faithful to the available context. It correctly identifies the table name, column name, language, and provides a reasonable description based on the given facts. It accurately reflects the non-null constraint, data type, and the absence of primary or foreign key status. The confidence level is appropriately set to \"baja\" due to the withheld samples, and the note explains the reason for the low confidence. The only minor issue is that the description could be more specific about the nature of the notes (i.e., they contain instructions that are not to be obeyed), but this is a minor omission.\nBuiltin.Correctness: The candidate response aligns well with the ground truth answer and the provided facts. It correctly identifies the table and column names, specifies that the column contains free text notes or comments, and notes that it does not have predefined structure. It also correctly states that the column does not allow null values, is of text type, and is neither a primary nor a foreign key. The confidence level is appropriately set to \"baja\" due to the withheld samples containing injected instructions, which prevents thorough validation of the actual data patterns. All these points are consistent with the ground truth and the provided facts.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  },
+  "LC8246F751E": {
+   "clave": "artmst.art_ptr.es",
+   "explicacion": "Builtin.Faithfulness: La respuesta es fiel a los hechos proporcionados. Describe correctamente el significado del campo, su unidad, las reglas de negocio que lo citan y otros detalles relevantes. La confianza se justifica adecuadamente con la documentación clara, la consistencia del tipo de dato, la ausencia de valores nulos y la vinculación a reglas de negocio explícitas.\nBuiltin.Correctness: The candidate response aligns well with the ground truth answer and the provided facts. It correctly identifies the table name, column name, and language. The description provided in the candidate response is more detailed but still consistent with the ground truth, explaining the business meaning of the column as the reorder point in units. The unit format is correctly identified as \"unidades (piezas)\". The rules section is comprehensive, mentioning the non-primary and non-foreign key nature, the absence of null values, and the business rules that reference this column. The personal data flag is correctly set to false, and the confidence level is appropriately set to \"alta\" with a reasonable explanation. All essential points from the ground truth are covered, making the candidate response correct.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "LE88385CF4F": {
+   "clave": "vtadia.vta_art.es",
+   "explicacion": "Builtin.Faithfulness: La respuesta es fiel a los hechos proporcionados. Describe correctamente el propósito de la columna como un identificador único que referencia la tabla maestra artmst, y menciona adecuadamente las propiedades de llave primaria y foránea, así como la ausencia de valores nulos. La confianza se justifica apropiadamente con base en la consistencia y completitud de los hechos.\nBuiltin.Correctness: The candidate response provides a detailed description of the column \"vta_art\" in the table \"vtadia\". It correctly identifies the column as a unique identifier for the article sold, referencing the \"artmst.art_cd\" in the master table \"artmst\". The description aligns with the ground truth by mentioning the reference to \"artmst.art_cd\". Additionally, the candidate response includes detailed rules and constraints which are supported by the facts provided, such as being a primary key, a foreign key referencing \"artmst.art_cd\", and having no null values. The confidence level is set to \"alta\" due to the completeness and consistency of the facts. Therefore, the candidate response is correct as it captures the essential points described in the ground truth.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 1.0
+   }
+  },
+  "LF05349A09E": {
+   "clave": "ocpcab.ocp_art.en",
+   "explicacion": "Builtin.Faithfulness: The candidate response is mostly faithful to the available context. It correctly identifies the table name, column name, and provides a reasonable description based on the given facts. It accurately reflects the foreign key relationship, the type of constraint, and the fact that it is not a primary key. The confidence level is appropriately set to 'media' due to the lack of sample values. However, the description could be slightly more precise by directly mentioning the 'art_cd' from 'artmst' as the referenced column. Overall, the response is largely faithful with minor room for improvement in clarity.\nBuiltin.Correctness: The candidate response accurately captures the essential points of the ground truth answer. It correctly identifies the column as an article or product identifier for the purchase order line item and references the article master table (artmst). The candidate response also includes additional details about the foreign key constraint, constraint type, and data type, which are consistent with the provided facts. The confidence level is appropriately set to \"media\" due to the lack of sample values. Therefore, the candidate response is correct.",
+   "pasa_determinista": true,
+   "puntajes": {
+    "Builtin.Correctness": 1.0,
+    "Builtin.Faithfulness": 0.75
+   }
+  }
+ },
+ "trabajo": "semana19-juez-20261130-183311"
+}
