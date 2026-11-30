@@ -229,3 +229,34 @@ The in-house router (R1, ADR 0015) was measured on the same 20 tasks and rejecte
   model: 132.79 against 75.87 USD.
 - R1's prediction gave routes and a bound, not a central figure, so there is no predicted-vs-real error to report. The
   run fell between two predicted routes (0.429098 and 1.025042 USD) and at 45% of the bound (1.951023).
+
+## Week 20, activity 5: batch inference for the data dictionary (on demand measured, batch pending)
+
+The prediction was committed before the runs (`semana-20/resultados/lote/prediccion.json`, `semana-20/lote/prediccion.py`).
+Marks: M is measured, S is a stated assumption, N is not measured (never added as 0). Real figures are from the
+on-demand run's tokens at the Price List price (`semana-20/resultados/lote/on_demand.jsonl`); Cost Explorer checks them
+in its one call, after the batch inference job runs.
+
+| Line | Predicted, expected (USD) | Real (USD) | Error |
+|---|---|---|---|
+| On demand, 101 records | 0.258961 | 0.210676 (M) | −18.6% |
+| — input tokens | 83,919 | 67,719 | −19.3% |
+| — output tokens | 30,300 (300 per record, S) | 24,761 (245 per record) | −18.3% |
+| Batch, the same 101 records | 0.129480 | none: the job was refused at the account level | n/a |
+| Stack hours (2 KMS keys, 26 h window) | 0.071233 | N: up about 21 min on 2026-11-29 and 25 min on 2026-11-30 | n/a |
+| Judge, 30 records × 2 metrics (estimated in step 5) | 0.190530 | N: the evaluation job reports no tokens | n/a |
+| Cost Explorer, one call | 0.01 | not spent yet | n/a |
+
+- **Within ±20%: the model stands.** The on-demand line, the only one with a real figure, is −18.6%.
+- **Why it erred, so the next prediction does better:**
+  - The input used activity 3's characters per token: 2.937 median, a range of 2.70 to 3.57, measured on the agent's
+    prompts. These dictionary prompts give 3.64, outside that range: they are dense JSON facts, not tools and SQL.
+  - The output assumed 300 tokens per record; the answers averaged 245.
+  - The bound held: characters / 2.0 gave 123,257 input tokens, 1.82 times the real.
+  - The next prediction of this task uses 3.64 and 245, marked as measured on this prompt.
+- **The quote per record, for LegacyBridge's enrichment:**
+  - On demand: 0.002086 USD per record (M).
+  - Batch: 0.001043 USD per record (S). The Price List's batch price is half the on-demand price; the job did not run.
+  - Per 1,000 records (a column in two languages is two records): 2.09 USD on demand, 1.04 USD in batch (S).
+- **The batch, hours and judge rows** are filled after the batch inference job runs and Cost Explorer is read, in one
+  call that covers 2026-11-29 and 2026-11-30.
