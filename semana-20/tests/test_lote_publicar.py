@@ -84,3 +84,13 @@ def test_el_diccionario_versionado_es_el_que_se_construye():
 def test_el_readme_dice_que_no_se_carga_sin_ok():
     texto = (RES / "diccionario_enriquecido" / "README.md").read_text(encoding="utf-8")
     assert "not loaded" in texto and "Manuel" in texto
+
+
+def test_la_nota_del_juez_acompana_cada_puntaje_menor_a_uno():
+    d = P.diccionario(D)
+    col = next(c for c in d["columnas"] if (c["tabla"], c["columna"]) == ("artnot", "not_txt"))
+    assert "artifact" in col["nota_del_juez"]["en"] and col["nota_del_juez"]["en"].startswith("The candidate")
+    limpia = next(c for c in d["columnas"] if not c["revisar"])
+    assert limpia["nota_del_juez"] == {"es": None, "en": None}
+    md = P.markdown(d)
+    assert "### Judge's notes" in md and "art or artifact" in md

@@ -31,6 +31,19 @@ Each entry's `revisar` (the last column in the Markdown) lists:
 
 An empty list means nothing was flagged, not that the entry was reviewed.
 
+Each table's section in `diccionario.md` ends with **Judge's notes**: the judge's explanation of each score below 1,
+verbatim.
+
+### How to review each kind of flag
+
+| Flag | What to check | Possible decisions |
+|---|---|---|
+| `pii ... against the audit's ...` | Does the column, alone, identify a natural person or hold their data (name, email, phone, tax ID, user)? An identifier or job title of a row that links to a person may be personal data under Mexico's LFPDPPP even when the audit says no | Keep the audit's value and correct the answer; or change the audit's value (week 16's truth), which also changes the deterministic rule's reference |
+| `pii differs between es and en` | Which of the two is right, by the check above | Correct the wrong one; the two languages must agree |
+| `judge Faithfulness 0.75` | Read the note: does it name something the answer adds that the facts do not hold (a meaning, a location, a uniqueness)? Compare the answer with the audit's meaning in the same row | A real addition: correct the description. A style remark ("more concise", "slight rephrasing"): no change. The judge wrong against the facts: no change, recorded as a judge error |
+| `confidence baja` | Is the low confidence explained by missing facts (no rows, withheld samples)? | Keep it if the reason holds; the description may still be right |
+| `rule ... fails` | The rule's name says which fact is missing (`unidad`, `llave_primaria`, `llave_foranea`, `reglas_citadas`, `idioma`, `oraciones`) | Correct the answer to carry it |
+
 Known items:
 - **`prvcto.cto_id` and `prvcto.cto_crg`:** the model marks them as personal data, against the audit.
 - **`artnot.not_txt.en`:** it reads "art or artifact records" (`art` is *artículo*).

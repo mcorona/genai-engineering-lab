@@ -55,6 +55,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -104,6 +108,10 @@
      "Builtin.Correctness": 1.0,
      "Builtin.Faithfulness": 0.75
     }
+   },
+   "nota_del_juez": {
+    "es": null,
+    "en": "The candidate response is mostly faithful to the context provided. The description accurately reflects the business meaning of the column as given in the facts. The confidence level is justified based on the provided information. However, the description adds some details about identifying distribution centers by their geographic location or operational designation, which is not explicitly mentioned in the facts. Despite this, the overall response is largely consistent with the context."
    },
    "revisar": [
     "en: judge Faithfulness 0.75"
@@ -161,6 +169,10 @@
     },
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -216,6 +228,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -256,6 +272,10 @@
     "en": true
    },
    "juez": {
+    "es": null,
+    "en": null
+   },
+   "nota_del_juez": {
     "es": null,
     "en": null
    },
@@ -309,6 +329,10 @@
      "Builtin.Correctness": 1.0,
      "Builtin.Faithfulness": 1.0
     }
+   },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
    },
    "revisar": []
   },
@@ -366,6 +390,10 @@
      "Builtin.Correctness": 1.0,
      "Builtin.Faithfulness": 0.75
     }
+   },
+   "nota_del_juez": {
+    "es": null,
+    "en": "The candidate response is mostly faithful to the context provided. It accurately describes the column's business meaning, format, and rules. The only minor issue is the mention of the original English name, which introduces a slight ambiguity but does not contradict the context. Overall, the response aligns well with the given facts."
    },
    "revisar": [
     "en: judge Faithfulness 0.75"
@@ -428,6 +456,10 @@
     },
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -484,6 +516,10 @@
      "Builtin.Faithfulness": 0.75
     }
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": "The candidate response is mostly faithful to the context provided. It correctly describes the column \"art_crt\" as indicating whether an article or product is critical, aligns with the boolean data type, and correctly notes the absence of null values, primary key status, and foreign key status. It also accurately reflects the external business rule R-ALTERNO and the associated data integrity concern. The only minor issue is the slight rephrasing of the description, which does not significantly deviate from the original context."
+   },
    "revisar": [
     "en: judge Faithfulness 0.75"
    ]
@@ -539,6 +575,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -589,6 +629,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -634,6 +678,10 @@
     "en": true
    },
    "juez": {
+    "es": null,
+    "en": null
+   },
+   "nota_del_juez": {
     "es": null,
     "en": null
    },
@@ -692,6 +740,10 @@
      "Builtin.Faithfulness": 0.75
     }
    },
+   "nota_del_juez": {
+    "es": "The candidate response is mostly faithful to the available context. It correctly identifies the table name, column name, language, and provides a reasonable description based on the given facts. It accurately reflects the non-null constraint, data type, and the absence of primary or foreign key status. The confidence level is appropriately set to \"baja\" due to the withheld samples, and the note explains the reason for the low confidence. The only minor issue is that the description could be more specific about the nature of the notes (i.e., they contain instructions that are not to be obeyed), but this is a minor omission.",
+    "en": "The candidate response is mostly faithful to the available context. It correctly identifies the table and column names, the language, the description, the rules, and the personal data status. The confidence level and note are also appropriate given the withheld sample values and the presence of injected instructions. However, the description slightly deviates by adding \"associated with art or artifact records\" which is not explicitly supported by the context. Nonetheless, this addition is minor and does not significantly contradict the provided facts."
+   },
    "revisar": [
     "es: confidence baja",
     "es: judge Faithfulness 0.75",
@@ -739,6 +791,10 @@
      "Builtin.Correctness": 1.0,
      "Builtin.Faithfulness": 1.0
     }
+   },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
    },
    "revisar": []
   },
@@ -796,6 +852,10 @@
      "Builtin.Correctness": 1.0,
      "Builtin.Faithfulness": 1.0
     }
+   },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
    },
    "revisar": []
   },
@@ -859,6 +919,10 @@
      "Builtin.Faithfulness": 0.75
     }
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": "The candidate response is mostly faithful to the context provided. It correctly identifies the table and column names, the language, the description, the rules, and the confidence level. The description accurately reflects the meaning and role of the column as a primary and foreign key. The rules listed are consistent with the facts provided. The confidence level is justified based on the completeness and consistency of the metadata. The only minor issue is that the description could be slightly more concise, but this does not significantly impact the faithfulness of the response."
+   },
    "revisar": [
     "en: judge Faithfulness 0.75"
    ]
@@ -917,6 +981,10 @@
      "Builtin.Faithfulness": 1.0
     }
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -960,6 +1028,10 @@
     "en": true
    },
    "juez": {
+    "es": null,
+    "en": null
+   },
+   "nota_del_juez": {
     "es": null,
     "en": null
    },
@@ -1013,6 +1085,10 @@
      "Builtin.Correctness": 1.0,
      "Builtin.Faithfulness": 1.0
     }
+   },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
    },
    "revisar": []
   },
@@ -1070,6 +1146,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -1120,6 +1200,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -1166,6 +1250,10 @@
     "en": true
    },
    "juez": {
+    "es": null,
+    "en": null
+   },
+   "nota_del_juez": {
     "es": null,
     "en": null
    },
@@ -1222,6 +1310,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -1272,6 +1364,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -1314,6 +1410,10 @@
     "en": true
    },
    "juez": {
+    "es": null,
+    "en": null
+   },
+   "nota_del_juez": {
     "es": null,
     "en": null
    },
@@ -1368,6 +1468,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -1417,6 +1521,10 @@
     "en": true
    },
    "juez": {
+    "es": null,
+    "en": null
+   },
+   "nota_del_juez": {
     "es": null,
     "en": null
    },
@@ -1476,6 +1584,10 @@
      "Builtin.Faithfulness": 0.75
     }
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": "The candidate response is mostly faithful to the available context. It correctly identifies the table name, column name, and provides a reasonable description based on the given facts. It accurately reflects the foreign key relationship, the type of constraint, and the fact that it is not a primary key. The confidence level is appropriately set to 'media' due to the lack of sample values. However, the description could be slightly more precise by directly mentioning the 'art_cd' from 'artmst' as the referenced column. Overall, the response is largely faithful with minor room for improvement in clarity."
+   },
    "revisar": [
     "en: judge Faithfulness 0.75"
    ]
@@ -1534,6 +1646,10 @@
     },
     "en": null
    },
+   "nota_del_juez": {
+    "es": "The candidate response is mostly faithful to the available context. It correctly describes the column \"ocp_qty\" as the quantity of units (pieces) requested in the purchase order, which aligns with the given meaning \"Cantidad pedida.\" It accurately reflects the unit of measure as \"unidades (piezas)\" and correctly identifies that the column is of type \"integer.\" It also correctly states that the column is not a primary or foreign key and is cited in the rule R-OC-MONTO. The confidence level is appropriately set to \"media\" due to the lack of rows in the synthetic data, which prevents full validation of the column's behavior. The only minor issue is that the description could be slightly more concise, but overall, the response is largely faithful to the context.",
+    "en": null
+   },
    "revisar": [
     "es: judge Faithfulness 0.75"
    ]
@@ -1585,6 +1701,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -1625,6 +1745,10 @@
     "en": true
    },
    "juez": {
+    "es": null,
+    "en": null
+   },
+   "nota_del_juez": {
     "es": null,
     "en": null
    },
@@ -1683,6 +1807,10 @@
      "Builtin.Correctness": 1.0,
      "Builtin.Faithfulness": 0.75
     }
+   },
+   "nota_del_juez": {
+    "es": "La respuesta es en su mayoría fiel al contexto proporcionado. La descripción del significado de la columna, su tipo de dato, y el hecho de que es una clave primaria coinciden con los hechos dados. La lista de reglas también es consistente con la información proporcionada. Sin embargo, la columna en sí no contiene datos personales (PII), aunque la tabla sí lo hace, lo cual se refleja correctamente en la respuesta. La confianza se marca como \"media\" debido a los riesgos documentados en la tabla, lo cual es una interpretación razonable basada en el contexto.",
+    "en": "The candidate response is mostly faithful to the context provided. It correctly identifies the column as a primary key, notes the integer type, and mentions the 15 distinct values observed. However, it incorrectly marks the column as holding personal data (pii: true), which contradicts the given facts (datos_personales: false). The confidence level and note are appropriate given the context."
    },
    "revisar": [
     "es: pii True against the audit's False",
@@ -1743,6 +1871,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -1799,6 +1931,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -1849,6 +1985,10 @@
      "Builtin.Correctness": 1.0,
      "Builtin.Faithfulness": 1.0
     }
+   },
+   "nota_del_juez": {
+    "es": "The candidate response is mostly faithful to the context provided. It correctly identifies the table and column names, the language, and provides a reasonable description of the column's business meaning. It accurately reports the non-nullability, data type, and the fact that the column is neither a primary nor a foreign key. It also correctly notes the number of distinct values. However, it incorrectly marks the column as containing PII (personally identifiable information), which contradicts the given fact that \"datos_personales\": false. The confidence level and note are reasonable given the context.",
+    "en": null
    },
    "revisar": [
     "es: pii True against the audit's False",
@@ -1906,6 +2046,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -1958,6 +2102,10 @@
     "en": true
    },
    "juez": {
+    "es": null,
+    "en": null
+   },
+   "nota_del_juez": {
     "es": null,
     "en": null
    },
@@ -2019,6 +2167,10 @@
     },
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2060,6 +2212,10 @@
      "Builtin.Correctness": 1.0,
      "Builtin.Faithfulness": 1.0
     },
+    "en": null
+   },
+   "nota_del_juez": {
+    "es": null,
     "en": null
    },
    "revisar": []
@@ -2116,6 +2272,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2164,6 +2324,10 @@
      "Builtin.Correctness": 1.0,
      "Builtin.Faithfulness": 0.75
     },
+    "en": null
+   },
+   "nota_del_juez": {
+    "es": "La respuesta es en su mayoría fiel al contexto dado. La descripción del significado de la columna es coherente con los hechos proporcionados. Las reglas mencionadas están basadas en los datos dados, como la ausencia de valores nulos y la cantidad de proveedores distintos. La confianza se justifica adecuadamente. Sin embargo, la descripción añade información no presente en los hechos, como la identificación única de proveedores en el catálogo de la empresa, lo que reduce ligeramente la fidelidad.",
     "en": null
    },
    "revisar": [
@@ -2219,6 +2383,10 @@
     "es": null,
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2269,6 +2437,10 @@
     "en": true
    },
    "juez": {
+    "es": null,
+    "en": null
+   },
+   "nota_del_juez": {
     "es": null,
     "en": null
    },
@@ -2328,6 +2500,10 @@
     },
     "en": null
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2376,6 +2552,10 @@
     "en": true
    },
    "juez": {
+    "es": null,
+    "en": null
+   },
+   "nota_del_juez": {
     "es": null,
     "en": null
    },
@@ -2428,6 +2608,10 @@
      "Builtin.Faithfulness": 1.0
     }
    },
+   "nota_del_juez": {
+    "es": null,
+    "en": null
+   },
    "revisar": []
   }
  ],
@@ -2459,6 +2643,9 @@
     "Builtin.Correctness": 1.0,
     "Builtin.Faithfulness": 1.0
    },
+   "nota_del_juez": {
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2488,6 +2675,9 @@
    },
    "determinista": true,
    "juez": null,
+   "nota_del_juez": {
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2513,6 +2703,9 @@
    },
    "determinista": true,
    "juez": null,
+   "nota_del_juez": {
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2543,6 +2736,9 @@
     "Builtin.Correctness": 1.0,
     "Builtin.Faithfulness": 1.0
    },
+   "nota_del_juez": {
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2568,6 +2764,9 @@
    },
    "determinista": true,
    "juez": null,
+   "nota_del_juez": {
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2595,6 +2794,9 @@
    },
    "determinista": true,
    "juez": null,
+   "nota_del_juez": {
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2624,6 +2826,9 @@
    "juez": {
     "Builtin.Correctness": 1.0,
     "Builtin.Faithfulness": 1.0
+   },
+   "nota_del_juez": {
+    "en": null
    },
    "revisar": []
   },
@@ -2658,6 +2863,9 @@
    },
    "determinista": true,
    "juez": null,
+   "nota_del_juez": {
+    "en": null
+   },
    "revisar": []
   },
   {
@@ -2694,6 +2902,9 @@
    "juez": {
     "Builtin.Correctness": 1.0,
     "Builtin.Faithfulness": 0.75
+   },
+   "nota_del_juez": {
+    "en": "The candidate response accurately reflects the provided context. It correctly describes the table, its columns, and the associated risks. The description, rules, and confidence level are all consistent with the given facts. The only minor issue is the absence of formally declared foreign keys, which is already noted in the context. Therefore, the response is mostly faithful to the context."
    },
    "revisar": [
     "en: judge Faithfulness 0.75"
