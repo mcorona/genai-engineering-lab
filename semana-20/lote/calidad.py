@@ -192,7 +192,7 @@ def verificar(lineas: list[dict]) -> dict:
 def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested functions
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("salida", type=Path, help="a JSONL of answers (on_demand.jsonl or the batch output)")
-    ap.add_argument("--nombre", default=None, help="written as resultados/lote/calidad_<nombre>.json")
+    ap.add_argument("--nombre", "--name", default=None, help="written as resultados/lote/calidad_<nombre>.json")
     a = ap.parse_args(argv)
     ruta = a.salida if a.salida.is_absolute() else S20 / a.salida
     lineas = [json.loads(l) for l in ruta.read_text(encoding="utf-8").splitlines() if l.strip()]
