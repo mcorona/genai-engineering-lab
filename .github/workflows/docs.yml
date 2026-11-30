@@ -38,9 +38,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.base_ref }}
         run: |
-          if gh api "repos/${{ github.repository }}/pulls/$PR" --jq '.labels[].name' | grep -qx 'cifras-nuevas'; then
+          if gh api "repos/$REPO/pulls/$PR" --jq '.labels[].name' | grep -qx 'cifras-nuevas'; then
             echo "PR labeled cifras-nuevas: its new figures are the point; figures check skipped"
           else
-            python docs/check_figures.py --base origin/${{ github.base_ref }}
+            python docs/check_figures.py --base "origin/$BASE"
           fi
