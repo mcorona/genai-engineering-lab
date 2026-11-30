@@ -175,17 +175,17 @@ records run on demand too: at ≈0.17 USD, a sample would save little and lose t
 ## 3. Prediction against the real cost
 
 The prediction was committed before any run: [lote/prediccion.json](lote/prediccion.json), written by
-`lote/prediccion.py`. The real column is filled after step 4.
+`lote/prediccion.py`. The real column holds step 4's figures (2026-11-29); Cost Explorer confirms them the next day.
 
 Marks: M is measured or read from the Price List, S is a stated assumption, and N is not measured (listed, never
 added as 0).
 
 | Line | How | Expected (USD) | Bound (USD) | Real (USD) |
 |---|---|---|---|---|
-| On demand, 101 records | input 83,919 tokens (246,470 characters / 2.937, activity 3's median ratio, M); output 300 per record (S) | 0.258961 | 0.524433 (the cap's bound: characters / 2.0 in, 700 out) | step 4 |
-| Batch, the same 101 records | the same tokens at the batch price, half of on demand (M) | 0.129480 | 0.262216 | step 4 |
-| Stack hours | only the two prorated KMS keys, 0.00274 USD per hour (`modelo.py`, M), for at most 26 hours: the 24-hour timeout plus 2 hours | 0.071233 | 0.071233 | step 4 |
-| Cost Explorer | one request the next day (M) | 0.01 | 0.01 | step 4 |
+| On demand, 101 records | input 83,919 tokens (246,470 characters / 2.937, activity 3's median ratio, M); output 300 per record (S) | 0.258961 | 0.524433 (the cap's bound: characters / 2.0 in, 700 out) | 0.210676 (67,719 in, 24,761 out, at the Price List price; M) |
+| Batch, the same 101 records | the same tokens at the batch price, half of on demand (M) | 0.129480 | 0.262216 | 0 (the job was refused at creation: section 4) |
+| Stack hours | only the two prorated KMS keys, 0.00274 USD per hour (`modelo.py`, M), for at most 26 hours: the 24-hour timeout plus 2 hours | 0.071233 | 0.071233 | N until Cost Explorer: the stacks were up about 21 minutes |
+| Cost Explorer | one request the next day (M) | 0.01 | 0.01 | pending (the next day, with Manuel's OK) |
 | S3 and KMS requests | a 251 KB input, its output and a few hundred requests for one day | N | N | Cost Explorer |
 | **Total** | | **0.469674** | **0.867882** | |
 
@@ -198,7 +198,75 @@ added as 0).
 
 ## 4. On demand against batch
 
-Step 4.
+Step 4 ran on 2026-11-29. Times are UTC-6 (Guadalajara).
+
+### 4.1 The deploy and the teardown
+
+`desplegar.sh --solo-lote --si` created only the ADR's stacks. Times are from `semana-19/resultados/tiempos_despliegue.jsonl`:
+
+| Step | Seconds |
+|---|---|
+| `semana19-control` | 69 |
+| Bootstrap `semana19-cdktoolkit` | 56 |
+| `semana19-base`, without its interface endpoints (only the S3 gateway endpoint, checked) | 79 |
+| `semana19-ia` | 80 |
+| `semana19-eval`, with the batch job's role | 62 |
+| **Deploy total** | **346** |
+| Teardown, `destruir.sh --si --todo`: eval 30, base 33, bootstrap 33, control 65 | 161 |
+
+- `semana19-control` did not exist before the run, so the teardown removed it too (`--todo`).
+- The control template is larger than 51,200 bytes, so the deploy staged it in a temporary bucket. The bucket was
+  emptied and deleted in the same run.
+- The inventory, with the read-only role, ended in `"quedan": "nada"`: no stacks, no bucket, no batch jobs.
+- The stacks were up from 18:51 to 19:12, about 21 minutes.
+
+### 4.2 On demand: 101 records, one Converse call each
+
+`lote/on_demand.py --si`, file [lote/on_demand.jsonl](lote/on_demand.jsonl):
+
+| Measure | Value |
+|---|---|
+| Records answered, valid against the schema | 101 of 101 |
+| Failures | 0 |
+| Retries | 0 (every record took one attempt) |
+| Stop reason | `end_turn` on all 101; none was cut by `maxTokens` |
+| Input tokens | 67,719 |
+| Output tokens | 24,761 (median 229 per record, max 452) |
+| Cost at the Price List price | 0.210676 USD (cap 0.53) |
+| Client latency per record | median 1.75 s, p90 2.44 s, max 5.45 s, min 1.22 s |
+| Model latency per record (`metrics.latencyMs`) | median 1.60 s, p90 2.29 s, max 5.31 s |
+| Sum of the client latencies | 189 s |
+
+Two findings for the quote (section 7):
+
+- **The input fell below the predicted range.** This prompt gives 3.64 characters per token (246,470 / 67,719).
+  Activity 3 measured 2.70 to 3.57 on its own prompts, so the expected input (83,919) was 24% high. The cap's bound
+  (2.0) held with room to spare.
+- **The output was 18% below the assumption:** 245 per record on average, against 300.
+
+All 101 answers came wrapped in a ```` ```json ```` code fence. The parser accepts it and records it (`con_cerco`); step 5 counts
+it as a format deviation.
+
+One answer (the contact email column) gave a placeholder address as a format example. Stored outputs write an
+email shape with `(at)`, the facts' mask (`salida.sin_forma_de_correo`), so the repository keeps none.
+
+### 4.3 Batch: refused at creation by the account
+
+`lote/correr.py --si` passed its caps (bound 0.262216 USD against 0.27, 0 spent) and uploaded the input. Then
+`CreateModelInvocationJob` answered:
+
+> ValidationException: Your account is not authorized to perform this action. Please create a support case
+
+- **The refusal is about the account, not the model.** The fallback to the `us.` profile (ADR 0016 §4) did not run,
+  and running it would not have helped: it only applies when the model identifier is refused.
+- **The input object was deleted at once,** and no job exists: `ListModelInvocationJobs` is empty.
+- **It is not a quota.** The account's Haiku 4.5 batch quotas are AWS's own: at least 100 records, up to 100 jobs in
+  progress, up to 100,000 records.
+- **Next:** Manuel opens an "Account and billing" support case. When AWS enables batch inference, the stacks are
+  deployed again with `--solo-lote` and `correr.py --si` runs, under the same caps.
+
+Until then, the batch inference side of this section (submit time, states, time to Completed, the manifest) and the
+record-by-record comparison of step 5 are open.
 
 ## 5. Quality
 

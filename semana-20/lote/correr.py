@@ -169,7 +169,8 @@ class AwsLote:  # pragma: no cover - live only
         bajadas = []
         for k in self._claves():
             if k.startswith(SALIDA_S3) and (k.endswith(".jsonl.out") or k.endswith("manifest.json.out")):
-                (destino / Path(k).name).write_bytes(self.s3.get_object(Bucket=self.bucket, Key=k)["Body"].read())
+                cuerpo = self.s3.get_object(Bucket=self.bucket, Key=k)["Body"].read().decode("utf-8")
+                (destino / Path(k).name).write_text(S.sin_forma_de_correo(cuerpo), encoding="utf-8")
                 bajadas.append(k)
         return bajadas
 

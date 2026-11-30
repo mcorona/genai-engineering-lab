@@ -46,6 +46,9 @@ def _cargar(nombre: str, ruta: Path):
     return m
 
 
+S = _cargar("lote_salida", S20 / "lote" / "salida.py")
+
+
 def solicitud(registro: dict, modelo: str) -> dict:
     return {"modelId": modelo, **registro["modelInput"]}
 
@@ -100,7 +103,7 @@ def correr(cliente, registros: list[dict], modelo: str, costo, *, ruta: Path = S
             return {"estado": "tope", "motivos": motivos, "hechos": len(leer(ruta))}
         linea = invocar(cliente, r, modelo, dormir=dormir, reloj=reloj)
         with ruta.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(linea, ensure_ascii=False, sort_keys=True) + "\n")
+            f.write(S.sin_forma_de_correo(json.dumps(linea, ensure_ascii=False, sort_keys=True)) + "\n")
     return {"estado": "completo", "hechos": len(leer(ruta))}
 
 

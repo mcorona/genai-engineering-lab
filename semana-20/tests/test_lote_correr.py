@@ -214,3 +214,33 @@ def test_la_cota_de_entrada_usa_menos_caracteres_por_token_que_el_minimo_medido(
     r = REGISTROS[0]
     caracteres = len(json.dumps(r["modelInput"], ensure_ascii=False))
     assert costo.tokens_maximos(r)[0] >= caracteres / medicion["razon_por_tarea"]["min"]
+
+
+def test_on_demand_no_escribe_formas_de_correo(tmp_path):
+    ruta, arroba = tmp_path / "od.jsonl", chr(64)
+
+    class ConCorreo(Runtime):
+        def converse(self, **kw):
+            r = super().converse(**kw)
+            r["output"]["message"]["content"][0]["text"] = r["output"]["message"]["content"][0]["text"].replace(
+                '"descripcion": "d"', '"descripcion": "x' + arroba + 'y.example"')
+            return r
+
+    OD.correr(ConCorreo(), REGISTROS[:2], "arn:p", costo, ruta=ruta, dormir=lambda s: None)
+    texto = ruta.read_text(encoding="utf-8")
+    assert arroba not in texto and "x(at)y.example" in texto and len(OD.leer(ruta)) == 2
+
+
+def test_la_salida_del_lote_bajada_no_guarda_formas_de_correo(tmp_path):
+    arroba = chr(64)
+
+    class S3:
+        def get_object(self, Bucket, Key):
+            import io
+            return {"Body": io.BytesIO(('{"recordId": "L1", "t": "a' + arroba + 'b.example"}\n').encode("utf-8"))}
+
+    aws = object.__new__(R.AwsLote)
+    aws.s3, aws.bucket = S3(), "b"
+    aws._claves = lambda: [R.SALIDA_S3 + "job/registros.jsonl.out"]
+    assert aws.descargar(tmp_path) == [R.SALIDA_S3 + "job/registros.jsonl.out"]
+    assert (tmp_path / "registros.jsonl.out").read_text(encoding="utf-8") == '{"recordId": "L1", "t": "a(at)b.example"}\n'
