@@ -264,6 +264,10 @@ email shape with `(at)`, the facts' mask (`salida.sin_forma_de_correo`), so the 
   progress, up to 100,000 records.
 - **Next:** Manuel opens an "Account and billing" support case. When AWS enables batch inference, the stacks are
   deployed again with `--solo-lote` and `correr.py --si` runs, under the same caps.
+- **Second try, 2026-11-30, after the case was sent:** the same caps passed, and the same refusal came back. The input
+  object was deleted, no job was created, and the stacks were torn down with `--todo` to `"quedan": "nada"`. The cycle
+  took 347 s to deploy and 155 s to tear down (`semana-19/resultados/tiempos_despliegue.jsonl`). Sending the case does
+  not enable batch by itself; the next try waits for AWS's answer.
 
 Until then, the batch inference side of this section (submit time, states, time to Completed, the manifest) and the
 record-by-record comparison of step 5 are open.

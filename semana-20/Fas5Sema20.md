@@ -571,3 +571,6 @@ README (last).
   Also `batch.md` §6 (where batch fits) and §7, and AIP-C01 D1 and D4.
   - **Open:** the batch inference job, the record-by-record comparison, and the one Cost Explorer call. They wait for
     AWS's answer.
+- 2026-11-30: activity 5, a second batch try after the case was sent: refused the same way, no job, no charge for
+  inference. Torn down to `"quedan": "nada"` (`resultados/batch.md` §4.3). #398: `hechos.py` builds its SQL with
+  quoted identifiers (sec-mode SAST).
