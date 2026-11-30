@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -60,7 +61,19 @@ def datos() -> dict:
     return {"hechos": hechos, "registros": registros, "lineas": {l["recordId"]: l for l in lineas},
             "unidos": {u["recordId"]: u for u in S.unir(registros, lineas)["resultados"]},
             "veredictos": {v["recordId"]: v for v in Q.verificar(lineas)["veredictos"]},
-            "juez": {i: r["puntajes"] for i, r in juez.items()}}
+            "juez": {i: r["puntajes"] for i, r in juez.items()},
+            "notas_del_juez": {i: nota_del_juez(r["puntajes"], r["explicacion"]) for i, r in juez.items()}}
+
+
+def nota_del_juez(puntajes: dict, explicacion: str | None) -> str | None:
+    """The judge's explanation of each metric scored below 1, without the metric's prefix (juez.json joins them as
+    "Builtin.<Metric>: <text>" lines)."""
+    partes = {}
+    for bloque in re.split(r"\n(?=Builtin\.)", explicacion or ""):
+        metrica, _, texto = bloque.partition(": ")
+        partes[metrica] = texto.strip()
+    notas = [partes[m] for m, x in sorted(puntajes.items()) if x is not None and x < 1 and partes.get(m)]
+    return " ".join(notas) or None
 
 
 # ---------------------------------------------------------------- batch_detalle.jsonl
@@ -129,6 +142,7 @@ def diccionario(d: dict) -> dict:
             "respuestas": {idioma: _respuesta(d, i) for idioma, i in por_idioma.items()},
             "determinista": {idioma: d["veredictos"][i]["pasa"] for idioma, i in por_idioma.items()},
             "juez": {idioma: d["juez"].get(i) for idioma, i in por_idioma.items()},
+            "nota_del_juez": {idioma: d["notas_del_juez"].get(i) for idioma, i in por_idioma.items()},
             "revisar": _revisar(d, por_idioma, h["datos_personales"])})
     tablas = []
     for t in d["hechos"]["tablas"]:
@@ -137,7 +151,8 @@ def diccionario(d: dict) -> dict:
         tablas.append({"tabla": t["tabla"], "original": t["original"],
                        "auditoria": {"descripcion": t["descripcion"], "datos_personales": pii},
                        "respuesta": {C.IDIOMA_TABLA: _respuesta(d, i)}, "determinista": d["veredictos"][i]["pasa"],
-                       "juez": d["juez"].get(i), "revisar": _revisar(d, {C.IDIOMA_TABLA: i}, pii)})
+                       "juez": d["juez"].get(i), "nota_del_juez": {C.IDIOMA_TABLA: d["notas_del_juez"].get(i)},
+                       "revisar": _revisar(d, {C.IDIOMA_TABLA: i}, pii)})
     return {"estado": ESTADO, "fuente": FUENTE, "columnas": columnas, "tablas": tablas}
 
 
@@ -173,6 +188,13 @@ def markdown(dic: dict) -> str:
                 f"{c['auditoria']['datos_personales']} / {es.get('pii')} / {en.get('pii')}",
                 f"{es.get('confianza')} / {en.get('confianza')}", _celda(en.get("reglas")), _celda(c["revisar"])]) + " |")
         partes.append("")
+        notas = [(f"`{t['tabla']}` (table)", idioma, n) for idioma, n in t["nota_del_juez"].items() if n]
+        notas += [(f"`{c['columna']}`", idioma, n) for c in dic["columnas"] if c["tabla"] == t["tabla"]
+                  for idioma, n in c["nota_del_juez"].items() if n]
+        if notas:
+            partes += ["### Judge's notes", "", "The judge's explanation of each score below 1 (`lote/juez.json`), verbatim:", ""]
+            partes += [f"- {quien}, {idioma}: {_celda(n)}" for quien, idioma, n in notas]
+            partes.append("")
     return "\n".join(partes)
 
 
