@@ -20,6 +20,7 @@ from pathlib import Path
 from agente import capa_determinista as C
 from agente import modelo
 from agente import ruteo as R
+from agente.perillas import CACHE_PROMPT, PERILLAS_DEL_STACK, PRESUPUESTO_TAREA, RUTEO  # noqa: F401 (re-exported)
 from agente.presupuesto import Precios
 from agente.sumidero_logs import SumideroCloudWatch
 from herramientas import contrato  # the internal call of the tools Lambda (one contract for its three callers)
@@ -40,7 +41,6 @@ GRUPO_SPANS = "GRUPO_SPANS"      # CloudWatch Logs group of the span lines (set 
 CAMINO_HERRAMIENTAS = "CAMINO_HERRAMIENTAS"   # activity 7: directo (lambda.invoke, default) | gateway (MCP)
 GATEWAY_URL = "GATEWAY_URL"      # the gateway's MCP endpoint, required when the path is gateway
 CAMINOS = ("directo", "gateway")
-PRESUPUESTO_TAREA = "PRESUPUESTO_TAREA"   # week 20: semana17 (default, week 17 calibration) | techo_semana20
 PRESUPUESTOS = ("semana17", "techo_semana20")
 
 _PRESUPUESTO_TAREA_HAIKU55 = {"usd": 0.0063, "tokens": 46000}   # week 17 calibration (semana-17/presupuestos/politica_calibrada.json)
@@ -52,7 +52,6 @@ _TECHO_SEMANA20 = {"usd": 0.12, "tokens": 100_000}
 PRECIOS = Precios(entrada_1m=1.1, salida_1m=5.5)   # Haiku 4.5, USD per million tokens (week 7's table)
 # Week 20, activity 3: the cache prices of Haiku 4.5, regional (the us. profile), from the Price List
 # (semana-20/resultados/linea_base.md §4.1): read 0.11, write 1.375 with the 5-minute TTL and 2.20 with 1 hour.
-CACHE_PROMPT = "CACHE_PROMPT"   # environment variable, set by the stack: one of MODOS_CACHE (absent: the default)
 CACHE_TTL = "CACHE_TTL"         # 5m | 1h (absent: the default)
 MODOS_CACHE = modelo.MODOS_CACHE
 TTLS_CACHE = modelo.TTLS_CACHE
@@ -68,7 +67,6 @@ def precios(ttl: str = "5m") -> Precios:
 
 
 # Week 20, activity 4, R1: the router's values, equal to ia/config.py (test_agente_ruteo_config.py; ADR 0015).
-RUTEO = "RUTEO"                  # environment variable, set by the stack: one of MODOS_RUTEO (absent: the default)
 MODOS_RUTEO = ("off", "r1")
 RUTEO_POR_OMISION = "off"
 NOVA_LITE = "us.amazon.nova-lite-v1:0"
