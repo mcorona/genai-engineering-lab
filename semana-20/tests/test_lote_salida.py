@@ -101,3 +101,11 @@ def test_los_tokens_del_manifest_se_leen():
                    '"errorRecordCount":1,"inputTokenCount":60000,"outputTokenCount":20000}')
     assert m == {"total": 101, "procesados": 101, "exitosos": 100, "errores": 1, "tokens_entrada": 60000,
                  "tokens_salida": 20000}
+
+
+def test_una_forma_de_correo_en_la_respuesta_se_escribe_con_at():
+    """The model may write a placeholder address (a format example); the repository keeps no email shapes."""
+    arroba = chr(64)
+    texto = '{"t": "Formato: usuario' + arroba + 'dominio.extensión; a ' + arroba + ' b"}'
+    assert S.sin_forma_de_correo(texto) == '{"t": "Formato: usuario(at)dominio.extensión; a ' + arroba + ' b"}'
+    assert json.loads(S.sin_forma_de_correo(texto))

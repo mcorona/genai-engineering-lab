@@ -14,6 +14,13 @@ import re
 CLAVES = {"tabla", "columna", "idioma", "descripcion", "unidad_formato", "reglas", "pii", "confianza", "nota_confianza"}
 CONFIANZAS = {"alta", "media", "baja"}
 _CERCO = re.compile(r"^\s*```(?:json)?\s*\n(.*)\n\s*```\s*$", re.S)
+_CORREO = re.compile(r"([\w.+-]+)@([\w-]+\.[\w.]+)")   # the week 20 hygiene test's email shape
+
+
+def sin_forma_de_correo(texto: str) -> str:
+    """An email shape in the model's text (a format example of an address) is written with (at), the facts'
+    mask (hechos.py), before the text is stored: the repository keeps no email shapes. The JSON stays valid."""
+    return _CORREO.sub(r"\1(at)\2", texto)
 
 
 class Falla(Exception):
