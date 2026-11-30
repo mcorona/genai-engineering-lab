@@ -52,6 +52,7 @@ Script paths are relative to `semana-20/`.
 | `lote/entrada.jsonl` | Activity 5, step 2: the 101 batch records (`recordId` and the Converse `modelInput`), uploaded as is by the batch run and sent one by one by the on-demand run | `lote/construir.py --escribir` / `lote/correr.py`, `lote/on_demand.py`, `tests/test_lote_construir.py` |
 | `lote/prediccion.json` | Activity 5, step 3: the prediction of the on-demand and batch runs, versioned before them: input tokens from activity 3's fitted ratios, 300 output tokens per record (assumption) and 700 at most, the Price List prices, the hours of the `--solo-lote` stacks (`modelo.py`), Cost Explorer; S3 and KMS requests N | `lote/prediccion.py --escribir` / `tests/test_lote_prediccion.py`, [batch.md](batch.md) |
 | `lote/on_demand.jsonl` | Activity 5, step 4: the 101 records sent one by one on demand (2026-11-29): per record its `recordId`, attempts, retries, client latency and the Converse `modelOutput` (text, stop reason, usage, model latency); no ARN, no account; an email shape in the model's text is written with `(at)` (`salida.sin_forma_de_correo`, one record) | `lote/on_demand.py --si` / `tests/test_lote_correr.py`, [batch.md](batch.md) |
+| `lote/calidad_on_demand.json` | Activity 5, step 5: the deterministic check of the 101 on-demand answers: per rule the passes, failures and records it does not apply to, and per record its verdict (rules fixed in #392 before the answers were read) | `lote/calidad.py resultados/lote/on_demand.jsonl` / `tests/test_lote_calidad.py`, [batch.md](batch.md) |
 
 ## Keys
 
