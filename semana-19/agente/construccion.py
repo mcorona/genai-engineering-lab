@@ -71,6 +71,7 @@ def precios(ttl: str = "5m") -> Precios:
 RUTEO = "RUTEO"                  # environment variable, set by the stack: one of MODOS_RUTEO (absent: the default)
 MODOS_RUTEO = ("off", "r1")
 RUTEO_POR_OMISION = "off"
+PERILLAS_DEL_STACK = (PRESUPUESTO_TAREA, CACHE_PROMPT, RUTEO)   # the variables the stack sets; absent means the default
 NOVA_LITE = "us.amazon.nova-lite-v1:0"
 SONNET_46 = "us.anthropic.claude-sonnet-4-6"
 RUTEO_CANDIDATOS = (NOVA_LITE, MODELO_ID, SONNET_46)
