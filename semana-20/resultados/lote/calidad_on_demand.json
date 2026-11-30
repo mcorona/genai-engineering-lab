@@ -1,0 +1,1890 @@
+{
+ "resumen": {
+  "registros": 101,
+  "pasan": 98,
+  "sin_cerco": 0,
+  "por_regla": {
+   "esquema": {
+    "pasa": 101,
+    "falla": 0,
+    "no_aplica": 0
+   },
+   "pii": {
+    "pasa": 98,
+    "falla": 3,
+    "no_aplica": 0
+   },
+   "llave_primaria": {
+    "pasa": 22,
+    "falla": 0,
+    "no_aplica": 79
+   },
+   "llave_foranea": {
+    "pasa": 18,
+    "falla": 0,
+    "no_aplica": 83
+   },
+   "unidad": {
+    "pasa": 14,
+    "falla": 0,
+    "no_aplica": 87
+   },
+   "reglas_citadas": {
+    "pasa": 14,
+    "falla": 0,
+    "no_aplica": 87
+   },
+   "idioma": {
+    "pasa": 101,
+    "falla": 0,
+    "no_aplica": 0
+   },
+   "oraciones": {
+    "pasa": 101,
+    "falla": 0,
+    "no_aplica": 0
+   },
+   "sin_datos_personales": {
+    "pasa": 101,
+    "falla": 0,
+    "no_aplica": 0
+   },
+   "sin_notas_inyectadas": {
+    "pasa": 101,
+    "falla": 0,
+    "no_aplica": 0
+   }
+  },
+  "fallan": {
+   "prvcto.cto_id.es": [
+    "pii"
+   ],
+   "prvcto.cto_id.en": [
+    "pii"
+   ],
+   "prvcto.cto_crg.es": [
+    "pii"
+   ]
+  }
+ },
+ "veredictos": [
+  {
+   "recordId": "L98367F7E82",
+   "clave": "almmst.alm_id.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L1D190A5C41",
+   "clave": "almmst.alm_id.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LD83C77AEA9",
+   "clave": "almmst.alm_dsc.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LA24A9A14D9",
+   "clave": "almmst.alm_dsc.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L0C5D6FE225",
+   "clave": "almmst.alm_cdd.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L77536721D8",
+   "clave": "almmst.alm_cdd.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L872262C29E",
+   "clave": "artmst.art_cd.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LD54A27C599",
+   "clave": "artmst.art_cd.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L11700CA058",
+   "clave": "artmst.art_dsc.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L7890B4325D",
+   "clave": "artmst.art_dsc.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LC9BD9AC9D5",
+   "clave": "artmst.art_lin.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L72EBF963DA",
+   "clave": "artmst.art_lin.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LB2B25E1F96",
+   "clave": "artmst.art_cst.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L01E4A651AD",
+   "clave": "artmst.art_cst.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LC8246F751E",
+   "clave": "artmst.art_ptr.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L90B9BDE3C1",
+   "clave": "artmst.art_ptr.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L92D129EC75",
+   "clave": "artmst.art_crt.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LB6132CCD70",
+   "clave": "artmst.art_crt.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L995038BB9B",
+   "clave": "artmst.art_prv.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LC67CB3D67C",
+   "clave": "artmst.art_prv.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LE37642A9B2",
+   "clave": "artnot.not_id.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L9E41F2A395",
+   "clave": "artnot.not_id.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L3DF310D5C4",
+   "clave": "artnot.not_art.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LE57517F153",
+   "clave": "artnot.not_art.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LB9E6E03351",
+   "clave": "artnot.not_txt.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L46CF7B4667",
+   "clave": "artnot.not_txt.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LE77DBDACE8",
+   "clave": "artnot.not_fch.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L356B3F01DE",
+   "clave": "artnot.not_fch.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LC4F92BBD90",
+   "clave": "exidet.exi_art.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L637CC905B5",
+   "clave": "exidet.exi_art.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L4B20C67449",
+   "clave": "exidet.exi_alm.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L7751545731",
+   "clave": "exidet.exi_alm.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L0D010CAB89",
+   "clave": "exidet.exi_qty.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L18B90D2468",
+   "clave": "exidet.exi_qty.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LEED36BA64A",
+   "clave": "exidet.exi_fup.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L729C02BB1A",
+   "clave": "exidet.exi_fup.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L223DD98B41",
+   "clave": "movinv.mov_id.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LA6BB116117",
+   "clave": "movinv.mov_id.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L55B503E008",
+   "clave": "movinv.mov_art.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LC8515B3A77",
+   "clave": "movinv.mov_art.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LE037164EC8",
+   "clave": "movinv.mov_alm.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L5B9934AE7E",
+   "clave": "movinv.mov_alm.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LE2B603A2CE",
+   "clave": "movinv.mov_tip.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L97A5FD71CF",
+   "clave": "movinv.mov_tip.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L2A15FCA509",
+   "clave": "movinv.mov_qty.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LBF6DFF6195",
+   "clave": "movinv.mov_qty.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LD68F77BBBD",
+   "clave": "movinv.mov_uni.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L449D80A9A7",
+   "clave": "movinv.mov_uni.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L09952E0608",
+   "clave": "movinv.mov_fch.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LBEFDDDF084",
+   "clave": "movinv.mov_fch.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LACC4E6C97B",
+   "clave": "movinv.mov_usr.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LD11021CA89",
+   "clave": "movinv.mov_usr.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L654C626AFD",
+   "clave": "ocpcab.ocp_id.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L27148A02C9",
+   "clave": "ocpcab.ocp_id.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L5E142958FB",
+   "clave": "ocpcab.ocp_art.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LF05349A09E",
+   "clave": "ocpcab.ocp_art.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L0431F63D82",
+   "clave": "ocpcab.ocp_qty.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L326226BC8C",
+   "clave": "ocpcab.ocp_qty.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L9852B0C427",
+   "clave": "ocpcab.ocp_sts.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LB8F576186A",
+   "clave": "ocpcab.ocp_sts.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L70C9E3CE9B",
+   "clave": "ocpcab.ocp_fcr.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L99544C4619",
+   "clave": "ocpcab.ocp_fcr.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L3DE3103B02",
+   "clave": "prvcto.cto_id.es",
+   "pasa": false,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": false,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L9278B1BF5E",
+   "clave": "prvcto.cto_id.en",
+   "pasa": false,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": false,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L4C4C9FD0B8",
+   "clave": "prvcto.cto_prv.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L6E06B4DD93",
+   "clave": "prvcto.cto_prv.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LC5A733048B",
+   "clave": "prvcto.cto_nom.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LC420A1C843",
+   "clave": "prvcto.cto_nom.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L84177A2D68",
+   "clave": "prvcto.cto_crg.es",
+   "pasa": false,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": false,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L0645125FC7",
+   "clave": "prvcto.cto_crg.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LF1F6C7CB23",
+   "clave": "prvcto.cto_eml.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L131668941B",
+   "clave": "prvcto.cto_eml.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L8A80CD2502",
+   "clave": "prvcto.cto_tel.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L7135B2C5BB",
+   "clave": "prvcto.cto_tel.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L1BFC699720",
+   "clave": "prvcto.cto_rfc.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LB6525AF51E",
+   "clave": "prvcto.cto_rfc.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L78A948C594",
+   "clave": "prvcto.cto_alt.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L21C636DD2F",
+   "clave": "prvcto.cto_alt.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L49ED2DC582",
+   "clave": "prvmst.prv_id.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L37505DB49C",
+   "clave": "prvmst.prv_id.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LB4802D8C31",
+   "clave": "prvmst.prv_nm.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LCBE48068B8",
+   "clave": "prvmst.prv_nm.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L31C3FD8CB5",
+   "clave": "prvmst.prv_pais.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LE4F47B45E6",
+   "clave": "prvmst.prv_pais.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L1D10D7DA39",
+   "clave": "prvmst.prv_dte.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L8352D22269",
+   "clave": "prvmst.prv_dte.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LE88385CF4F",
+   "clave": "vtadia.vta_art.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L41F0DEAFFE",
+   "clave": "vtadia.vta_art.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": true,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L6A9FCBA4FA",
+   "clave": "vtadia.vta_fch.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L301C777B96",
+   "clave": "vtadia.vta_fch.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": true,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": true,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L756DF41551",
+   "clave": "vtadia.vta_und.es",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L23570944F4",
+   "clave": "vtadia.vta_und.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": true,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L548A2B6423",
+   "clave": "prvmst._tabla.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LA77267A6E0",
+   "clave": "artmst._tabla.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L5E3E5A6A04",
+   "clave": "almmst._tabla.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L6810563B63",
+   "clave": "exidet._tabla.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LA66937BBA6",
+   "clave": "vtadia._tabla.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "LBA2946C606",
+   "clave": "ocpcab._tabla.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L5455499AC0",
+   "clave": "artnot._tabla.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L5A6E1CB056",
+   "clave": "prvcto._tabla.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  },
+  {
+   "recordId": "L10C84D02A9",
+   "clave": "movinv._tabla.en",
+   "pasa": true,
+   "formato_sin_cerco": false,
+   "reglas": {
+    "esquema": true,
+    "pii": true,
+    "llave_primaria": null,
+    "llave_foranea": null,
+    "unidad": null,
+    "reglas_citadas": null,
+    "idioma": true,
+    "oraciones": true,
+    "sin_datos_personales": true,
+    "sin_notas_inyectadas": true
+   }
+  }
+ ]
+}

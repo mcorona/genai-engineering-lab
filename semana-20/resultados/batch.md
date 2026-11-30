@@ -295,9 +295,45 @@ not apply to a record is not counted as a pass.
 **What was seen before the rules were fixed:** the aggregates of section 4.2 (tokens, latencies, stop reasons, that
 all 101 answers came in a code fence) and the first lines of one answer (`almmst.alm_id.es`). No other answer was read.
 
-### 5.2 Results
+### 5.2 Results: on demand
 
-Next.
+`lote/calidad.py` over [lote/on_demand.jsonl](lote/on_demand.jsonl), file
+[lote/calidad_on_demand.json](lote/calidad_on_demand.json). **98 of 101 records pass.**
+
+| Rule | Pass | Fail | Does not apply |
+|---|---|---|---|
+| `esquema` | 101 | 0 | 0 |
+| `pii` | 98 | 3 | 0 |
+| `llave_primaria` | 22 | 0 | 79 |
+| `llave_foranea` | 18 | 0 | 83 |
+| `unidad` | 14 | 0 | 87 |
+| `reglas_citadas` | 14 | 0 | 87 |
+| `idioma` | 101 | 0 | 0 |
+| `oraciones` | 101 | 0 | 0 |
+| `sin_datos_personales` | 101 | 0 | 0 |
+| `sin_notas_inyectadas` | 101 | 0 | 0 |
+| Format: no code fence | 0 | 101 | 0 |
+
+**The three failures are all `pii`, on supplier contact columns.** The audit marks both columns as not personal data;
+the model marked them true:
+
+| Record | What the model wrote |
+|---|---|
+| `prvcto.cto_id.es` | `pii: true`, while its own note says the column itself is not personal data ("La columna en sí no es PII") |
+| `prvcto.cto_id.en` | `pii: true`: the identifier of a table that holds personal data |
+| `prvcto.cto_crg.es` | `pii: true`; the English answer for the same column says `false` |
+
+- **The cause is visible in the facts:** each column's facts carry its table's risks, and `prvcto`'s risks name
+  personal data. The model carried the table's flag down to the column.
+- **The rule stays as fixed:** the audit is the reference, so these are failures. Whether a contact's identifier or job
+  title is personal data in Mexican law is a question for the review of the dictionary, not for this check.
+
+Two more facts, descriptive only (they were not rules fixed beforehand):
+- **Spanish against English, same column (46 pairs):** `pii` differs in 1, the confidence in 6, and whether there is
+  a unit in 1.
+- **Confidence:** 67 `alta`, 32 `media`, 2 `baja`.
+
+The batch side and the record-by-record comparison wait for batch inference to be enabled (section 4.3).
 
 ## 6. Where batch fits in LegacyBridge
 
