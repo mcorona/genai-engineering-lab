@@ -20,8 +20,10 @@ jobs:
         with:
           fetch-depth: 0
       - id: filtro
+        env:
+          BASE: ${{ github.base_ref }}
         run: |
-          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -vE '^semana-11/(.*/)?README\.md$|^semana-11/resultados/.*\.md$' \
+          if git diff --name-only "origin/$BASE...HEAD" | grep -vE '^semana-11/(.*/)?README\.md$|^semana-11/resultados/.*\.md$' \
               | grep -qE '^(semana-11/|\.github/workflows/eval-semana-11\.yml$)'; then
             echo "semana11=true" >> "$GITHUB_OUTPUT"
           else
