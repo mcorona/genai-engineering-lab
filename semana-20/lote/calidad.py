@@ -72,8 +72,10 @@ def hechos_de(hechos: dict, registro: dict) -> dict:
 @lru_cache(maxsize=1)
 def valores_personales() -> frozenset[str]:
     """Every value of the 5 personal-data columns, read from the SQL that loads them."""
+    import logging
     import sqlglot
     from sqlglot import exp
+    logging.getLogger("sqlglot").setLevel(logging.ERROR)   # GRANT and DO blocks fall back to Command; not needed here
     verdad = json.loads((RAIZ / "semana-16" / "verdad" / "diccionario.json").read_text(encoding="utf-8"))
     personales = {(c["tabla"], c["columna"]) for c in verdad if c["datos_personales"]}
     columnas, valores = {}, set()
