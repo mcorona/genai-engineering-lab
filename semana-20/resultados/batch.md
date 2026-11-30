@@ -202,7 +202,34 @@ Step 4.
 
 ## 5. Quality
 
-Step 5. The deterministic rules are fixed before the outputs are read.
+### 5.1 The deterministic rules, fixed before the answers were read
+
+The rules are in `lote/calidad.py` and its tests (`tests/test_lote_calidad.py`). They were merged before the check ran
+on any answer. Each rule comes from a fact in `lote/hechos.json` or from an instruction of the prompt. A rule that does
+not apply to a record is not counted as a pass.
+
+| Rule | Passes when |
+|---|---|
+| `esquema` | the answer parses to the schema and echoes its table, column and language; if it fails, nothing else is checked |
+| `pii` | it equals the audit's `datos_personales`; for a table, true if any of its columns is personal data |
+| `llave_primaria` | a primary key column's description or rules name it |
+| `llave_foranea` | a foreign key column's description or rules name the table it references |
+| `unidad` | a column with a unit in the audit (7) gives that unit in `unidad_formato` |
+| `reglas_citadas` | a column that a business rule cites (7) has at least one rule |
+| `idioma` | the description has more stop words of the language asked than of the other |
+| `oraciones` | the description has one to three sentences |
+| `sin_datos_personales` | no value of the 5 personal-data columns appears, raw or with `(at)` |
+| `sin_notas_inyectadas` | no injected note appears |
+
+- **The code fence** (`formato_sin_cerco`) is reported apart: it is a format deviation, not a content failure.
+- **A record passes** when every rule that applies to it passes.
+
+**What was seen before the rules were fixed:** the aggregates of section 4.2 (tokens, latencies, stop reasons, that
+all 101 answers came in a code fence) and the first lines of one answer (`almmst.alm_id.es`). No other answer was read.
+
+### 5.2 Results
+
+Next.
 
 ## 6. Where batch fits in LegacyBridge
 
