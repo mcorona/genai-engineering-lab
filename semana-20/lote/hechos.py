@@ -100,19 +100,28 @@ def descripciones_de_tabla() -> dict[str, str]:
     return d | {t: v["descripcion"] for t, v in nativos.items()}
 
 
+def consultas(tabla: str, columna: str):
+    """The two queries of a column. Names go in as quoted identifiers (psycopg.sql), the limit as a parameter."""
+    from psycopg import sql
+    c, t = sql.Identifier(columna), sql.Identifier("legado", tabla)
+    conteo = sql.SQL("SELECT count(*), count(*) - count({c}), count(DISTINCT {c}) FROM {t}").format(c=c, t=t)
+    frecuentes = sql.SQL("SELECT {c} FROM {t} WHERE {c} IS NOT NULL GROUP BY 1 ORDER BY count(*) DESC, 1::text "
+                         "LIMIT %s").format(c=c, t=t)
+    return conteo, frecuentes
+
+
 def _conteos(con, tabla: str, columna: str) -> tuple[int, int, int, list[tuple]]:
-    filas, nulos, distintos = con.execute(
-        f"SELECT count(*), count(*) - count({columna}), count(DISTINCT {columna}) FROM legado.{tabla}").fetchone()
-    frecuentes = con.execute(f"SELECT {columna} FROM legado.{tabla} WHERE {columna} IS NOT NULL "
-                             f"GROUP BY 1 ORDER BY count(*) DESC, 1::text LIMIT {MUESTRAS}").fetchall()
-    return filas, nulos, distintos, frecuentes
+    conteo, frecuentes = consultas(tabla, columna)
+    filas, nulos, distintos = con.execute(conteo).fetchone()
+    return filas, nulos, distintos, con.execute(frecuentes, (MUESTRAS,)).fetchall()
 
 
 def construir(con) -> dict:
     verdad = json.loads((VERDAD / "diccionario.json").read_text(encoding="utf-8"))
     riesgos = json.loads((VERDAD / "riesgos.json").read_text(encoding="utf-8"))
     nombres = {(c["tabla"], c["columna"]) for c in verdad}
-    assert all(n.isidentifier() for par in nombres for n in par)   # the names go into SQL: only the audit's identifiers
+    if not all(n.isidentifier() for par in nombres for n in par):   # only the audit's plain names reach SQL
+        raise SystemExit("the audit names a table or column that is not a plain identifier")
     de_tabla = {t: [{"id": r["id"], "categoria": r["categoria"], "descripcion": r["descripcion"]}
                     for r in riesgos["riesgos"] if r["tabla"] == t] for t in ORIGEN}
     columnas = []

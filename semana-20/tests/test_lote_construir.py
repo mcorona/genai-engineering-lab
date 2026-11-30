@@ -146,3 +146,12 @@ def test_on_demand_y_lote_mandan_el_mismo_prompt():
     od = _cargar("lote_on_demand", S20 / "lote" / "on_demand.py")
     r = REGISTROS[0]
     assert od.solicitud(r, "arn:perfil") == {"modelId": "arn:perfil", **r["modelInput"]}
+
+
+def test_las_consultas_citan_los_identificadores_y_no_interpolan_texto():
+    """A table or column name goes into SQL only as a quoted identifier (psycopg.sql), never as raw text."""
+    conteo, frecuentes = H.consultas("artmst", "art_cst")
+    assert '"legado"."artmst"' in conteo.as_string(None) and 'count(DISTINCT "art_cst")' in conteo.as_string(None)
+    assert "LIMIT %s" in frecuentes.as_string(None)
+    hostil, _ = H.consultas("artmst", 'x") FROM legado.prvcto; --')
+    assert 'count("x"") FROM legado.prvcto; --")' in hostil.as_string(None)   # one quoted identifier, not code
