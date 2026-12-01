@@ -151,7 +151,10 @@ def test_boto3_vendorizado_es_la_version_que_validan_las_pruebas():
 @pytest.mark.parametrize("url", [
     "http://cloudformation-custom-resource-response-useast1.s3.amazonaws.com/presigned",
     "https://cfn.example/presigned", "https://amazonaws.com.example/x", "https://evilamazonaws.com/x",
-    "https://x.s3.amazonaws.com\x40evil.example/x", "file:///etc/passwd"])
+    "https://x.s3.amazonaws.com\x40evil.example/x", "file:///etc/passwd",
+    # urlsplit and http.client split these differently: the check must judge the host urllib will connect to
+    "https://x.s3.amazonaws.com:.evil.example:/p", "https://x.s3.amazonaws.com:.evil.example:8443/p",
+    "https://evil\x40x.s3.amazonaws.com/p"])
 def test_la_respuesta_solo_va_por_https_a_amazonaws(monkeypatch, url):
     """The response carries the stack's ids and the guardrail id: it goes only to an HTTPS amazonaws.com URL,
     and nothing is sent anywhere else."""
@@ -161,3 +164,15 @@ def test_la_respuesta_solo_va_por_https_a_amazonaws(monkeypatch, url):
     with pytest.raises(ValueError, match="ResponseURL"):
         H.handler(_evento("Create", ResponseURL=url), _Contexto())
     assert enviado == {}
+
+
+@pytest.mark.parametrize("url", [
+    "https://cloudformation-custom-resource-response-useast1.s3.amazonaws.com/presigned?X-Amz-Signature=abc",
+    "https://cloudformation-custom-resource-response-useast1.s3.amazonaws.com:443/presigned",
+    "HTTPS://CLOUDFORMATION-CUSTOM-RESOURCE-RESPONSE-USEAST1.S3.AMAZONAWS.COM/presigned"])
+def test_las_urls_reales_de_cloudformation_si_reciben_la_respuesta(monkeypatch, url):
+    cliente = _Cliente()
+    monkeypatch.setattr(H.boto3, "client", lambda *a, **k: cliente)
+    enviado = _capturar(monkeypatch)
+    H.handler(_evento("Create", ResponseURL=url), _Contexto())
+    assert enviado["cuerpo"]["Status"] == "SUCCESS"

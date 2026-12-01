@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 import urllib.request
-from urllib.parse import urlsplit
 
 # boto3 and botocore are vendored at the version the tests validate against (the runtime's own boto3 is older and
 # does not accept tierConfig on contextual grounding).
@@ -37,6 +37,10 @@ def _parametros(props: dict) -> dict:
     return _convertir_umbrales(cuerpo)
 
 
+# Where CloudFormation's presigned response URL may point: an amazonaws.com host name, HTTPS on its default port.
+HOST_RESPUESTA = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)*\.amazonaws\.com(:443)?")
+
+
 def _responder(event, context, estado: str, datos: dict, id_fisico: str, motivo: str = "") -> None:
     registro = getattr(context, "log_stream_name", "sin-registro")
     cuerpo = json.dumps({
@@ -49,12 +53,12 @@ def _responder(event, context, estado: str, datos: dict, id_fisico: str, motivo:
         "NoEcho": False,
         "Data": datos,
     }).encode("utf-8")
-    url = event["ResponseURL"]
-    destino = urlsplit(url)
-    if destino.scheme != "https" or not (destino.hostname or "").endswith(".amazonaws.com"):
-        raise ValueError("ResponseURL is not an HTTPS amazonaws.com URL: the response is not sent")
-    peticion = urllib.request.Request(url, data=cuerpo, method="PUT",
+    peticion = urllib.request.Request(event["ResponseURL"], data=cuerpo, method="PUT",
                                       headers={"content-type": "", "content-length": str(len(cuerpo))})
+    # Judge the scheme and host urllib will use, not a second parser's: urlsplit and http.client split a netloc
+    # with several ':' differently.
+    if peticion.type != "https" or not HOST_RESPUESTA.fullmatch(peticion.host.lower()):
+        raise ValueError("ResponseURL is not an HTTPS amazonaws.com URL: the response is not sent")
     urllib.request.urlopen(peticion, timeout=30)  # noqa: S310 - presigned CloudFormation URL, https and host checked above
 
 
