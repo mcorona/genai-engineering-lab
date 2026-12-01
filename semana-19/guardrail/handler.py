@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 import urllib.request
 
@@ -36,6 +37,10 @@ def _parametros(props: dict) -> dict:
     return _convertir_umbrales(cuerpo)
 
 
+# Where CloudFormation's presigned response URL may point: an amazonaws.com host name, HTTPS on its default port.
+HOST_RESPUESTA = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)*\.amazonaws\.com(:443)?")
+
+
 def _responder(event, context, estado: str, datos: dict, id_fisico: str, motivo: str = "") -> None:
     registro = getattr(context, "log_stream_name", "sin-registro")
     cuerpo = json.dumps({
@@ -50,7 +55,11 @@ def _responder(event, context, estado: str, datos: dict, id_fisico: str, motivo:
     }).encode("utf-8")
     peticion = urllib.request.Request(event["ResponseURL"], data=cuerpo, method="PUT",
                                       headers={"content-type": "", "content-length": str(len(cuerpo))})
-    urllib.request.urlopen(peticion, timeout=30)  # noqa: S310 - the presigned CloudFormation URL
+    # Judge the scheme and host urllib will use, not a second parser's: urlsplit and http.client split a netloc
+    # with several ':' differently.
+    if peticion.type != "https" or not HOST_RESPUESTA.fullmatch(peticion.host.lower()):
+        raise ValueError("ResponseURL is not an HTTPS amazonaws.com URL: the response is not sent")
+    urllib.request.urlopen(peticion, timeout=30)  # noqa: S310 - presigned CloudFormation URL, https and host checked above
 
 
 def handler(event, context):
