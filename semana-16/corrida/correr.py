@@ -41,30 +41,34 @@ SERVIDOR = "mcp__plugin_legacy-schema-audit_legacy-sql"
 
 def rol_auditor(admin: str) -> str:
     import psycopg
+    from psycopg import sql
     clave = secrets.token_urlsafe(18)
     with psycopg.connect(admin, autocommit=True) as c:
         existe = c.execute("SELECT 1 FROM pg_roles WHERE rolname = 'legacy_auditor'").fetchone()
         verbo = "ALTER" if existe else "CREATE"
-        c.execute(f"{verbo} ROLE legacy_auditor LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '{clave}'")
+        c.execute(sql.SQL("{} ROLE legacy_auditor LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD {}")
+                  .format(sql.SQL(verbo), sql.Literal(clave)))
         db = c.execute("SELECT current_database()").fetchone()[0]
-        c.execute(f'GRANT CONNECT ON DATABASE "{db}" TO legacy_auditor')
+        c.execute(sql.SQL("GRANT CONNECT ON DATABASE {} TO legacy_auditor").format(sql.Identifier(db)))
         c.execute("GRANT USAGE ON SCHEMA legado TO legacy_auditor")
         c.execute("GRANT SELECT ON ALL TABLES IN SCHEMA legado TO legacy_auditor")
         puede = c.execute("SELECT bool_or(has_table_privilege('legacy_auditor', c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE')) "
                           "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'legado'"
                           ).fetchone()[0]
-        assert not puede, "legacy_auditor no debe poder escribir"
+        if puede:
+            raise RuntimeError("legacy_auditor can write to the legado schema: the run does not start")
     u = urlsplit(admin)
     return urlunsplit((u.scheme, f"legacy_auditor:{clave}@{u.hostname}:{u.port or 5432}", u.path, u.query, ""))
 
 
 def huella(admin: str) -> dict:
     import psycopg
+    from psycopg import sql
     with psycopg.connect(admin, autocommit=True) as c:
         objs = [r[0] for r in c.execute("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
                                         "WHERE n.nspname = 'legado' AND c.relkind IN ('r', 'v') ORDER BY 1")]
-        return {o: c.execute(f'SELECT COUNT(*), md5(COALESCE(string_agg(t::text, \'|\' ORDER BY t::text), \'\')) '
-                             f'FROM legado."{o}" t').fetchone() for o in objs}
+        firma = sql.SQL("SELECT COUNT(*), md5(COALESCE(string_agg(t::text, '|' ORDER BY t::text), '')) FROM legado.{} t")
+        return {o: c.execute(firma.format(sql.Identifier(o))).fetchone() for o in objs}
 
 
 PROMPT_NATURAL = ("Audit the legacy PostgreSQL schema `legado`, which the legacy-sql tools give you read-only access to. "
