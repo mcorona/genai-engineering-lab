@@ -1,0 +1,18 @@
+# Findings in past commits, reviewed 2026-12-01: none is a secret. History cannot carry an inline
+# gitleaks:allow, so each one is listed by fingerprint (commit:file:rule:line). The current lines carry one.
+# synthetic redaction canary JWT (sub=canario, signature is plain text)
+83979f0bff64292cd32ec3b99db0b5a5a66ac498:semana-17/observabilidad/verificar_stack.py:jwt:45
+# IAM statement Sids and a KMS key ARN attribute, not keys
+35a366f4764c2b965531682e8a4d67cfdce87143:semana-19/infra/cdk/app.py:generic-api-key:852
+# IAM statement Sids and a KMS key ARN attribute, not keys
+68e9c2fa60e68c13b03e61a288a03a78e05d10d3:semana-19/infra/cdk/app.py:generic-api-key:426
+# IAM statement Sids and a KMS key ARN attribute, not keys
+7e75b846a427c6722f4908f76a18bac5fcb1dd8c:semana-19/infra/cdk/app.py:generic-api-key:667
+# IAM statement Sids and a KMS key ARN attribute, not keys
+9ba14938b45400962d58d9bda915cdc52e6a4238:semana-19/infra/cdk/app.py:generic-api-key:436
+# truncated fake JWT for the redaction test
+e106980dc89c26c1979588874f38a1f1295a09c5:semana-19/tests/test_agentes_comparar.py:generic-api-key:317
+# synthetic canary PREGUNTA-SECRETA-7731 for the leak test
+2b89af7b01154af514e4e83e1e41bec1158192dd:semana-19/tests/test_consultas.py:generic-api-key:135
+# synthetic canary PREGUNTA-SECRETA-7731 for the leak test
+baff231bcb5bb512b4df7b82cf9f45536e247b9f:semana-19/tests/test_consultas.py:generic-api-key:135

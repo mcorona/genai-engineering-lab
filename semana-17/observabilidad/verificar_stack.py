@@ -43,7 +43,7 @@ ETIQUETA = f"com.docker.compose.project={PROYECTO}"
 CANARIOS = {
     "dsn": ("postgresql://legacy_auditor:canario-dsn-1234@db:5432/inventory", "canario-dsn-1234"),
     # nosemgrep: detected-jwt-token -- synthetic redaction canary: sub=canario, the signature is plain text
-    "oauth": ("eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJjYW5hcmlvIn0.firmacanario1234567", "firmacanario1234567"),
+    "oauth": ("eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJjYW5hcmlvIn0.firmacanario1234567", "firmacanario1234567"),  # gitleaks:allow -- synthetic redaction canary: sub=canario, the signature is plain text
     "bearer": ("Bearer canariotoken1234567890abc", "canariotoken1234567890abc"),
     "clave_api": ("sk-ant-canario1234567890", "sk-ant-canario1234567890"),
     "email": ("juan.perez@correo.example", "juan.perez@correo.example"),

@@ -1,0 +1,11 @@
+# gitleaks for this repo: the default rules, plus paths that hold no secrets of ours.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Third-party or generated paths: vendored botocore service data (AWS's own example tokens), and the git-ignored CDK synth output and Lambda build directories"
+paths = [
+  '''^semana-19/guardrail/vendor/''',
+  '''(^|/)cdk\.out/''',
+  '''^semana-19/\.build/''',
+]
