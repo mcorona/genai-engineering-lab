@@ -116,6 +116,7 @@ services:
 
   collector:
     image: ${IMG_COLLECTOR}
+    user: "${UID_SALIDA}:${GID_SALIDA}"
     command: ["--config=/etc/otelcol/config.yaml"]
     environment:
       OTLP_HTTP_ENDPOINT: 0.0.0.0:4318

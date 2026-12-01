@@ -85,8 +85,9 @@ def iniciar_collector(binario: str | None, salida: Path):
     else:
         v = json.loads((S17 / "preparar" / "versiones.json").read_text(encoding="utf-8"))
         imagen = f"{v['imagenes']['otel-collector'].rsplit(':', 1)[0]}@{v['digests']['otel-collector']}"
-        os.chmod(salida.parent, 0o777)
-        cid = subprocess.run(["docker", "run", "-d", "--rm", "-p", f"127.0.0.1:{puerto}:4318", "-v", f"{ruta}:/etc/otelcol/config.yaml:ro",
+        # The image runs as 10001: the container writes as the current user, so the evidence directory stays closed.
+        cid = subprocess.run(["docker", "run", "-d", "--rm", "--user", f"{os.getuid()}:{os.getgid()}",
+                              "-p", f"127.0.0.1:{puerto}:4318", "-v", f"{ruta}:/etc/otelcol/config.yaml:ro",
                               "-v", f"{salida.parent}:/salida", imagen, "--config=/etc/otelcol/config.yaml"],
                              capture_output=True, text=True).stdout.strip()
 

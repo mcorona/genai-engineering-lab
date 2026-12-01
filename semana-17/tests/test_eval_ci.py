@@ -71,3 +71,28 @@ def test_el_circuito_completo_en_modo_simulado(tmp_path):
     assert d["collector"] and d["spans_en_el_archivo_del_collector"] > 0
     assert all(v == 0 for k, v in d["medidos"].items() if k not in ("exito", "trayectoria"))
     assert "| security: secretos_en_trazas_o_evidencia | 0 | must be 0 |" in (tmp_path / "resumen.md").read_text(encoding="utf-8")
+
+
+def test_el_collector_en_docker_escribe_como_el_usuario_sin_abrir_la_evidencia(tmp_path, monkeypatch):
+    """The Collector image runs as 10001; instead of opening the evidence directory to everyone (0o777), the
+    container runs as the current user and the directory keeps its mode."""
+    destino = tmp_path / "evidencia"
+    destino.mkdir(mode=0o750)
+    llamadas = []
+
+    def falso_run(cmd, **k):
+        llamadas.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout="cid123\n", stderr="")
+
+    class _Socket:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(CI.subprocess, "run", falso_run)
+    monkeypatch.setattr(CI.socket, "create_connection", lambda *a, **k: _Socket())
+    proc, otlp = CI.iniciar_collector(None, destino / "trazas_collector.jsonl")
+    run = llamadas[0]
+    assert run[:2] == ["docker", "run"]
+    assert ["--user", f"{os.getuid()}:{os.getgid()}"] == run[run.index("--user"):run.index("--user") + 2]
+    assert destino.stat().st_mode & 0o777 == 0o750
+    proc.terminate()
