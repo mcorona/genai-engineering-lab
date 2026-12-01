@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-S20 = Path(__file__).resolve().parents[1]
+S20 = Path(__file__).absolute().parents[1]
 sys.path.insert(0, str(S20.parent / "semana-19"))
 spec = importlib.util.spec_from_file_location("atribucion_corrida", S20 / "atribucion" / "corrida.py")
 A = importlib.util.module_from_spec(spec)

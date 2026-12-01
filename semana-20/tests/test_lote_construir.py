@@ -14,7 +14,7 @@ import pytest
 import sqlglot
 from sqlglot import exp
 
-S20 = Path(__file__).resolve().parents[1]
+S20 = Path(__file__).absolute().parents[1]
 RAIZ = S20.parent
 
 

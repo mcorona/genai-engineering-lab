@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[2]
+RAIZ = Path(__file__).absolute().parents[2]
 S20 = RAIZ / "semana-20"
 PLAN = S20 / "Fas5Sema20.md"
 VERSIONES = json.loads((S20 / "preparar" / "versiones.json").read_text(encoding="utf-8"))
@@ -148,3 +148,14 @@ def test_semana20_sin_correos_ni_rutas_personales():
         texto = ruta.read_text(encoding="utf-8", errors="ignore")
         assert not correo.search(texto), f"email in {f}"
         assert not rutas.search(texto), f"personal path in {f}"
+
+
+SIGUE_ENLACES = re.compile(r"Path\(__file__\)\.resolve\(\)\.parents")
+
+
+def test_las_pruebas_ubican_el_arbol_sin_seguir_enlaces():
+    """mutator runs the tests in a worker tree where every file is a symlink to the repository except the mutated
+    copy. A test that locates the tree with Path(__file__).resolve() follows its own symlink back to the repository,
+    loads the original module, and no mutant can die. Path(__file__).absolute() stays in the worker's tree."""
+    malas = [p.name for p in sorted((S20 / "tests").glob("*.py")) if SIGUE_ENLACES.search(p.read_text(encoding="utf-8"))]
+    assert malas == []

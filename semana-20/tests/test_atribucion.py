@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-S19 = Path(__file__).resolve().parents[2] / "semana-19"
+S19 = Path(__file__).absolute().parents[2] / "semana-19"
 sys.path.insert(0, str(S19))
 
 from agente import capa_determinista as C  # noqa: E402

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-S20 = Path(__file__).resolve().parents[1]
+S20 = Path(__file__).absolute().parents[1]
 spec = importlib.util.spec_from_file_location("corrida20", S20 / "linea_base" / "corrida.py")
 corrida = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(corrida)
