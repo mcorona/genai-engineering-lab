@@ -42,6 +42,7 @@ ETIQUETA = f"com.docker.compose.project={PROYECTO}"
 # name -> (value written into the span, the core that must NOT survive redaction)
 CANARIOS = {
     "dsn": ("postgresql://legacy_auditor:canario-dsn-1234@db:5432/inventory", "canario-dsn-1234"),
+    # nosemgrep: detected-jwt-token -- synthetic redaction canary: sub=canario, the signature is plain text
     "oauth": ("eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJjYW5hcmlvIn0.firmacanario1234567", "firmacanario1234567"),
     "bearer": ("Bearer canariotoken1234567890abc", "canariotoken1234567890abc"),
     "clave_api": ("sk-ant-canario1234567890", "sk-ant-canario1234567890"),
@@ -96,6 +97,7 @@ def peticion(url: str, auth: str | None = None, cuerpo: dict | None = None, time
     if auth:
         req.add_header("Authorization", f"Basic {auth}")
     try:
+        # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
         with urllib.request.urlopen(req, timeout=timeout) as r:
             texto = r.read().decode("utf-8", "replace")
             return r.status, (json.loads(texto) if texto.strip().startswith(("{", "[")) else {})

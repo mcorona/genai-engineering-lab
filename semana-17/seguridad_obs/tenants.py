@@ -49,6 +49,7 @@ class SesionUI:
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         csrf = json.loads(self.op.open(f"{LANGFUSE}/api/auth/csrf").read())["csrfToken"]
         datos = urllib.parse.urlencode({"csrfToken": csrf, "email": email, "password": clave, "json": "true", "callbackUrl": LANGFUSE}).encode()
+        # nosemgrep: insecure-request-object -- plain http only to 127.0.0.1 (a local test service)
         self.op.open(urllib.request.Request(f"{LANGFUSE}/api/auth/callback/credentials", data=datos,
                                             headers={"Content-Type": "application/x-www-form-urlencoded"}))
         if json.loads(self.op.open(f"{LANGFUSE}/api/auth/session").read()).get("user", {}).get("email") != email:
@@ -111,6 +112,7 @@ def ve(auth: str, traza: str, espera_s: int = 0) -> int:
 def borra(auth: str, traza: str) -> int:
     req = urllib.request.Request(f"{LANGFUSE}/api/public/traces/{traza}", method="DELETE", headers={"Authorization": f"Basic {auth}"})
     try:
+        # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status
     except urllib.error.HTTPError as e:

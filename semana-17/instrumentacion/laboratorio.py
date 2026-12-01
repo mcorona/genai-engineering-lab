@@ -72,6 +72,7 @@ def cargar_entorno(emisor: str = "prueba"):
 def sujeto_de(token: str) -> str:
     """`sub` of a token the agent holds (read without verifying: the server verifies it)."""
     import jwt
+    # nosemgrep: unverified-jwt-decode -- reads scope/sub of our own token for display; the server verifies the signature
     return jwt.decode(token, options={"verify_signature": False})["sub"]
 
 

@@ -54,6 +54,7 @@ def filas_aws(codigo, claves):
 
 def gcp_get(url, token, proyecto):
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "x-goog-user-project": proyecto})
+    # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
 

@@ -81,6 +81,7 @@ def llamar(contenido):
                                           "x-api-key": os.environ["ANTHROPIC_API_KEY"]})
     for intento in range(4):
         try:
+            # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
             with urllib.request.urlopen(req, timeout=120) as r:
                 d = json.loads(r.read())
             break

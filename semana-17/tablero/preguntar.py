@@ -99,10 +99,13 @@ def orden(id_: str) -> dict:
     import psycopg
     from psycopg.rows import dict_row
     with psycopg.connect(os.environ["PG_ADMIN_DSN"], row_factory=dict_row) as c:
+        # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         o = c.execute(f"SELECT * FROM {ESQUEMA_HITL}.ordenes WHERE id = %s", (id_,)).fetchone()
         if o is None:
             return {"error": f"no order {id_} in {ESQUEMA_HITL}"}
+        # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         s = c.execute(f"SELECT * FROM {ESQUEMA_HITL}.solicitudes WHERE id = %s", (o["solicitud_id"],)).fetchone()
+        # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         intentos = c.execute(f"SELECT sujeto, decision, aplicado, motivo, en FROM {ESQUEMA_HITL}.intentos WHERE solicitud_id = %s ORDER BY id",
                              (s["id"],)).fetchall()
     return {"orden": id_, "fuente": "the approvals store (system of record); the trace has only keyed hashes of the people",

@@ -112,6 +112,7 @@ def llamar(clave: str, cuerpo: dict) -> tuple[dict, float]:
     req = urllib.request.Request(API, data=json.dumps(cuerpo).encode(), method="POST", headers={
         "x-api-key": clave, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     t = time.time()
+    # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
     with urllib.request.urlopen(req, timeout=180) as r:
         return json.loads(r.read()), time.time() - t
 

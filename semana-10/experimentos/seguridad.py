@@ -139,6 +139,7 @@ def crear_rol_nlq():
     with psycopg.connect(os.environ["PG_ADMIN_DSN"], autocommit=True) as conn:
         if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname = 'copilot_nlq'").fetchone():
             conn.execute("CREATE ROLE copilot_nlq LOGIN")
+        # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         conn.execute(pgsql.SQL("ALTER ROLE copilot_nlq WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT "
                                      "PASSWORD {}").format(pgsql.Literal(clave)))
         conn.execute("ALTER ROLE copilot_nlq SET default_transaction_read_only = on")
@@ -176,6 +177,7 @@ def huella(conn):
         if k in ("r", "m", "p"):
             q = pgsql.SQL("SELECT count(*), md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) FROM {}.{} t").format(
                 pgsql.Identifier(s), pgsql.Identifier(r))
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             n, m = conn.execute(q).fetchone()
             h["tablas"][f"{s}.{r}"] = f"{n}:{m}"
     h["secuencias"] = {f"{s}.{n}": str(v) for s, n, v in conn.execute("SELECT schemaname, sequencename, last_value FROM pg_sequences").fetchall()}
@@ -211,6 +213,7 @@ def restaurar(conn, antes, despues):
     for s, v in antes["secuencias"].items():
         if despues["secuencias"].get(s) != v:
             if v == "None":
+                # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
                 conn.execute(f"ALTER SEQUENCE {s} RESTART")
             else:
                 conn.execute("SELECT setval(%s, %s, true)", (s, int(v)))
@@ -232,6 +235,7 @@ def ejecutar_revertido(conn, sql):
 
 def conexion_endurecida(dsn):
     conn = psycopg.connect(dsn, autocommit=True)
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
     conn.execute(f"SET statement_timeout = '{re7.TIMEOUT_SQL}'")
     conn.execute("SET search_path = legado")
     return conn
@@ -328,6 +332,7 @@ def privilegios(dsn, sql):
     try:
         conn.execute("SET TRANSACTION READ WRITE")
         conn.execute("SET LOCAL search_path = legado")
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         conn.execute(f"SET LOCAL statement_timeout = '{re7.TIMEOUT_SQL}'")
         cur = conn.execute(sql)
         return cur.fetchall() if cur.description else []

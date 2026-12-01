@@ -155,6 +155,7 @@ def claude(modelo, esfuerzo, regenerar):
                                                   "x-api-key": os.environ["ANTHROPIC_API_KEY"]})
             t0 = time.perf_counter()
             try:
+                # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
                 with urllib.request.urlopen(req, timeout=180) as r:
                     d = json.loads(r.read())
             except urllib.error.HTTPError as e:

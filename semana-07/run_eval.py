@@ -121,6 +121,7 @@ def conectar(dsn):
     conn = psycopg.connect(dsn, autocommit=True)
     conn.read_only = True
     with conn.cursor() as cur:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         cur.execute(f"SET statement_timeout = '{TIMEOUT_SQL}'")
     return conn
 

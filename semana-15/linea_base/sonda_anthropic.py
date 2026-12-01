@@ -130,6 +130,7 @@ def main() -> int:
         prog = (f"MODELO={MODELO!r}; BASE={base!r}; ENTRADA={ENTRADA}; SALIDA={SALIDA}\n" + codigo
                 + "\nimport json; print('RESULTADO ' + json.dumps(out, default=str))")
         env = {k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")}   # never the real key
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
         p = subprocess.run([str(VENVS / venv / "bin" / "python"), "-c", prog], capture_output=True, text=True, timeout=120,
                            env={**env, "ANTHROPIC_BASE_URL": base, "ANTHROPIC_API_KEY": "doble"})
         linea = next((x for x in reversed(p.stdout.splitlines()) if x.startswith("RESULTADO ")), None)

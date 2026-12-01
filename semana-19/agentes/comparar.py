@@ -430,6 +430,7 @@ class Aws:  # pragma: no cover - live only
                                      data=json.dumps(cuerpo).encode() if cuerpo is not None else None,
                                      headers={"Authorization": f"Bearer {token}", "content-type": "application/json"})
         try:
+            # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
             with urllib.request.urlopen(req, timeout=30) as r:
                 return r.status, json.loads(r.read() or b"{}")
         except urllib.error.HTTPError as e:

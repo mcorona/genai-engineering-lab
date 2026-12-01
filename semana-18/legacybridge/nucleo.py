@@ -64,6 +64,7 @@ def keycloak_arriba() -> bool:
 
 def collector_arriba() -> bool:
     try:
+        # nosemgrep: dynamic-urllib-use-detected, insecure-urlopen -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs; plain http only to 127.0.0.1 (a local test service)
         urllib.request.urlopen("http://127.0.0.1:13133/", timeout=1)
         return True
     except Exception:   # noqa: BLE001
@@ -75,11 +76,13 @@ class EspecialistaA2A:
 
     def __init__(self, emisor: str, jwks: str, token):
         python = Path(os.environ.get("VENVS_S15", S15 / ".venvs")) / "st" / "bin" / "python"
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
         self.p = subprocess.Popen([str(python), "-m", "multiagente.servidor_compras", "--emisor", emisor, "--jwks", jwks,
                                    "--puerto", str(A2A_PUERTO)], cwd=S15, env={**os.environ, "PYTHONPATH": str(S15)},
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(150):
             try:
+                # nosemgrep: dynamic-urllib-use-detected, insecure-urlopen -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs; plain http only to 127.0.0.1 (a local test service)
                 urllib.request.urlopen(A2A_URL + ".well-known/agent-card.json", timeout=1)
                 break
             except Exception:   # noqa: BLE001
@@ -158,6 +161,7 @@ class LegacyBridge:
 
     def agente(self, usuario: str):
         token = self.token_mcp(usuario)
+        # nosemgrep: unverified-jwt-decode -- reads scope/sub of our own token for display; the server verifies the signature
         scopes = frozenset(jwt.decode(token, options={"verify_signature": False})["scope"].split())
         srv = self.entorno.servidores["normal"]
         cliente = ClienteInstrumentado([ServidorMCP("legado", srv.url, token)], allowlist={"legado": {"pins": manifiesto()["herramientas"]}},
@@ -172,6 +176,7 @@ class LegacyBridge:
         ag = self.agente(usuario)
         # the tools answer in Spanish (legacy data, rules, notes) and week 13's prompt alone does not hold the language (activity 6, finding 3)
         idioma = {"en": "Write the whole answer in English.", "es": "Escribe toda la respuesta en español."}[lang]
+        # nosemgrep: unverified-jwt-decode -- reads scope/sub of our own token for display; the server verifies the signature
         r = ag.resolver({"id": f"{id_}-{lang}", "lang": lang, "tarea": f"{texto}\n\n{idioma}"}, jwt.decode(self.token_mcp(usuario), options={"verify_signature": False})["sub"])
         return r, ag
 

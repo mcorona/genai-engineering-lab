@@ -56,6 +56,7 @@ def main(argv=None) -> int:
             py = VENVS / VENV_DE[fw] / "bin" / "python"
             antes = len(srv.trazas.ultimas)
             env = {**os.environ, "MCP_URL": srv.url, "MCP_TOKEN": ent.token("analista")}
+            # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
             p = subprocess.run([str(py), str(Path(__file__).with_name(SPIKES[fw]))], env=env, capture_output=True,
                                text=True, timeout=180)
             linea = next((x for x in reversed(p.stdout.splitlines()) if x.startswith("RESULTADO ")), None)
@@ -76,6 +77,7 @@ def main(argv=None) -> int:
                 and res["servidor"]["por_estado"].get("200", 0) > 0
             # negative: an invalid token. It must end in a 401 from the server and a visible error in the framework (not in an empty result)
             antes = len(srv.trazas.ultimas)
+            # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
             q = subprocess.run([str(py), str(Path(__file__).with_name(SPIKES[fw]))], text=True, capture_output=True,
                                env={**env, "MCP_TOKEN": "token.invalido.x"}, timeout=180)
             tr = srv.trazas.ultimas[antes:]

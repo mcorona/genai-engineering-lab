@@ -58,6 +58,7 @@ def borrar(auth: str, trazas: list[str]) -> int:
         lote = trazas[i:i + LOTE]
         req = urllib.request.Request(f"{LANGFUSE}/api/public/traces", data=json.dumps({"traceIds": lote}).encode(), method="DELETE",
                                      headers={"Content-Type": "application/json", "Authorization": f"Basic {auth}"})
+        # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
         with urllib.request.urlopen(req, timeout=60) as r:
             borradas += len(lote) if r.status == 200 else 0
     return borradas

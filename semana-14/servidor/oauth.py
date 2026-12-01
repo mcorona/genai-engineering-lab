@@ -260,6 +260,7 @@ class ConexionConRol:
         conn = self.pool.tomar()
         try:
             with conn.transaction():
+                # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
                 conn.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(self.rol)))
                 self._local.conn = conn
                 yield

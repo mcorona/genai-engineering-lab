@@ -152,6 +152,7 @@ def costo_desarrollo() -> dict:
         py = Path(os.environ.get("VENVS_S15", S15 / ".venvs")) / venv / "bin" / "python"
         total = None
         if py.exists():
+            # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
             p = subprocess.run([str(py), "-c", "import importlib.metadata as m; print(len(list(m.distributions())))"],
                                capture_output=True, text=True)
             total = int(p.stdout.strip() or 0) or None

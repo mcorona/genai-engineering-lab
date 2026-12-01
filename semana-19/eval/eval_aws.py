@@ -80,6 +80,7 @@ def _funcion(archivo: Path, nombre: str, globales: dict) -> Callable:
     arbol = ast.parse(archivo.read_text(encoding="utf-8"))
     (definicion,) = [n for n in arbol.body if isinstance(n, ast.FunctionDef) and n.name == nombre]
     espacio = dict(globales)
+    # nosemgrep: exec-detected -- compiles one function definition from this repo's own source, not outside input
     exec(compile(ast.Module(body=[definicion], type_ignores=[]), str(archivo), "exec"), espacio)  # noqa: S102
     return espacio[nombre]
 
@@ -515,6 +516,7 @@ class AwsEval(C.Aws):  # pragma: no cover - live only
         req = urllib.request.Request(self.computo["UrlApi"].rstrip("/") + ruta, method=metodo,
                                      data=json.dumps(cuerpo).encode(), headers={"content-type": "application/json"})
         try:
+            # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
             with urllib.request.urlopen(req, timeout=30) as r:
                 return r.status, {}
         except urllib.error.HTTPError as e:

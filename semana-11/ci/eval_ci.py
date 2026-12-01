@@ -67,6 +67,7 @@ def embed_openai(textos, tipo=None):
                       headers={"Content-Type": "application/json", "Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"})
         for intento in range(4):
             try:
+                # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
                 with urlopen(req, timeout=120) as r:
                     datos = json.loads(r.read())["data"]
                 break

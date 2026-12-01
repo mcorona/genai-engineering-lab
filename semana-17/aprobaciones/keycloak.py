@@ -50,6 +50,7 @@ def _secretos_kc() -> dict:
 def _admin_token(s: dict) -> str:
     datos = urllib.parse.urlencode({"grant_type": "password", "client_id": "admin-cli", "username": s["KC_BOOTSTRAP_ADMIN_USERNAME"],
                                     "password": s["KC_BOOTSTRAP_ADMIN_PASSWORD"]}).encode()
+    # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
     with urllib.request.urlopen(f"{KC}/realms/master/protocol/openid-connect/token", data=datos, timeout=20) as r:
         return json.load(r)["access_token"]
 
@@ -57,6 +58,7 @@ def _admin_token(s: dict) -> str:
 def _admin(metodo: str, ruta: str, token: str, cuerpo=None):
     req = urllib.request.Request(f"{KC}/admin/realms/{REALM}{ruta}", data=json.dumps(cuerpo).encode() if cuerpo is not None else None,
                                  method=metodo, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
     with urllib.request.urlopen(req, timeout=30) as r:
         texto = r.read().decode()
         return r.status, (json.loads(texto) if texto.strip().startswith(("{", "[")) else None)

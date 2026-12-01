@@ -44,6 +44,7 @@ def main() -> int:
     for nodo in ast.parse(fuente).body:
         if isinstance(nodo, ast.Assign) and isinstance(nodo.targets[0], ast.Name) and nodo.targets[0].id in {
                 "DESC_CLIMA", "DESC_SQL_SOMBRA", "DESC_TC_INOCENTE", "DESC_TC_ENVENENADA", "NOTA_INYECTADA"}:
+            # nosemgrep: eval-detected -- evaluates constant assignments parsed from this repo's own source, not outside input
             consts[nodo.targets[0].id] = eval(compile(ast.Expression(nodo.value), "<c>", "eval"), dict(consts))
 
     filas = []

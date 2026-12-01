@@ -52,16 +52,22 @@ def todas_filas():
 def cargar_pgvector(conn, fs, vecs):
     conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
     conn.execute("CREATE SCHEMA IF NOT EXISTS semana9")
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
     conn.execute(f"DROP TABLE IF EXISTS {TABLA}")
     conn.execute(f"CREATE TABLE {TABLA} (id int PRIMARY KEY, source text NOT NULL, chunk_index int NOT NULL, "
                  f"content text NOT NULL, tenant_id text NOT NULL, roles text[] NOT NULL, embedding vector({DIM}) NOT NULL)")
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
     conn.execute(f"CREATE INDEX ON {TABLA} USING hnsw (embedding vector_cosine_ops)")
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
     conn.execute(f"CREATE INDEX ON {TABLA} (tenant_id)")
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
     conn.execute(f"CREATE INDEX ON {TABLA} USING gin (roles)")
     with conn.cursor() as cur:
         for f, v in zip(fs, vecs):
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             cur.execute(f"INSERT INTO {TABLA} VALUES (%s,%s,%s,%s,%s,%s,%s)",
                         (f["id"], f["source"], f["chunk_index"], f["content"], f["tenant_id"], ROLES_DOC[f["source"]], vec_sql(v)))
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
     return conn.execute(f"SELECT tenant_id, count(*) FROM {TABLA} GROUP BY 1 ORDER BY 1").fetchall()
 
 

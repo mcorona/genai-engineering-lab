@@ -107,6 +107,7 @@ informe({"nativo": "OpenTelemetry"})
 def main():
     res = {}
     for fw, (venv, prog) in PROGS.items():
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
         p = subprocess.run([str(VENVS / venv / "bin" / "python"), "-c", prog], capture_output=True, text=True, timeout=120,
                            env={**{k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")}, "OPENAI_API_KEY": ""})
         linea = next((x for x in reversed(p.stdout.splitlines()) if x.startswith("RESULTADO ")), None)

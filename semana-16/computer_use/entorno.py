@@ -96,6 +96,7 @@ class Entorno:
             shutil.copy(self.datos, self.dir / "datos.json")
             shutil.copy(S16 / "navegador" / "pantalla.py", self.dir / "pantalla.py")
             shutil.copy(AQUI / "entorno.py", self.dir / "entorno.py")
+            # nosemgrep: insecure-file-permissions -- 0o755 on a directory: owner writes, others only read and traverse
             os.chmod(self.dir, 0o755)
             for f in self.dir.iterdir():
                 os.chmod(f, 0o644)
@@ -157,6 +158,7 @@ class Entorno:
             env = None
         else:
             cmd, env = args, {**os.environ, "DISPLAY": ":1"}
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; model actions pass the revisar() guard first
         return subprocess.run(cmd, capture_output=True, text=not binario, timeout=timeout, env=env)
 
     def solicitudes_texto(self) -> str:

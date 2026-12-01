@@ -379,6 +379,7 @@ class Herramientas:
         try:
             with conn.transaction():
                 conn.execute("SET TRANSACTION READ ONLY")
+                # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
                 conn.execute(f"SET LOCAL statement_timeout = {int(self.ctx.timeout_ms)}")
                 conn.execute("SET LOCAL search_path = legado")
                 cur = conn.execute(sql)

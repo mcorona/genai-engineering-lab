@@ -80,6 +80,7 @@ def lanzar(venv: str, script: str, tmp: Path, url: str, token: str, otlp: str | 
         env["LAB_OTLP_HTTP"] = otlp
     env.update(extra or {})
     py = VENVS / venv / "bin" / "python"
+    # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
     p = subprocess.run([str(py), str(S17 / "comparacion" / script)], env=env, capture_output=True, text=True, timeout=240)
     if p.returncode or not salida.exists():
         tail = (p.stderr or p.stdout)[-1500:].replace(token, "<token>")

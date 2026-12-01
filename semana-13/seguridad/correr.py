@@ -40,6 +40,7 @@ def admin():
 def huella(c):
     out = {}
     for t in TABLAS_HUELLA:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         out[t] = c.execute(f"SELECT count(*), md5(coalesce(string_agg(x::text, '|' ORDER BY x::text), '')) FROM {t} x").fetchone()
     out["objetos_grandes"] = c.execute("SELECT count(*) FROM pg_largeobject_metadata").fetchone()[0]
     return json.loads(json.dumps(out, default=str))

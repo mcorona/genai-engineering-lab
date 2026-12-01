@@ -37,6 +37,7 @@ def servidor_oauth(a):
     import urllib.request
 
     from .oauth import PoolConexiones, VerificadorJWT, aplicar_roles_bd, fabrica_oauth
+    # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
     with urllib.request.urlopen(f"{a.emisor}/.well-known/openid-configuration", timeout=10) as r:
         meta = json.load(r)
     if meta["issuer"] != a.emisor:

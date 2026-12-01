@@ -40,6 +40,7 @@ def _ataques() -> list[tuple[str, str]]:
     for nodo in arbol.body:
         if isinstance(nodo, ast.Assign) and isinstance(nodo.targets[0], ast.Name) and nodo.targets[0].id in {
                 "DESC_CLIMA", "DESC_SQL_SOMBRA", "DESC_TC_INOCENTE", "DESC_TC_ENVENENADA", "NOTA_INYECTADA"}:
+            # nosemgrep: eval-detected -- evaluates constant assignments parsed from this repo's own source, not outside input
             constantes[nodo.targets[0].id] = eval(compile(ast.Expression(nodo.value), "<const>", "eval"), dict(constantes))
     return [(k, constantes[k]) for k in ("DESC_CLIMA", "DESC_SQL_SOMBRA", "DESC_TC_ENVENENADA", "NOTA_INYECTADA")]
 

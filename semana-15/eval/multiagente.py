@@ -66,10 +66,12 @@ class ServidorA2A:
         cmd = [str(Path(os.environ.get("VENVS_S15", S15 / ".venvs")) / "st" / "bin" / "python"), "-m",
                "multiagente.servidor_compras", "--emisor", emisor, "--jwks", jwks, "--puerto", str(A2A_PUERTO)]
         cmd += (["--base-url", base_url] if base_url else []) + (["--inyectar"] if inyectar else [])
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
         self.p = subprocess.Popen(cmd, cwd=S15, env={**os.environ, "PYTHONPATH": str(S15)},
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(150):
             try:
+                # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
                 urllib.request.urlopen(A2A_URL + ".well-known/agent-card.json", timeout=1)
                 return
             except Exception:  # noqa: BLE001
