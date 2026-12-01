@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 import botocore.session
 from botocore.validate import ParamValidator
 
@@ -81,7 +83,7 @@ class _Contexto:
 
 def _evento(tipo, **extra):
     return {"RequestType": tipo, "ResourceProperties": _props() if tipo != "Delete" else {},
-            "ResponseURL": "https://cfn.example/presigned", "StackId": "stack", "RequestId": "req",
+            "ResponseURL": "https://cloudformation-custom-resource-response-useast1.s3.amazonaws.com/presigned", "StackId": "stack", "RequestId": "req",
             "LogicalResourceId": "Guardrail", **extra}
 
 
@@ -144,3 +146,18 @@ def test_boto3_vendorizado_es_la_version_que_validan_las_pruebas():
     import botocore
     assert boto3.__version__ == "1.43.122" and botocore.__version__ == "1.43.122"
     assert boto3.__file__.startswith(str(S19 / "guardrail" / "vendor"))
+
+
+@pytest.mark.parametrize("url", [
+    "http://cloudformation-custom-resource-response-useast1.s3.amazonaws.com/presigned",
+    "https://cfn.example/presigned", "https://amazonaws.com.example/x", "https://evilamazonaws.com/x",
+    "https://x.s3.amazonaws.com\x40evil.example/x", "file:///etc/passwd"])
+def test_la_respuesta_solo_va_por_https_a_amazonaws(monkeypatch, url):
+    """The response carries the stack's ids and the guardrail id: it goes only to an HTTPS amazonaws.com URL,
+    and nothing is sent anywhere else."""
+    cliente = _Cliente()
+    monkeypatch.setattr(H.boto3, "client", lambda *a, **k: cliente)
+    enviado = _capturar(monkeypatch)
+    with pytest.raises(ValueError, match="ResponseURL"):
+        H.handler(_evento("Create", ResponseURL=url), _Contexto())
+    assert enviado == {}
