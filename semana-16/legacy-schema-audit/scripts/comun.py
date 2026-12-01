@@ -74,9 +74,12 @@ def dir_estado(arg: str | None) -> Path:
     return Path.home() / ".cache" / "legacy-schema-audit"
 
 
+def _nombre_de_archivo(session_id: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", session_id or "sin-sesion") + ".json"
+
+
 def ruta_estado(directorio: Path, session_id: str) -> Path:
-    seguro = re.sub(r"[^A-Za-z0-9_.-]", "_", session_id or "sin-sesion")
-    return directorio / "sesiones" / f"{seguro}.json"
+    return directorio / "sesiones" / _nombre_de_archivo(session_id)
 
 
 def leer_estado(directorio: Path, session_id: str) -> dict | None:
@@ -92,6 +95,101 @@ def escribir_estado(directorio: Path, session_id: str, estado: dict) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(estado, ensure_ascii=False), encoding="utf-8")
     os.chmod(p, 0o600)
+
+
+# ---------- the audit marks: the guard confines a session unless no audit has started in it ----------
+# Two files per session, apart from sesiones/ (SessionStart rewrites that one on resume and compact):
+#   libres/<session>.json      SessionStart creates it when a session starts (startup or /clear) and only then.
+#   auditorias/<session>.json  an audit creates it, and removes the free mark.
+# The guard confines a session that has the audit mark or lacks the free mark. Deleting files therefore only keeps a
+# session confined; turning the guard off would take recreating the free mark under the session's id. Nothing in the
+# plugin removes the audit mark or recreates the free one after the start.
+
+PLUGIN = "legacy-schema-audit"
+AVISO = (f"{PLUGIN}: audit guard is on for the rest of this session. Writes are confined to auditoria/, reads to the "
+         "project, and the database tools are read-only. Start a new session to work outside auditoria/.")
+CONTEXTO = (f"{PLUGIN}: an audit started in this session, so the plugin's guard confines it until the session ends: "
+            "writes only under auditoria/, reads only inside the project, read-only database tools. It cannot be "
+            "turned off from this session.")
+
+
+def skills_del_plugin() -> set[str]:
+    """The plugin's commands are its skills (skills/<name>/SKILL.md): the single source of their names."""
+    return {f.parent.name for f in (RAIZ / "skills").glob("*/SKILL.md")}
+
+
+def _alternativa(nombres: set[str]) -> str:
+    return "|".join(re.escape(n) for n in sorted(nombres))
+
+
+def invoca_el_plugin(prompt: str) -> bool:
+    """A prompt that runs one of the plugin's commands: `/legacy-schema-audit:<skill>` anywhere in it, or a bare
+    `/<skill>` at its start. Turning the guard on by mistake only makes the session stricter."""
+    nombres = _alternativa(skills_del_plugin())
+    return bool(re.search(rf"(^|\s)/{re.escape(PLUGIN)}:({nombres})(?![\w-])", prompt)
+                or re.match(rf"\s*/({nombres})(?![\w-])", prompt))
+
+
+def es_skill_del_plugin(entrada: dict) -> bool:
+    """A Skill tool call that loads one of the plugin's skills (the model may start an audit on its own)."""
+    skill = str(entrada.get("skill") or "")
+    return re.fullmatch(rf"({re.escape(PLUGIN)}:)?({_alternativa(skills_del_plugin())})", skill) is not None
+
+
+def ruta_auditoria(directorio: Path, session_id: str) -> Path:
+    return directorio / "auditorias" / _nombre_de_archivo(session_id)
+
+
+def ruta_libre(directorio: Path, session_id: str) -> Path:
+    return directorio / "libres" / _nombre_de_archivo(session_id)
+
+
+def _crear(p: Path, contenido: dict) -> bool:
+    """Creates the file once (O_EXCL). False when it already existed."""
+    p.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        return False
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(json.dumps(contenido))
+    return True
+
+
+def marcar_libre(directorio: Path, session_id: str) -> None:
+    """SessionStart of a new session (startup or /clear): no audit has started in it yet."""
+    if session_id and not _existe(ruta_auditoria(directorio, session_id)):
+        _crear(ruta_libre(directorio, session_id), {"libre": True})
+
+
+def activar_auditoria(directorio: Path, session_id: str, origen: str) -> bool:
+    """Saves the audit mark and removes the free mark. True when this call started the audit, False when it had
+    started already. Raises OSError when the marks cannot be saved: the caller blocks, so no audit runs unconfined."""
+    nueva = _crear(ruta_auditoria(directorio, session_id), {"origen": origen})
+    ruta_libre(directorio, session_id).unlink(missing_ok=True)
+    return nueva
+
+
+def _existe(p: Path) -> bool:
+    """True unless the file certainly does not exist (an unreadable folder counts as existing)."""
+    try:
+        p.lstat()
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def auditoria_activa(directorio: Path, session_id: str) -> bool:
+    """Fail closed: a session runs unconfined only when it has the free mark and certainly lacks the audit mark."""
+    if not session_id:
+        return True
+    try:
+        ruta_libre(directorio, session_id).lstat()
+    except OSError:
+        return True
+    return _existe(ruta_auditoria(directorio, session_id))
 
 
 def dsn_configurado(env=os.environ) -> str:

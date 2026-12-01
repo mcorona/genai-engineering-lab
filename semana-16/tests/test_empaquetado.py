@@ -26,20 +26,21 @@ def test_marketplace_apunta_al_plugin_con_la_misma_version():
     assert (RAIZ / entrada["source"]).resolve() == PLUGIN.resolve()
     tope = re.search(r"^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$", (PLUGIN / "CHANGELOG.md").read_text(), re.M)
     assert MANIFIESTO["version"] == entrada["version"] == MERCADO["metadata"]["version"] == tope.group(1)
-    assert re.fullmatch(r"\d+\.\d+\.\d+", MANIFIESTO["version"]) and MANIFIESTO["version"] == "1.0.0"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", MANIFIESTO["version"]) and MANIFIESTO["version"] == "2.0.0"
     assert entrada["description"] == MANIFIESTO["description"]
 
 
 def test_changelog_keep_a_changelog():
     texto = (PLUGIN / "CHANGELOG.md").read_text()
     versiones = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", texto, re.M)
-    assert versiones == ["1.0.0", "0.1.0"]  # newest first
+    assert versiones == ["2.0.0", "1.0.0", "0.1.0"]  # newest first
     assert "Semantic Versioning" in texto and "### Added" in texto and "### Security" in texto
 
 
 @pytest.mark.parametrize("seccion", ["## What it does and what it never does", "## Requirements", "## Install",
                                      "## Configure", "### Option A: a read-only PostgreSQL role",
-                                     "### Option B: a remote MCP server (token or OAuth)", "## Sample report",
+                                     "### Option B: a remote MCP server (token or OAuth)", "## When the guard is on",
+                                     "## Sample report",
                                      "## Expected cost and time", "## Known limits"])
 def test_readme_para_clientes_tiene_cada_seccion(seccion):
     assert seccion in README
@@ -55,6 +56,15 @@ def test_readme_costos_son_los_de_la_actividad_5():
     assert "claude plugin marketplace add mcorona/genai-engineering-lab" in README
     assert "claude plugin install legacy-schema-audit@genai-engineering-lab" in README
     assert "Until the marketplace entry is published" not in README
+
+
+def test_readme_dice_cuando_se_activa_la_guardia_y_como_habilitarlo_por_proyecto():
+    seccion = README.split("## When the guard is on", 1)[1].split("\n## ", 1)[0]
+    for texto in ("/legacy-schema-audit:auditoria-completa", "notice", "auditoria/", "new session",
+                  "cannot be turned off", "database tools stay blocked"):
+        assert texto in seccion, texto
+    assert "claude plugin install legacy-schema-audit@genai-engineering-lab --scope project" in README
+    assert ".claude/settings.json" in README
 
 
 def test_readme_dice_lo_que_nunca_hace():

@@ -33,7 +33,9 @@ def guardia(nombre, entrada, proyecto, estado):
 
 @pytest.fixture
 def dirs(tmp_path):
+    """A project and the plugin's state, with the audit guard on in session "s" (the browser rules confine an audit)."""
     (tmp_path / "p").mkdir()
+    assert ensayo.activar_auditoria(tmp_path / "e", "s")
     return tmp_path / "p", tmp_path / "e"
 
 

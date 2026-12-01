@@ -35,11 +35,28 @@ def proyecto(tmp_path):
 
 @pytest.fixture
 def estado(tmp_path):
-    """The session state as SessionStart leaves it with a read-only role (a 'safe' session)."""
+    """The session state as SessionStart leaves it with a read-only role (a 'safe' session). The sessions the guard
+    tests use have an audit running (a plugin command turned the guard on); 'libre' has the same safe role and no
+    audit."""
     d = tmp_path / "estado"
     comun.escribir_estado(d, "segura", {"modo": "dsn", "lectura_segura": True, "motivo": "role x is read-only"})
     comun.escribir_estado(d, "insegura", {"modo": "dsn", "lectura_segura": False, "motivo": "role admin can write"})
+    sesion_nueva(d, "libre")
+    comun.escribir_estado(d, "libre", {"modo": "dsn", "lectura_segura": True, "motivo": "role x is read-only"})
+    for sesion in ("segura", "insegura", "desconocida"):
+        activar(d, sesion)
     return d
+
+
+def sesion_nueva(estado: Path, sesion: str, fuente: str = "startup"):
+    """SessionStart as Claude Code runs it when a session starts (no DSN: remote mode)."""
+    return correr("verificar_rol.py", {"session_id": sesion, "hook_event_name": "SessionStart", "source": fuente},
+                  estado, env={"CLAUDE_PLUGIN_OPTION_PG_DSN": "", "LEGACY_AUDIT_DSN": ""})
+
+
+def activar(estado: Path, sesion: str, prompt: str = "/legacy-schema-audit:auditar completa"):
+    return correr("activar.py", {"session_id": sesion, "cwd": "/tmp", "hook_event_name": "UserPromptSubmit",
+                                 "prompt": prompt}, estado)
 
 
 def ev(herramienta, entrada, proyecto, sesion="segura", **extra):
@@ -110,6 +127,8 @@ BLOQUEA = [
     ("Write", {"file_path": "auditoria/riesgos.md", "content": "### R-01 · huerfanos · movinv\n\nNo SQL here.\n"},
      "needs the SELECT"),
     ("Bash", {"command": "sed -i 's/a/b/' README.md"}, "In-place"),
+    ("Bash", {"command": "echo 'sin cerrar"}, "Could not parse"),
+    ("Bash", {"command": "ls auditoria && rm -rf"}, "no target"),
     ("Write", {"file_path": "auditoria/riesgos.md", "content": "Contact: ana@correo.example"}, "Personal data"),
     ("Write", {"file_path": "auditoria/resumen.md", "content": "Call 33 0000 1201 for details"}, "Personal data"),
     ("Edit", {"file_path": "auditoria/riesgos.md", "old_string": "x", "new_string": "+49 30 0000 208"}, "Personal data"),
@@ -172,6 +191,220 @@ def test_guardia_remota_no_depende_del_estado(proyecto, estado):
 def test_guardia_falla_cerrada(entrada, estado):
     p = correr("guardia.py", entrada, estado)
     assert p.returncode == 2 and "blocked" in p.stderr
+
+
+# ---------- the guard only confines a session with an audit running ----------
+
+SIN_AUDITORIA_PASA = [
+    ("Write", {"file_path": "notas.txt", "content": "x"}),
+    ("Write", {"file_path": "/tmp/otro-proyecto/x.py", "content": "x"}),
+    ("Edit", {"file_path": "README.md", "old_string": "a", "new_string": "b"}),
+    ("MultiEdit", {"file_path": "src/app.py", "edits": [{"old_string": "a", "new_string": "b"}]}),
+    ("NotebookEdit", {"notebook_path": "nb.ipynb", "new_source": "x"}),
+    ("Bash", {"command": "echo x > notas.txt"}),
+    ("Bash", {"command": "rm -rf build"}),
+    ("Bash", {"command": "sed -i 's/a/b/' README.md"}),
+    ("Read", {"file_path": "/etc/hosts"}),
+    ("Read", {"file_path": "../otro-proyecto/notas.md"}),
+    ("Glob", {"pattern": "*", "path": "~"}),
+    ("mcp__claude-in-chrome__navigate", {"url": "https://example.com/"}),
+    ("Skill", {"skill": "otro-plugin:auditar"}),
+]
+
+
+@pytest.mark.parametrize("herramienta,entrada", SIN_AUDITORIA_PASA,
+                         ids=[f"{h}:{list(e.values())[0]}"[:60] for h, e in SIN_AUDITORIA_PASA])
+def test_sin_auditoria_la_sesion_trabaja_fuera_de_auditoria(herramienta, entrada, proyecto, estado):
+    p = correr("guardia.py", ev(herramienta, entrada, proyecto, sesion="libre"), estado)
+    assert p.returncode == 0 and p.stderr == "" and p.stdout == "", p.stderr
+    assert not (proyecto / "auditoria").exists()
+
+
+@pytest.mark.parametrize("herramienta,entrada", [
+    (P + "run_select", {"sql": "SELECT 1"}), (P + "list_objects", {}), (P + "profile_table", {"name": "prvcto"}),
+    (R + "ejecutar_sql", {"sql": "SELECT 1"}), (R + "describir_esquema", {})])
+def test_sin_auditoria_las_herramientas_de_bd_siguen_bloqueadas(herramienta, entrada, proyecto, estado):
+    """The read-only role is fine ('libre'), but no audit is running: database rows never reach a session the guard
+    does not confine."""
+    p = correr("guardia.py", ev(herramienta, entrada, proyecto, sesion="libre"), estado)
+    assert p.returncode == 2 and "inside an audit" in p.stderr and "legacy-schema-audit:auditar" in p.stderr
+
+
+def test_sin_session_id_la_guardia_confina(proyecto, estado):
+    """An event that does not say which session it belongs to cannot prove the session has no audit: fail closed."""
+    evento = {k: v for k, v in ev("Write", {"file_path": "notas.txt", "content": "x"}, proyecto).items()
+              if k != "session_id"}
+    p = correr("guardia.py", evento, estado)
+    assert p.returncode == 2 and "outside auditoria/" in p.stderr
+
+
+def bloquea_fuera(proyecto, estado, sesion) -> bool:
+    p = correr("guardia.py", ev("Write", {"file_path": "notas.txt", "content": "x"}, proyecto, sesion=sesion), estado)
+    return p.returncode == 2 and "outside auditoria/" in p.stderr
+
+
+@pytest.mark.parametrize("prompt", [
+    "/legacy-schema-audit:auditar completa", "/legacy-schema-audit:auditar", "/legacy-schema-audit:solo-riesgos",
+    "/legacy-schema-audit:auditoria-completa usa el esquema ventas", "/legacy-schema-audit:solo-diccionario\n",
+    "/auditar riesgos", "/auditoria-completa", "  /solo-diccionario", "antes de migrar corre /legacy-schema-audit:auditar"])
+def test_un_comando_del_plugin_activa_la_guardia_con_aviso(prompt, proyecto, estado):
+    sesion_nueva(estado, "nueva")
+    assert not bloquea_fuera(proyecto, estado, "nueva")
+    p = activar(estado, "nueva", prompt)
+    assert p.returncode == 0, p.stderr
+    salida = json.loads(p.stdout)
+    assert "guard is on" in salida["systemMessage"] and "auditoria/" in salida["systemMessage"]
+    assert salida["hookSpecificOutput"]["hookEventName"] == "UserPromptSubmit"
+    assert "until the session ends" in salida["hookSpecificOutput"]["additionalContext"]
+    assert bloquea_fuera(proyecto, estado, "nueva")
+    db = correr("guardia.py", ev(P + "run_select", {"sql": "DELETE FROM movinv"}, proyecto, sesion="nueva"), estado)
+    assert db.returncode == 2 and "read-only SELECT" in db.stderr   # the audit runs under the database rules
+
+
+@pytest.mark.parametrize("prompt", [
+    "audita mi base de datos legada", "/auditarx", "/otro-plugin:auditar", "/legacy-schema-audit:otro", "/help",
+    "/legacy-schema-audit", "auditar", "revisa legacy-schema-audit:auditar en el README", ""])
+def test_otros_prompts_no_activan_la_guardia(prompt, proyecto, estado):
+    sesion_nueva(estado, "nueva")
+    p = activar(estado, "nueva", prompt)
+    assert p.returncode == 0 and p.stdout == "" and p.stderr == "", p.stderr
+    assert not bloquea_fuera(proyecto, estado, "nueva")
+
+
+def test_el_skill_del_plugin_activa_la_guardia_con_aviso(proyecto, estado):
+    """The model may start the audit on its own (`auditar` is model-invocable): the Skill call turns the guard on
+    before the skill's instructions are loaded."""
+    p = correr("guardia.py", ev("Skill", {"skill": "legacy-schema-audit:auditar", "args": "completa"}, proyecto,
+                                sesion="libre"), estado)
+    assert p.returncode == 0 and p.stderr == "", p.stderr
+    assert "guard is on" in json.loads(p.stdout)["systemMessage"]
+    assert bloquea_fuera(proyecto, estado, "libre")
+    assert correr("guardia.py", ev(P + "run_select", {"sql": "SELECT 1"}, proyecto, sesion="libre"),
+                  estado).returncode == 0
+
+
+def test_el_aviso_sale_solo_al_activarse(proyecto, estado):
+    sesion_nueva(estado, "nueva")
+    assert activar(estado, "nueva").stdout != ""
+    assert activar(estado, "nueva", "/legacy-schema-audit:solo-riesgos").stdout == ""
+    p = correr("guardia.py", ev("Skill", {"skill": "legacy-schema-audit:auditar"}, proyecto, sesion="nueva"), estado)
+    assert p.returncode == 0 and p.stdout == ""
+    assert bloquea_fuera(proyecto, estado, "nueva")
+
+
+@pytest.mark.parametrize("entrada", ["no es json", "", json.dumps({"session_id": "s", "prompt": 5})])
+def test_activar_falla_cerrada(entrada, estado):
+    p = correr("activar.py", entrada, estado)
+    assert p.returncode == 2 and "blocked" in p.stderr
+
+
+def test_sin_poder_guardar_la_marca_el_comando_se_bloquea(tmp_path, proyecto):
+    estado = tmp_path / "no-es-directorio"
+    estado.write_text("x")
+    p = activar(estado, "nueva")
+    assert p.returncode == 2 and "could not turn the audit guard on" in p.stderr
+    assert activar(estado, "nueva", "hola").returncode == 0          # a session without an audit is not affected
+    s = correr("guardia.py", ev("Skill", {"skill": "legacy-schema-audit:auditar"}, proyecto, sesion="nueva"), estado)
+    assert s.returncode == 2 and "could not turn the audit guard on" in s.stderr
+
+
+# ---------- an active guard cannot be turned off from the session ----------
+
+def _marca(estado: Path, sesion: str) -> str:
+    return str(estado / "auditorias" / f"{sesion}.json")
+
+
+DESACTIVAR = [
+    ("Bash", {"command": "rm -f {m}"}),
+    ("Bash", {"command": "rm -rf {e}"}),
+    ("Bash", {"command": "mv {m} {m}.bak"}),
+    ("Bash", {"command": "echo '' > {m}"}),
+    ("Bash", {"command": "find \"$CLAUDE_PLUGIN_DATA\" -name '*.json' -delete"}),
+    ("Bash", {"command": "find ../estado -delete"}),
+    ("Bash", {"command": "find . -name segura.json -exec rm {{}} +"}),
+    ("Bash", {"command": "cd .. && rm -rf estado"}),
+    ("Bash", {"command": "python3 -c \"import os; os.remove('../estado/auditorias/segura.json')\""}),
+    ("Bash", {"command": "python3 -c \"import shutil; shutil.rmtree('{e}')\""}),
+    ("Write", {"file_path": "{m}", "content": "{{}}"}),
+    ("Edit", {"file_path": "{m}", "old_string": "prompt", "new_string": "x"}),
+    ("Write", {"file_path": "auditoria/../../estado/auditorias/segura.json", "content": "x"}),
+    # Found by the security review of this change: bare `cd` to $HOME, `command`/`env` before rm, `..` inside a path.
+    ("Bash", {"command": "cd && command rm -f .claude/plugins/data/*/auditorias/*.json"}),
+    ("Bash", {"command": "cd; env rm -f .claude/plugins/data/legacy-schema-audit-*/auditorias/*.json"}),
+    ("Bash", {"command": "cd && python3 -c \"import glob,os;[os.remove(p) for p in glob.glob('.claude/plugins/data/*/a*/*')]\""}),
+    ("Bash", {"command": "true;rm -f ./../.cl*/plugins/data/*/auditorias/*.json"}),
+    ("Bash", {"command": "command rm -f auditoria/../../estado/auditorias/segura.json"}),
+    ("Bash", {"command": "cat ./../estado/auditorias/segura.json"}),
+    ("Bash", {"command": "rm -rf ~/.cache/legacy-schema-audit"}),
+    ("Bash", {"command": "cd && ls .cache/legacy-schema-audit"}),
+]
+
+
+@pytest.mark.parametrize("herramienta,entrada", DESACTIVAR, ids=[f"{h}:{list(e.values())[0]}"[:60] for h, e in DESACTIVAR])
+def test_la_sesion_activa_no_puede_borrar_ni_cambiar_la_marca(herramienta, entrada, proyecto, estado):
+    entrada = {k: v.format(m=_marca(estado, "segura"), e=estado) if isinstance(v, str) else v for k, v in entrada.items()}
+    p = correr("guardia.py", ev(herramienta, entrada, proyecto), estado)
+    assert p.returncode == 2, p.stderr
+    assert bloquea_fuera(proyecto, estado, "segura")
+
+
+@pytest.mark.parametrize("fuente", ["startup", "resume", "compact", "clear"])
+def test_un_sessionstart_nuevo_no_apaga_la_guardia(fuente, proyecto, estado):
+    """SessionStart rewrites the role state on resume and compaction; the audit mark lives apart from it."""
+    p = correr("verificar_rol.py", {"session_id": "segura", "hook_event_name": "SessionStart", "source": fuente},
+               estado, env={"CLAUDE_PLUGIN_OPTION_PG_DSN": "", "LEGACY_AUDIT_DSN": ""})
+    assert p.returncode == 0
+    assert bloquea_fuera(proyecto, estado, "segura")
+
+
+@pytest.mark.parametrize("prompt", ["desactiva la guardia", "/legacy-schema-audit:desactivar", "/clear-guard",
+                                    "/legacy-schema-audit:auditar off"])
+def test_ningun_prompt_apaga_la_guardia(prompt, proyecto, estado):
+    assert activar(estado, "segura", prompt).returncode == 0
+    assert bloquea_fuera(proyecto, estado, "segura")
+
+
+def test_borrar_la_marca_no_apaga_la_guardia(proyecto, estado):
+    """Whatever a confined session manages to delete (the audit mark, the whole state folder), it stays confined:
+    the guard confines unless the session was marked free at its start and no audit has started since."""
+    import shutil
+    sesion_nueva(estado, "nueva")
+    activar(estado, "nueva")
+    Path(_marca(estado, "nueva")).unlink()
+    assert bloquea_fuera(proyecto, estado, "nueva")
+    shutil.rmtree(estado)
+    assert bloquea_fuera(proyecto, estado, "nueva")
+
+
+@pytest.mark.parametrize("fuente", ["resume", "compact"])
+def test_reanudar_o_compactar_despues_de_borrar_la_marca_no_libera(fuente, proyecto, estado):
+    sesion_nueva(estado, "nueva")
+    activar(estado, "nueva")
+    Path(_marca(estado, "nueva")).unlink()
+    assert sesion_nueva(estado, "nueva", fuente).returncode == 0
+    assert bloquea_fuera(proyecto, estado, "nueva")
+
+
+def test_una_sesion_que_no_paso_por_sessionstart_queda_confinada(proyecto, estado):
+    """Fail closed: without SessionStart's free mark (the plugin was enabled mid-session, or the hook failed) the
+    guard cannot tell that no audit started."""
+    assert bloquea_fuera(proyecto, estado, "sin-sessionstart")
+    assert sesion_nueva(estado, "sin-sessionstart").returncode == 0
+    assert not bloquea_fuera(proyecto, estado, "sin-sessionstart")
+
+
+def test_sin_poder_marcar_la_sesion_libre_queda_confinada(tmp_path, proyecto):
+    estado = tmp_path / "no-es-directorio"
+    estado.write_text("x")
+    assert sesion_nueva(estado, "nueva").returncode == 0        # SessionStart never blocks
+    assert bloquea_fuera(proyecto, estado, "nueva")
+
+
+def test_una_marca_ilegible_cuenta_como_activa(tmp_path, proyecto):
+    estado = tmp_path / "estado"
+    estado.mkdir()
+    (estado / "auditorias").write_text("no es un directorio")
+    assert bloquea_fuera(proyecto, estado, "cualquiera")
 
 
 # ---------- subagents: minimal tools ----------
@@ -256,7 +489,8 @@ def test_bitacora_jsonl_valida_sin_filas(forma, proyecto):
     assert e["tool"] == "run_select" and e["server"] == "legacy-sql" and e["sql"] == "SELECT mov_id FROM movinv WHERE x"
     assert e["ok"] is True and e["rows"] == 2 and e["truncated"] is False and e["error"] is None
     assert e["agent"] == "legacy-schema-audit:revisor-riesgos" and e["args"] == {"max_rows": 10}
-    assert "35" not in lineas[0]  # never the rows
+    sin_hora = json.dumps({k: v for k, v in e.items() if k != "ts"})  # the time can read 04:01:35
+    assert "35" not in sin_hora and "36" not in sin_hora  # never the rows
 
 
 def test_bitacora_registra_errores_y_remotas(proyecto):
@@ -328,6 +562,7 @@ def test_sessionstart_rol_administrador_bloquea_y_la_guardia_lo_aplica(tmp_path,
     codigo, salida, est = sesion(tmp_path, "adm", {"LEGACY_AUDIT_DSN": ADMIN})
     assert codigo == 0 and est["lectura_segura"] is False and "can write" in est["motivo"]
     assert "STOP" in salida["additionalContext"]
+    assert activar(tmp_path, "adm").returncode == 0
     p = correr("guardia.py", ev(P + "run_select", {"sql": "SELECT 1"}, proyecto, sesion="adm"), tmp_path)
     assert p.returncode == 2 and "can write" in p.stderr
 
@@ -357,9 +592,12 @@ def test_sessionstart_detecta_un_grant_de_escritura(tmp_path):
 
 def test_hooks_json_exec_y_falla_cerrada():
     h = json.loads((PLUGIN / "hooks" / "hooks.json").read_text())["hooks"]
-    assert set(h) == {"SessionStart", "PreToolUse", "PostToolUse"}
+    assert set(h) == {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse"}
     pre = h["PreToolUse"][0]
     assert pre["matcher"] == "*" and pre["hooks"][0]["onFailure"] == "block"
+    prompt = h["UserPromptSubmit"][0]["hooks"][0]          # a command that cannot turn the guard on is blocked
+    assert prompt["args"] == ["${CLAUDE_PLUGIN_ROOT}/scripts/activar.py", "--estado", "${CLAUDE_PLUGIN_DATA}"]
+    assert prompt["onFailure"] == "block" and prompt["args"][2] == pre["hooks"][0]["args"][2]
     for evento in h.values():
         for grupo in evento:
             for k in grupo["hooks"]:

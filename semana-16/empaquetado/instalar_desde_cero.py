@@ -6,8 +6,9 @@ plugin. The script adds the marketplace (this checkout, or GitHub), installs the
 
   - both manifests pass `claude plugin validate --strict` (the plugin also with `--profile directory`);
   - the installed version matches plugin.json, marketplace.json and the top CHANGELOG entry;
-  - the installed copy has every component (4 skills, 3 agents, 3 hooks, 1 MCP server) and the client README;
-  - the installed guard works from the installed path: it blocks a write SQL and a Bash `psql`, and allows a SELECT;
+  - the installed copy has every component (4 skills, 3 agents, 4 hooks, 1 MCP server) and the client README;
+  - the installed hooks work from the installed path: a plugin command turns the audit guard on, then the guard blocks
+    a write SQL and a Bash `psql`, and allows a SELECT;
   - the installed SessionStart check reports a role that can write as unsafe and the read-only role as safe
     (only when PG_ADMIN_DSN / PG_DSN are set);
   - uninstalling and removing the marketplace leave no plugin behind.
@@ -92,7 +93,7 @@ def main(argv=None) -> int:
         c["habilitado"] = "legacy-schema-audit@genai-engineering-lab" in p.stdout and "enabled" in p.stdout
         p = claude(["plugin", "details", "legacy-schema-audit"], env, proyecto)
         r["details"] = p.stdout.strip()
-        c["componentes"] = all(x in p.stdout for x in ("Skills (4)", "Agents (3)", "Hooks (3)", "MCP servers (1)"))
+        c["componentes"] = all(x in p.stdout for x in ("Skills (4)", "Agents (3)", "Hooks (4)", "MCP servers (1)"))
         c["readme_y_changelog_instalados"] = (instalado / "README.md").exists() and (instalado / "CHANGELOG.md").exists()
         c["ejemplo_instalado"] = all((instalado / "ejemplo" / f).exists()
                                      for f in ("resumen.md", "riesgos.md", "relaciones.mmd", "diccionario.yaml"))
@@ -103,6 +104,11 @@ def main(argv=None) -> int:
         spec.loader.exec_module(comun)
         comun.escribir_estado(estado, "s", {"modo": "dsn", "lectura_segura": True, "motivo": "role x is read-only"})
         guardia = [sys.executable, str(instalado / "scripts" / "guardia.py"), "--estado", str(estado)]
+        p = subprocess.run([sys.executable, str(instalado / "scripts" / "activar.py"), "--estado", str(estado)],
+                           input=json.dumps({"session_id": "s", "cwd": str(proyecto), "hook_event_name": "UserPromptSubmit",
+                                             "prompt": "/legacy-schema-audit:auditoria-completa"}),
+                           capture_output=True, text=True, timeout=30)
+        c["comando_instalado_activa_la_guardia"] = p.returncode == 0 and "guard is on" in p.stdout
         servidor = "mcp__plugin_legacy-schema-audit_legacy-sql__run_select"
         casos = {"bloquea_delete": (servidor, {"sql": "DELETE FROM movinv"}, 2),
                  "bloquea_psql": ("Bash", {"command": "psql -c 'select 1'"}, 2),
