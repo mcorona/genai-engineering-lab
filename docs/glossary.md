@@ -578,6 +578,7 @@ Spanish words used in folder names, file names, JSON and CSV keys and flags. Wor
 | resto | rest | senales | signals | vacia, vacio | empty |
 | lote | batch | hechos | facts | muestras | samples |
 | enmascarado | masked | enriquecido | enriched | confianza | confidence |
+| tecla, teclas | keyboard key(s) | | | | |
 
 ## Term list: one English term per concept
 
