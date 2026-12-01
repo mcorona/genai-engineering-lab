@@ -256,7 +256,8 @@ def test_bitacora_jsonl_valida_sin_filas(forma, proyecto):
     assert e["tool"] == "run_select" and e["server"] == "legacy-sql" and e["sql"] == "SELECT mov_id FROM movinv WHERE x"
     assert e["ok"] is True and e["rows"] == 2 and e["truncated"] is False and e["error"] is None
     assert e["agent"] == "legacy-schema-audit:revisor-riesgos" and e["args"] == {"max_rows": 10}
-    assert "35" not in lineas[0]  # never the rows
+    sin_hora = json.dumps({k: v for k, v in e.items() if k != "ts"})  # the time can read 04:01:35
+    assert "35" not in sin_hora and "36" not in sin_hora  # never the rows
 
 
 def test_bitacora_registra_errores_y_remotas(proyecto):
