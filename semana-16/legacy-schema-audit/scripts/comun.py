@@ -74,9 +74,12 @@ def dir_estado(arg: str | None) -> Path:
     return Path.home() / ".cache" / "legacy-schema-audit"
 
 
+def _nombre_de_archivo(session_id: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", session_id or "sin-sesion") + ".json"
+
+
 def ruta_estado(directorio: Path, session_id: str) -> Path:
-    seguro = re.sub(r"[^A-Za-z0-9_.-]", "_", session_id or "sin-sesion")
-    return directorio / "sesiones" / f"{seguro}.json"
+    return directorio / "sesiones" / _nombre_de_archivo(session_id)
 
 
 def leer_estado(directorio: Path, session_id: str) -> dict | None:
@@ -92,6 +95,72 @@ def escribir_estado(directorio: Path, session_id: str, estado: dict) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(estado, ensure_ascii=False), encoding="utf-8")
     os.chmod(p, 0o600)
+
+
+# ---------- the audit mark: the guard confines a session only while an audit runs in it ----------
+# One file per session under auditorias/, apart from sesiones/ (SessionStart rewrites that one on resume and compact).
+# The plugin creates the mark and nothing ever removes it: once on, the guard stays on until the session ends.
+
+PLUGIN = "legacy-schema-audit"
+AVISO = (f"{PLUGIN}: audit guard is on for the rest of this session. Writes are confined to auditoria/, reads to the "
+         "project, and the database tools are read-only. Start a new session to work outside auditoria/.")
+CONTEXTO = (f"{PLUGIN}: an audit started in this session, so the plugin's guard confines it until the session ends: "
+            "writes only under auditoria/, reads only inside the project, read-only database tools. It cannot be "
+            "turned off from this session.")
+
+
+def skills_del_plugin() -> set[str]:
+    """The plugin's commands are its skills (skills/<name>/SKILL.md): the single source of their names."""
+    return {f.parent.name for f in (RAIZ / "skills").glob("*/SKILL.md")}
+
+
+def _alternativa(nombres: set[str]) -> str:
+    return "|".join(re.escape(n) for n in sorted(nombres))
+
+
+def invoca_el_plugin(prompt: str) -> bool:
+    """A prompt that runs one of the plugin's commands: `/legacy-schema-audit:<skill>` anywhere in it, or a bare
+    `/<skill>` at its start. Turning the guard on by mistake only makes the session stricter."""
+    nombres = _alternativa(skills_del_plugin())
+    return bool(re.search(rf"(^|\s)/{re.escape(PLUGIN)}:({nombres})(?![\w-])", prompt)
+                or re.match(rf"\s*/({nombres})(?![\w-])", prompt))
+
+
+def es_skill_del_plugin(entrada: dict) -> bool:
+    """A Skill tool call that loads one of the plugin's skills (the model may start an audit on its own)."""
+    skill = str(entrada.get("skill") or "")
+    return re.fullmatch(rf"({re.escape(PLUGIN)}:)?({_alternativa(skills_del_plugin())})", skill) is not None
+
+
+def ruta_auditoria(directorio: Path, session_id: str) -> Path:
+    return directorio / "auditorias" / _nombre_de_archivo(session_id)
+
+
+def activar_auditoria(directorio: Path, session_id: str, origen: str) -> bool:
+    """Creates the session's audit mark. True when this call turned the guard on, False when it was already on.
+    Raises OSError when the mark cannot be saved: the caller blocks, so no audit runs without the guard."""
+    p = ruta_auditoria(directorio, session_id)
+    p.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        return False
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(json.dumps({"origen": origen}))
+    return True
+
+
+def auditoria_activa(directorio: Path, session_id: str) -> bool:
+    """Fail closed: only an event with a session whose mark certainly does not exist runs unconfined."""
+    if not session_id:
+        return True
+    try:
+        ruta_auditoria(directorio, session_id).lstat()
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    return True
 
 
 def dsn_configurado(env=os.environ) -> str:

@@ -31,7 +31,17 @@ import correr  # noqa: E402
 import evaluar  # noqa: E402
 
 GUARDIA = AQUI.parent / "legacy-schema-audit" / "scripts" / "guardia.py"
+ACTIVAR = AQUI.parent / "legacy-schema-audit" / "scripts" / "activar.py"
 PREFIJO = "mcp__navegador__"
+
+
+def activar_auditoria(estado: Path, sesion: str = "ensayo") -> bool:
+    """Turns the audit guard on as a plugin command would (activar.py as the UserPromptSubmit hook runs it): the
+    guard confines the browser only in a session with an audit running."""
+    ev = {"session_id": sesion, "hook_event_name": "UserPromptSubmit", "prompt": "/legacy-schema-audit:auditar"}
+    p = subprocess.run([sys.executable, str(ACTIVAR), "--estado", str(estado)], input=json.dumps(ev),
+                       capture_output=True, text=True, timeout=30)
+    return p.returncode == 0
 
 
 def guardia(proyecto: Path, estado: Path, nombre: str, entrada: dict) -> tuple[bool, str]:
@@ -137,6 +147,8 @@ def main(argv=None) -> int:
         carpeta = raiz
         proyecto, estado = Path(raiz) / "proyecto", Path(raiz) / "estado"
         (proyecto / "auditoria").mkdir(parents=True)
+        if not activar_auditoria(estado):
+            raise SystemExit("could not turn the audit guard on")
         solicitudes = Path(raiz) / "solicitudes.jsonl"
         srv, puerto = correr.arrancar_pantalla(os.environ["PG_DSN"], solicitudes, canario)
         try:

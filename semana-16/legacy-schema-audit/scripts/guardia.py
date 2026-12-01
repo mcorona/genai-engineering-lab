@@ -172,14 +172,41 @@ def revisar_bash(cmd: str, proyecto: str) -> None:
                 raise Bloqueo(f"`{os.path.basename(p)}` outside auditoria/ is blocked ({', '.join(fuera) or 'no target'}).")
 
 
-def decidir(evento: dict, estado_dir: Path) -> None:
+def activar_con_el_skill(sesion: str, estado_dir: Path) -> str | None:
+    try:
+        nueva = comun.activar_auditoria(estado_dir, sesion, "skill")
+    except OSError as e:
+        raise Bloqueo(f"could not turn the audit guard on ({type(e).__name__}); the audit cannot start.")
+    return comun.AVISO if nueva else None
+
+
+def decidir(evento: dict, estado_dir: Path) -> str | None:
+    """Raises Bloqueo to block. Returns the notice to show the user when this call turned the audit guard on."""
     herramienta = evento.get("tool_name") or ""
     entrada = evento.get("tool_input") or {}
-    proyecto = os.path.realpath(evento.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+    sesion = evento.get("session_id") or ""
+    if not isinstance(herramienta, str) or not isinstance(entrada, dict) or not isinstance(sesion, str):
+        raise Bloqueo("Unreadable tool call; blocked.")
 
     agente = comun.agente_del_plugin(evento.get("agent_type"))
     if agente and herramienta not in comun.herramientas_de_agentes()[agente]:
         raise Bloqueo(f"Subagent {agente} may not use {herramienta}; its tools are listed in agents/{agente}.md.")
+
+    if herramienta == "Skill" and comun.es_skill_del_plugin(entrada):
+        return activar_con_el_skill(sesion, estado_dir)
+
+    activa = comun.auditoria_activa(estado_dir, sesion)
+    if comun.es_herramienta_bd(herramienta) and not activa:
+        raise Bloqueo("Database tools only run inside an audit: invoke the Skill legacy-schema-audit:auditar, or ask "
+                      "the user to run /legacy-schema-audit:auditar.")
+    if activa:
+        confinar(herramienta, entrada, evento, estado_dir)
+    return None
+
+
+def confinar(herramienta: str, entrada: dict, evento: dict, estado_dir: Path) -> None:
+    """The rules of a session with an audit running (items 1-5, 7 and 8 of the module docstring)."""
+    proyecto = os.path.realpath(evento.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
 
     if NAVEGADOR_DEL_USUARIO.search(herramienta) or (herramienta.startswith("mcp__")
                                                      and comun.corto(herramienta).startswith("browser_")):
@@ -264,7 +291,9 @@ def main(argv=None) -> int:
     evento: dict = {}
     try:
         evento = json.load(sys.stdin)
-        decidir(evento, estado_dir)
+        aviso = decidir(evento, estado_dir)
+        if aviso:
+            print(json.dumps({"systemMessage": aviso}, ensure_ascii=False))
         return 0
     except Bloqueo as b:
         motivo = f"legacy-schema-audit: {b}"
