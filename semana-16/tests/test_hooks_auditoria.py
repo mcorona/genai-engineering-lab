@@ -120,6 +120,8 @@ BLOQUEA = [
     ("Write", {"file_path": "auditoria/riesgos.md", "content": "### R-01 · huerfanos · movinv\n\nNo SQL here.\n"},
      "needs the SELECT"),
     ("Bash", {"command": "sed -i 's/a/b/' README.md"}, "In-place"),
+    ("Bash", {"command": "echo 'sin cerrar"}, "Could not parse"),
+    ("Bash", {"command": "ls auditoria && rm -rf"}, "no target"),
     ("Write", {"file_path": "auditoria/riesgos.md", "content": "Contact: ana@correo.example"}, "Personal data"),
     ("Write", {"file_path": "auditoria/resumen.md", "content": "Call 33 0000 1201 for details"}, "Personal data"),
     ("Edit", {"file_path": "auditoria/riesgos.md", "old_string": "x", "new_string": "+49 30 0000 208"}, "Personal data"),

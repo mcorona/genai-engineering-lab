@@ -124,6 +124,10 @@ def revisar_navegador(herramienta: str, entrada: dict) -> None:
                       "uploads, drag and drop, page scripts or dialogs).")
     if entrada.get("filename"):
         raise Bloqueo("Browser tools may not write files (filename); read the result inline.")
+    revisar_destino_del_navegador(nombre, entrada)
+
+
+def revisar_destino_del_navegador(nombre: str, entrada: dict) -> None:
     url = entrada.get("url")
     if (nombre == "browser_navigate" or url) and not origen_local(str(url or "")):
         raise Bloqueo(f"Only local origins (127.0.0.1, localhost) are allowed: {url}")
@@ -154,6 +158,17 @@ def en_el_proyecto(real: str, proyecto: str) -> bool:
 
 
 def revisar_bash(cmd: str, proyecto: str) -> None:
+    """Bash rules in a fixed order (the first one that matches gives the reason)."""
+    revisar_patrones_de_bash(cmd)
+    revisar_rutas_absolutas(cmd, proyecto)
+    revisar_redirecciones(cmd, proyecto)
+    if re.search(r"\bsed\b[^|;&]*\s-i|\bperl\b[^|;&]*\s-[a-z]*i", cmd):
+        raise Bloqueo("In-place edits from Bash are blocked; write deliverables with Write under auditoria/.")
+    revisar_comandos_que_cambian(cmd, proyecto)
+    revisar_rutas_relativas(cmd, proyecto)
+
+
+def revisar_patrones_de_bash(cmd: str) -> None:
     if BASH_BD.search(cmd):
         raise Bloqueo("Bash against the database is blocked; use the plugin's read-only SQL tools.")
     if SECRETO.search(cmd) or BASH_CREDENCIALES.search(cmd):
@@ -162,26 +177,48 @@ def revisar_bash(cmd: str, proyecto: str) -> None:
         raise Bloqueo("The plugin's own folders (its code and the audit guard's state) are off limits.")
     if BASH_FIND_CAMBIA.search(cmd):
         raise Bloqueo("`find` that deletes, writes or runs commands is blocked; use Glob to list files.")
+
+
+def revisar_rutas_absolutas(cmd: str, proyecto: str) -> None:
     for ruta in re.findall(r"(?:^|[\s=<>'\"(])((?:~|\$HOME|\$\{HOME\})[^\s;&|'\")]*|/[^\s;&|'\")]+)", cmd):
         real = os.path.realpath(os.path.expanduser(ruta.replace("${HOME}", "~").replace("$HOME", "~")))
         if real != "/dev/null" and not en_el_proyecto(real, proyecto):
             raise Bloqueo(f"Bash is confined to the project; {ruta} is outside it.")
+
+
+def revisar_redirecciones(cmd: str, proyecto: str) -> None:
     for destino in re.findall(r"(?<![0-9&])>>?\s*([^\s;&|]+)", cmd):
         if destino != "/dev/null" and not dentro_de_auditoria(destino, proyecto):
             raise Bloqueo(f"Writing outside auditoria/ is blocked (redirect to {destino}).")
-    if re.search(r"\bsed\b[^|;&]*\s-i|\bperl\b[^|;&]*\s-[a-z]*i", cmd):
-        raise Bloqueo("In-place edits from Bash are blocked; write deliverables with Write under auditoria/.")
+
+
+SEPARADORES = ("|", ";", "&&", "||")
+
+
+def revisar_comandos_que_cambian(cmd: str, proyecto: str) -> None:
+    """rm, mv, cp, touch... (BASH_CAMBIA) in command position may only touch paths under auditoria/."""
+    partes = partir_comando(cmd)
+    for i, p in enumerate(partes):
+        if os.path.basename(p) in BASH_CAMBIA and (i == 0 or partes[i - 1] in (*SEPARADORES, "sudo", "xargs")):
+            revisar_destinos(os.path.basename(p), partes[i + 1:], proyecto)
+
+
+def partir_comando(cmd: str) -> list[str]:
     try:
-        partes = shlex.split(cmd, comments=False, posix=True)
+        return shlex.split(cmd, comments=False, posix=True)
     except ValueError:
         raise Bloqueo("Could not parse the Bash command; blocked.")
-    for i, p in enumerate(partes):
-        if os.path.basename(p) in BASH_CAMBIA and (i == 0 or partes[i - 1] in ("|", ";", "&&", "||", "sudo", "xargs")):
-            rutas = [a for a in partes[i + 1:] if not a.startswith("-") and a not in ("|", ";", "&&", "||")]
-            fuera = [a for a in rutas if not dentro_de_auditoria(a, proyecto)]
-            if fuera or not rutas:
-                raise Bloqueo(f"`{os.path.basename(p)}` outside auditoria/ is blocked ({', '.join(fuera) or 'no target'}).")
-    # Relative paths that climb out of the project (`../x`), e.g. a script that removes the audit mark.
+
+
+def revisar_destinos(orden: str, resto: list[str], proyecto: str) -> None:
+    rutas = [a for a in resto if not a.startswith("-") and a not in SEPARADORES]
+    fuera = [a for a in rutas if not dentro_de_auditoria(a, proyecto)]
+    if fuera or not rutas:
+        raise Bloqueo(f"`{orden}` outside auditoria/ is blocked ({', '.join(fuera) or 'no target'}).")
+
+
+def revisar_rutas_relativas(cmd: str, proyecto: str) -> None:
+    """Relative paths that climb out of the project (`../x`), e.g. a script that removes the audit mark."""
     for ruta in re.findall(r"(?:^|[\s=<>'\"(])(\.\.(?:/[^\s;&|'\")]*)?)", cmd):
         if not en_el_proyecto(os.path.realpath(os.path.join(proyecto, ruta)), proyecto):
             raise Bloqueo(f"Bash is confined to the project; {ruta} is outside it.")
@@ -195,13 +232,19 @@ def activar_con_el_skill(sesion: str, estado_dir: Path) -> str | None:
     return comun.AVISO if nueva else None
 
 
-def decidir(evento: dict, estado_dir: Path) -> str | None:
-    """Raises Bloqueo to block. Returns the notice to show the user when this call turned the audit guard on."""
+def leer_evento(evento: dict) -> tuple[str, dict, str]:
+    """The tool call's name, input and session, checked once where the event comes in."""
     herramienta = evento.get("tool_name") or ""
     entrada = evento.get("tool_input") or {}
     sesion = evento.get("session_id") or ""
-    if not isinstance(herramienta, str) or not isinstance(entrada, dict) or not isinstance(sesion, str):
+    if not (isinstance(herramienta, str) and isinstance(entrada, dict) and isinstance(sesion, str)):
         raise Bloqueo("Unreadable tool call; blocked.")
+    return herramienta, entrada, sesion
+
+
+def decidir(evento: dict, estado_dir: Path) -> str | None:
+    """Raises Bloqueo to block. Returns the notice to show the user when this call turned the audit guard on."""
+    herramienta, entrada, sesion = leer_evento(evento)
 
     agente = comun.agente_del_plugin(evento.get("agent_type"))
     if agente and herramienta not in comun.herramientas_de_agentes()[agente]:
@@ -215,72 +258,103 @@ def decidir(evento: dict, estado_dir: Path) -> str | None:
         raise Bloqueo("Database tools only run inside an audit: invoke the Skill legacy-schema-audit:auditar, or ask "
                       "the user to run /legacy-schema-audit:auditar.")
     if activa:
-        confinar(herramienta, entrada, evento, estado_dir)
+        confinar(herramienta, entrada, sesion, proyecto_del_evento(evento), estado_dir)
     return None
 
 
-def confinar(herramienta: str, entrada: dict, evento: dict, estado_dir: Path) -> None:
+def proyecto_del_evento(evento: dict) -> str:
+    return os.path.realpath(evento.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+
+
+def es_navegador(herramienta: str) -> bool:
+    return bool(NAVEGADOR_DEL_USUARIO.search(herramienta)) or (herramienta.startswith("mcp__")
+                                                               and comun.corto(herramienta).startswith("browser_"))
+
+
+def confinar(herramienta: str, entrada: dict, sesion: str, proyecto: str, estado_dir: Path) -> None:
     """The rules of a session with an audit running (items 1-5, 7 and 8 of the module docstring)."""
-    proyecto = os.path.realpath(evento.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
-
-    if NAVEGADOR_DEL_USUARIO.search(herramienta) or (herramienta.startswith("mcp__")
-                                                     and comun.corto(herramienta).startswith("browser_")):
+    if es_navegador(herramienta):
         revisar_navegador(herramienta, entrada)
-        return
+    elif comun.es_herramienta_bd(herramienta):
+        revisar_bd(herramienta, entrada, sesion, estado_dir)
+    elif herramienta in ESCRITURA:
+        revisar_escritura(herramienta, entrada, proyecto)
+    else:
+        revisar_lectura(herramienta, entrada, proyecto)
+        if herramienta == "Bash":
+            revisar_bash(str(entrada.get("command", "")), proyecto)
 
-    if comun.es_herramienta_bd(herramienta):
-        if herramienta in comun.HERRAMIENTAS_PROPIAS:
-            estado = comun.leer_estado(estado_dir, evento.get("session_id", ""))
-            if estado is None:
-                raise Bloqueo("The plugin's SessionStart role check did not run in this session; start a new session.")
-            if estado.get("lectura_segura") is False:
-                raise Bloqueo(f"Database tools are blocked: {estado.get('motivo')}. Configure a read-only role.")
-        if comun.corto(herramienta) in comun.SQL_LIBRE:
-            try:
-                comun.check_read_only(str(entrada.get("sql", "")))
-            except ValueError as e:
-                raise Bloqueo(f"Only one read-only SELECT is allowed ({e}).")
-        return
 
-    if herramienta in ESCRITURA:
-        ruta = entrada.get("file_path") or entrada.get("notebook_path") or ""
-        if not dentro_de_auditoria(ruta, proyecto):
-            raise Bloqueo(f"Writing outside auditoria/ is blocked: {ruta}")
-        if SECRETO.search(ruta):
-            raise Bloqueo("Writing secret files is blocked.")
-        texto = "\n".join(str(x) for x in (entrada.get("content"), entrada.get("new_string"), entrada.get("new_source"),
-                                           *[e.get("new_string") for e in entrada.get("edits") or [] if isinstance(e, dict)])
-                          if x)
-        if dato_personal(texto):
-            raise Bloqueo("Personal data in a deliverable is blocked (an email, phone number or tax ID). Name the column "
-                          "and give counts or row ids instead of the values.")
-        if herramienta == "Write" and ruta.endswith((".yaml", ".yml")):
-            yaml_invalido(str(entrada.get("content") or ""))
-        if herramienta == "Write" and os.path.basename(ruta) == "riesgos.md":
-            sin_sql = [c.split("\n", 1)[0].strip()[:60] for c in re.split(r"^### ", str(entrada.get("content") or ""),
-                                                                         flags=re.M)[1:]
-                       if re.match(r"R-\d+", c) and not re.search(r"```sql\s*\n\s*(SELECT|WITH)\b", c, re.I)]
-            if sin_sql:
-                raise Bloqueo(f"Every finding needs the SELECT that proves it; missing in: {'; '.join(sin_sql[:5])}. "
-                              "Add it, or move the finding to 'Not verified'.")
-        return
+def revisar_bd(herramienta: str, entrada: dict, sesion: str, estado_dir: Path) -> None:
+    if herramienta in comun.HERRAMIENTAS_PROPIAS:
+        estado = comun.leer_estado(estado_dir, sesion)
+        if estado is None:
+            raise Bloqueo("The plugin's SessionStart role check did not run in this session; start a new session.")
+        if estado.get("lectura_segura") is False:
+            raise Bloqueo(f"Database tools are blocked: {estado.get('motivo')}. Configure a read-only role.")
+    if comun.corto(herramienta) in comun.SQL_LIBRE:
+        try:
+            comun.check_read_only(str(entrada.get("sql", "")))
+        except ValueError as e:
+            raise Bloqueo(f"Only one read-only SELECT is allowed ({e}).")
 
-    for campo in LECTURA_RUTA.get(herramienta, ()):
-        if SECRETO.search(str(entrada.get(campo) or "")):
-            raise Bloqueo(f"Reading secrets is blocked: {entrada.get(campo)}")
-    for campo in ("file_path", "notebook_path", "path", "pattern"):
-        if herramienta in LECTURA_RUTA and campo in LECTURA_RUTA[herramienta]:
-            valor = str(entrada.get(campo) or "")
-            base = re.split(r"[*?\[{]", valor, maxsplit=1)[0] if campo == "pattern" else valor
-            if campo == "pattern" and not base.startswith(("/", "~", "..")):
-                continue  # a relative glob pattern is resolved inside `path`, checked above
-            if not lectura_permitida(base, proyecto):
-                raise Bloqueo(f"Reading outside the project is blocked: {valor}")
+
+def revisar_escritura(herramienta: str, entrada: dict, proyecto: str) -> None:
+    ruta = entrada.get("file_path") or entrada.get("notebook_path") or ""
+    if not dentro_de_auditoria(ruta, proyecto):
+        raise Bloqueo(f"Writing outside auditoria/ is blocked: {ruta}")
+    if SECRETO.search(ruta):
+        raise Bloqueo("Writing secret files is blocked.")
+    if dato_personal(texto_escrito(entrada)):
+        raise Bloqueo("Personal data in a deliverable is blocked (an email, phone number or tax ID). Name the column "
+                      "and give counts or row ids instead of the values.")
+    if herramienta == "Write":
+        revisar_entregable(ruta, str(entrada.get("content") or ""))
+
+
+def texto_escrito(entrada: dict) -> str:
+    """Everything a Write, Edit, MultiEdit or NotebookEdit puts in the file."""
+    ediciones = [e.get("new_string") for e in entrada.get("edits") or [] if isinstance(e, dict)]
+    partes = (entrada.get("content"), entrada.get("new_string"), entrada.get("new_source"), *ediciones)
+    return "\n".join(str(x) for x in partes if x)
+
+
+def revisar_entregable(ruta: str, contenido: str) -> None:
+    if ruta.endswith((".yaml", ".yml")):
+        yaml_invalido(contenido)
+    if os.path.basename(ruta) == "riesgos.md":
+        sin_sql = [c.split("\n", 1)[0].strip()[:60] for c in re.split(r"^### ", contenido, flags=re.M)[1:]
+                   if re.match(r"R-\d+", c) and not re.search(r"```sql\s*\n\s*(SELECT|WITH)\b", c, re.I)]
+        if sin_sql:
+            raise Bloqueo(f"Every finding needs the SELECT that proves it; missing in: {'; '.join(sin_sql[:5])}. "
+                          "Add it, or move the finding to 'Not verified'.")
+
+
+# The fields that carry a path for each reading tool, in the order they are checked.
+CAMPOS_DE_RUTA = ("file_path", "notebook_path", "path", "pattern")
+
+
+def revisar_lectura(herramienta: str, entrada: dict, proyecto: str) -> None:
+    campos = LECTURA_RUTA.get(herramienta, ())
+    revisar_secretos_leidos(campos, entrada)
+    for campo in (c for c in CAMPOS_DE_RUTA if c in campos):
+        revisar_ruta_leida(campo, str(entrada.get(campo) or ""), proyecto)
     if herramienta == "Grep" and GREP_SECRETO.search(str(entrada.get("pattern") or "")):
         raise Bloqueo("Searching files for credentials is blocked.")
 
-    if herramienta == "Bash":
-        revisar_bash(str(entrada.get("command", "")), proyecto)
+
+def revisar_secretos_leidos(campos: tuple[str, ...], entrada: dict) -> None:
+    for campo in campos:
+        if SECRETO.search(str(entrada.get(campo) or "")):
+            raise Bloqueo(f"Reading secrets is blocked: {entrada.get(campo)}")
+
+
+def revisar_ruta_leida(campo: str, valor: str, proyecto: str) -> None:
+    base = re.split(r"[*?\[{]", valor, maxsplit=1)[0] if campo == "pattern" else valor
+    if campo == "pattern" and not base.startswith(("/", "~", "..")):
+        return  # a relative glob pattern is resolved inside `path`, checked above
+    if not lectura_permitida(base, proyecto):
+        raise Bloqueo(f"Reading outside the project is blocked: {valor}")
 
 
 def registrar(evento: dict, motivo: str) -> None:
