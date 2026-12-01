@@ -98,6 +98,17 @@ def test_la_corrida_reusa_la_corregida_con_sus_topes_y_su_carpeta(LB):
     assert 22 * 100_000 <= c.tope_tokens
 
 
+def test_la_comparacion_de_la_corrida_real_es_la_versionada():
+    """Pins comparar: from the committed detail files it rebuilds the committed cache_comparacion.json (minus the
+    week 10 rule, which main adds from crudo_eval.json)."""
+    def jsonl(nombre):
+        return [json.loads(x) for x in (S20 / "resultados" / nombre).read_text(encoding="utf-8").splitlines() if x.strip()]
+    versionada = json.loads((S20 / "resultados" / "cache_comparacion.json").read_text(encoding="utf-8"))
+    versionada.pop("regla_semana_10")
+    c = CORR.comparar(jsonl("cache_detalle.jsonl"), jsonl("corrida_corregida_detalle.jsonl"), PREDICCION, M.percentil)
+    assert c == versionada
+
+
 def test_la_comparacion_lee_la_prediccion_sin_cambiarla():
     corregida = [json.loads(x) for x in (S20 / "resultados" / "corrida_corregida_detalle.jsonl").read_text().splitlines()]
     falsa = [{**l, "costo_usd": round(l["costo_usd"] * 0.6, 7), "tokens_cache_lectura": 1, "tokens_cache_escritura": 1,
