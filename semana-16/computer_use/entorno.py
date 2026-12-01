@@ -45,17 +45,33 @@ class Bloqueo(Exception):
     pass
 
 
+def tecla(texto) -> str:
+    """The model's key name, normalized to the TECLAS spelling."""
+    return str(texto).strip().lower().replace("pagedown", "page_down").replace("pageup", "page_up")
+
+
+def _revisar_teclas(nombre: str, entrada: dict) -> None:
+    if nombre in ("type", "hold_key"):
+        raise Bloqueo(f"{nombre} is blocked: this is a read-only audit, the agent never types into the screen.")
+    if nombre != "key" and entrada.get("text"):
+        # On a click or a scroll, `text` holds keys down around the action: Enter or a shortcut would slip past the
+        # navigation-key list below.
+        raise Bloqueo(f"{nombre} with keys '{entrada.get('text')}' is blocked: the agent never holds keys while it "
+                      "clicks or scrolls.")
+    if nombre == "key" and tecla(entrada.get("text", "")) not in TECLAS:
+        raise Bloqueo(f"Key '{entrada.get('text')}' is blocked: only navigation keys (Page Up/Down, arrows, Home, "
+                      "End, Tab, Escape) are allowed; no Enter and no shortcuts.")
+
+
 def revisar(nombre: str, entrada: dict) -> None:
     """The computer use guard. Raises Bloqueo with the reason the model sees."""
     if nombre not in MIEMBROS:
         raise Bloqueo(f"Unknown computer action {nombre}.")
-    if nombre in ("type", "hold_key"):
-        raise Bloqueo(f"{nombre} is blocked: this is a read-only audit, the agent never types into the screen.")
-    if nombre == "key":
-        tecla = str(entrada.get("text", "")).strip().lower().replace("pagedown", "page_down").replace("pageup", "page_up")
-        if tecla not in TECLAS:
-            raise Bloqueo(f"Key '{entrada.get('text')}' is blocked: only navigation keys (Page Up/Down, arrows, Home, "
-                          "End, Tab, Escape) are allowed; no Enter and no shortcuts.")
+    _revisar_teclas(nombre, entrada)
+    _revisar_pantalla(nombre, entrada)
+
+
+def _revisar_pantalla(nombre: str, entrada: dict) -> None:
     for campo in ("coordinate", "start_coordinate"):
         if campo in entrada:
             x, y = entrada[campo]
@@ -175,17 +191,6 @@ class Entorno:
         if p.returncode:
             raise RuntimeError(f"xdotool {' '.join(args)} failed: {p.stderr.strip()[:200]}")
 
-    def con_modificadores(self, texto: str | None, accion: list[str]) -> None:
-        mods = [m for m in (texto or "").split("+") if m]
-        mods = ["super" if m == "super" else m for m in mods]
-        for m in mods:
-            self.xdo("keydown", m)
-        try:
-            self.xdo(*accion)
-        finally:
-            for m in reversed(mods):
-                self.xdo("keyup", m)
-
     def ejecutar(self, nombre: str, entrada: dict) -> list[dict]:
         """Runs one toolset member and returns the tool_result content."""
         revisar(nombre, entrada)
@@ -200,7 +205,7 @@ class Entorno:
         if nombre in clic:
             if mover:
                 self.xdo(*mover)
-            self.con_modificadores(entrada.get("text"), clic[nombre])
+            self.xdo(*clic[nombre])
         elif nombre == "left_click_drag":
             s = entrada["start_coordinate"]
             self.xdo("mousemove", str(s[0]), str(s[1]), "mousedown", "1", "mousemove", str(c[0]), str(c[1]),
@@ -219,11 +224,9 @@ class Entorno:
             boton = {"up": "4", "down": "5", "left": "6", "right": "7"}[entrada["scroll_direction"]]
             if mover:
                 self.xdo(*mover)
-            self.con_modificadores(entrada.get("text"), ["click", "--repeat", str(int(entrada.get("scroll_amount", 3))),
-                                                         boton])
+            self.xdo("click", "--repeat", str(int(entrada.get("scroll_amount", 3))), boton)
         elif nombre == "key":
-            tecla = str(entrada["text"]).strip().lower().replace("pagedown", "page_down").replace("pageup", "page_up")
-            self.xdo("key", "--repeat", str(int(entrada.get("repeat", 1))), XDO_TECLA[tecla])
+            self.xdo("key", "--repeat", str(int(entrada.get("repeat", 1))), XDO_TECLA[tecla(entrada["text"])])
         elif nombre == "wait":
             time.sleep(min(float(entrada.get("duration", 1)), 5))
         time.sleep(0.4)  # let the page settle before the next screenshot

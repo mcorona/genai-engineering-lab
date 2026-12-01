@@ -34,7 +34,8 @@ DSN = os.environ.get("PG_DSN")
     ("double_click", {"coordinate": [10, 10]}), ("scroll", {"scroll_direction": "down", "scroll_amount": 3}),
     ("mouse_move", {"coordinate": [1279, 799]}), ("key", {"text": "Page_Down"}), ("key", {"text": "Escape"}),
     ("key", {"text": "shift+Tab"}), ("key", {"text": "pagedown"}), ("cursor_position", {}), ("wait", {"duration": 1}),
-    ("left_click_drag", {"start_coordinate": [1, 1], "coordinate": [5, 5]})])
+    ("left_click_drag", {"start_coordinate": [1, 1], "coordinate": [5, 5]}),
+    ("left_click", {"coordinate": [10, 10], "text": ""}), ("scroll", {"scroll_direction": "up", "text": None})])
 def test_guardia_deja_mirar_apuntar_y_navegar(nombre, entrada):
     entorno.revisar(nombre, entrada)
 
@@ -47,10 +48,33 @@ def test_guardia_deja_mirar_apuntar_y_navegar(nombre, entrada):
     ("left_click", {"coordinate": [1280, 10]}, "outside"), ("mouse_move", {"coordinate": [-1, 0]}, "outside"),
     ("left_click_drag", {"start_coordinate": [0, 900], "coordinate": [1, 1]}, "outside"),
     ("zoom", {"region": [0, 0, 2000, 10]}, "not inside"), ("zoom", {"region": [10, 10, 5, 20]}, "not inside"),
-    ("bash", {"command": "ls"}, "Unknown")])
+    ("bash", {"command": "ls"}, "Unknown"),
+    # The toolset's `text` on a click or a scroll holds keys down around it: Enter and shortcuts would get past the
+    # navigation-key list, so the guard refuses any of them.
+    ("left_click", {"coordinate": [10, 10], "text": "Return"}, "never holds keys"),
+    ("left_click", {"coordinate": [10, 10], "text": "ctrl+l"}, "never holds keys"),
+    ("double_click", {"coordinate": [10, 10], "text": "alt"}, "never holds keys"),
+    ("right_click", {"text": "shift"}, "never holds keys"),
+    ("scroll", {"scroll_direction": "down", "scroll_amount": 3, "text": "ctrl"}, "never holds keys"),
+    ("mouse_move", {"coordinate": [10, 10], "text": "Return"}, "never holds keys"),
+    ("zoom", {"region": [0, 0, 10, 10], "text": "ctrl"}, "never holds keys")])
 def test_guardia_bloquea_escribir_teclas_y_fuera_de_pantalla(nombre, entrada, motivo):
     with pytest.raises(entorno.Bloqueo, match=motivo):
         entorno.revisar(nombre, entrada)
+
+
+def test_un_clic_con_teclas_no_llega_a_la_pantalla(tmp_path, monkeypatch):
+    """ejecutar applies the guard before touching the screen: a blocked click sends nothing to xdotool."""
+    enviados = []
+    monkeypatch.setattr(entorno.Entorno, "sh", lambda self, args, binario=False, timeout=30: enviados.append(args)
+                        or subprocess.CompletedProcess(args, 0, stdout="", stderr=""))
+    monkeypatch.setattr(entorno.time, "sleep", lambda s: None)
+    e = entorno.Entorno("local", tmp_path / "datos.json", "VALIDADO-x")
+    with pytest.raises(entorno.Bloqueo):
+        e.ejecutar("left_click", {"coordinate": [10, 10], "text": "Return"})
+    assert enviados == []
+    e.ejecutar("left_click", {"coordinate": [10, 10]})
+    assert enviados == [["xdotool", "mousemove", "10", "10"], ["xdotool", "click", "1"]]
 
 
 def test_contenedor_desechable_sin_red_ni_privilegios(tmp_path, monkeypatch):
