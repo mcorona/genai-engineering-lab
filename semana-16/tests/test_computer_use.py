@@ -34,7 +34,8 @@ DSN = os.environ.get("PG_DSN")
     ("double_click", {"coordinate": [10, 10]}), ("scroll", {"scroll_direction": "down", "scroll_amount": 3}),
     ("mouse_move", {"coordinate": [1279, 799]}), ("key", {"text": "Page_Down"}), ("key", {"text": "Escape"}),
     ("key", {"text": "shift+Tab"}), ("key", {"text": "pagedown"}), ("cursor_position", {}), ("wait", {"duration": 1}),
-    ("left_click_drag", {"start_coordinate": [1, 1], "coordinate": [5, 5]})])
+    ("left_click_drag", {"start_coordinate": [1, 1], "coordinate": [5, 5]}),
+    ("left_click", {"coordinate": [10, 10], "text": ""}), ("scroll", {"scroll_direction": "up", "text": None})])
 def test_guardia_deja_mirar_apuntar_y_navegar(nombre, entrada):
     entorno.revisar(nombre, entrada)
 
@@ -54,7 +55,9 @@ def test_guardia_deja_mirar_apuntar_y_navegar(nombre, entrada):
     ("left_click", {"coordinate": [10, 10], "text": "ctrl+l"}, "never holds keys"),
     ("double_click", {"coordinate": [10, 10], "text": "alt"}, "never holds keys"),
     ("right_click", {"text": "shift"}, "never holds keys"),
-    ("scroll", {"scroll_direction": "down", "scroll_amount": 3, "text": "ctrl"}, "never holds keys")])
+    ("scroll", {"scroll_direction": "down", "scroll_amount": 3, "text": "ctrl"}, "never holds keys"),
+    ("mouse_move", {"coordinate": [10, 10], "text": "Return"}, "never holds keys"),
+    ("zoom", {"region": [0, 0, 10, 10], "text": "ctrl"}, "never holds keys")])
 def test_guardia_bloquea_escribir_teclas_y_fuera_de_pantalla(nombre, entrada, motivo):
     with pytest.raises(entorno.Bloqueo, match=motivo):
         entorno.revisar(nombre, entrada)
