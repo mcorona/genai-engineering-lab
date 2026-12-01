@@ -97,9 +97,13 @@ def escribir_estado(directorio: Path, session_id: str, estado: dict) -> None:
     os.chmod(p, 0o600)
 
 
-# ---------- the audit mark: the guard confines a session only while an audit runs in it ----------
-# One file per session under auditorias/, apart from sesiones/ (SessionStart rewrites that one on resume and compact).
-# The plugin creates the mark and nothing ever removes it: once on, the guard stays on until the session ends.
+# ---------- the audit marks: the guard confines a session unless no audit has started in it ----------
+# Two files per session, apart from sesiones/ (SessionStart rewrites that one on resume and compact):
+#   libres/<session>.json      SessionStart creates it when a session starts (startup or /clear) and only then.
+#   auditorias/<session>.json  an audit creates it, and removes the free mark.
+# The guard confines a session that has the audit mark or lacks the free mark. Deleting files therefore only keeps a
+# session confined; turning the guard off would take recreating the free mark under the session's id. Nothing in the
+# plugin removes the audit mark or recreates the free one after the start.
 
 PLUGIN = "legacy-schema-audit"
 AVISO = (f"{PLUGIN}: audit guard is on for the rest of this session. Writes are confined to auditoria/, reads to the "
@@ -136,31 +140,56 @@ def ruta_auditoria(directorio: Path, session_id: str) -> Path:
     return directorio / "auditorias" / _nombre_de_archivo(session_id)
 
 
-def activar_auditoria(directorio: Path, session_id: str, origen: str) -> bool:
-    """Creates the session's audit mark. True when this call turned the guard on, False when it was already on.
-    Raises OSError when the mark cannot be saved: the caller blocks, so no audit runs without the guard."""
-    p = ruta_auditoria(directorio, session_id)
+def ruta_libre(directorio: Path, session_id: str) -> Path:
+    return directorio / "libres" / _nombre_de_archivo(session_id)
+
+
+def _crear(p: Path, contenido: dict) -> bool:
+    """Creates the file once (O_EXCL). False when it already existed."""
     p.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
         fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError:
         return False
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write(json.dumps({"origen": origen}))
+        f.write(json.dumps(contenido))
     return True
 
 
-def auditoria_activa(directorio: Path, session_id: str) -> bool:
-    """Fail closed: only an event with a session whose mark certainly does not exist runs unconfined."""
-    if not session_id:
-        return True
+def marcar_libre(directorio: Path, session_id: str) -> None:
+    """SessionStart of a new session (startup or /clear): no audit has started in it yet."""
+    if session_id and not _existe(ruta_auditoria(directorio, session_id)):
+        _crear(ruta_libre(directorio, session_id), {"libre": True})
+
+
+def activar_auditoria(directorio: Path, session_id: str, origen: str) -> bool:
+    """Saves the audit mark and removes the free mark. True when this call started the audit, False when it had
+    started already. Raises OSError when the marks cannot be saved: the caller blocks, so no audit runs unconfined."""
+    nueva = _crear(ruta_auditoria(directorio, session_id), {"origen": origen})
+    ruta_libre(directorio, session_id).unlink(missing_ok=True)
+    return nueva
+
+
+def _existe(p: Path) -> bool:
+    """True unless the file certainly does not exist (an unreadable folder counts as existing)."""
     try:
-        ruta_auditoria(directorio, session_id).lstat()
+        p.lstat()
     except FileNotFoundError:
         return False
     except OSError:
         return True
     return True
+
+
+def auditoria_activa(directorio: Path, session_id: str) -> bool:
+    """Fail closed: a session runs unconfined only when it has the free mark and certainly lacks the audit mark."""
+    if not session_id:
+        return True
+    try:
+        ruta_libre(directorio, session_id).lstat()
+    except OSError:
+        return True
+    return _existe(ruta_auditoria(directorio, session_id))
 
 
 def dsn_configurado(env=os.environ) -> str:

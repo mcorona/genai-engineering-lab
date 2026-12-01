@@ -21,11 +21,13 @@ version.
 - README: when the guard is on, and how to enable the plugin per project (`--scope project` or `--scope local`).
 
 ### Security
-- Nothing in the session can turn the guard off: not a later prompt, a resume, a compaction or a SessionStart. A
-  session whose audit state cannot be read counts as an audit. If the hook cannot save the state, the command is
-  blocked.
-- With an audit running, Bash also blocks `find` with `-delete` or `-exec`, references to `$CLAUDE_PLUGIN_DATA` and
-  `$CLAUDE_PLUGIN_ROOT`, and relative paths that climb out of the project with `..`.
+- Nothing in the session can turn the guard off: not a later prompt, a resume, a compaction or a SessionStart. The
+  guard confines unless SessionStart marked the session free when it started and no audit has started since, so
+  deleting the plugin's state keeps a session confined. A session whose state cannot be read counts as an audit. If
+  the hook cannot save the state, the command is blocked.
+- With an audit running, Bash also blocks `find` with `-delete` or `-exec`, `cd` with no target, references to the
+  plugin's folders (`$CLAUDE_PLUGIN_DATA`, `$CLAUDE_PLUGIN_ROOT`, `.claude/plugins`, `~/.cache/legacy-schema-audit`),
+  and paths with a `..` component that climb out of the project.
 
 ## [1.0.0] - 2026-11-02
 

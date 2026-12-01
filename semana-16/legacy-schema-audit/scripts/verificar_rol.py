@@ -7,6 +7,9 @@ The result is saved per session for the PreToolUse guard, which blocks the bundl
 write (or when this check did not run), and it is added to Claude's context. Without a DSN the audit goes through a
 remote MCP server, whose own permissions apply. Never prints the DSN. Always exits 0 (SessionStart cannot block).
 
+When a session starts (source startup or clear) it also marks the session free for the guard: no audit has started
+in it. It never does so on resume or compact, so an audit that started stays confined (see comun.py).
+
     python3 verificar_rol.py [--estado DIR]        # event JSON on stdin
 """
 from __future__ import annotations
@@ -60,6 +63,16 @@ def evaluar(dsn: str, esquema: str) -> dict:
             "motivo": f"role {rol} is read-only and sees {objetos} objects in schema {esquema}"}
 
 
+def marcar_sesion_nueva(evento: dict, estado_dir: Path) -> None:
+    """A session that starts (startup or /clear) is free until an audit starts; resume and compact keep the marks."""
+    if evento.get("source") not in ("startup", "clear"):
+        return
+    try:
+        comun.marcar_libre(estado_dir, str(evento.get("session_id") or ""))
+    except OSError:
+        pass  # fail closed: without the free mark the guard confines this session
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     estado_dir = comun.dir_estado(argv[argv.index("--estado") + 1] if "--estado" in argv else None)
@@ -67,6 +80,7 @@ def main(argv=None) -> int:
         evento = json.load(sys.stdin)
     except Exception:  # noqa: BLE001
         evento = {}
+    marcar_sesion_nueva(evento, estado_dir)
     esquema = comun.esquema_configurado()
     estado = evaluar(comun.dsn_configurado(), esquema)
     try:

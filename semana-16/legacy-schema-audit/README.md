@@ -138,9 +138,14 @@ The guard cannot be turned off from the session, by Claude or by a later prompt.
 keeps it on. To work outside `auditoria/` again, start a new session.
 
 In a session where no audit has started, the plugin confines nothing, so you can work on other code with the plugin
-enabled. Its database tools stay blocked there: database rows only reach a session that the guard confines. The guard
-keeps one small file per session in the plugin's data folder (`${CLAUDE_PLUGIN_DATA}`) to remember that an audit
-started.
+enabled. Its database tools stay blocked there: database rows only reach a session that the guard confines.
+
+How it remembers: when a session starts, the plugin marks it free with a small file in its data folder
+(`${CLAUDE_PLUGIN_DATA}`). Starting an audit removes that mark and saves an audit mark. The guard confines every
+session that has the audit mark or lacks the free mark. Deleting files therefore leaves a session confined, and so
+does a session the plugin did not see start (for example, one where you enabled the plugin midway): start a new
+session to work freely there. Like the rest of the guard, this is a guardrail: Bash rules do not inspect a program
+that Claude writes and then runs.
 
 ## Sample report
 

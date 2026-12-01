@@ -1,10 +1,11 @@
 """PreToolUse hook of legacy-schema-audit: blocks with exit 2 (the reason goes to Claude on stderr).
 
-The guard confines a session only while an audit runs in it. A plugin command (activar.py, the UserPromptSubmit hook)
-or a Skill call to one of the plugin's skills starts the audit, and the mark it saves is never removed. In a session
-with no audit only two rules apply: the database tools are blocked, and so is a plugin subagent's tool outside its
-list (item 6). With an audit running every rule below applies. An event without a session, or an unreadable mark,
-counts as an audit.
+The guard confines a session only while an audit runs in it. SessionStart (verificar_rol.py) marks a new session free;
+a plugin command (activar.py, the UserPromptSubmit hook) or a Skill call to one of the plugin's skills starts the audit:
+it saves an audit mark and removes the free one (comun.py). A session with the free mark and no audit mark gets only
+two rules: the database tools are blocked, and so is a plugin subagent's tool outside its list (item 6). Every other
+session gets every rule below, so deleting the marks, an event without a session, or an unreadable mark leave it
+confined.
 
 1. SQL that is not one read-only SELECT, in the bundled server's run_select or a remote server's ejecutar_sql or
    validar_sql (same check as the server).
@@ -58,8 +59,10 @@ BASH_BD = re.compile(r"\b(psql|pg_dump|pg_dumpall|pg_restore|pgcli|createdb|drop
 BASH_CREDENCIALES = re.compile(r"\$\{?(LEGACY_AUDIT_DSN|CLAUDE_PLUGIN_OPTION_\w+|PG_ADMIN_DSN|PG_DSN|NLQ_LEGADO_DSN|DATABASE_URL|"
                                r"ANTHROPIC_API_KEY|\w*(PASSWORD|SECRET|TOKEN)\w*)\b|\b(printenv|declare\s+-x|compgen\s+-v)\b|"
                                r"(^|[;&|]\s*)(env|set|export\s+-p)\s*($|[;&|])|/proc/(self|\d+)/environ", re.I)
-# The plugin's folders: its code and the audit guard's state (the mark that keeps the guard on).
-BASH_PLUGIN = re.compile(r"\$\{?CLAUDE_PLUGIN_(DATA|ROOT)\b|(^|/)\.claude/plugins(/|\b)", re.I)
+# The plugin's folders: its code and the audit guard's state (CLAUDE_PLUGIN_DATA, or its fallback under ~/.cache).
+BASH_PLUGIN = re.compile(r"\$\{?CLAUDE_PLUGIN_(DATA|ROOT)\b|\.claude/plugins\b|\.cache/legacy-schema-audit\b", re.I)
+# `cd` with no target goes to $HOME, after which every relative path is resolved outside the project.
+BASH_CD_SIN_DESTINO = re.compile(r"(^|[;&|({]\s*)(cd|pushd|popd)\s*($|[;&|)}])")
 BASH_FIND_CAMBIA = re.compile(r"\bfind\b[^|;&]*\s-(delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)\b")
 GREP_SECRETO = re.compile(r"password|passwd|secret|token|api[_-]?key|\bdsn\b|credential|private key|BEGIN [A-Z ]*KEY", re.I)
 BASH_CAMBIA = {"rm", "rmdir", "mv", "cp", "dd", "truncate", "chmod", "chown", "ln", "install", "touch", "mkdir",
@@ -183,6 +186,8 @@ def revisar_patrones_de_bash(cmd: str) -> None:
         raise Bloqueo("The plugin's own folders (its code and the audit guard's state) are off limits.")
     if BASH_FIND_CAMBIA.search(cmd):
         raise Bloqueo("`find` that deletes, writes or runs commands is blocked; use Glob to list files.")
+    if BASH_CD_SIN_DESTINO.search(cmd):
+        raise Bloqueo("`cd` without a target leaves the project; Bash is confined to the project.")
 
 
 def revisar_rutas_absolutas(cmd: str, proyecto: str) -> None:
@@ -224,9 +229,9 @@ def revisar_destinos(orden: str, resto: list[str], proyecto: str) -> None:
 
 
 def revisar_rutas_relativas(cmd: str, proyecto: str) -> None:
-    """Relative paths that climb out of the project (`../x`), e.g. a script that removes the audit mark."""
-    for ruta in re.findall(r"(?:^|[\s=<>'\"(])(\.\.(?:/[^\s;&|'\")]*)?)", cmd):
-        if not en_el_proyecto(os.path.realpath(os.path.join(proyecto, ruta)), proyecto):
+    """Paths with a `..` component anywhere (`../x`, `./../x`, `auditoria/../../x`) that climb out of the project."""
+    for ruta in re.findall(r"[^\s;&|'\"()<>=`]+", cmd):
+        if ".." in ruta.split("/") and not en_el_proyecto(os.path.realpath(os.path.join(proyecto, ruta)), proyecto):
             raise Bloqueo(f"Bash is confined to the project; {ruta} is outside it.")
 
 
