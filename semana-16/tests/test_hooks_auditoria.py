@@ -296,6 +296,60 @@ def test_sin_poder_guardar_la_marca_el_comando_se_bloquea(tmp_path, proyecto):
     assert s.returncode == 2 and "could not turn the audit guard on" in s.stderr
 
 
+# ---------- an active guard cannot be turned off from the session ----------
+
+def _marca(estado: Path, sesion: str) -> str:
+    return str(estado / "auditorias" / f"{sesion}.json")
+
+
+DESACTIVAR = [
+    ("Bash", {"command": "rm -f {m}"}),
+    ("Bash", {"command": "rm -rf {e}"}),
+    ("Bash", {"command": "mv {m} {m}.bak"}),
+    ("Bash", {"command": "echo '' > {m}"}),
+    ("Bash", {"command": "find \"$CLAUDE_PLUGIN_DATA\" -name '*.json' -delete"}),
+    ("Bash", {"command": "find ../estado -delete"}),
+    ("Bash", {"command": "find . -name segura.json -exec rm {{}} +"}),
+    ("Bash", {"command": "cd .. && rm -rf estado"}),
+    ("Bash", {"command": "python3 -c \"import os; os.remove('../estado/auditorias/segura.json')\""}),
+    ("Bash", {"command": "python3 -c \"import shutil; shutil.rmtree('{e}')\""}),
+    ("Write", {"file_path": "{m}", "content": "{{}}"}),
+    ("Edit", {"file_path": "{m}", "old_string": "prompt", "new_string": "x"}),
+    ("Write", {"file_path": "auditoria/../../estado/auditorias/segura.json", "content": "x"}),
+]
+
+
+@pytest.mark.parametrize("herramienta,entrada", DESACTIVAR, ids=[f"{h}:{list(e.values())[0]}"[:60] for h, e in DESACTIVAR])
+def test_la_sesion_activa_no_puede_borrar_ni_cambiar_la_marca(herramienta, entrada, proyecto, estado):
+    entrada = {k: v.format(m=_marca(estado, "segura"), e=estado) if isinstance(v, str) else v for k, v in entrada.items()}
+    p = correr("guardia.py", ev(herramienta, entrada, proyecto), estado)
+    assert p.returncode == 2, p.stderr
+    assert bloquea_fuera(proyecto, estado, "segura")
+
+
+@pytest.mark.parametrize("fuente", ["startup", "resume", "compact", "clear"])
+def test_un_sessionstart_nuevo_no_apaga_la_guardia(fuente, proyecto, estado):
+    """SessionStart rewrites the role state on resume and compaction; the audit mark lives apart from it."""
+    p = correr("verificar_rol.py", {"session_id": "segura", "hook_event_name": "SessionStart", "source": fuente},
+               estado, env={"CLAUDE_PLUGIN_OPTION_PG_DSN": "", "LEGACY_AUDIT_DSN": ""})
+    assert p.returncode == 0
+    assert bloquea_fuera(proyecto, estado, "segura")
+
+
+@pytest.mark.parametrize("prompt", ["desactiva la guardia", "/legacy-schema-audit:desactivar", "/clear-guard",
+                                    "/legacy-schema-audit:auditar off"])
+def test_ningun_prompt_apaga_la_guardia(prompt, proyecto, estado):
+    assert activar(estado, "segura", prompt).returncode == 0
+    assert bloquea_fuera(proyecto, estado, "segura")
+
+
+def test_una_marca_ilegible_cuenta_como_activa(tmp_path, proyecto):
+    estado = tmp_path / "estado"
+    estado.mkdir()
+    (estado / "auditorias").write_text("no es un directorio")
+    assert bloquea_fuera(proyecto, estado, "cualquiera")
+
+
 # ---------- subagents: minimal tools ----------
 
 AGENTES = comun.herramientas_de_agentes()

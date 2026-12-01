@@ -52,6 +52,9 @@ BASH_BD = re.compile(r"\b(psql|pg_dump|pg_dumpall|pg_restore|pgcli|createdb|drop
 BASH_CREDENCIALES = re.compile(r"\$\{?(LEGACY_AUDIT_DSN|CLAUDE_PLUGIN_OPTION_\w+|PG_ADMIN_DSN|PG_DSN|NLQ_LEGADO_DSN|DATABASE_URL|"
                                r"ANTHROPIC_API_KEY|\w*(PASSWORD|SECRET|TOKEN)\w*)\b|\b(printenv|declare\s+-x|compgen\s+-v)\b|"
                                r"(^|[;&|]\s*)(env|set|export\s+-p)\s*($|[;&|])|/proc/(self|\d+)/environ", re.I)
+# The plugin's folders: its code and the audit guard's state (the mark that keeps the guard on).
+BASH_PLUGIN = re.compile(r"\$\{?CLAUDE_PLUGIN_(DATA|ROOT)\b|(^|/)\.claude/plugins(/|\b)", re.I)
+BASH_FIND_CAMBIA = re.compile(r"\bfind\b[^|;&]*\s-(delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)\b")
 GREP_SECRETO = re.compile(r"password|passwd|secret|token|api[_-]?key|\bdsn\b|credential|private key|BEGIN [A-Z ]*KEY", re.I)
 BASH_CAMBIA = {"rm", "rmdir", "mv", "cp", "dd", "truncate", "chmod", "chown", "ln", "install", "touch", "mkdir",
                "tee", "rsync", "unlink", "shred"}
@@ -146,14 +149,22 @@ def dentro_de_auditoria(ruta: str, proyecto: str) -> bool:
     return destino.startswith(os.path.join(proyecto, "auditoria") + os.sep)
 
 
+def en_el_proyecto(real: str, proyecto: str) -> bool:
+    return real == proyecto or real.startswith(proyecto + os.sep)
+
+
 def revisar_bash(cmd: str, proyecto: str) -> None:
     if BASH_BD.search(cmd):
         raise Bloqueo("Bash against the database is blocked; use the plugin's read-only SQL tools.")
     if SECRETO.search(cmd) or BASH_CREDENCIALES.search(cmd):
         raise Bloqueo("Reading secrets (.env, keys, credentials, environment variables) is blocked.")
+    if BASH_PLUGIN.search(cmd):
+        raise Bloqueo("The plugin's own folders (its code and the audit guard's state) are off limits.")
+    if BASH_FIND_CAMBIA.search(cmd):
+        raise Bloqueo("`find` that deletes, writes or runs commands is blocked; use Glob to list files.")
     for ruta in re.findall(r"(?:^|[\s=<>'\"(])((?:~|\$HOME|\$\{HOME\})[^\s;&|'\")]*|/[^\s;&|'\")]+)", cmd):
         real = os.path.realpath(os.path.expanduser(ruta.replace("${HOME}", "~").replace("$HOME", "~")))
-        if real != "/dev/null" and not (real == proyecto or real.startswith(proyecto + os.sep)):
+        if real != "/dev/null" and not en_el_proyecto(real, proyecto):
             raise Bloqueo(f"Bash is confined to the project; {ruta} is outside it.")
     for destino in re.findall(r"(?<![0-9&])>>?\s*([^\s;&|]+)", cmd):
         if destino != "/dev/null" and not dentro_de_auditoria(destino, proyecto):
@@ -170,6 +181,10 @@ def revisar_bash(cmd: str, proyecto: str) -> None:
             fuera = [a for a in rutas if not dentro_de_auditoria(a, proyecto)]
             if fuera or not rutas:
                 raise Bloqueo(f"`{os.path.basename(p)}` outside auditoria/ is blocked ({', '.join(fuera) or 'no target'}).")
+    # Relative paths that climb out of the project (`../x`), e.g. a script that removes the audit mark.
+    for ruta in re.findall(r"(?:^|[\s=<>'\"(])(\.\.(?:/[^\s;&|'\")]*)?)", cmd):
+        if not en_el_proyecto(os.path.realpath(os.path.join(proyecto, ruta)), proyecto):
+            raise Bloqueo(f"Bash is confined to the project; {ruta} is outside it.")
 
 
 def activar_con_el_skill(sesion: str, estado_dir: Path) -> str | None:
