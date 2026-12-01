@@ -155,8 +155,7 @@ print(json.dumps(verificar.resumen_spans(exp.get_finished_spans()), default=str)
 
 def sonda_collector() -> dict:
     binario = os.environ.get("OTELCOL_BIN") or shutil.which("otelcol-contrib")
-    salida = Path(tempfile.mkdtemp(prefix="otel-"))
-    os.chmod(salida, 0o777)
+    salida = Path(tempfile.mkdtemp(prefix="otel-"))   # 0o700: the container writes as the current user (--user)
     puerto = puerto_libre()
     config = AQUI / "collector_prueba.yaml"
     if binario:
@@ -170,7 +169,7 @@ def sonda_collector() -> dict:
     elif shutil.which("docker"):
         img = imagen("otel-collector")
         version = subprocess.run(["docker", "run", "--rm", img, "--version"], capture_output=True, text=True).stdout.strip()
-        base = ["-e", "OTLP_HTTP_ENDPOINT=0.0.0.0:4318", "-e", "OTLP_ARCHIVO=/salida/t.jsonl",
+        base = ["--user", f"{os.getuid()}:{os.getgid()}", "-e", "OTLP_HTTP_ENDPOINT=0.0.0.0:4318", "-e", "OTLP_ARCHIVO=/salida/t.jsonl",
                 "-v", f"{config}:/etc/otelcol/config.yaml:ro", "-v", f"{salida}:/salida"]
         valido = subprocess.run(["docker", "run", "--rm", *base, img, "validate", "--config=/etc/otelcol/config.yaml"],
                                 capture_output=True).returncode == 0
@@ -304,8 +303,7 @@ def sonda_langfuse() -> dict:
         return {"ok": False, "detalle": "Docker not available"}
     tmp = Path(tempfile.mkdtemp(prefix="lf17-"))
     salida = tmp / "salida"
-    salida.mkdir()
-    os.chmod(salida, 0o777)
+    salida.mkdir(mode=0o700)   # the compose's collector writes as the current user (UID_SALIDA:GID_SALIDA)
     shutil.copy(AQUI / "langfuse_prueba.compose.yml", tmp / "compose.yml")
     shutil.copy(AQUI / "collector_langfuse.yaml", tmp / "collector_langfuse.yaml")
     pk, sk = f"pk-lf-{secrets.token_hex(8)}", f"sk-lf-{secrets.token_hex(16)}"
@@ -314,7 +312,7 @@ def sonda_langfuse() -> dict:
            "ENCRYPTION_KEY": secrets.token_hex(32), "CLICKHOUSE_PASSWORD": secrets.token_hex(12),
            "MINIO_ROOT_PASSWORD": secrets.token_hex(12), "REDIS_AUTH": secrets.token_hex(12),
            "NEXTAUTH_SECRET": secrets.token_hex(16), "LANGFUSE_PUBLIC_KEY": pk, "LANGFUSE_SECRET_KEY": sk,
-           "LANGFUSE_USER_PASSWORD": secrets.token_urlsafe(12), "LANGFUSE_AUTH": auth, "SALIDA": str(salida),
+           "LANGFUSE_USER_PASSWORD": secrets.token_urlsafe(12), "LANGFUSE_AUTH": auth, "SALIDA": str(salida), "UID_SALIDA": str(os.getuid()), "GID_SALIDA": str(os.getgid()),
            "IMG_LANGFUSE_WEB": imagen("langfuse-web"), "IMG_LANGFUSE_WORKER": imagen("langfuse-worker"),
            "IMG_CLICKHOUSE": imagen("clickhouse"), "IMG_MINIO": imagen("minio"), "IMG_REDIS": imagen("redis"),
            "IMG_POSTGRES": imagen("postgres"), "IMG_COLLECTOR": imagen("otel-collector")}

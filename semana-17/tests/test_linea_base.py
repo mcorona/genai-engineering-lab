@@ -152,3 +152,12 @@ def test_matriz_enlaces_de_evidencia_existen_y_sin_rutas_locales():
         assert (MD.parent / e).resolve().exists(), e
     for prohibido in ("/Users/", "/home/", "postgresql://", "sk-lf-", "pk-lf-", "sk-ant-"):
         assert prohibido not in texto, prohibido
+
+
+def test_nada_abre_un_directorio_a_todos():
+    """No week 17 code makes a directory world-writable: containers that write to a mount run as the current user."""
+    escribible_por_todos = re.compile(r"chmod\(.*0o[0-7]?[0-7][0-7][2367]\)")   # the "others" digit has the write bit
+    abiertos = [f"{p.relative_to(S17)}:{n}" for p in sorted(S17.rglob("*.py")) if "tests" not in p.parts
+                for n, linea in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+                if escribible_por_todos.search(linea)]
+    assert abiertos == []
