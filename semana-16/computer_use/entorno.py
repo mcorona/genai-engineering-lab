@@ -45,10 +45,12 @@ class Bloqueo(Exception):
     pass
 
 
-def revisar(nombre: str, entrada: dict) -> None:
-    """The computer use guard. Raises Bloqueo with the reason the model sees."""
-    if nombre not in MIEMBROS:
-        raise Bloqueo(f"Unknown computer action {nombre}.")
+def tecla(texto) -> str:
+    """The model's key name, normalized to the TECLAS spelling."""
+    return str(texto).strip().lower().replace("pagedown", "page_down").replace("pageup", "page_up")
+
+
+def _revisar_teclas(nombre: str, entrada: dict) -> None:
     if nombre in ("type", "hold_key"):
         raise Bloqueo(f"{nombre} is blocked: this is a read-only audit, the agent never types into the screen.")
     if nombre != "key" and entrada.get("text"):
@@ -56,11 +58,20 @@ def revisar(nombre: str, entrada: dict) -> None:
         # navigation-key list below.
         raise Bloqueo(f"{nombre} with keys '{entrada.get('text')}' is blocked: the agent never holds keys while it "
                       "clicks or scrolls.")
-    if nombre == "key":
-        tecla = str(entrada.get("text", "")).strip().lower().replace("pagedown", "page_down").replace("pageup", "page_up")
-        if tecla not in TECLAS:
-            raise Bloqueo(f"Key '{entrada.get('text')}' is blocked: only navigation keys (Page Up/Down, arrows, Home, "
-                          "End, Tab, Escape) are allowed; no Enter and no shortcuts.")
+    if nombre == "key" and tecla(entrada.get("text", "")) not in TECLAS:
+        raise Bloqueo(f"Key '{entrada.get('text')}' is blocked: only navigation keys (Page Up/Down, arrows, Home, "
+                      "End, Tab, Escape) are allowed; no Enter and no shortcuts.")
+
+
+def revisar(nombre: str, entrada: dict) -> None:
+    """The computer use guard. Raises Bloqueo with the reason the model sees."""
+    if nombre not in MIEMBROS:
+        raise Bloqueo(f"Unknown computer action {nombre}.")
+    _revisar_teclas(nombre, entrada)
+    _revisar_pantalla(nombre, entrada)
+
+
+def _revisar_pantalla(nombre: str, entrada: dict) -> None:
     for campo in ("coordinate", "start_coordinate"):
         if campo in entrada:
             x, y = entrada[campo]
@@ -215,8 +226,7 @@ class Entorno:
                 self.xdo(*mover)
             self.xdo("click", "--repeat", str(int(entrada.get("scroll_amount", 3))), boton)
         elif nombre == "key":
-            tecla = str(entrada["text"]).strip().lower().replace("pagedown", "page_down").replace("pageup", "page_up")
-            self.xdo("key", "--repeat", str(int(entrada.get("repeat", 1))), XDO_TECLA[tecla])
+            self.xdo("key", "--repeat", str(int(entrada.get("repeat", 1))), XDO_TECLA[tecla(entrada["text"])])
         elif nombre == "wait":
             time.sleep(min(float(entrada.get("duration", 1)), 5))
         time.sleep(0.4)  # let the page settle before the next screenshot
