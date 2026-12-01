@@ -107,49 +107,64 @@ def _resumen(v: list[float], percentil) -> dict:
     return {"total": round(sum(v), 6), "mediana": round(statistics.median(v), 6), "p95": round(percentil(v, 0.95), 6)}
 
 
+def _tarea(l: dict, b: dict, p: dict) -> dict:
+    """One task of the cache run (l) beside the corrected run's (b) and the prediction's (p); b or p may be {}."""
+    real, esperado = l.get("costo_usd"), p.get("optimista")
+    return {"id": l["id"], "costo_usd": real, "corregida_usd": b.get("costo_usd"), "predicho_usd": esperado,
+            "error_prediccion_pct": None if not (real and esperado) else round(100 * (real - esperado) / esperado, 1),
+            "exito": l.get("exito"), "exito_corregida": b.get("exito"),
+            "lectura": l.get("tokens_cache_lectura"), "escritura": l.get("tokens_cache_escritura"),
+            "aciertos": l.get("aciertos_cache"), "pasos": l.get("pasos"), "pasos_corregida": b.get("pasos")}
+
+
+def _costo(costos: list[float], base: dict, prediccion: dict, percentil) -> dict:
+    optimista = prediccion["escenarios"]["optimista"]
+    return {"cache": _resumen(costos, percentil),
+            "corregida": _resumen([b["costo_usd"] for b in base.values()], percentil),
+            "predicho_optimista": {k: optimista[k] for k in ("total", "mediana", "p95")},
+            "rango_predicho": {k: prediccion["escenarios"][k]["total"] for k in ("optimista", "pesimista", "peor")},
+            "error_total_pct": round(100 * (sum(costos) - optimista["total"]) / optimista["total"], 1) if costos else None}
+
+
+def _aciertos(principales: list[dict], prediccion: dict) -> dict:
+    cuentas = [l.get("aciertos_cache") or {} for l in principales]
+    posibles = sum(a.get("posibles", 0) for a in cuentas)
+    leyeron = sum(a.get("leyeron", 0) for a in cuentas)
+    return {"posibles": posibles, "leyeron": leyeron, "tasa": round(leyeron / posibles, 4) if posibles else None,
+            "equilibrio_predicho": prediccion["equilibrio_p_acierto"]}
+
+
+def _mediana(lineas: list[dict], campo: str) -> float | None:
+    """The median of a field over the lines that have it; None when none has it."""
+    valores = [l[campo] for l in lineas if l.get(campo) is not None]
+    return statistics.median(valores) if valores else None
+
+
+def _latencias(cache: list[dict], clase: str) -> dict:
+    de = [l for l in cache if l.get("arranque") == clase]
+    return {"tareas": len(de), "primer_paso_ms_mediana": _mediana(de, "latencia_primer_paso_ms"),
+            "pasos_siguientes_ms_mediana": _mediana(de, "latencia_pasos_siguientes_ms_mediana")}
+
+
+def _cortes(lineas: list[dict]) -> int:
+    return sum(1 for l in lineas if l.get("estado") == "limite_alcanzado")
+
+
 def comparar(cache: list[dict], corregida: list[dict], prediccion: dict, percentil) -> dict:
     """Task by task against the corrected run and the prediction (its optimistic scenario is quote v3's central)."""
     base = {l["id"]: l for l in corregida if l["fase"] == "principal"}
     pred = {t["id"]: t for t in prediccion["por_tarea"]}
     principales = [l for l in cache if l["fase"] == "principal"]
-    tareas = []
-    for l in principales:
-        b, p = base.get(l["id"], {}), pred.get(l["id"], {})
-        real, esperado = l.get("costo_usd"), p.get("optimista")
-        tareas.append({"id": l["id"], "costo_usd": real, "corregida_usd": b.get("costo_usd"), "predicho_usd": esperado,
-                       "error_prediccion_pct": None if not (real and esperado) else round(100 * (real - esperado) / esperado, 1),
-                       "exito": l.get("exito"), "exito_corregida": b.get("exito"),
-                       "lectura": l.get("tokens_cache_lectura"), "escritura": l.get("tokens_cache_escritura"),
-                       "aciertos": l.get("aciertos_cache"), "pasos": l.get("pasos"), "pasos_corregida": b.get("pasos")})
+    tareas = [_tarea(l, base.get(l["id"], {}), pred.get(l["id"], {})) for l in principales]
     costos = [t["costo_usd"] for t in tareas if t["costo_usd"] is not None]
-    posibles = sum((l.get("aciertos_cache") or {}).get("posibles", 0) for l in principales)
-    leyeron = sum((l.get("aciertos_cache") or {}).get("leyeron", 0) for l in principales)
-
-    def latencias(clase: str) -> dict:
-        de = [l for l in cache if l.get("arranque") == clase]
-        primero = [l["latencia_primer_paso_ms"] for l in de if l.get("latencia_primer_paso_ms") is not None]
-        siguientes = [l["latencia_pasos_siguientes_ms_mediana"] for l in de
-                      if l.get("latencia_pasos_siguientes_ms_mediana") is not None]
-        return {"tareas": len(de), "primer_paso_ms_mediana": statistics.median(primero) if primero else None,
-                "pasos_siguientes_ms_mediana": statistics.median(siguientes) if siguientes else None}
-
-    total_real = sum(costos)
-    total_pred = prediccion["escenarios"]["optimista"]["total"]
     return {
         "tareas": tareas,
-        "costo": {"cache": _resumen(costos, percentil),
-                  "corregida": _resumen([b["costo_usd"] for b in base.values()], percentil),
-                  "predicho_optimista": {k: prediccion["escenarios"]["optimista"][k] for k in ("total", "mediana", "p95")},
-                  "rango_predicho": {k: prediccion["escenarios"][k]["total"] for k in ("optimista", "pesimista", "peor")},
-                  "error_total_pct": round(100 * (total_real - total_pred) / total_pred, 1) if costos else None},
-        "aciertos": {"posibles": posibles, "leyeron": leyeron,
-                     "tasa": round(leyeron / posibles, 4) if posibles else None,
-                     "equilibrio_predicho": prediccion["equilibrio_p_acierto"]},
-        "latencia": {"frio": latencias("frio"), "caliente": latencias("caliente")},
+        "costo": _costo(costos, base, prediccion, percentil),
+        "aciertos": _aciertos(principales, prediccion),
+        "latencia": {"frio": _latencias(cache, "frio"), "caliente": _latencias(cache, "caliente")},
         "exito": {"cache": sum(1 for t in tareas if t["exito"]), "corregida": sum(1 for t in tareas if t["exito_corregida"]),
                   "tareas": len(tareas)},
-        "cortes_por_presupuesto": {"cache": sum(1 for l in cache if l.get("estado") == "limite_alcanzado"),
-                                   "corregida": sum(1 for l in corregida if l.get("estado") == "limite_alcanzado")},
+        "cortes_por_presupuesto": {"cache": _cortes(cache), "corregida": _cortes(corregida)},
     }
 
 
