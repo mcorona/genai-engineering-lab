@@ -12,7 +12,7 @@ client under `auditoria/`:
 | `riesgos.md` | Findings (orphans, null keys, duplicates, inconsistent units, rules missing from the database, personal data, instructions planted in the data), each with the `SELECT` that proves it and what it returned |
 | `resumen.md` | One page for a non-technical buyer: what was reviewed, the risks that matter, what is healthy, next steps, scope and limits |
 
-Version 1.0.0 · [Changelog](CHANGELOG.md) · MIT license · Author: Manuel Corona
+Version 2.0.0 · [Changelog](CHANGELOG.md) · MIT license · Author: Manuel Corona
 
 ## What it does and what it never does
 
@@ -37,7 +37,8 @@ Version 1.0.0 · [Changelog](CHANGELOG.md) · MIT license · Author: Manuel Coro
   write outside `auditoria/`, and it does not reach the database through the shell. Each attempt is blocked and
   logged in `auditoria/bloqueos.jsonl`.
 
-The guardrails are hooks that fail closed. The real boundary is the read-only role: give the plugin a role that
+The guardrails are hooks that fail closed, and they confine a session only while an audit runs in it (see
+[When the guard is on](#when-the-guard-is-on)). The real boundary is the read-only role: give the plugin a role that
 cannot write, and the audit cannot write either.
 
 ## Requirements
@@ -60,6 +61,18 @@ claude plugin install legacy-schema-audit@genai-engineering-lab
 
 `--sparse` checks out only the marketplace file and this plugin, not the whole lab repository. To try it from a
 checkout without installing, run `claude --plugin-dir semana-16/legacy-schema-audit`.
+
+The install above enables the plugin in every project (user scope). To enable it only in the project folder where
+you audit, install it from that folder with the project scope:
+
+```bash
+claude plugin install legacy-schema-audit@genai-engineering-lab --scope project
+```
+
+That writes the plugin to the project's `.claude/settings.json`, which the team shares through git. Use
+`--scope local` instead to keep it in `.claude/settings.local.json`, for you only. In any other project the plugin
+stays disabled. If it is already installed for every project, `claude plugin disable
+legacy-schema-audit@genai-engineering-lab --scope project` turns it off in one project.
 
 ## Configure
 
@@ -106,6 +119,28 @@ listed under "Scope and limits" in the summary.
 You can also ask in plain words, in English or Spanish ("document this legacy database", "¿qué riesgos tiene este
 esquema?"). The `auditar` skill picks the request up. Run it from an empty project folder: the deliverables go to
 its `auditoria/` folder.
+
+## When the guard is on
+
+The plugin's guard confines a session only while an audit runs in it. An audit starts when:
+
+- you run one of the plugin's commands: `/legacy-schema-audit:auditoria-completa`,
+  `/legacy-schema-audit:solo-diccionario`, `/legacy-schema-audit:solo-riesgos` or `/legacy-schema-audit:auditar`;
+- or Claude loads the `auditar` skill because you asked in plain words.
+
+Claude Code then shows a notice: the audit guard is on for the rest of the session. From that point:
+
+- writes go only to `auditoria/`, and reads stay inside the project;
+- Bash cannot reach the database, secrets, or paths outside the project;
+- the database tools accept only one read-only `SELECT` at a time.
+
+The guard cannot be turned off from the session, by Claude or by a later prompt. Resuming or compacting the session
+keeps it on. To work outside `auditoria/` again, start a new session.
+
+In a session where no audit has started, the plugin confines nothing, so you can work on other code with the plugin
+enabled. Its database tools stay blocked there: database rows only reach a session that the guard confines. The guard
+keeps one small file per session in the plugin's data folder (`${CLAUDE_PLUGIN_DATA}`) to remember that an audit
+started.
 
 ## Sample report
 

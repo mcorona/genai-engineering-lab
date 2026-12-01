@@ -1,5 +1,11 @@
 """PreToolUse hook of legacy-schema-audit: blocks with exit 2 (the reason goes to Claude on stderr).
 
+The guard confines a session only while an audit runs in it. A plugin command (activar.py, the UserPromptSubmit hook)
+or a Skill call to one of the plugin's skills starts the audit, and the mark it saves is never removed. In a session
+with no audit only two rules apply: the database tools are blocked, and so is a plugin subagent's tool outside its
+list (item 6). With an audit running every rule below applies. An event without a session, or an unreadable mark,
+counts as an audit.
+
 1. SQL that is not one read-only SELECT, in the bundled server's run_select or a remote server's ejecutar_sql or
    validar_sql (same check as the server).
 2. Database tools when the SessionStart check found a role that can write, or when that check did not run.
