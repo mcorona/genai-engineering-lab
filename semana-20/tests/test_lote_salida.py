@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-S20 = Path(__file__).resolve().parents[1]
+S20 = Path(__file__).absolute().parents[1]
 
 
 def _cargar(nombre: str, ruta: Path):

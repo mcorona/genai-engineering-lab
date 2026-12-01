@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-S20 = Path(__file__).resolve().parents[1]
+S20 = Path(__file__).absolute().parents[1]
 RES = S20 / "resultados"
 
 

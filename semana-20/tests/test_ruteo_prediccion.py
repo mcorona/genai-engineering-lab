@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-S20 = Path(__file__).resolve().parents[1]
+S20 = Path(__file__).absolute().parents[1]
 RAIZ = S20.parent
 sys.path.insert(0, str(RAIZ / "semana-19"))
 
