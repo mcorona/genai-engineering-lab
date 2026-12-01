@@ -44,6 +44,7 @@ def embed(textos):
         # Retries only for the provider's transient errors (429 and 5xx); everything else fails immediately.
         for intento in range(4):
             try:
+                # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
                 with urlopen(req, timeout=120) as r:
                     datos = json.loads(r.read())["data"]
                 break

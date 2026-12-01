@@ -19,6 +19,7 @@ def crear_rol_nlq() -> str:
     with psycopg.connect(os.environ["PG_ADMIN_DSN"], autocommit=True) as conn:
         if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname = 'copilot_nlq'").fetchone():
             conn.execute("CREATE ROLE copilot_nlq LOGIN")
+        # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         conn.execute(pgsql.SQL("ALTER ROLE copilot_nlq WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT "
                                "PASSWORD {}").format(pgsql.Literal(clave)))
         conn.execute("ALTER ROLE copilot_nlq SET default_transaction_read_only = on")

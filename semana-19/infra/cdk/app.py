@@ -1250,7 +1250,7 @@ class Ia(Stack):
             prompt = bedrock.CfnPrompt(
                 self, f"Prompt{idioma.upper()}", name=f"semana19-sistema-{idioma}",
                 description="System prompt of the LegacyBridge agent (activity 5).",
-                customer_encryption_key_arn=llave.key_arn, default_variant="principal",
+                customer_encryption_key_arn=llave.key_arn, default_variant="principal",  # gitleaks:allow -- a KMS key ARN attribute, not a key
                 variants=[bedrock.CfnPrompt.PromptVariantProperty(
                     name="principal", template_type="TEXT", model_id=modelo,
                     template_configuration=bedrock.CfnPrompt.PromptTemplateConfigurationProperty(

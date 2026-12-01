@@ -69,6 +69,7 @@ def embed(textos, tipo=None):
                       headers={"Content-Type": "application/json", "Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"})
         for intento in range(4):
             try:
+                # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
                 with urlopen(req, timeout=120) as r:
                     datos = json.loads(r.read())["data"]
                 break
@@ -93,6 +94,7 @@ def vision(ruta, prompt, media):
                       headers={"content-type": "application/json", "anthropic-version": "2023-06-01",
                                "x-api-key": os.environ["ANTHROPIC_API_KEY"]})
         try:
+            # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
             with urlopen(req, timeout=180) as r:
                 d = json.loads(r.read())
             break
@@ -172,6 +174,7 @@ def check_recall():
     with psycopg.connect(os.environ["PG_ADMIN_DSN"], autocommit=True) as conn:
         conn.execute("CREATE SCHEMA IF NOT EXISTS semana10_ci")
         conn.execute("DROP TABLE IF EXISTS semana10_ci.extraidos")
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         conn.execute(f"CREATE TABLE semana10_ci.extraidos (id int PRIMARY KEY, source text, content text, embedding vector({len(vecs[0])}))")
         with conn.cursor() as cur:
             for i, ((s, c), v) in enumerate(zip(filas, vecs)):

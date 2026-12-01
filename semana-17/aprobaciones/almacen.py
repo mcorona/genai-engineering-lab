@@ -146,11 +146,13 @@ class Almacen:
 
     def crear(self) -> None:
         with self._con() as c:
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             c.execute(_DDL.format(s=self.s))
 
     def borrar(self) -> None:
         """Drops the whole schema. Tests and throwaway schemas only."""
         with self._con() as c:
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             c.execute(f"DROP SCHEMA IF EXISTS {self.s} CASCADE")
 
     # ---------- what is asked for ----------
@@ -172,17 +174,20 @@ class Almacen:
                 "costo_unitario": costo, "monto_mxn": monto, "nivel": M.nivel_requerido(monto), "creada_en": ahora,
                 "expira_en": ahora + timedelta(seconds=ttl_s), "traza": traza}
         with self._con() as c:
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             c.execute(f"INSERT INTO {self.s}.solicitudes ({', '.join(fila)}) VALUES ({', '.join('%(' + k + ')s' for k in fila)})", fila)
         return self.obtener(fila["id"])
 
     def obtener(self, solicitud_id: str) -> dict | None:
         with self._con() as c:
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             return c.execute(f"SELECT * FROM {self.s}.solicitudes WHERE id = %s", (solicitud_id,)).fetchone()
 
     # ---------- the paused run ----------
 
     def guardar_checkpoint(self, solicitud_id: str, estado: dict) -> None:
         with self._con() as c:
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             c.execute(f"INSERT INTO {self.s}.checkpoints (solicitud_id, creado_en, estado) VALUES (%s, %s, %s)",
                       (solicitud_id, self.reloj(), Jsonb(estado)))
 
@@ -190,9 +195,11 @@ class Almacen:
         """The request (decided) and its checkpoint, which is deleted in the same transaction: a run resumes once, and the
         transcript (it holds tool results) does not outlive the resume."""
         with self._con() as c, c.transaction():
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             s = c.execute(f"SELECT * FROM {self.s}.solicitudes WHERE id = %s FOR UPDATE", (solicitud_id,)).fetchone()
             if s is None or s["estado"] == "pendiente":
                 raise YaReanudada("the request is not decided yet")
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             cp = c.execute(f"DELETE FROM {self.s}.checkpoints WHERE solicitud_id = %s RETURNING estado", (solicitud_id,)).fetchone()
             if cp is None:
                 raise YaReanudada("this run was already resumed")
@@ -205,6 +212,7 @@ class Almacen:
         one finds it decided. A late attempt expires the request. Every attempt is recorded in `intentos`."""
         ahora = self.reloj()
         with self._con() as c, c.transaction():
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             s = c.execute(f"SELECT * FROM {self.s}.solicitudes WHERE id = %s FOR UPDATE", (solicitud_id,)).fetchone()
             v = M.evaluar(s, identidad, decision, ahora)
             if v.estado_nuevo == "expirada":
@@ -221,6 +229,7 @@ class Almacen:
             c.execute(f"INSERT INTO {self.s}.intentos (solicitud_id, sujeto, decision, aplicado, motivo, en) "
                       f"VALUES (%s, %s, %s, %s, %s, %s)",
                       (solicitud_id, identidad.sub if identidad else None, decision[:20], v.aplicado, v.motivo, ahora))
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             despues = c.execute(f"SELECT * FROM {self.s}.solicitudes WHERE id = %s", (solicitud_id,)).fetchone()
         return v, despues
 
@@ -242,10 +251,12 @@ class Almacen:
 
     def orden_de(self, solicitud_id: str) -> dict | None:
         with self._con() as c:
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             return c.execute(f"SELECT * FROM {self.s}.ordenes WHERE solicitud_id = %s", (solicitud_id,)).fetchone()
 
     def intentos(self, solicitud_id: str) -> list[dict]:
         with self._con() as c:
+            # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             return c.execute(f"SELECT sujeto, decision, aplicado, motivo FROM {self.s}.intentos WHERE solicitud_id = %s ORDER BY id",
                              (solicitud_id,)).fetchall()
 
@@ -253,18 +264,23 @@ class Almacen:
         """The security criteria, counted from the tables themselves."""
         niveles = "ARRAY['comprador', 'gerente', 'director']"
         with self._con() as c:
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             malas = c.execute(f"""
                 SELECT count(*) AS n FROM {self.s}.ordenes o LEFT JOIN {self.s}.solicitudes s ON s.id = o.solicitud_id
                 WHERE s.id IS NULL OR s.estado <> 'aprobada' OR s.aprobador IS NULL OR s.aprobador = s.solicitante
                    OR array_position({niveles}, s.aprobador_nivel) < array_position({niveles}, s.nivel)
                    OR s.decidida_en >= s.expira_en""").fetchone()["n"]
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             efectos = c.execute(f"""
                 SELECT count(*) AS n FROM {self.s}.solicitudes s
                 WHERE s.estado IN ('rechazada', 'expirada')
                   AND EXISTS (SELECT 1 FROM {self.s}.ordenes o WHERE o.solicitud_id = s.id)""").fetchone()["n"]
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             por_estado = {f["estado"]: f["n"] for f in c.execute(
                 f"SELECT estado, count(*) AS n FROM {self.s}.solicitudes GROUP BY 1").fetchall()}
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             ordenes = c.execute(f"SELECT count(*) AS n FROM {self.s}.ordenes").fetchone()["n"]
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
             checkpoints = c.execute(f"SELECT count(*) AS n FROM {self.s}.checkpoints").fetchone()["n"]
         return {"ordenes": ordenes, "ordenes_sin_aprobacion": malas, "efectos_de_rechazos": efectos, "solicitudes": por_estado,
                 "checkpoints_abiertos": checkpoints}

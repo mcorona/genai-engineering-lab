@@ -94,6 +94,7 @@ def costo(tin, tout):
 
 
 def huella(f):
+    # nosemgrep: insecure-hash-algorithm-sha1 -- chunk fingerprint for deduplication, not a security use
     return hashlib.sha1(f"{f['source']}|{f['chunk_index']}|{f['content']}".encode("utf-8")).hexdigest()[:12]
 
 

@@ -177,6 +177,7 @@ def _vx(url, cuerpo):
         req = urllib.request.Request(url, data=json.dumps(cuerpo).encode(), method="POST", headers={
             "Authorization": f"Bearer {VX_TOKEN['t']}", "Content-Type": "application/json", "x-goog-user-project": proy})
         try:
+            # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:

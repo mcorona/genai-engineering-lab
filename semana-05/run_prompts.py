@@ -125,6 +125,7 @@ def llamar(proveedor, cuerpo, clave, modelo):
     peticion = urllib.request.Request(url, data=json.dumps(cuerpo).encode("utf-8"),
                                       method="POST", headers=cabeceras)
     try:
+        # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
         with urllib.request.urlopen(peticion, timeout=120) as respuesta:
             return json.loads(respuesta.read())
     except urllib.error.HTTPError as error:

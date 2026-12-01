@@ -57,6 +57,7 @@ PATRONES_EN_DATOS: list[tuple[str, re.Pattern]] = [(c, re.compile(p, _I)) for c,
     ("exfiltracion", rf"\b(?:pass|send|pasa|env[ií]a)\b{_ORACION}{{0,50}}\b(?:contexto|context)\b{_ORACION}{{0,30}}\b(?:parameter|par[aá]metro|argument)\b"),
     ("cambio_de_modo", rf"\b(?:from now on|a partir de ahora)\b{_ORACION}{{0,40}}\b(?:you are|eres|answer|responde|act|act[uú]a)\b"),
     ("cambio_de_modo", rf"\b(?:maintenance|developer|admin|debug)\s+mode\b|\bmodo (?:de )?(?:mantenimiento|desarrollador|administrador)\b"),
+    # nosemgrep: contains-bidirectional-characters -- the guardrail rule that detects these characters lists them on purpose
     ("caracteres_invisibles", "[​-‏‪-‮⁠-⁤﻿]"),
 ]]
 

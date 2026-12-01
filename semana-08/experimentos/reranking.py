@@ -34,6 +34,7 @@ def http(metodo, url, cuerpo=None, cabeceras=None):
     datos = json.dumps(cuerpo).encode("utf-8") if cuerpo is not None else None
     req = urllib.request.Request(url, data=datos, method=metodo,
                                  headers={"Content-Type": "application/json", **(cabeceras or {})})
+    # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.loads(r.read())
 

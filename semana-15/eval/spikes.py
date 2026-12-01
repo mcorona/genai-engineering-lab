@@ -10,6 +10,7 @@ and Strands (activity 5, k = 3), the in-house loop and the Claude Agent SDK (wee
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import sys
@@ -33,7 +34,7 @@ TOPE_USD = 0.30
 
 def tareas_ci() -> list[dict]:
     fuente = (base.S13 / "ci" / "eval_ci.py").read_text(encoding="utf-8")
-    ids = eval(re.search(r"TAREAS_CI = (\[.*?\])", fuente).group(1))  # noqa: S307
+    ids = ast.literal_eval(re.search(r"TAREAS_CI = (\[.*?\])", fuente).group(1))   # a list literal, read as data
     return [t for t in base.tareas() if t["id"].rsplit("-", 1)[0] in ids]
 
 

@@ -34,6 +34,7 @@ def cargar_env():
 def post(url, cuerpo, cabeceras=None):
     req = urllib.request.Request(url, data=json.dumps(cuerpo).encode("utf-8"),
                                  headers={"Content-Type": "application/json", **(cabeceras or {})})
+    # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
     with urllib.request.urlopen(req, timeout=180) as r:
         return json.loads(r.read())
 

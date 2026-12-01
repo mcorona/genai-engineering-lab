@@ -159,9 +159,12 @@ def sonda_collector() -> dict:
     puerto = puerto_libre()
     config = AQUI / "collector_prueba.yaml"
     if binario:
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
         version = subprocess.run([binario, "--version"], capture_output=True, text=True).stdout.strip()
         env = {**os.environ, "OTLP_HTTP_ENDPOINT": f"127.0.0.1:{puerto}", "OTLP_ARCHIVO": str(salida / "t.jsonl")}
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
         valido = subprocess.run([binario, "validate", f"--config={config}"], env=env, capture_output=True).returncode == 0
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
         proc = subprocess.Popen([binario, f"--config={config}"], env=env, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL)
         parar = proc.terminate
@@ -290,6 +293,7 @@ def peticion(url: str, auth: str | None = None, cuerpo: dict | None = None, meto
                                  headers={"Content-Type": "application/json",
                                           **({"Authorization": f"Basic {auth}"} if auth else {})})
     try:
+        # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status, json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:

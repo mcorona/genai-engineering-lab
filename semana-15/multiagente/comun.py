@@ -48,5 +48,6 @@ def validar_agent_card(card: dict, url_esperada: str, emisor: str) -> None:
 
 
 def leer_agent_card(url: str) -> dict:
+    # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
     with urllib.request.urlopen(url.rstrip("/") + "/.well-known/agent-card.json", timeout=10) as r:
         return json.load(r)

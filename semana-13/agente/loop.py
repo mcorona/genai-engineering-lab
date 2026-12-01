@@ -89,6 +89,7 @@ def api_anthropic(cuerpo: dict, reintentos: int = 4) -> dict:
                                           "x-api-key": os.environ["ANTHROPIC_API_KEY"]})
     for intento in range(reintentos):
         try:
+            # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
             with urllib.request.urlopen(req, timeout=180) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:

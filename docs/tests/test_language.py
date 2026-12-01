@@ -54,7 +54,6 @@ PENDING: list[tuple[str, str, str]] = [
     ("semana-15/tests/test_eval.py", "messages", "sin los entornos de"),                     # eval-semana-15
     ("semana-15/tests/test_multiagente.py", "messages", "sin los entornos de"),              # eval-semana-15
     ("semana-15/tests/test_spikes.py", "messages", "sin los entornos de"),                   # eval-semana-15
-    ("semana-16/corrida/correr.py", "messages", "no debe poder escribir"),                   # eval-semana-16
     ("semana-16/tests/test_eval_plugin.py", "messages", "sin grader de resultado"),          # eval-semana-16
     ("semana-16/tests/test_hooks_auditoria.py", "messages", "sin PG_DSN ni PG_ADMIN_DSN"),   # eval-semana-16
     ("semana-16/tests/test_verdad.py", "messages", "cambió sin regenerar"),                  # eval-semana-16

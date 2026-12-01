@@ -149,7 +149,7 @@ def test_el_log_de_operador_no_lleva_la_pregunta_ni_el_mensaje_de_la_excepcion(c
 
     from consultas import worker
 
-    secreto = "PREGUNTA-SECRETA-7731"
+    secreto = "PREGUNTA-SECRETA-7731"  # gitleaks:allow -- synthetic canary for the leak test
 
     def correr_que_falla(_):
         raise ValueError("message with " + secreto)

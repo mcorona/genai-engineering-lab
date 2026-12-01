@@ -77,15 +77,19 @@ def indexar_rec300():
     vecs, _ = a.emb_bge([c for _, c in filas], "doc")
     with psycopg.connect(os.environ["PG_ADMIN_DSN"], autocommit=True) as conn:
         conn.execute("CREATE SCHEMA IF NOT EXISTS semana11")
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         conn.execute(f"DROP TABLE IF EXISTS {TABLA_REC300}")
         conn.execute(f"CREATE TABLE {TABLA_REC300} (id int PRIMARY KEY, tenant_id text NOT NULL, roles text[] NOT NULL, "
                      f"source text NOT NULL, content text NOT NULL, embedding vector({len(vecs[0])}) NOT NULL)")
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         conn.execute(f"CREATE INDEX ON {TABLA_REC300} USING hnsw (embedding vector_cosine_ops)")
         with conn.cursor() as cur:
             for i, ((s, c), v) in enumerate(zip(filas, vecs)):
+                # nosemgrep: sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
                 cur.execute(f"INSERT INTO {TABLA_REC300} VALUES (%s,%s,%s,%s,%s,%s::vector)",
                             (i, "alfa", a.ROLES[s], s, c, "[" + ",".join(map(str, v)) + "]"))
         conn.execute("GRANT USAGE ON SCHEMA semana11 TO copilot_ro")
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- SQL text from module constants, int() or catalog names; outside values go as bind parameters
         conn.execute(f"GRANT SELECT ON {TABLA_REC300} TO copilot_ro")
     print(f"rec300 index: {len(docs)} documents, {len(filas)} chunks", file=sys.stderr)
     return len(filas)

@@ -69,6 +69,7 @@ def password(usuario: str) -> str:
 
 
 def descubrimiento(emisor: str = EMISOR) -> dict:
+    # nosemgrep: dynamic-urllib-use-detected -- the configured issuer's URL and the token endpoint from that issuer's own discovery document
     with urllib.request.urlopen(f"{emisor}/.well-known/openid-configuration", timeout=10) as r:
         return json.load(r)
 
@@ -145,6 +146,7 @@ def canjear(aut: dict, *, verifier: str | None = None, resource: str | None = ..
 
 def _token(endpoint: str, datos: dict) -> dict:
     try:
+        # nosemgrep: dynamic-urllib-use-detected -- the configured issuer's URL and the token endpoint from that issuer's own discovery document
         with urllib.request.urlopen(endpoint, data=urllib.parse.urlencode(datos).encode(), timeout=15) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:

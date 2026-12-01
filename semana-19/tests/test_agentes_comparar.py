@@ -358,7 +358,7 @@ def test_claims_sin_verificar_y_token_mal_formado():
 def test_redactar_cuenta_token_home_y_correo_sin_tocar_otros_numeros():
     home = str(Path.home())
     datos = {"arn": "arn:aws:lambda:us-east-1:123456789012:function:x", "suelto": "cuenta 123456789012",
-             "dato": "folio 999999999999", "ruta": f"{home}/s19", "token": "eyJhbGciOi.eyJzdWIiOiJ4In0.firma",
+             "dato": "folio 999999999999", "ruta": f"{home}/s19", "token": "eyJhbGciOi.eyJzdWIiOiJ4In0.firma",  # gitleaks:allow -- truncated fake JWT for the redaction test
              "correo": "alguien" + chr(64) + "ejemplo.invalid", "n": 7}
     r = redactar(datos, ["123456789012"])
     assert r == {"arn": "arn:aws:lambda:us-east-1:<account>:function:x", "suelto": "cuenta <account>",

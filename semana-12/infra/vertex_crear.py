@@ -62,6 +62,7 @@ def api(metodo, url, cuerpo=None, ok404=False):
                                  headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json",
                                           "x-goog-user-project": PROYECTO})
     try:
+        # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
         with urllib.request.urlopen(req, timeout=120) as r:
             t = r.read()
             return json.loads(t) if t else {}

@@ -53,6 +53,7 @@ def clasificar(modelo, esfuerzo, pregunta):
     for intento in range(4):
         t0 = time.perf_counter()
         try:
+            # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
             with urllib.request.urlopen(req, timeout=120) as r:
                 d = json.loads(r.read())
             break

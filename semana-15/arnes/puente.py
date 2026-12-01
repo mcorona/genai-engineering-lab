@@ -28,6 +28,7 @@ VENV = {"langgraph": "lg", "strands": "st", "openai_agents": "oa", "google_adk":
 
 def cargar(framework: str):
     mod, clase = ADAPTADORES[framework].split(":")
+    # nosemgrep: non-literal-import -- module name taken from the fixed ADAPTADORES dict
     return getattr(importlib.import_module(mod), clase)
 
 

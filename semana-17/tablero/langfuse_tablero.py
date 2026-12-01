@@ -61,6 +61,7 @@ def _pedir(metodo: str, ruta: str, auth: str, cuerpo=None):
     req = urllib.request.Request(f"{LANGFUSE}/api/public/{ruta}", data=json.dumps(cuerpo).encode() if cuerpo is not None else None,
                                  headers={"Content-Type": "application/json", "Authorization": f"Basic {auth}"}, method=metodo)
     try:
+        # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
         with urllib.request.urlopen(req, timeout=30) as r:
             texto = r.read().decode()
             return r.status, (json.loads(texto) if texto else {})

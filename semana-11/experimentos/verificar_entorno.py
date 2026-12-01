@@ -17,6 +17,7 @@ base = os.getenv("LMSTUDIO_BASE_URL", "http://localhost:1234/v1")
 modelo = os.getenv("LMSTUDIO_EMBED_MODEL", "text-embedding-bge-m3")
 req = urllib.request.Request(f"{base}/embeddings", data=json.dumps({"model": modelo, "input": ["prueba"]}).encode(),
                              headers={"Content-Type": "application/json"})
+# nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
 with urllib.request.urlopen(req, timeout=60) as r:
     dim = len(json.loads(r.read())["data"][0]["embedding"])
 print(f"LM Studio: {modelo} responds, dimension {dim}")

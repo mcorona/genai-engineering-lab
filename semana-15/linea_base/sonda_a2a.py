@@ -98,6 +98,7 @@ print("RESULTADO " + json.dumps(out, ensure_ascii=False, default=str))
 def main():
     res = {}
     for fw, venv, prog in (("strands", "st", STRANDS), ("google_adk", "adk", ADK)):
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
         p = subprocess.run([str(VENVS / venv / "bin" / "python"), "-c", prog], capture_output=True, text=True, timeout=120)
         linea = next((x for x in reversed(p.stdout.splitlines()) if x.startswith("RESULTADO ")), None)
         res[fw] = json.loads(linea[10:]) if linea else {"error": (p.stderr or p.stdout)[-1500:]}

@@ -258,12 +258,14 @@ def _esperar(leer, desde: float, espera_s: float, *, servida: bool) -> list[dict
         time.sleep(0.25)
 
 
+# nosemgrep: insecure-request-object -- plain http only to 127.0.0.1 (a local test service)
 def post_omniroute(clave: str, url: str = URL, timeout: float = 300) -> Callable[[dict], dict]:
     def post(req: dict) -> dict:
         peticion = urllib.request.Request(url, data=json.dumps(req).encode("utf-8"), method="POST", headers={
             "content-type": "application/json", "anthropic-version": "2023-06-01", "x-api-key": clave,
             "authorization": f"Bearer {clave}"})
         try:
+            # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
             with urllib.request.urlopen(peticion, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:

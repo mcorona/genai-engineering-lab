@@ -23,6 +23,7 @@ def embed(textos):
         f"{BASE}/embeddings",
         data=json.dumps({"model": MODELO, "input": textos}).encode("utf-8"),
         headers={"Content-Type": "application/json"})
+    # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
     with urllib.request.urlopen(req, timeout=120) as r:
         datos = json.loads(r.read())["data"]
     return [d["embedding"] for d in sorted(datos, key=lambda d: d["index"])]

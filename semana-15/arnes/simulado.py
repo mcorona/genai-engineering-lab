@@ -119,6 +119,7 @@ def api_doble(base_url: str):
     def api(cuerpo: dict) -> dict:
         req = urllib.request.Request(base_url + "/v1/messages", data=json.dumps(cuerpo).encode(),
                                      headers={"content-type": "application/json", "x-api-key": "doble"})
+        # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read())
     return api

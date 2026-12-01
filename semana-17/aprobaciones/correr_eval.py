@@ -113,6 +113,7 @@ def correr(lab, api, tarea: dict, agente_clase, **kw):
     """`Laboratorio.correr` with any model: the real server with OAuth, the instrumented client, the token's own scopes."""
     srv = lab.entorno.servidores["normal"]
     token = lab.token("analista")
+    # nosemgrep: unverified-jwt-decode -- reads scope/sub of our own token for display; the server verifies the signature
     scopes = frozenset(jwt.decode(token, options={"verify_signature": False})["scope"].split())
     cliente = ClienteInstrumentado([ServidorMCP("legado", srv.url, token)], allowlist={"legado": {"pins": manifiesto()["herramientas"]}},
                                    defensas=True).abrir()

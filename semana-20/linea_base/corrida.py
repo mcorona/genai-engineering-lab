@@ -183,6 +183,7 @@ def main(argv=None, corrida: Corrida = CORREGIDA) -> int:  # pragma: no cover - 
         ubicacion = aws.lam.get_function(FunctionName=aws.computo["ArnAgente"])["Code"]["Location"]
         if not ubicacion.startswith("https://"):
             raise SystemExit("GetFunction did not return an HTTPS URL for the agent code; no task is sent")
+        # nosemgrep: dynamic-urllib-use-detected -- presigned URL from Lambda GetFunction; https is checked above
         with urllib.request.urlopen(ubicacion, timeout=120) as r:  # noqa: S310 - https only, checked above
             exigir_codigo(r.read(), corrida)
     todas = tareas + calentamiento

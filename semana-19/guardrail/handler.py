@@ -59,6 +59,7 @@ def _responder(event, context, estado: str, datos: dict, id_fisico: str, motivo:
     # with several ':' differently.
     if peticion.type != "https" or not HOST_RESPUESTA.fullmatch(peticion.host.lower()):
         raise ValueError("ResponseURL is not an HTTPS amazonaws.com URL: the response is not sent")
+    # nosemgrep: dynamic-urllib-use-detected -- presigned CloudFormation URL; the Request's https scheme and amazonaws.com host are checked above
     urllib.request.urlopen(peticion, timeout=30)  # noqa: S310 - presigned CloudFormation URL, https and host checked above
 
 

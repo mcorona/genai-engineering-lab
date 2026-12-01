@@ -25,6 +25,7 @@ def embed(textos):
                       data=json.dumps({"model": MODELO, "input": textos[i:i + 100]}).encode("utf-8"),
                       headers={"Content-Type": "application/json",
                                "Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"})
+        # nosemgrep: dynamic-urllib-use-detected -- URL from this repo's configuration: a module constant, an env var, a CLI flag or our own stack's outputs
         with urlopen(req, timeout=120) as r:
             datos = json.loads(r.read())["data"]
         out += [d["embedding"] for d in sorted(datos, key=lambda d: d["index"])]

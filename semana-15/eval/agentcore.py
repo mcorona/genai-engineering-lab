@@ -60,12 +60,14 @@ class Local:
             self.puerto = s.getsockname()[1]
         py = Path(os.environ.get("VENVS_S15", S15 / ".venvs")) / "st" / "bin" / "python"
         entorno = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}   # as in the cloud: no key in the environment
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args -- argument list, no shell; the binary comes from a constant or an env var
         self.p = subprocess.Popen([str(py), str(S15 / "agentcore" / "main.py")], cwd=S15,
                                   env={**entorno, "PUERTO": str(self.puerto), "PYTHONPATH": str(S15)},
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.url = f"http://127.0.0.1:{self.puerto}"
         for _ in range(150):
             try:
+                # nosemgrep: dynamic-urllib-use-detected -- the local agent URL, or the tunnel URL that must match https://<name>.trycloudflare.com
                 urllib.request.urlopen(self.url + "/ping", timeout=1)
                 return
             except Exception:  # noqa: BLE001
@@ -75,6 +77,7 @@ class Local:
     def invocar(self, payload: dict, sesion: str, usuario: str | None = USUARIO) -> dict:
         h = {"content-type": "application/json", "X-Amzn-Bedrock-AgentCore-Runtime-Session-Id": sesion}
         req = urllib.request.Request(self.url + "/invocations", data=json.dumps(payload).encode(), headers=h)
+        # nosemgrep: dynamic-urllib-use-detected -- the local agent URL, or the tunnel URL that must match https://<name>.trycloudflare.com
         with urllib.request.urlopen(req, timeout=600) as r:
             return json.load(r)
 
@@ -138,6 +141,7 @@ class Tunel:
         threading.Thread(target=lambda: [None for _ in self.p.stderr], daemon=True).start()   # drain stderr
         for _ in range(60):                       # the URL takes a few seconds to resolve
             try:
+                # nosemgrep: dynamic-urllib-use-detected -- the local agent URL, or the tunnel URL that must match https://<name>.trycloudflare.com
                 urllib.request.urlopen(self.publica + "/.well-known/oauth-protected-resource/mcp", timeout=5)
                 return
             except urllib.error.HTTPError:

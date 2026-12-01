@@ -1,0 +1,21 @@
+# semgrep reads this file instead of its built-in default, so the default list is repeated first.
+:include .gitignore
+node_modules/
+build/
+dist/
+vendor/
+.env/
+.venv/
+.tox/
+*.min.js
+.npm/
+.yarn/
+test/
+tests/
+*_test.go
+.semgrep
+.semgrep_logs/
+
+# Generated cdk-nag report: the flagged "secret" is the logical id of an AWS::SecretsManager::Secret created with
+# GenerateSecretString (AWS makes the value; it is never in the repo). JSON cannot carry a nosemgrep comment.
+semana-19/resultados/seguridad/supresiones.json
