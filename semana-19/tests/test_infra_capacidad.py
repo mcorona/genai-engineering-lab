@@ -151,3 +151,31 @@ def test_la_falla_forzada_se_sintetiza_solo_en_lab(falla):
 def test_una_falla_forzada_desconocida_detiene_la_sintesis():
     r = _sintetizar("lab", S19_FORZAR_FALLO="borrar")
     assert r.returncode != 0 and "unknown S19_FORZAR_FALLO" in r.stderr
+
+
+# H2 (week 20, activity 6; ADR 0008): the agent reaches its Knowledge Base, and only that one
+
+def _acciones_del_rol(perfil: str, prefijo: str) -> list[dict]:
+    _, f = funcion(perfil, prefijo)
+    rol = f["Properties"]["Role"]["Fn::GetAtt"][0]
+    return [d for p in recursos(perfil, "AWS::IAM::Policy").values() if {"Ref": rol} in p["Properties"]["Roles"]
+            for d in p["Properties"]["PolicyDocument"]["Statement"]]
+
+
+@pytest.mark.parametrize("perfil", ["lab", "prod"])
+def test_el_agente_recibe_su_kb_y_el_numero_de_resultados_del_perfil(perfil):
+    variables = funcion(perfil, "FuncionAgente")[1]["Properties"]["Environment"]["Variables"]
+    assert variables["KB_RESULTADOS"] == str(PERFILES[perfil]["kb"]["resultados"])
+    assert "Fn::ImportValue" in json.dumps(variables["KB_ID"]) and "KbLegado" in json.dumps(variables["KB_ID"])
+
+
+def test_el_agente_solo_puede_recuperar_de_su_kb():
+    recuperar = [d for d in _acciones_del_rol("lab", "FuncionAgente")
+                 if "bedrock:Retrieve" in (d["Action"] if isinstance(d["Action"], list) else [d["Action"]])]
+    assert len(recuperar) == 1
+    (d,) = recuperar
+    assert d["Action"] == "bedrock:Retrieve" and d["Effect"] == "Allow"
+    assert "Fn::ImportValue" in json.dumps(d["Resource"]) and "KbLegado" in json.dumps(d["Resource"])
+    assert "*" not in json.dumps(d["Resource"])
+    for prefijo in ("FuncionConsultas", "FuncionFalloAgente"):
+        assert not [x for x in _acciones_del_rol("lab", prefijo) if "bedrock:Retrieve" in json.dumps(x["Action"])]

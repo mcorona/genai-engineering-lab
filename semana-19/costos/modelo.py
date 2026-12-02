@@ -225,6 +225,14 @@ def lineas_consulta(par: Parametros, precios: dict, tokens_in: float, tokens_out
     if par.version in ("v2", "v3"):
         c.append(_linea("ApplyGuardrail, text units", precios, "guardrail_unidad_texto", None,
                         "text units", "per query", "runs on every model call; neither price nor units measured"))
+        # Week 20, activity 6 (H2, ADR 0008): Retrieve is the query embedding above plus one S3 Vectors query (the Price
+        # List has no per-call row for Retrieve on a vector knowledge base, only GenerateSQL-StructuredRetrieve). v1 is
+        # kept as it was.
+        c.append(_linea("S3 Vectors, QueryVectors requests", precios, "s3vectors_consulta_solicitud",
+                        par.consultas_kb_por_consulta, "requests", "per query"))
+        c.append(_linea("ApplyGuardrail on retrieved passages, text units", precios,
+                        "guardrail_politicas_pagadas_unidad_texto", None, "text units", "per query",
+                        "each retrieved passage goes through the guardrail; units per passage measured in the live run"))
     return c
 
 

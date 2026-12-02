@@ -176,6 +176,27 @@
       "marca": "M",
       "fuente": "Price List API, AmazonBedrockFoundationModels, model Claude Haiku 4.5, usagetype USE1-MP:USE1_CacheWrite1hInputTokenCount-Units, SKU WTCBCUF6TGQ5M3NB (semana-20/resultados/linea_base.md §4.1)",
       "fecha": "2026-11-23"
+    },
+    "s3vectors_consulta_solicitud": {
+      "valor": 2.5e-06,
+      "unidad": "USD per QueryVectors request",
+      "marca": "M",
+      "sku": "T87JYVZ5U6YCR6UD",
+      "fuente": "Price List API, AmazonS3 usagetype Vectors-Request-Tier3 ('Query Vectors API Requests'), us-east-1",
+      "fecha": "2026-12-02"
+    },
+    "guardrail_politicas_pagadas_unidad_texto": {
+      "valor": 0.0005,
+      "unidad": "USD per text unit, all paid policies of the agent's guardrail together",
+      "marca": "M",
+      "skus": [
+        "8Z4D5YJ9KP2G3SFM",
+        "V3DRG4UQ9AK3UEHC",
+        "BWGV6PGXE535JNYG",
+        "ZKCCTPJXTF33WCT5"
+      ],
+      "fuente": "Sum of four Price List rows (M), AmazonBedrock us-east-1: Guardrail-ContentPolicyUnitsConsumed 0.00015, Guardrail-TopicPolicyUnitsConsumed 0.00015, Guardrail-SensitiveInformationPolicyPaidUnitsConsumed 0.0001, Guardrail-ContextualGroundingPolicyUnitsConsumed 0.0001 per text unit; word filters are 0 (R2D7FYEB69K2YUJ3). An upper bound: whether grounding is billed without qualifiers, and whether the standard tier bills the GuardrailChecks rows instead, are N. The text-unit size is N until the live run reads ApplyGuardrail's usage.",
+      "fecha": "2026-12-02"
     }
   }
 }

@@ -81,7 +81,8 @@ def test_partidas_n_no_suman_y_marcan_parcial():
     assert prod["partidas_no_medidas"] == ["RDS Multi-AZ, additional instance"]
     # v2 lists ApplyGuardrail as N (price and units not measured), outside the total.
     v2 = correr(perfil="lab", consultas_dia=10, horas_dia=8)
-    assert v2["parcial"] is True and v2["partidas_no_medidas"] == ["ApplyGuardrail, text units"]
+    assert v2["parcial"] is True and v2["partidas_no_medidas"] == ["ApplyGuardrail, text units",
+                                                                    "ApplyGuardrail on retrieved passages, text units"]
     assert all(l["costo_usd"] is None for g in ("fijas_por_hora", "fijas_por_mes", "por_consulta") for l in prod[g] if l["marca"] == "N")
 
 
@@ -146,3 +147,18 @@ def test_tokens_del_desplegado_por_estadistico(tmp_path):
     assert modelo.tokens_desplegado("tokens_in", "media", tmp_path) == 200
     assert modelo.tokens_desplegado("tokens_out", "max", tmp_path) == 30
     assert modelo.tokens_desplegado("tokens_in", "p50", tmp_path) == 200
+
+
+# Week 20, activity 6 (H2): what Retrieve adds to a query, from the Price List (M) or marked N
+
+def test_retrieve_suma_la_consulta_a_s3_vectors_con_su_sku_y_deja_el_guardrail_de_los_pasajes_en_n():
+    precios = modelo.cargar_precios()
+    lineas = {l["partida"]: l for l in modelo.lineas_consulta(modelo.Parametros(), precios, 1000.0, 100.0)}
+    consulta = lineas["S3 Vectors, QueryVectors requests"]
+    assert consulta["marca"] == "M" and consulta["costo_usd"] == pytest.approx(1.0 * 2.5e-06)
+    assert precios["s3vectors_consulta_solicitud"]["sku"] == "T87JYVZ5U6YCR6UD"
+    pasajes = lineas["ApplyGuardrail on retrieved passages, text units"]
+    assert pasajes["marca"] == "N" and pasajes["costo_usd"] is None
+    p = precios["guardrail_politicas_pagadas_unidad_texto"]
+    assert p["valor"] == pytest.approx(0.00015 + 0.00015 + 0.0001 + 0.0001)
+    assert sorted(p["skus"]) == sorted(["8Z4D5YJ9KP2G3SFM", "V3DRG4UQ9AK3UEHC", "BWGV6PGXE535JNYG", "ZKCCTPJXTF33WCT5"])

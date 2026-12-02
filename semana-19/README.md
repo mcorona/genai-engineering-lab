@@ -57,7 +57,7 @@ Around them:
 | [0005](arquitectura/adr/0005-interface-endpoints.md) | only the endpoints the VPC needs; S3 through a gateway endpoint | interface endpoints are billed per AZ-hour |
 | [0006](arquitectura/adr/0006-una-az-para-endpoints.md) | one AZ for the endpoints in the lab, three in prod | the lab accepts that an AZ failure stops the tools |
 | [0007](arquitectura/adr/0007-sincrono-o-asincrono.md) | asynchronous queries (202 and polling) | the API never waits on the agent loop, whatever its length |
-| [0008](arquitectura/adr/0008-describir-esquema-y-kb.md) | the tools Lambda serves the schema; the agent retrieves from the KB | no extra endpoint. Not implemented: finding H2 |
+| [0008](arquitectura/adr/0008-describir-esquema-y-kb.md) | the tools Lambda serves the schema; the agent retrieves from the KB | no extra endpoint. Wired in week 20, activity 6 (finding H2): Retrieve in `describir_esquema`, each passage through ApplyGuardrail |
 | [0009](arquitectura/adr/0009-scopes-desde-grupos.md) | scopes from Cognito groups, through a pre-token trigger (V2) | the 403 is enforced at the API, not in code |
 | [0010](arquitectura/adr/0010-flujo-oauth-actividad-8.md) | authorization code with PKCE and managed login | the eval uses real user tokens |
 | [0011](arquitectura/adr/0011-task-token-en-dynamodb.md) | the Step Functions task token in DynamoDB, with a TTL equal to the approval timeout | only the approval step writes orders, as `order_writer` |

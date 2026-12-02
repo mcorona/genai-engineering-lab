@@ -23,6 +23,7 @@ from typing import Callable
 
 from agente import capa_determinista as C
 from agente import metricas
+from agente import significados as S
 from agente.cliente_gateway import TokenVencido
 from agente.exportador import ExportadorSpans
 from agente.presupuesto import Politica, Precios, Presupuesto
@@ -81,8 +82,10 @@ def _decision(d) -> dict:
 class HerramientasCapadas:
     """What the loop sees as its tools: each call passes the deterministic layer before it runs."""
 
-    def __init__(self, llamar, definiciones, alcance, pregunta, decisiones, camino: str = "directo"):
+    def __init__(self, llamar, definiciones, alcance, pregunta, decisiones, camino: str = "directo",
+                 buscar_significados: Callable | None = None):
         self._llamar, self._defs, self.alcance, self.pregunta = llamar, definiciones, alcance, pregunta
+        self._buscar = buscar_significados        # week 20, activity 6 (H2): the Knowledge Base, for describir_esquema
         self.decisiones = decisiones
         self.llamadas = 0
         self.tipo = TIPO_DE_HERRAMIENTA[camino]
@@ -106,6 +109,8 @@ class HerramientasCapadas:
         except TokenVencido:
             self._span(nombre, args, {"ok": False, "error": {"tipo": "token_vencido"}})
             raise
+        if nombre == "describir_esquema" and self._buscar is not None:
+            res = S.con_significados(res, self.pregunta, buscar=self._buscar)   # before the sanitizer (ADR 0008)
         # H13 (activity 9): the result passes week 17's sanitizer before the model sees it, as in semana-17/guardrails/agente.py.
         res, de_resultado = C.revisar_resultado(res, getattr(self.alcance, "idioma", "es"))
         self.decisiones.extend(de_resultado)
@@ -131,7 +136,8 @@ class HerramientasCapadas:
 def tratar_pregunta(pregunta: str, alcance, *, agente_factory: Callable, llamar_herramienta: Callable, definiciones: list,
                     api_modelo: Callable, politica: Politica, precios: Precios, exportar: Callable[[str], None],
                     run_id: str | None = None, camino: str = "directo", cerrar: Callable | None = None,
-                    precios_por_modelo: dict[str, Precios] | None = None, ruta: str = RUTA) -> Resultado:
+                    precios_por_modelo: dict[str, Precios] | None = None, ruta: str = RUTA,
+                    buscar_significados: Callable | None = None) -> Resultado:
     """`cerrar` ends the tools session (the gateway's MCP session) when the question ends, whatever the outcome.
     Week 20, activity 4: with the router as `api_modelo`, `precios_por_modelo` prices each call at its own model and
     `ruta` ("r1") is the metrics' route."""
@@ -139,14 +145,15 @@ def tratar_pregunta(pregunta: str, alcance, *, agente_factory: Callable, llamar_
         return _tratar(pregunta, alcance, agente_factory=agente_factory, llamar_herramienta=llamar_herramienta,
                        definiciones=definiciones, api_modelo=api_modelo, politica=politica, precios=precios,
                        exportar=exportar, run_id=run_id or uuid.uuid4().hex[:12], camino=camino,
-                       inicio=time.monotonic(), precios_por_modelo=precios_por_modelo, ruta=ruta)
+                       inicio=time.monotonic(), precios_por_modelo=precios_por_modelo, ruta=ruta,
+                       buscar_significados=buscar_significados)
     finally:
         if cerrar is not None:
             cerrar()
 
 
 def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definiciones, api_modelo, politica, precios,
-            exportar, run_id, camino, inicio, precios_por_modelo, ruta) -> Resultado:
+            exportar, run_id, camino, inicio, precios_por_modelo, ruta, buscar_significados=None) -> Resultado:
     decisiones: list = []
     motivo, de_entrada = C.revisar_entrada(pregunta)
     decisiones.extend(de_entrada)
@@ -156,7 +163,8 @@ def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definicion
                        inicio=inicio, ruta=ruta)
 
     presupuesto = Presupuesto(politica, MODELO, precios, precios_por_modelo=precios_por_modelo)
-    herramientas = HerramientasCapadas(llamar_herramienta, definiciones, alcance, pregunta, decisiones, camino)
+    herramientas = HerramientasCapadas(llamar_herramienta, definiciones, alcance, pregunta, decisiones, camino,
+                                       buscar_significados)
     agente = agente_factory(presupuesto.envolver(api_modelo), herramientas)
     tarea = {"id": f"consulta-{run_id}", "tarea": pregunta}
     try:
@@ -271,7 +279,8 @@ def construir_deps(token: str | None = None, max_segundos: float | None = None):
     from agente import construccion
     construccion.exigir_entorno(os.environ)
     return construccion.construir(cliente_converse=boto3.client("bedrock-runtime"), cliente_lambda=boto3.client("lambda"),
-                                  cliente_logs=boto3.client("logs"), token=token, max_segundos=max_segundos)
+                                  cliente_logs=boto3.client("logs"), token=token, max_segundos=max_segundos,
+                                  cliente_kb=boto3.client("bedrock-agent-runtime") if os.environ.get("KB_ID") else None)
 
 
 def handler(event: dict, context, deps: dict | None = None) -> dict:
