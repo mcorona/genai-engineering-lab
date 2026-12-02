@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-S20 = Path(__file__).resolve().parents[1]
+S20 = Path(__file__).absolute().parents[1]
 sys.path.insert(0, str(S20 / "capacidad"))
 
 import aprovisionado as A  # noqa: E402
@@ -131,3 +131,23 @@ def test_main_escribe_el_mismo_resultado_versionado(tmp_path, capsys):
     assert A.main(["--salida", str(destino)]) == 0
     assert destino.read_text(encoding="utf-8") == A.SALIDA.read_text(encoding="utf-8")
     assert json.loads(capsys.readouterr().out)["por_volumen"][0] == [10, "bajo_demanda_global", "bajo_demanda_geo"]
+
+
+def test_una_brecha_menor_a_un_dolar_con_la_reserva_llena_sigue_sin_equilibrio():
+    """Output binds as much as input (s = e / 10), so full means 1000 questions a day over 1 hour, 6.66 USD a month on
+    demand; a fixed term of 7.16 leaves a 0.50 gap: still no break-even."""
+    t = {"entrada": 60, "salida": 6, "cache_lectura": 0, "cache_escritura": 0}
+    p = {"reservado": {**P["reservado"], "1_mes": {"geo": {"entrada": {"usd": 7.16 / A.HORAS_MES}, "salida": {"usd": 0.0}}}},
+         "bajo_demanda": P["bajo_demanda"]}
+    p = {**p, "reservado": {**p["reservado"], "3_meses": p["reservado"]["1_mes"]}}
+    p["reservado"]["1_mes"]["global"] = p["reservado"]["3_meses"]["global"] = p["reservado"]["1_mes"]["geo"]
+    p["bajo_demanda"] = {"geo": P["bajo_demanda"]["geo"], "global": P["bajo_demanda"]["geo"]}
+    x = A.equilibrio(t, p, 1.0, 10.0)["por_opcion"]["reservado_1_mes_geo"]
+    assert x["consultas_dia"] is None and x["brecha_usd_mes_con_la_reserva_llena"] == pytest.approx(0.5)
+
+
+def test_la_ayuda_muestra_solo_la_primera_linea_del_modulo(capsys):
+    with pytest.raises(SystemExit):
+        A.main(["--help"])
+    ayuda = capsys.readouterr().out
+    assert "provisioned throughput priced, not bought" in ayuda and "Inputs (all committed)" not in ayuda

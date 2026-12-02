@@ -17,7 +17,7 @@
       1000
     ],
     "cuota_consultas_por_minuto": 9.6154,
-    "cache_lectura_bajo_reserva": "N, left out"
+    "cache_lectura_bajo_reserva": "N: taken at the on-demand cache-read price"
   },
   "por_volumen": [
     {

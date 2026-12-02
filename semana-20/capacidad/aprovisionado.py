@@ -1,6 +1,6 @@
 """Week 20, activity 6, step 6: provisioned throughput priced, not bought. Offline, $0.
 
-    .venv/bin/python semana-20/capacidad/aprovisionado.py [--salida semana-20/resultados/capacidad/aprovisionado.json]
+    .venv/bin/python semana-20/capacidad/aprovisionado.py [--salida|--output semana-20/resultados/capacidad/aprovisionado.json]
 
 The monthly cost of Haiku 4.5 (the model in force) at three client volumes, for each way to buy it in us-east-1:
 - on demand through the cross-region profile, regional (Geo, `us.`, the configuration in force) and global;
@@ -164,7 +164,7 @@ def calcular(precios: dict, filas: list[dict], cuotas: dict, volumenes=VOLUMENES
         "modelo": precios["modelo"], "fecha_precios": precios["fecha"],
         "supuestos": {"tokens_por_consulta": t, "dias_mes": DIAS_MES, "horas_mes": HORAS_MES, "horas_dia": horas_dia,
                       "volumenes": list(volumenes), "cuota_consultas_por_minuto": round(qpm, 4),
-                      "cache_lectura_bajo_reserva": "N, left out"},
+                      "cache_lectura_bajo_reserva": "N: taken at the on-demand cache-read price"},
         "por_volumen": [opciones(v, t, precios, horas_dia) for v in volumenes],
         "equilibrio": {"horas_dia": equilibrio(t, precios, horas_dia, qpm),
                        "24_horas_pareja": equilibrio(t, precios, 24.0, qpm)},
@@ -176,7 +176,7 @@ def calcular(precios: dict, filas: list[dict], cuotas: dict, volumenes=VOLUMENES
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
-    ap.add_argument("--salida", type=Path, default=SALIDA)
+    ap.add_argument("--salida", "--output", type=Path, default=SALIDA)
     a = ap.parse_args(argv)
     precios = json.loads(PRECIOS.read_text(encoding="utf-8"))
     filas = [json.loads(l) for l in DETALLE.read_text(encoding="utf-8").splitlines() if l.strip()]
