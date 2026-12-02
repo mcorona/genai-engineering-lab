@@ -281,6 +281,12 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `plazo_bucle_s` | the loop's deadline: the most seconds the agent loop runs before it stops itself (ADR 0018) |
 | `edad_maxima_evento_s` | the maximum age of an asynchronous event in Lambda's queue (MaximumEventAgeInSeconds) |
 | `vencimiento_en_curso_s` | after this many seconds a question still `en_curso` is reported as `error` with reason `vencida` |
+| `fallo` (`consultas/fallo.py`, `FuncionFalloAgente`) | failure: the agent's on-failure destination, which marks the question `error` with its `motivo` |
+| `marcar`, `marcada` | mark, marked: set a question still `en_curso` to `error` (conditional update) |
+| `PLAZO_BUCLE_S`, `MARGEN_PLAZO_S`, `plazo_del_bucle` | the configured loop deadline; the seconds kept for the longest step and the final write; the deadline actually given (the lower of the two limits) |
+| `VENCIMIENTO_EN_CURSO_S`, `vista_publica` | the questions function's copy of `vencimiento_en_curso_s`; what the owner reads of a question |
+| `S19_FORZAR_FALLO`, `falla_forzada` | forced failure (`timeout` or `crash`) for the live test, lab profile only |
+| `instantaneas/` | snapshots: pinned slices of the synthesized template |
 
 ## Command-line flags
 
