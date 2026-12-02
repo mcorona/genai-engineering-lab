@@ -231,8 +231,10 @@ if existe_stack semana19-cdktoolkit "$PERFIL_ADMIN"; then
 else
   echo "== Step 2: bootstrap s19 (creates it; it trusts only ${ARN_DESPLIEGUE//$CUENTA/<account>})"
 fi
+# --bootstrap-customer-key (week 20, activity 6, H14): the assets bucket on the bootstrap's own key
+# (alias/cdk-s19-assets-key), not aws/s3. It is the key the cost estimate above already counts.
 cdk bootstrap "aws://$CUENTA/$REGION" --profile "$PERFIL_ADMIN" --qualifier s19 \
-  --toolkit-stack-name semana19-cdktoolkit \
+  --toolkit-stack-name semana19-cdktoolkit --bootstrap-customer-key \
   --cloudformation-execution-policies "$ARN_EJECUCION,$ARN_EJECUCION_DATOS,$ARN_EJECUCION_IA,$ARN_EJECUCION_COMPUTO,$ARN_EJECUCION_AGENTES" \
   --trust "$ARN_DESPLIEGUE" 2>&1 | sed "s/$CUENTA/<account>/g"  # cdk prints the account in its ARNs
 registrar "bootstrap" $(( $(date +%s) - inicio ))

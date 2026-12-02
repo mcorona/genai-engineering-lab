@@ -82,7 +82,8 @@ def test_partidas_n_no_suman_y_marcan_parcial():
     # v2 lists ApplyGuardrail as N (price and units not measured), outside the total.
     v2 = correr(perfil="lab", consultas_dia=10, horas_dia=8)
     assert v2["parcial"] is True and v2["partidas_no_medidas"] == ["ApplyGuardrail, text units",
-                                                                    "ApplyGuardrail on retrieved passages, text units"]
+                                                                    "ApplyGuardrail on retrieved passages, text units",
+                                                                    "KMS requests (Decrypt, GenerateDataKey)"]
     assert all(l["costo_usd"] is None for g in ("fijas_por_hora", "fijas_por_mes", "por_consulta") for l in prod[g] if l["marca"] == "N")
 
 

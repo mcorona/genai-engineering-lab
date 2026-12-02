@@ -233,6 +233,11 @@ def lineas_consulta(par: Parametros, precios: dict, tokens_in: float, tokens_out
         c.append(_linea("ApplyGuardrail on retrieved passages, text units", precios,
                         "guardrail_politicas_pagadas_unidad_texto", None, "text units", "per query",
                         "each retrieved passage goes through the guardrail; units per passage measured in the live run"))
+        # Week 20, activity 6 (H10): the questions table, the state machine's executions, the vectors and the logs are on
+        # the project key; each use is a KMS request. How many per question depends on data-key caching: N until the
+        # live run counts them in CloudTrail.
+        c.append(_linea("KMS requests (Decrypt, GenerateDataKey)", precios, "kms_solicitud", None, "requests",
+                        "per query", "project key; count per question measured in the live run"))
     return c
 
 

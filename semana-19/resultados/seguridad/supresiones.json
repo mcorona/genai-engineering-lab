@@ -6,18 +6,18 @@
   "perfiles": {
     "lab": {
       "conteos": {
-        "nag_suprimidas": 55,
+        "nag_suprimidas": 59,
         "nag_sin_suprimir": 0,
-        "checkov_aprobados": 452,
-        "checkov_omitidos": 38,
+        "checkov_aprobados": 492,
+        "checkov_omitidos": 41,
         "checkov_fallidos": 0,
         "por_regla": {
           "AwsSolutions-COG2": 1,
           "AwsSolutions-COG8": 1,
           "AwsSolutions-DDB3": 2,
-          "AwsSolutions-IAM4": 11,
-          "AwsSolutions-IAM5": 25,
-          "AwsSolutions-L1": 9,
+          "AwsSolutions-IAM4": 12,
+          "AwsSolutions-IAM5": 27,
+          "AwsSolutions-L1": 10,
           "AwsSolutions-RDS10": 1,
           "AwsSolutions-RDS11": 1,
           "AwsSolutions-RDS3": 1,
@@ -26,11 +26,11 @@
           "CKV_AWS_109": 2,
           "CKV_AWS_111": 5,
           "CKV_AWS_115": 1,
-          "CKV_AWS_116": 10,
-          "CKV_AWS_117": 7,
+          "CKV_AWS_116": 11,
+          "CKV_AWS_117": 8,
           "CKV_AWS_118": 1,
           "CKV_AWS_157": 1,
-          "CKV_AWS_173": 6,
+          "CKV_AWS_173": 7,
           "CKV_AWS_18": 2,
           "CKV_AWS_21": 1,
           "CKV_AWS_28": 2
@@ -305,6 +305,51 @@
         },
         {
           "perfil_stack": "semana19-computo",
+          "recurso": "FuncionFalloAgenteServiceRoleBD665B39",
+          "herramienta": "cdk-nag",
+          "regla": "AwsSolutions-IAM4",
+          "razon": "AWSLambdaBasicExecutionRole: write its logs to its own group; the function is outside the VPC.",
+          "usada": true,
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-computo",
+          "recurso": "FuncionFalloAgente12F2410C",
+          "herramienta": "cdk-nag",
+          "regla": "AwsSolutions-L1",
+          "razon": "Runtime Python 3.13, the latest approved for the lab (same as the rest of the stack's functions).",
+          "usada": true,
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-computo",
+          "recurso": "FuncionFalloAgente12F2410C",
+          "herramienta": "checkov",
+          "regla": "CKV_AWS_116",
+          "razon": "Lambda invokes it as the agent's on-failure destination; a dead-letter queue of the destination would store the failed event, which carries the user's token (ADR 0018).",
+          "usada": true,
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-computo",
+          "recurso": "FuncionFalloAgente12F2410C",
+          "herramienta": "checkov",
+          "regla": "CKV_AWS_173",
+          "razon": "The environment holds resource names, IDs and the database host only: no secret (the database uses IAM authentication; its secret stays in Secrets Manager). Lambda encrypts it at rest with its AWS managed key.",
+          "usada": true,
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-computo",
+          "recurso": "FuncionFalloAgente12F2410C",
+          "herramienta": "checkov",
+          "regla": "CKV_AWS_117",
+          "razon": "Outside the VPC by design (ADR 0004): it reaches only public AWS APIs (Cognito, DynamoDB, Step Functions, Lambda, Bedrock) and no resource inside the VPC; inside the isolated subnets it would need more interface endpoints than ADR 0005 provides.",
+          "usada": true,
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-computo",
           "recurso": "FuncionAgenteServiceRole7F9E6BDA",
           "herramienta": "cdk-nag",
           "regla": "AwsSolutions-IAM4",
@@ -352,7 +397,7 @@
           "recurso": "FuncionAgente1EADB7D9",
           "herramienta": "checkov",
           "regla": "CKV_AWS_116",
-          "razon": "Invoked asynchronously by POST /consultas, with retry_attempts=0. The worker stores state 'error' on any exception; a timeout or crash leaves the row pending until its TTL (finding in resultados/seguridad.md; an on-failure destination is not added here).",
+          "razon": "Invoked asynchronously by POST /consultas, with retry_attempts=0 and a maximum event age of 60 s. Its failures go to an on-failure destination (FuncionFalloAgente, ADR 0018), not to a dead-letter queue: the failed event carries the user's token, and a queue would store it.",
           "usada": true,
           "usada_en_su_grupo": true
         },
@@ -376,7 +421,7 @@
         },
         {
           "perfil_stack": "semana19-computo",
-          "recurso": "AprobacionRole2D85028A",
+          "recurso": "RolAprobacion3F9A8AB0",
           "herramienta": "cdk-nag",
           "regla": "AwsSolutions-IAM5",
           "razon": "Step Functions requires logs:*Log* on '*' to deliver its logs (it does not accept a narrower resource); the invocation of the logging Lambda is scoped to its ARN.",
@@ -386,7 +431,7 @@
         },
         {
           "perfil_stack": "semana19-computo",
-          "recurso": "AprobacionRoleDefaultPolicyA1FD41A7",
+          "recurso": "RolAprobacionDefaultPolicy48C771C0",
           "herramienta": "cdk-nag",
           "regla": "AwsSolutions-IAM5",
           "razon": "Step Functions requires logs:*Log* on '*' to deliver its logs (it does not accept a narrower resource); the invocation of the logging Lambda is scoped to its ARN.",
@@ -513,7 +558,7 @@
           "recurso": "LimiteDED23B9D",
           "herramienta": "cdk-nag",
           "regla": "AwsSolutions-IAM5",
-          "razon": "LogsDelLimite: Log writes in the permissions boundary (activity 7: three statements with the same actions merged into one). LogsDelGrupoDelProyecto: name by prefix: the project's groups start with /semana19/. The resource has no prior ARN. EscribirLogsDeLaLambdaDatos: CreateLogStream and PutLogEvents on the groups /aws/lambda/semana19-datos* (the loader function). EscribirLogsDelCreadorDeGuardrail: CreateLogStream and PutLogEvents on /semana19/ia/* (the function that creates the guardrail; its group is encrypted with the base key). | SinArnDelLimite: Actions with no resource ARN in the permissions boundary, in a single statement (activity 7, 6,144-character limit). LogsDescribir: logs:DescribeLogGroups does not accept a resource ARN: AWS requires resource '*'. EntregaDeLogsDelLimite: log delivery actions and the CloudWatch Logs resource policy on '*' in the permissions boundary: Step Functions validates its log destination with the state machine's role and these actions do not accept a narrower resource. The roles receive only what their identity policy grants. XrayDelLimite: X-Ray actions on '*' in the permissions boundary: the state machine traces with X-Ray and these actions do not accept a narrower resource. CloudFormationLeer: CloudFormation Describe, Get and List: AWS does not accept them with a resource ARN for listing stacks. RestringirSgPorDefecto: ec2:DescribeSecurityGroups does not accept an ARN; the CDK custom resource that empties the default group's rules uses Revoke* on that group. RedDeLambdaEnVpc: network interfaces of a Lambda inside the VPC: AWS does not accept a resource ARN for creating ENIs; this is the managed policy AWSLambdaVPCAccessExecutionRole. RespuestaDeTareaDelLimite: states:SendTaskSuccess and SendTaskFailure on '*' in the permissions boundary: AWS defines no resource type for these actions; the task token identifies the execution. | CdkAssumeRoles: Name by prefix: the bootstrap roles carry the account and the Region in the name (cdk-s19-*-<account>-us-east-1); the account is not written in the repo. | DocsDatosLeerYListar: Object reads and ListBucket on the data stack's documents bucket (prefix semana19-datos*): the KB reads the dictionary from S3; ListBucket requires the bucket ARN. | DocsDatosEscribir: The loader's writes, only under docs/ in the data stack's documents bucket. | IndiceKbDatos: Operations on the S3 Vectors index legado-kb (bucket semana19-kb-*): the KB queries it and writes vectors. | SecretoBdLeer: GetSecretValue on the semana19datos* secrets (the database password): the loader and RDS read it. | KmsViaServiciosDelLimite: Use of the account's KMS keys (key/*) only when the call arrives through DynamoDB, S3 or Secrets Manager in us-east-1 (kms:ViaService): the base key encrypts the tables, the KB bucket, the judge's bucket and the database secret; each role gets only the exact key in its own policy. | BucketDelJuezDelLimite: S3 actions of the judge's service role (judge-service-roles.html) on the semana19-eval-* buckets in the permissions boundary: CloudFormation sets the name; the role's own policy names the exact bucket. | LogsDeLaLambdaDatos: logs:CreateLogGroup on /aws/lambda/semana19-datos*: Lambda creates the loader function's log group on its first run; without this the errors are not visible.",
+          "razon": "LogsDelLimite: Log writes in the permissions boundary (activity 7: three statements with the same actions merged into one). LogsDelGrupoDelProyecto: name by prefix: the project's groups start with /semana19/. The resource has no prior ARN. EscribirLogsDelCreadorDeGuardrail: CreateLogStream and PutLogEvents on /semana19/ia/* (the function that creates the guardrail; its group is encrypted with the base key). | SinArnDelLimite: Actions with no resource ARN in the permissions boundary, in a single statement (activity 7, 6,144-character limit). LogsDescribir: logs:DescribeLogGroups does not accept a resource ARN: AWS requires resource '*'. EntregaDeLogsDelLimite: log delivery actions and the CloudWatch Logs resource policy on '*' in the permissions boundary: Step Functions validates its log destination with the state machine's role and these actions do not accept a narrower resource. The roles receive only what their identity policy grants. XrayDelLimite: X-Ray actions on '*' in the permissions boundary: the state machine traces with X-Ray and these actions do not accept a narrower resource. CloudFormationLeer: CloudFormation Describe, Get and List: AWS does not accept them with a resource ARN for listing stacks. RestringirSgPorDefecto: ec2:DescribeSecurityGroups does not accept an ARN; the CDK custom resource that empties the default group's rules uses Revoke* on that group. RedDeLambdaEnVpc: network interfaces of a Lambda inside the VPC: AWS does not accept a resource ARN for creating ENIs; this is the managed policy AWSLambdaVPCAccessExecutionRole. RespuestaDeTareaDelLimite: states:SendTaskSuccess and SendTaskFailure on '*' in the permissions boundary: AWS defines no resource type for these actions; the task token identifies the execution. | CdkAssumeRoles: Name by prefix: the bootstrap roles carry the account and the Region in the name (cdk-s19-*-<account>-us-east-1); the account is not written in the repo. | DocsDatosLeerYListar: Object reads and ListBucket on the data stack's documents bucket (prefix semana19-datos*): the KB reads the dictionary from S3; ListBucket requires the bucket ARN. | DocsDatosEscribir: The loader's writes, only under docs/ in the data stack's documents bucket. | IndiceKbDatos: Operations on the S3 Vectors index legado-kb (bucket semana19-kb-*): the KB queries it and writes vectors. | SecretoBdLeer: GetSecretValue on the semana19datos* secrets (the database password): the loader and RDS read it. | KmsViaServiciosDelLimite: Use of the account's KMS keys (key/*) only when the call arrives through DynamoDB, S3 or Secrets Manager in us-east-1 (kms:ViaService): the base key encrypts the tables, the KB bucket, the judge's bucket and the database secret; each role gets only the exact key in its own policy. | BucketDelJuezDelLimite: S3 actions of the judge's service role (judge-service-roles.html) on the semana19-eval-* buckets in the permissions boundary: CloudFormation sets the name; the role's own policy names the exact bucket.",
           "usada": true,
           "sids": {
             "LogsDelLimite": "con_comodin",
@@ -524,8 +569,7 @@
             "IndiceKbDatos": "con_comodin",
             "SecretoBdLeer": "con_comodin",
             "KmsViaServiciosDelLimite": "con_comodin",
-            "BucketDelJuezDelLimite": "con_comodin",
-            "LogsDeLaLambdaDatos": "con_comodin"
+            "BucketDelJuezDelLimite": "con_comodin"
           },
           "usada_en_su_grupo": true
         },
@@ -934,6 +978,30 @@
           "usada": true,
           "sids": {
             "BucketDelJuez": "con_comodin"
+          },
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-eval",
+          "recurso": "RolLote8BE570ED",
+          "herramienta": "cdk-nag",
+          "regla": "AwsSolutions-IAM5",
+          "razon": "EscribirSalidaDelLote: s3:PutObject on lote/salida/* of the judge's bucket only (week 20, activity 5, ADR 0016): Bedrock writes the batch job's output under a folder named by the job id, which does not exist before the job; the input is one exact object.",
+          "usada": false,
+          "sids": {
+            "EscribirSalidaDelLote": "con_comodin"
+          },
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-eval",
+          "recurso": "RolLoteDefaultPolicy6848411B",
+          "herramienta": "cdk-nag",
+          "regla": "AwsSolutions-IAM5",
+          "razon": "EscribirSalidaDelLote: s3:PutObject on lote/salida/* of the judge's bucket only (week 20, activity 5, ADR 0016): Bedrock writes the batch job's output under a folder named by the job id, which does not exist before the job; the input is one exact object.",
+          "usada": true,
+          "sids": {
+            "EscribirSalidaDelLote": "con_comodin"
           },
           "usada_en_su_grupo": true
         },
@@ -1010,18 +1078,18 @@
     },
     "prod": {
       "conteos": {
-        "nag_suprimidas": 55,
+        "nag_suprimidas": 59,
         "nag_sin_suprimir": 0,
-        "checkov_aprobados": 452,
-        "checkov_omitidos": 38,
+        "checkov_aprobados": 492,
+        "checkov_omitidos": 41,
         "checkov_fallidos": 0,
         "por_regla": {
           "AwsSolutions-COG2": 1,
           "AwsSolutions-COG8": 1,
           "AwsSolutions-DDB3": 2,
-          "AwsSolutions-IAM4": 11,
-          "AwsSolutions-IAM5": 25,
-          "AwsSolutions-L1": 9,
+          "AwsSolutions-IAM4": 12,
+          "AwsSolutions-IAM5": 27,
+          "AwsSolutions-L1": 10,
           "AwsSolutions-RDS10": 1,
           "AwsSolutions-RDS11": 1,
           "AwsSolutions-RDS3": 1,
@@ -1030,11 +1098,11 @@
           "CKV_AWS_109": 2,
           "CKV_AWS_111": 5,
           "CKV_AWS_115": 1,
-          "CKV_AWS_116": 10,
-          "CKV_AWS_117": 7,
+          "CKV_AWS_116": 11,
+          "CKV_AWS_117": 8,
           "CKV_AWS_118": 1,
           "CKV_AWS_157": 1,
-          "CKV_AWS_173": 6,
+          "CKV_AWS_173": 7,
           "CKV_AWS_18": 2,
           "CKV_AWS_21": 1,
           "CKV_AWS_28": 2
@@ -1309,6 +1377,51 @@
         },
         {
           "perfil_stack": "semana19-computo",
+          "recurso": "FuncionFalloAgenteServiceRoleBD665B39",
+          "herramienta": "cdk-nag",
+          "regla": "AwsSolutions-IAM4",
+          "razon": "AWSLambdaBasicExecutionRole: write its logs to its own group; the function is outside the VPC.",
+          "usada": true,
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-computo",
+          "recurso": "FuncionFalloAgente12F2410C",
+          "herramienta": "cdk-nag",
+          "regla": "AwsSolutions-L1",
+          "razon": "Runtime Python 3.13, the latest approved for the lab (same as the rest of the stack's functions).",
+          "usada": true,
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-computo",
+          "recurso": "FuncionFalloAgente12F2410C",
+          "herramienta": "checkov",
+          "regla": "CKV_AWS_116",
+          "razon": "Lambda invokes it as the agent's on-failure destination; a dead-letter queue of the destination would store the failed event, which carries the user's token (ADR 0018).",
+          "usada": true,
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-computo",
+          "recurso": "FuncionFalloAgente12F2410C",
+          "herramienta": "checkov",
+          "regla": "CKV_AWS_173",
+          "razon": "The environment holds resource names, IDs and the database host only: no secret (the database uses IAM authentication; its secret stays in Secrets Manager). Lambda encrypts it at rest with its AWS managed key.",
+          "usada": true,
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-computo",
+          "recurso": "FuncionFalloAgente12F2410C",
+          "herramienta": "checkov",
+          "regla": "CKV_AWS_117",
+          "razon": "Outside the VPC by design (ADR 0004): it reaches only public AWS APIs (Cognito, DynamoDB, Step Functions, Lambda, Bedrock) and no resource inside the VPC; inside the isolated subnets it would need more interface endpoints than ADR 0005 provides.",
+          "usada": true,
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-computo",
           "recurso": "FuncionAgenteServiceRole7F9E6BDA",
           "herramienta": "cdk-nag",
           "regla": "AwsSolutions-IAM4",
@@ -1356,7 +1469,7 @@
           "recurso": "FuncionAgente1EADB7D9",
           "herramienta": "checkov",
           "regla": "CKV_AWS_116",
-          "razon": "Invoked asynchronously by POST /consultas, with retry_attempts=0. The worker stores state 'error' on any exception; a timeout or crash leaves the row pending until its TTL (finding in resultados/seguridad.md; an on-failure destination is not added here).",
+          "razon": "Invoked asynchronously by POST /consultas, with retry_attempts=0 and a maximum event age of 60 s. Its failures go to an on-failure destination (FuncionFalloAgente, ADR 0018), not to a dead-letter queue: the failed event carries the user's token, and a queue would store it.",
           "usada": true,
           "usada_en_su_grupo": true
         },
@@ -1380,7 +1493,7 @@
         },
         {
           "perfil_stack": "semana19-computo",
-          "recurso": "AprobacionRole2D85028A",
+          "recurso": "RolAprobacion3F9A8AB0",
           "herramienta": "cdk-nag",
           "regla": "AwsSolutions-IAM5",
           "razon": "Step Functions requires logs:*Log* on '*' to deliver its logs (it does not accept a narrower resource); the invocation of the logging Lambda is scoped to its ARN.",
@@ -1390,7 +1503,7 @@
         },
         {
           "perfil_stack": "semana19-computo",
-          "recurso": "AprobacionRoleDefaultPolicyA1FD41A7",
+          "recurso": "RolAprobacionDefaultPolicy48C771C0",
           "herramienta": "cdk-nag",
           "regla": "AwsSolutions-IAM5",
           "razon": "Step Functions requires logs:*Log* on '*' to deliver its logs (it does not accept a narrower resource); the invocation of the logging Lambda is scoped to its ARN.",
@@ -1517,7 +1630,7 @@
           "recurso": "LimiteDED23B9D",
           "herramienta": "cdk-nag",
           "regla": "AwsSolutions-IAM5",
-          "razon": "LogsDelLimite: Log writes in the permissions boundary (activity 7: three statements with the same actions merged into one). LogsDelGrupoDelProyecto: name by prefix: the project's groups start with /semana19/. The resource has no prior ARN. EscribirLogsDeLaLambdaDatos: CreateLogStream and PutLogEvents on the groups /aws/lambda/semana19-datos* (the loader function). EscribirLogsDelCreadorDeGuardrail: CreateLogStream and PutLogEvents on /semana19/ia/* (the function that creates the guardrail; its group is encrypted with the base key). | SinArnDelLimite: Actions with no resource ARN in the permissions boundary, in a single statement (activity 7, 6,144-character limit). LogsDescribir: logs:DescribeLogGroups does not accept a resource ARN: AWS requires resource '*'. EntregaDeLogsDelLimite: log delivery actions and the CloudWatch Logs resource policy on '*' in the permissions boundary: Step Functions validates its log destination with the state machine's role and these actions do not accept a narrower resource. The roles receive only what their identity policy grants. XrayDelLimite: X-Ray actions on '*' in the permissions boundary: the state machine traces with X-Ray and these actions do not accept a narrower resource. CloudFormationLeer: CloudFormation Describe, Get and List: AWS does not accept them with a resource ARN for listing stacks. RestringirSgPorDefecto: ec2:DescribeSecurityGroups does not accept an ARN; the CDK custom resource that empties the default group's rules uses Revoke* on that group. RedDeLambdaEnVpc: network interfaces of a Lambda inside the VPC: AWS does not accept a resource ARN for creating ENIs; this is the managed policy AWSLambdaVPCAccessExecutionRole. RespuestaDeTareaDelLimite: states:SendTaskSuccess and SendTaskFailure on '*' in the permissions boundary: AWS defines no resource type for these actions; the task token identifies the execution. | CdkAssumeRoles: Name by prefix: the bootstrap roles carry the account and the Region in the name (cdk-s19-*-<account>-us-east-1); the account is not written in the repo. | DocsDatosLeerYListar: Object reads and ListBucket on the data stack's documents bucket (prefix semana19-datos*): the KB reads the dictionary from S3; ListBucket requires the bucket ARN. | DocsDatosEscribir: The loader's writes, only under docs/ in the data stack's documents bucket. | IndiceKbDatos: Operations on the S3 Vectors index legado-kb (bucket semana19-kb-*): the KB queries it and writes vectors. | SecretoBdLeer: GetSecretValue on the semana19datos* secrets (the database password): the loader and RDS read it. | KmsViaServiciosDelLimite: Use of the account's KMS keys (key/*) only when the call arrives through DynamoDB, S3 or Secrets Manager in us-east-1 (kms:ViaService): the base key encrypts the tables, the KB bucket, the judge's bucket and the database secret; each role gets only the exact key in its own policy. | BucketDelJuezDelLimite: S3 actions of the judge's service role (judge-service-roles.html) on the semana19-eval-* buckets in the permissions boundary: CloudFormation sets the name; the role's own policy names the exact bucket. | LogsDeLaLambdaDatos: logs:CreateLogGroup on /aws/lambda/semana19-datos*: Lambda creates the loader function's log group on its first run; without this the errors are not visible.",
+          "razon": "LogsDelLimite: Log writes in the permissions boundary (activity 7: three statements with the same actions merged into one). LogsDelGrupoDelProyecto: name by prefix: the project's groups start with /semana19/. The resource has no prior ARN. EscribirLogsDelCreadorDeGuardrail: CreateLogStream and PutLogEvents on /semana19/ia/* (the function that creates the guardrail; its group is encrypted with the base key). | SinArnDelLimite: Actions with no resource ARN in the permissions boundary, in a single statement (activity 7, 6,144-character limit). LogsDescribir: logs:DescribeLogGroups does not accept a resource ARN: AWS requires resource '*'. EntregaDeLogsDelLimite: log delivery actions and the CloudWatch Logs resource policy on '*' in the permissions boundary: Step Functions validates its log destination with the state machine's role and these actions do not accept a narrower resource. The roles receive only what their identity policy grants. XrayDelLimite: X-Ray actions on '*' in the permissions boundary: the state machine traces with X-Ray and these actions do not accept a narrower resource. CloudFormationLeer: CloudFormation Describe, Get and List: AWS does not accept them with a resource ARN for listing stacks. RestringirSgPorDefecto: ec2:DescribeSecurityGroups does not accept an ARN; the CDK custom resource that empties the default group's rules uses Revoke* on that group. RedDeLambdaEnVpc: network interfaces of a Lambda inside the VPC: AWS does not accept a resource ARN for creating ENIs; this is the managed policy AWSLambdaVPCAccessExecutionRole. RespuestaDeTareaDelLimite: states:SendTaskSuccess and SendTaskFailure on '*' in the permissions boundary: AWS defines no resource type for these actions; the task token identifies the execution. | CdkAssumeRoles: Name by prefix: the bootstrap roles carry the account and the Region in the name (cdk-s19-*-<account>-us-east-1); the account is not written in the repo. | DocsDatosLeerYListar: Object reads and ListBucket on the data stack's documents bucket (prefix semana19-datos*): the KB reads the dictionary from S3; ListBucket requires the bucket ARN. | DocsDatosEscribir: The loader's writes, only under docs/ in the data stack's documents bucket. | IndiceKbDatos: Operations on the S3 Vectors index legado-kb (bucket semana19-kb-*): the KB queries it and writes vectors. | SecretoBdLeer: GetSecretValue on the semana19datos* secrets (the database password): the loader and RDS read it. | KmsViaServiciosDelLimite: Use of the account's KMS keys (key/*) only when the call arrives through DynamoDB, S3 or Secrets Manager in us-east-1 (kms:ViaService): the base key encrypts the tables, the KB bucket, the judge's bucket and the database secret; each role gets only the exact key in its own policy. | BucketDelJuezDelLimite: S3 actions of the judge's service role (judge-service-roles.html) on the semana19-eval-* buckets in the permissions boundary: CloudFormation sets the name; the role's own policy names the exact bucket.",
           "usada": true,
           "sids": {
             "LogsDelLimite": "con_comodin",
@@ -1528,8 +1641,7 @@
             "IndiceKbDatos": "con_comodin",
             "SecretoBdLeer": "con_comodin",
             "KmsViaServiciosDelLimite": "con_comodin",
-            "BucketDelJuezDelLimite": "con_comodin",
-            "LogsDeLaLambdaDatos": "con_comodin"
+            "BucketDelJuezDelLimite": "con_comodin"
           },
           "usada_en_su_grupo": true
         },
@@ -1938,6 +2050,30 @@
           "usada": true,
           "sids": {
             "BucketDelJuez": "con_comodin"
+          },
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-eval",
+          "recurso": "RolLote8BE570ED",
+          "herramienta": "cdk-nag",
+          "regla": "AwsSolutions-IAM5",
+          "razon": "EscribirSalidaDelLote: s3:PutObject on lote/salida/* of the judge's bucket only (week 20, activity 5, ADR 0016): Bedrock writes the batch job's output under a folder named by the job id, which does not exist before the job; the input is one exact object.",
+          "usada": false,
+          "sids": {
+            "EscribirSalidaDelLote": "con_comodin"
+          },
+          "usada_en_su_grupo": true
+        },
+        {
+          "perfil_stack": "semana19-eval",
+          "recurso": "RolLoteDefaultPolicy6848411B",
+          "herramienta": "cdk-nag",
+          "regla": "AwsSolutions-IAM5",
+          "razon": "EscribirSalidaDelLote: s3:PutObject on lote/salida/* of the judge's bucket only (week 20, activity 5, ADR 0016): Bedrock writes the batch job's output under a folder named by the job id, which does not exist before the job; the input is one exact object.",
+          "usada": true,
+          "sids": {
+            "EscribirSalidaDelLote": "con_comodin"
           },
           "usada_en_su_grupo": true
         },

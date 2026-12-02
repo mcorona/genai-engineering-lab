@@ -304,6 +304,12 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `24_horas_pareja` | the load spread evenly over 24 hours (the other case is the quotation's 8 h day) |
 | `mas_barata`, `no_ofrecido` | the cheapest option offered; the options not offered for the model, with the evidence |
 | `no_disponible` | not available: the Knowledge Base or the guardrail failed, so the catalog goes alone |
+| `VariablesConLaLlave` | variables on the key: the aspect that puts every function's environment variables under the project key |
+| `KmsDirectoDelLimite`, `ROLES_KMS_DIRECTO` | direct KMS in the boundary: the named roles that may call KMS without `kms:ViaService` |
+| `S3VectorsMantieneElIndice` | S3 Vectors maintains the index: the key policy statement for `indexing.s3vectors.amazonaws.com` |
+| `CIFRADO_FUERA_DE_LA_LLAVE`, `fuera_de_la_llave` | encryption off the key: the registry of encryptable resources left off the project key (empty since H10); the resources the synth leaves off it |
+| `en_su_llave`, `llave_bootstrap`, `ALIAS_BOOTSTRAP` | on its key: on the project key, or the bootstrap's assets bucket on the bootstrap's own key (H14) |
+| `kms_solicitud` | KMS request: the price of one request to a customer managed key |
 
 ## Command-line flags
 
