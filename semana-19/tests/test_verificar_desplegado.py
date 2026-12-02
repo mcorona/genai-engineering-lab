@@ -15,7 +15,7 @@ import boto3
 import pytest
 from botocore.stub import Stubber
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]
 spec = importlib.util.spec_from_file_location("verificar_desplegado", S19 / "seguridad" / "verificar_desplegado.py")
 V = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V)
