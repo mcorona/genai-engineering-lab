@@ -287,6 +287,10 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `VENCIMIENTO_EN_CURSO_S`, `vista_publica` | the questions function's copy of `vencimiento_en_curso_s`; what the owner reads of a question |
 | `S19_FORZAR_FALLO`, `falla_forzada` | forced failure (`timeout` or `crash`) for the live test, lab profile only |
 | `instantaneas/` | snapshots: pinned slices of the synthesized template |
+| `significados` (`agente/significados.py`), `fragmentos`, `buscador`, `buscar_significados` | meanings: the passages the Knowledge Base retrieves for the question, next to `describir_esquema`'s catalog; passages; the function that retrieves them |
+| `fuente: catalogo`, `kb:legado_<view>.md` | source: the database catalog; a document of the Knowledge Base |
+| `KB_ID`, `KB_RESULTADOS`, `kb.resultados` | the agent's Knowledge Base id; how many passages it retrieves |
+| `no_disponible` | not available: the Knowledge Base or the guardrail failed, so the catalog goes alone |
 
 ## Command-line flags
 
