@@ -1,0 +1,34 @@
+{
+  "etapa": {
+    "DefaultRouteSettings": {
+      "ThrottlingBurstLimit": 2,
+      "ThrottlingRateLimit": 1
+    },
+    "RouteSettings": {
+      "POST /aprobaciones/{id}": {
+        "ThrottlingRateLimit": 1,
+        "ThrottlingBurstLimit": 2
+      },
+      "POST /consultas": {
+        "ThrottlingRateLimit": 0.066,
+        "ThrottlingBurstLimit": 4
+      },
+      "GET /consultas/{id}": {
+        "ThrottlingRateLimit": 8,
+        "ThrottlingBurstLimit": 16
+      }
+    }
+  },
+  "agente": {
+    "ReservedConcurrentExecutions": 4,
+    "Timeout": 120,
+    "PLAZO_BUCLE_S": "98",
+    "MARGEN_PLAZO_S": "22",
+    "MaximumEventAgeInSeconds": 60,
+    "MaximumRetryAttempts": 0
+  },
+  "consultas": {
+    "ReservedConcurrentExecutions": 5,
+    "VENCIMIENTO_EN_CURSO_S": "210"
+  }
+}

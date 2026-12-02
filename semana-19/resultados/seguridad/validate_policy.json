@@ -7,10 +7,10 @@
   },
   "por_perfil": {
     "lab": {
-      "documentos": 52,
+      "documentos": 54,
       "por_tipo": {
-        "IDENTITY_POLICY": 26,
-        "RESOURCE_POLICY": 26
+        "IDENTITY_POLICY": 27,
+        "RESOURCE_POLICY": 27
       },
       "hallazgos": {
         "ERROR": 2,
@@ -19,10 +19,10 @@
       }
     },
     "prod": {
-      "documentos": 52,
+      "documentos": 54,
       "por_tipo": {
-        "IDENTITY_POLICY": 26,
-        "RESOURCE_POLICY": 26
+        "IDENTITY_POLICY": 27,
+        "RESOURCE_POLICY": 27
       },
       "hallazgos": {
         "ERROR": 2,
@@ -227,6 +227,26 @@
       },
       {
         "stack": "semana19-computo",
+        "recurso": "FuncionFalloAgenteServiceRoleBD665B39",
+        "tipo": "AWS::IAM::Role",
+        "campo": "AssumeRolePolicyDocument",
+        "policyType": "RESOURCE_POLICY",
+        "validatePolicyResourceType": "AWS::IAM::AssumeRolePolicyDocument",
+        "huella": "f3502e8666443cacc9bec965f5cc2886f9ed0e884c87714821fdc6872835efd0",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-computo",
+        "recurso": "FuncionFalloAgenteServiceRoleDefaultPolicy86486104",
+        "tipo": "AWS::IAM::Policy",
+        "campo": "PolicyDocument",
+        "policyType": "IDENTITY_POLICY",
+        "validatePolicyResourceType": null,
+        "huella": "a8502b691b6225cde35de3a20ed283c1754e9a0b717762099406b48679e3faa4",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-computo",
         "recurso": "FuncionAgenteServiceRole7F9E6BDA",
         "tipo": "AWS::IAM::Role",
         "campo": "AssumeRolePolicyDocument",
@@ -242,7 +262,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "e2b79a840e7371d72ccbbca276547f91592c3a8199527fd6a03e5cc7e0f36a18",
+        "huella": "49a5b2e699e233bd0c56b744e5187549f3e288f5a068354de3238aaa493c3a1e",
         "hallazgos": [
           {
             "findingType": "SUGGESTION",
@@ -251,7 +271,7 @@
             "learnMoreLink": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-policy-checks.html#access-analyzer-reference-policy-checks-suggestion-redundant-resource",
             "ruta": [
               "Statement",
-              2,
+              3,
               "Resource",
               0
             ]
@@ -829,6 +849,26 @@
       },
       {
         "stack": "semana19-computo",
+        "recurso": "FuncionFalloAgenteServiceRoleBD665B39",
+        "tipo": "AWS::IAM::Role",
+        "campo": "AssumeRolePolicyDocument",
+        "policyType": "RESOURCE_POLICY",
+        "validatePolicyResourceType": "AWS::IAM::AssumeRolePolicyDocument",
+        "huella": "f3502e8666443cacc9bec965f5cc2886f9ed0e884c87714821fdc6872835efd0",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-computo",
+        "recurso": "FuncionFalloAgenteServiceRoleDefaultPolicy86486104",
+        "tipo": "AWS::IAM::Policy",
+        "campo": "PolicyDocument",
+        "policyType": "IDENTITY_POLICY",
+        "validatePolicyResourceType": null,
+        "huella": "a8502b691b6225cde35de3a20ed283c1754e9a0b717762099406b48679e3faa4",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-computo",
         "recurso": "FuncionAgenteServiceRole7F9E6BDA",
         "tipo": "AWS::IAM::Role",
         "campo": "AssumeRolePolicyDocument",
@@ -844,7 +884,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "e2b79a840e7371d72ccbbca276547f91592c3a8199527fd6a03e5cc7e0f36a18",
+        "huella": "49a5b2e699e233bd0c56b744e5187549f3e288f5a068354de3238aaa493c3a1e",
         "hallazgos": [
           {
             "findingType": "SUGGESTION",
@@ -853,7 +893,7 @@
             "learnMoreLink": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-policy-checks.html#access-analyzer-reference-policy-checks-suggestion-redundant-resource",
             "ruta": [
               "Statement",
-              2,
+              3,
               "Resource",
               0
             ]

@@ -37,6 +37,7 @@ from aws_cdk import aws_rds as rds
 from aws_cdk import aws_s3 as s3
 from aws_cdk import aws_s3vectors as s3v
 from aws_cdk import aws_lambda as lambda_
+from aws_cdk import aws_lambda_destinations as destinos
 from aws_cdk import aws_logs as logs
 from cdk_nag import AwsSolutionsChecks, NagPackSuppression, NagSuppressions
 from constructs import Construct
@@ -46,6 +47,9 @@ from excepciones import EXCEPCIONES
 PERFILES = json.loads((Path(__file__).resolve().parents[2] / "spike" / "perfiles.json").read_text(encoding="utf-8"))
 PERFIL = os.environ.get("PERFIL", "lab")
 CFG = PERFILES[PERFIL]
+# Week 20, activity 6 (ADR 0017, ADR 0018): throttling per route, reserved concurrency and the agent's deadlines,
+# derived by semana-20/capacidad/limites.py (a test rebuilds them from the quota and the measured steps).
+CAP = CFG["capacidad"]
 BORRADO = RemovalPolicy.RETAIN if CFG["politica_borrado"] == "RETAIN" else RemovalPolicy.DESTROY
 REGION = "us-east-1"
 
@@ -1454,19 +1458,39 @@ class Computo(Stack):
         _sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
         from ia.config import MODELO_ID as modelo_con_perfil  # the one place the model id lives (ia/config.py)
         perfil_modelo = modelo_con_perfil                       # us.<family>...
+        # Week 20, activity 6 (H4, ADR 0018): the agent's on-failure destination marks the question 'error' with its
+        # reason. A Lambda, not a queue: the record carries the user's token and question, and nothing stores them.
+        fallo = lambda_.Function(
+            self, "FuncionFalloAgente", runtime=lambda_.Runtime.PYTHON_3_13, handler="app.consultas.fallo.handler_lambda",
+            code=lambda_.Code.from_asset(str(ruta_agente)), timeout=Duration.seconds(10), memory_size=128,
+            log_group=grupo("fallo-agente"), reserved_concurrent_executions=1,
+            environment={"TABLA_CONSULTAS": tabla_consultas.table_name},
+            description="On-failure destination of the agent (week 20, activity 6): marks the question error, with its reason.")
+        fallo.add_to_role_policy(_declaracion(
+            sid="MarcarConsultaFallida", actions=["dynamodb:UpdateItem"], resources=[tabla_consultas.table_arn]))
+        llave.grant(fallo.role, "kms:Decrypt", "kms:Encrypt", "kms:GenerateDataKey", "kms:DescribeKey")
+        NagSuppressions.add_resource_suppressions(fallo.role, [NagPackSuppression(
+            id="AwsSolutions-IAM4", reason="AWSLambdaBasicExecutionRole: write its logs to its own group; the function is outside the VPC.")])
+        NagSuppressions.add_resource_suppressions(fallo, [NagPackSuppression(
+            id="AwsSolutions-L1", reason="Runtime Python 3.13, the latest approved for the lab (same as the rest of the stack's functions).")])
+        timeout_agente = CAP["parametros"]["timeout_agente_s"]
         agente = lambda_.Function(
             self, "FuncionAgente", runtime=lambda_.Runtime.PYTHON_3_13, handler="app.consultas.worker.handler_lambda",
-            code=lambda_.Code.from_asset(str(ruta_agente)), timeout=Duration.seconds(120), memory_size=512,
-            log_group=grupo("agente"), reserved_concurrent_executions=2,
+            code=lambda_.Code.from_asset(str(ruta_agente)), timeout=Duration.seconds(timeout_agente), memory_size=512,
+            log_group=grupo("agente"), reserved_concurrent_executions=CAP["concurrencia"]["agente"],
             # Activity 9: POST /consultas invokes it asynchronously. The worker catches every exception, but a timeout
             # or a crash would be retried twice by Lambda, each retry a new paid run of the model. No retries.
             retry_attempts=0,
+            # Week 20, activity 6 (ADR 0017): a throttled event waits at most this long (the default is 6 hours), then
+            # goes to the on-failure destination, like a timeout or a crash (ADR 0018).
+            max_event_age=Duration.seconds(CAP["edad_maxima_evento_s"]),
+            on_failure=destinos.LambdaDestination(fallo, response_only=False),
             environment={"FUNCION_HERRAMIENTAS": herramientas.function_name, "GUARDRAIL_ID": guardrail_id,
                          "GUARDRAIL_VERSION": guardrail_version, "GRUPO_SPANS": grupo_spans.log_group_name,
                          "S19_RUTA_SEMANA13": "/var/task/semana-13", "TABLA_CONSULTAS": tabla_consultas.table_name,
                          "MODELO": perfil_agente or perfil_modelo,
                          **entorno_del_camino(), **entorno_del_presupuesto(), **entorno_de_la_cache(),
-                         **entorno_del_ruteo(perfiles_ruteo)},
+                         **entorno_del_ruteo(perfiles_ruteo), **entorno_del_plazo(), **entorno_de_falla_forzada()},
             description="Agent (activity 6b): answers a question with the week 13 loop, the guardrail and the budget.")
         # Week 20, activity 2: with the application profile, the role names that profile in place of the system one;
         # the foundation model behind it stays the only model (inference-profiles-prereq: the profile and the
@@ -1578,8 +1602,9 @@ class Computo(Stack):
         consultas_api = lambda_.Function(
             self, "FuncionConsultas", runtime=lambda_.Runtime.PYTHON_3_13, handler="app.consultas.api.handler_lambda",
             code=lambda_.Code.from_asset(str(ruta_agente)), timeout=Duration.seconds(10), memory_size=128,
-            log_group=grupo("consultas"), reserved_concurrent_executions=5,
-            environment={"TABLA_CONSULTAS": tabla_consultas.table_name, "FUNCION_AGENTE": agente.function_name},
+            log_group=grupo("consultas"), reserved_concurrent_executions=CAP["concurrencia"]["consultas"],
+            environment={"TABLA_CONSULTAS": tabla_consultas.table_name, "FUNCION_AGENTE": agente.function_name,
+                         "VENCIMIENTO_EN_CURSO_S": str(CAP["vencimiento_en_curso_s"])},
             description="HTTP handler for POST /consultas and GET /consultas/{id} (activity 6b).")
         consultas_api.add_to_role_policy(_declaracion(
             sid="LeerEscribirConsultas", actions=["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:UpdateItem"],
@@ -1594,6 +1619,7 @@ class Computo(Stack):
         for hijo in api.node.find_all():
             if isinstance(hijo, apigwv2.CfnRoute) and hijo.route_key in ("POST /consultas", "GET /consultas/{id}"):
                 hijo.authorization_scopes = ["legacybridge/consultas"]
+        limitar_etapa(etapa, api)
         NagSuppressions.add_resource_suppressions(consultas_api.role, [NagPackSuppression(
             id="AwsSolutions-IAM4", reason="AWSLambdaBasicExecutionRole: write its logs to its own group; the function is outside the VPC.")])
         NagSuppressions.add_resource_suppressions(consultas_api, [NagPackSuppression(
@@ -1616,11 +1642,15 @@ class Computo(Stack):
                 omisiones[sin_secretos[0]] = sin_secretos[1]
             saltar_checkov(funcion, omisiones)
         saltar_checkov(agente, {
-            "CKV_AWS_116": "Invoked asynchronously by POST /consultas, with retry_attempts=0. The worker stores state "
-                           "'error' on any exception; a timeout or crash leaves the row pending until its TTL "
-                           "(finding in resultados/seguridad.md; an on-failure destination is not added here).",
+            "CKV_AWS_116": "Invoked asynchronously by POST /consultas, with retry_attempts=0 and a maximum event age of "
+                           "60 s. Its failures go to an on-failure destination (FuncionFalloAgente, ADR 0018), not to a "
+                           "dead-letter queue: the failed event carries the user's token, and a queue would store it.",
             sin_secretos[0]: sin_secretos[1]})
-        for funcion in (token_fn, registrar, aprobar, consultas_api, agente):
+        saltar_checkov(fallo, {
+            "CKV_AWS_116": "Lambda invokes it as the agent's on-failure destination; a dead-letter queue of the "
+                           "destination would store the failed event, which carries the user's token (ADR 0018).",
+            sin_secretos[0]: sin_secretos[1]})
+        for funcion in (token_fn, registrar, aprobar, consultas_api, agente, fallo):
             saltar_checkov(funcion, {
                 "CKV_AWS_117": "Outside the VPC by design (ADR 0004): it reaches only public AWS APIs (Cognito, DynamoDB, "
                                "Step Functions, Lambda, Bedrock) and no resource inside the VPC; inside the isolated "
@@ -1660,6 +1690,43 @@ def entorno_del_presupuesto() -> dict:
     if valor not in ("semana17", "techo_semana20"):
         raise RuntimeError(f"unknown PRESUPUESTO_TAREA: {valor}")
     return {} if valor == "semana17" else {"PRESUPUESTO_TAREA": valor}
+
+
+def limitar_etapa(etapa: apigwv2.CfnStage, api: apigwv2.HttpApi) -> None:
+    """H1 (week 20, activity 6; ADR 0017): rate and burst per route from spike/perfiles.json, and the stage default for
+    any route without its own. Each route setting names an existing route, so the stage waits for the routes."""
+    limites = CAP["throttling"]
+    rutas = [h for h in api.node.find_all() if isinstance(h, apigwv2.CfnRoute)]
+    faltan = {r.route_key for r in rutas} - set(limites)
+    if faltan:
+        raise RuntimeError(f"routes without throttling in perfiles.json: {sorted(faltan)}")
+    defecto = limites["$default"]
+    etapa.default_route_settings = apigwv2.CfnStage.RouteSettingsProperty(
+        throttling_rate_limit=defecto["rate"], throttling_burst_limit=defecto["burst"])
+    etapa.route_settings = {r.route_key: {"ThrottlingRateLimit": limites[r.route_key]["rate"],
+                                          "ThrottlingBurstLimit": limites[r.route_key]["burst"]} for r in rutas}
+    for r in rutas:
+        etapa.node.add_dependency(r)
+
+
+def entorno_del_plazo() -> dict:
+    """The loop's deadline and its margin (ADR 0018 (b)): the worker gives the loop the lower of PLAZO_BUCLE_S and what
+    the invocation has left minus MARGEN_PLAZO_S."""
+    plazo = CAP["plazo_bucle_s"]
+    return {"PLAZO_BUCLE_S": str(plazo), "MARGEN_PLAZO_S": str(CAP["parametros"]["timeout_agente_s"] - plazo)}
+
+
+def entorno_de_falla_forzada() -> dict:
+    """The live test's forced failure (activity 6, step 7), chosen at synth time with S19_FORZAR_FALLO=timeout|crash.
+    Only the lab profile accepts it; the default adds no variable."""
+    valor = os.environ.get("S19_FORZAR_FALLO")
+    if not valor:
+        return {}
+    if PERFIL != "lab":
+        raise RuntimeError("S19_FORZAR_FALLO exists only in the lab profile")
+    if valor not in ("timeout", "crash"):
+        raise RuntimeError(f"unknown S19_FORZAR_FALLO: {valor}")
+    return {"S19_FORZAR_FALLO": valor, "S19_PERFIL": "lab"}
 
 
 def entorno_de_la_cache() -> dict:
