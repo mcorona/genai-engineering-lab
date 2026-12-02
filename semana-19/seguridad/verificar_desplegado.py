@@ -60,27 +60,14 @@ PREFIJO = "semana19"
 ALIAS = "alias/semana19"
 FUENTE_BEDROCK = "bedrock.amazonaws.com"
 
-# Known resources on another key: finding H10 of seguridad/threat_model.md, open. They are listed, never hidden.
-CONOCIDOS = {
-    "AWS::StepFunctions::StateMachine": "H10: no EncryptionConfiguration, so Step Functions uses an AWS owned key. "
-                                        "Its log group is on the CMK.",
-    "AWS::S3Vectors::VectorBucket": "H10: no encryption configuration, so S3 Vectors uses SSE-S3. It cannot be "
-                                    "changed after the bucket is created.",
-    "AWS::Bedrock::KnowledgeBase": "H10: the Knowledge Base stores its vectors in the vector bucket above (SSE-S3).",
-    "AWS::Bedrock::DataSource": "H10: no ServerSideEncryptionConfiguration, so the transient ingestion data uses an "
-                                "AWS owned key.",
-    "AWS::Lambda::Function": "H10: environment variables (resource names and ids, no secrets) under the AWS managed "
-                             "key aws/lambda.",
-}
-# Log groups the Lambda runtime creates for the two functions without a log group in CloudFormation (H10). Any other
-# log group without the key is a finding.
-GRUPOS_CONOCIDOS = {
-    r"^/aws/lambda/semana19-datos-Cargador": "H10: the loader has no log group in CloudFormation; the Lambda runtime "
-                                             "created this one without a key.",
-    r"^/aws/lambda/semana19-base-CustomVpcRestrictDefault": "H10: the CDK custom resource that restricts the default "
-                                                            "security group has no log group in CloudFormation; the "
-                                                            "Lambda runtime created this one without a key.",
-}
+# Known resources on another key, with their reason. Week 20, activity 6 fixed H10 in the stacks, so both are empty:
+# any resource or log group off the key is a finding. A new exception goes here with its reason and link.
+CONOCIDOS: dict[str, str] = {}
+GRUPOS_CONOCIDOS: dict[str, str] = {}
+# H14 (week 20, activity 6): the bootstrap outlives base, so its assets bucket is on the bootstrap's own key, which
+# `cdk bootstrap --bootstrap-customer-key` creates with this alias (bootstrap template, CDK 2.1149.0).
+ALIAS_BOOTSTRAP = "alias/cdk-s19-assets-key"
+BUCKET_BOOTSTRAP = "cdk-s19-assets-"
 # Roles that may call the Bedrock runtime (logical id prefix in the stacks, and why).
 ROLES_ESPERADOS = {
     "FuncionAgenteServiceRole": "the agent (Converse, Haiku 4.5 profile)",
@@ -269,6 +256,8 @@ def recolectar(ll: Llamadas, cuenta: str, desde: datetime) -> dict:
 
     k = ll("kms", "describe_key", KeyId=ALIAS)
     e["llave"] = None if k is None else {"arn": k["KeyMetadata"]["Arn"], "id": k["KeyMetadata"]["KeyId"]}
+    kb = ll("kms", "describe_key", KeyId=ALIAS_BOOTSTRAP)
+    e["llave_bootstrap"] = None if kb is None else {"arn": kb["KeyMetadata"]["Arn"], "id": kb["KeyMetadata"]["KeyId"]}
     if k is not None:
         pol = ll("kms", "get_key_policy", KeyId=k["KeyMetadata"]["KeyId"], PolicyName="default")
         if pol is not None:
@@ -470,12 +459,20 @@ def _cloudtrail(ll, e, recursos, desde):
 
 # ---------- checks (pure: they read only the collected state) ----------
 
-def es_la_llave(valor, llave) -> bool:
-    """The value names the project key: its ARN, its id, its alias, or the alias ARN."""
+def es_la_llave(valor, llave, alias: str = ALIAS) -> bool:
+    """The value names the key: its ARN, its id, its alias, or the alias ARN (the project key unless told otherwise)."""
     if not valor or not llave:
         return False
-    alias_arn = llave["arn"].rsplit(":", 1)[0] + ":" + ALIAS
-    return valor in (llave["arn"], llave["id"], ALIAS, alias_arn) or valor.endswith(f":key/{llave['id']}")
+    alias_arn = llave["arn"].rsplit(":", 1)[0] + ":" + alias
+    return valor in (llave["arn"], llave["id"], alias, alias_arn) or valor.endswith(f":key/{llave['id']}")
+
+
+def en_su_llave(c: dict, e: dict) -> bool:
+    """On the project key, or the bootstrap's assets bucket on the bootstrap's own key (H14)."""
+    if es_la_llave(c["llave"], e["llave"]):
+        return True
+    return (c["tipo"] == "AWS::S3::Bucket" and c["id"].startswith(BUCKET_BOOTSTRAP)
+            and es_la_llave(c["llave"], e.get("llave_bootstrap"), ALIAS_BOOTSTRAP))
 
 
 def razon_conocida(c: dict) -> str | None:
@@ -489,7 +486,7 @@ def check_cifrado(e) -> dict:
         return {"veredicto": "sin_permiso", "detalle": "the project key alias/semana19 could not be read"}
     filas = []
     for c in e["cifrado"]:
-        cmk = es_la_llave(c["llave"], e["llave"])
+        cmk = en_su_llave(c, e)
         filas.append({**{k: v for k, v in c.items() if k != "via"}, "cmk": cmk,
                       "razon": None if cmk else razon_conocida(c)})
     otras = [f for f in filas if not f["cmk"]]

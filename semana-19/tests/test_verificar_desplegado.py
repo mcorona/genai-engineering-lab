@@ -192,25 +192,49 @@ def test_cada_check_detecta_su_caso_malo(check, dano):
     assert V.CHECKS[check](e)["veredicto"] == "hallazgo"
 
 
-def test_otra_llave_conocida_se_lista_con_su_razon_y_no_es_hallazgo():
-    e = estado_bueno()
-    e["cifrado"].append({"tipo": "AWS::StepFunctions::StateMachine", "id": "sm", "llave": "AWS owned key"})
-    r = V.check_cifrado(e)
-    assert r["veredicto"] == "conocido"
-    assert r["otra_llave"] == [{"tipo": "AWS::StepFunctions::StateMachine", "id": "sm", "llave": "AWS owned key",
-                                "cmk": False, "razon": V.CONOCIDOS["AWS::StepFunctions::StateMachine"]}]
-
-
-@pytest.mark.parametrize("grupo,conocido", [
-    ("/aws/lambda/semana19-datos-Cargador29E38F40-AbCdEf", True),
-    ("/aws/lambda/semana19-base-CustomVpcRestrictDefaultSGCustomR-XyZ", True),
-    ("/aws/lambda/semana19-computo-FuncionAgente1EADB7D9-Q", False),
-    ("/semana19/agente", False),
+@pytest.mark.parametrize("tipo,llave", [
+    ("AWS::StepFunctions::StateMachine", "AWS owned key"), ("AWS::S3Vectors::VectorBucket", "SSE-S3"),
+    ("AWS::Bedrock::KnowledgeBase", "SSE-S3"), ("AWS::Bedrock::DataSource", "AWS owned key"),
+    ("AWS::Lambda::Function", "aws/lambda (AWS managed)"),
 ])
-def test_solo_los_grupos_implicitos_documentados_son_conocidos(grupo, conocido):
+def test_h10_cerrado_cada_recurso_fuera_de_la_llave_es_hallazgo(tipo, llave):
+    """Week 20, activity 6: H10 is fixed in the stacks, so the reasons that excused these types are gone. Any of them
+    off the key again is a finding, listed with no reason."""
+    e = estado_bueno()
+    e["cifrado"].append({"tipo": tipo, "id": "x", "llave": llave})
+    r = V.check_cifrado(e)
+    assert r["veredicto"] == "hallazgo"
+    assert r["otra_llave"] == [{"tipo": tipo, "id": "x", "llave": llave, "cmk": False, "razon": None}]
+
+
+@pytest.mark.parametrize("grupo", [
+    "/aws/lambda/semana19-datos-Cargador29E38F40-AbCdEf",
+    "/aws/lambda/semana19-base-CustomVpcRestrictDefaultSGCustomR-XyZ",
+    "/aws/lambda/semana19-computo-FuncionAgente1EADB7D9-Q",
+    "/semana19/agente",
+])
+def test_ningun_grupo_de_logs_sin_la_llave_es_conocido(grupo):
+    """Week 20, activity 6 (H10): the loader and CDK's security group function write to /semana19/ groups on the key."""
     e = estado_bueno()
     e["cifrado"].append({"tipo": "AWS::Logs::LogGroup", "id": grupo, "llave": "CloudWatch Logs default"})
-    assert V.check_cifrado(e)["veredicto"] == ("conocido" if conocido else "hallazgo")
+    assert V.check_cifrado(e)["veredicto"] == "hallazgo"
+
+
+LLAVE_BOOTSTRAP = f"arn:aws:kms:us-east-1:{CUENTA}:key/0000aaaa-bbbb-cccc-dddd-eeeeffff0000"
+
+
+@pytest.mark.parametrize("bucket,llave,veredicto", [
+    ("cdk-s19-assets-x-us-east-1", LLAVE_BOOTSTRAP, "ok"),
+    ("cdk-s19-assets-x-us-east-1", "aws/s3 (AWS managed)", "hallazgo"),
+    ("semana19-datos-docs", LLAVE_BOOTSTRAP, "hallazgo"),
+])
+def test_h14_el_bucket_del_bootstrap_va_en_su_propia_llave_y_solo_el(bucket, llave, veredicto):
+    """Week 20, activity 6 (H14): the bootstrap outlives base, so its assets bucket is on the bootstrap's own key
+    (alias/cdk-s19-assets-key), not the project key. That key is accepted for that bucket only."""
+    e = estado_bueno()
+    e["llave_bootstrap"] = {"arn": LLAVE_BOOTSTRAP, "id": LLAVE_BOOTSTRAP.rsplit("/", 1)[1]}
+    e["cifrado"].append({"tipo": "AWS::S3::Bucket", "id": bucket, "llave": llave})
+    assert V.check_cifrado(e)["veredicto"] == veredicto
 
 
 def test_la_llave_se_reconoce_por_arn_id_alias_y_arn_del_alias():
@@ -446,7 +470,8 @@ def _clientes():
             "list_stack_resources": lambda StackName: {"StackResourceSummaries": [
                 {"LogicalResourceId": lo, "ResourceType": t, "PhysicalResourceId": f} for s, lo, t, f in RECURSOS
                 if s == StackName]}}),
-        "kms": _Falso({"describe_key": {"KeyMetadata": {"Arn": LLAVE, "KeyId": LLAVE_ID}},
+        "kms": _Falso({"describe_key": lambda KeyId: {"KeyMetadata": {"Arn": LLAVE, "KeyId": LLAVE_ID}}
+                       if KeyId == "alias/semana19" else {"KeyMetadata": {"Arn": LLAVE_BOOTSTRAP, "KeyId": "b"}},
                        "get_key_policy": {"Policy": json.dumps({"Statement": []})}}),
         "s3": _Falso({
             "get_bucket_encryption": {"ServerSideEncryptionConfiguration": {"Rules": [
@@ -496,8 +521,8 @@ def _clientes():
 
 
 def test_recolectar_de_punta_a_punta_con_respuestas_fijas():
-    """The canned stack is the synth as it is: the known exceptions (H10) are listed with their reason, and a log group
-    Lambda created outside CloudFormation (no key) is a finding, because nothing documents it."""
+    """The canned stack is the week 19 deploy, before H10 was fixed: every resource off the key is a finding with no
+    reason (week 20, activity 6 removed the excuses), and so is a log group Lambda created outside CloudFormation."""
     ll = V.Llamadas(clientes=_clientes())
     e = V.recolectar(ll, CUENTA, DESDE)
     r = V.informe(e, ll, identidad="semana19-lectura", desde=DESDE)
@@ -505,11 +530,11 @@ def test_recolectar_de_punta_a_punta_con_respuestas_fijas():
                                "endpoints": "ok", "cloudtrail": "ok"}
     assert r["sin_permiso"] == []
     otras = {(x["tipo"], x["llave"], x["razon"] is not None) for x in r["checks"]["cifrado"]["otra_llave"]}
-    assert otras == {("AWS::StepFunctions::StateMachine", "AWS owned key", True),
-                     ("AWS::S3Vectors::VectorBucket", "SSE-S3", True),
-                     ("AWS::Bedrock::KnowledgeBase", "SSE-S3", True),
-                     ("AWS::Bedrock::DataSource", "AWS owned key", True),
-                     ("AWS::Lambda::Function", "aws/lambda (AWS managed)", True),
+    assert otras == {("AWS::StepFunctions::StateMachine", "AWS owned key", False),
+                     ("AWS::S3Vectors::VectorBucket", "SSE-S3", False),
+                     ("AWS::Bedrock::KnowledgeBase", "SSE-S3", False),
+                     ("AWS::Bedrock::DataSource", "AWS owned key", False),
+                     ("AWS::Lambda::Function", "aws/lambda (AWS managed)", False),
                      ("AWS::Logs::LogGroup", "CloudWatch Logs default", False)}
     assert r["checks"]["cifrado"]["recursos"] == 14
     assert CUENTA not in json.dumps(r)
