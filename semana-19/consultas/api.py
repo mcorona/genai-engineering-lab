@@ -3,6 +3,10 @@
 The authorizer has already checked the token and its scope. The question is stored with a hash of the subject (never the
 token or the subject), the agent starts asynchronously, and the answer is 202. Only the owner reads the answer: another
 subject gets the same 404 as a missing id, so ids cannot be probed.
+
+Week 20, activity 6 (H4, ADR 0018): an `error` carries its reason (`motivo`), a fixed word the client may read. A question
+still `en_curso` more than `vencimiento_s` after it was created can no longer be running, so it is read as `error` with
+reason `vencida`. The read does not write: the on-failure destination makes the row terminal.
 """
 from __future__ import annotations
 
@@ -70,12 +74,12 @@ def crear(event: dict, *, guardar: Callable, invocar: Callable, actualizar: Call
     try:
         invocar({"id": id_consulta, "claims": claims, "pregunta": pregunta.strip(), "token": _token(event)})
     except Exception:  # noqa: BLE001 — the start failed: the question ends as 'error', with no detail stored
-        actualizar(id_consulta, "error")
+        actualizar(id_consulta, "error", "arranque")
         return _respuesta(503, {"error": "no_disponible"})
     return _respuesta(202, {"id": id_consulta, "estado": "en_curso"})
 
 
-def leer(event: dict, *, obtener: Callable) -> dict:
+def leer(event: dict, *, obtener: Callable, ahora: Callable = time.time, vencimiento_s: float | None = None) -> dict:
     try:
         dueno = dueno_de(_claims(event))
     except (KeyError, TypeError, PermissionError):
@@ -84,20 +88,35 @@ def leer(event: dict, *, obtener: Callable) -> dict:
     item = obtener(id_consulta) if id_consulta else None
     if not item or item.get("dueno") != dueno:
         return _respuesta(404, {"error": "no_encontrada"})
+    return _respuesta(200, vista_publica(item, ahora(), vencimiento_s))
+
+
+def vista_publica(item: dict, ahora_s: float, vencimiento_s: float | None) -> dict:
+    """What the owner reads: the public fields, the reason of an error, and a question still `en_curso` after
+    `vencimiento_s` read as `error` with reason `vencida` (ADR 0018 (c))."""
     publico = {k: item[k] for k in CAMPOS_PUBLICOS if k in item}
+    if item.get("motivo"):
+        publico["motivo"] = item["motivo"]
+    if publico.get("estado") == "en_curso" and _vencida(item, ahora_s, vencimiento_s):
+        publico.update({"estado": "error", "motivo": "vencida"})
     publico["decisiones"] = json.loads(item.get("decisiones_json") or "[]")
     # The answer's keys (clave, sql, valor): what week 13's verifier checks (activity 7, comparison).
     publico["resultados"] = json.loads(item.get("resultados_json") or "[]")
-    return _respuesta(200, publico)
+    return publico
+
+
+def _vencida(item: dict, ahora_s: float, vencimiento_s: float | None) -> bool:
+    return vencimiento_s is not None and ahora_s - float(item["creada"]) > vencimiento_s   # crear always writes it
 
 
 def manejar(event: dict, *, guardar: Callable, obtener: Callable, invocar: Callable, actualizar: Callable,
-            ahora: Callable = time.time, nuevo_id: Callable = lambda: str(uuid.uuid4())) -> dict:
+            ahora: Callable = time.time, nuevo_id: Callable = lambda: str(uuid.uuid4()),
+            vencimiento_s: float | None = None) -> dict:
     ruta = event.get("routeKey")
     if ruta == "POST /consultas":
         return crear(event, guardar=guardar, invocar=invocar, actualizar=actualizar, ahora=ahora, nuevo_id=nuevo_id)
     if ruta == "GET /consultas/{id}":
-        return leer(event, obtener=obtener)
+        return leer(event, obtener=obtener, ahora=ahora, vencimiento_s=vencimiento_s)
     return _respuesta(404, {"error": "ruta_desconocida"})
 
 
@@ -117,8 +136,9 @@ def handler_lambda(event: dict, context: Any) -> dict:
     def invocar(payload: dict) -> None:
         lam.invoke(FunctionName=agente, InvocationType="Event", Payload=json.dumps(payload).encode("utf-8"))
 
-    def actualizar(id_consulta: str, estado: str) -> None:
-        tabla.update_item(Key={"id": id_consulta}, UpdateExpression="SET estado = :e",
-                          ExpressionAttributeValues={":e": estado})
+    def actualizar(id_consulta: str, estado: str, motivo: str) -> None:
+        tabla.update_item(Key={"id": id_consulta}, UpdateExpression="SET estado = :e, motivo = :m",
+                          ExpressionAttributeValues={":e": estado, ":m": motivo})
 
-    return manejar(event, guardar=guardar, obtener=obtener, invocar=invocar, actualizar=actualizar)
+    return manejar(event, guardar=guardar, obtener=obtener, invocar=invocar, actualizar=actualizar,
+                   vencimiento_s=float(os.environ["VENCIMIENTO_EN_CURSO_S"]))
