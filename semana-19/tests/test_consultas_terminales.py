@@ -28,7 +28,7 @@ def registro(condicion="RetriesExhausted", mensaje="2026-12-02T18:00:00.000Z abc
              id_consulta=ID):
     """An asynchronous invocation record as Lambda sends it to the destination: the original event in full."""
     return {"version": "1.0", "timestamp": "2026-12-02T18:00:00.000Z",
-            "requestContext": {"requestId": "r-1", "functionArn": "arn:aws:lambda:us-east-1:000000000000:function:x:$LATEST",
+            "requestContext": {"requestId": "r-1", "functionArn": "arn:aws:lambda:us-east-1:123456789012:function:x:$LATEST",
                                "condition": condicion, "approximateInvokeCount": 1},
             "requestPayload": {"id": id_consulta, "claims": {"sub": "u"}, "pregunta": PREGUNTA, "token": TOKEN},
             "responseContext": {"statusCode": 200, "executedVersion": "$LATEST", "functionError": "Unhandled"},
