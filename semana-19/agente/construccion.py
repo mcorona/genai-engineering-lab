@@ -225,14 +225,18 @@ def exigir_entorno(entorno) -> None:
 
 
 def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, cliente_logs=None,
-              flujo_spans: str = "agente", token: str | None = None, abrir_mcp=None) -> dict:
+              flujo_spans: str = "agente", token: str | None = None, abrir_mcp=None,
+              max_segundos: float | None = None) -> dict:
     """The collaborators of agente.handler.tratar_pregunta. Missing environment is an error, not a default.
-    `token` is the user's access token (only the gateway path uses it); `abrir_mcp` replaces the MCP session in tests."""
+    `token` is the user's access token (only the gateway path uses it); `abrir_mcp` replaces the MCP session in tests.
+    `max_segundos` is the worker's deadline for the loop (week 20, activity 6, ADR 0018): the loop's own default (180 s)
+    is above the agent's timeout."""
     entorno = os.environ if entorno is None else entorno
     exigir_entorno(entorno)
     via = camino(entorno)
     guardrail = {"guardrailIdentifier": entorno[GUARDRAIL_ID], "guardrailVersion": entorno[GUARDRAIL_VERSION]}
-    Agente, _ = cargar_bucle_semana13()
+    Agente, bucle = cargar_bucle_semana13()
+    limites = None if max_segundos is None else bucle.Limites(max_segundos=max_segundos)
 
     def llamar_converse(req: dict) -> dict:
         return cliente_converse.converse(**req)
@@ -255,7 +259,7 @@ def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, 
     definiciones = C.definiciones_semana19()
     return {
         "agente_factory": lambda api_envuelta, herramientas: Agente(herramientas, modelo="claude-haiku-4-5-20251001",
-                                                                    esfuerzo="low", api=api_envuelta),
+                                                                    esfuerzo="low", api=api_envuelta, limites=limites),
         "llamar_herramienta": llamar_real,
         "definiciones": definiciones,
         "api_modelo": api,

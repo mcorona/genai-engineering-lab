@@ -204,3 +204,18 @@ def test_semana19_sin_correos_ni_rutas_personales():
             texto = ruta.read_text(encoding="utf-8", errors="ignore")
         assert not correo.search(texto), f"email in {ruta.relative_to(RAIZ)}"
         assert not rutas.search(texto), f"personal path in {ruta.relative_to(RAIZ)}"
+
+
+def test_cada_prueba_que_sintetiza_cdk_corre_en_spike_iac_y_no_en_sin_aws():
+    """A test that synthesizes the CDK app (it passes the output folder in the app's environment) needs aws-cdk-lib, which only the spike-iac job installs.
+    Week 20, activity 6: test_infra_capacidad.py was added without being moved, and sin-aws failed on import aws_cdk."""
+    flujo = (RAIZ / ".github" / "workflows" / "eval-semana-19.yml").read_text(encoding="utf-8")
+    sin_aws = flujo.split("  sin-aws:", 1)[1].split("\n  spike-iac:", 1)[0]
+    spike_iac = flujo.split("\n  spike-iac:", 1)[1]
+    sintetizan = sorted(p.name for p in (RAIZ / "semana-19" / "tests").glob("test_*.py")
+                        if p.name != Path(__file__).name and '"CDK_OUTDIR":' in p.read_text(encoding="utf-8"))
+    assert sintetizan, "no synthesis test found: the marker changed"
+    for nombre in sintetizan:
+        assert f"--ignore=semana-19/tests/{nombre}" in sin_aws, f"sin-aws does not ignore {nombre}"
+        assert f"semana-19/tests/{nombre}" in spike_iac.split("python -m pytest", 1)[1].split("\n", 1)[0], \
+            f"spike-iac does not run {nombre}"

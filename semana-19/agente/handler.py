@@ -64,6 +64,7 @@ class Resultado:
     decisiones: list
     spans: list
     resultados: list = field(default_factory=list)   # the answer's keys: clave, sql, valor (after the final checks)
+    motivo: str | None = None                        # why the run stopped (the span's lab.outcome.reason source)
 
 
 def run_id_de(id_consulta: str | None) -> str | None:
@@ -258,10 +259,10 @@ def _cerrar(run_id, alcance, estado, texto, decisiones, r, presupuesto, exportar
                                 ahora_ms=int(time.time() * 1000))
     ExportadorSpans(escribir=exportar).exportar(spans, emf=emf,
                                                 extra={"duracion_pasos_ms": [x["ms"] for x in llamadas]})
-    return Resultado(estado, texto, [_decision(d) for d in decisiones], spans, resultados or [])
+    return Resultado(estado, texto, [_decision(d) for d in decisiones], spans, resultados or [], motivo)
 
 
-def construir_deps(token: str | None = None):
+def construir_deps(token: str | None = None, max_segundos: float | None = None):
     """The Lambda's real collaborators (agente/construccion.py). The environment is checked before any client exists."""
     import os
 
@@ -270,19 +271,20 @@ def construir_deps(token: str | None = None):
     from agente import construccion
     construccion.exigir_entorno(os.environ)
     return construccion.construir(cliente_converse=boto3.client("bedrock-runtime"), cliente_lambda=boto3.client("lambda"),
-                                  cliente_logs=boto3.client("logs"), token=token)
+                                  cliente_logs=boto3.client("logs"), token=token, max_segundos=max_segundos)
 
 
 def handler(event: dict, context, deps: dict | None = None) -> dict:
     """event = {"claims": {...}, "pregunta": str, "token": str}. The claims come from the API's authorizer (verified
     there); the token is the user's access token, used only on the gateway path and never logged or stored."""
     alcance = alcance_desde_claims(event.get("claims", {}))
-    d = deps or construir_deps(event.get("token"))
+    d = deps or construir_deps(event.get("token"), event.get("max_segundos"))
     try:
         res = tratar_pregunta(event["pregunta"], alcance, run_id=run_id_de(event.get("id")), **d)
     finally:
         _vaciar_spans(d.get("exportar"))
-    return {"estado": res.estado, "respuesta": res.respuesta, "decisiones": res.decisiones, "resultados": res.resultados}
+    return {"estado": res.estado, "respuesta": res.respuesta, "decisiones": res.decisiones, "resultados": res.resultados,
+            "motivo": res.motivo}
 
 
 def _vaciar_spans(exportar) -> None:

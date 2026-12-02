@@ -43,8 +43,8 @@ class Almacen:
     def invocar(self, payload):
         self.invocaciones.append(payload)
 
-    def actualizar(self, id_consulta, estado):
-        self.items[id_consulta]["estado"] = estado
+    def actualizar(self, id_consulta, estado, motivo):
+        self.items[id_consulta].update({"estado": estado, "motivo": motivo})
 
 
 def _llamar(a: Almacen, e: dict, *, fallo_invocar: bool = False) -> dict:
@@ -129,7 +129,7 @@ def test_el_trabajador_guarda_la_respuesta_del_agente():
                                              "resultados": [{"clave": "k", "sql": "SELECT 1", "valor": 1}]},
                           actualizar=lambda i, c: guardados.update({i: c}))
     assert res == {"id": "c-1", "estado": "completada"}
-    assert guardados["c-1"] == {"estado": "completada", "respuesta": "Hola", "decisiones_json": '[{"a": 1}]',
+    assert guardados["c-1"] == {"estado": "completada", "motivo": "", "respuesta": "Hola", "decisiones_json": '[{"a": 1}]',
                                 "resultados_json": '[{"clave": "k", "sql": "SELECT 1", "valor": 1}]'}
 
 
@@ -141,7 +141,8 @@ def test_el_trabajador_ante_un_fallo_guarda_solo_el_estado_sin_detalle():
 
     worker.procesar({"id": "c-2", "claims": {"sub": "u"}, "pregunta": "hola"}, correr=fallar,
                     actualizar=lambda i, c: guardados.update({i: c}))
-    assert guardados["c-2"] == {"estado": "error", "respuesta": "", "decisiones_json": "[]", "resultados_json": "[]"}
+    assert guardados["c-2"] == {"estado": "error", "motivo": "crash", "respuesta": "", "decisiones_json": "[]",
+                                "resultados_json": "[]"}
 
 
 def test_el_log_de_operador_no_lleva_la_pregunta_ni_el_mensaje_de_la_excepcion(caplog):
@@ -161,3 +162,32 @@ def test_el_log_de_operador_no_lleva_la_pregunta_ni_el_mensaje_de_la_excepcion(c
     assert guardado["estado"] == "error"
     assert "ValueError" in caplog.text
     assert secreto not in caplog.text
+
+
+# Week 20, activity 6: negative tests found by the mutator on the existing validation (no behavior change).
+
+@pytest.mark.parametrize("sub", ["", None, 7])
+def test_un_sujeto_vacio_o_que_no_es_texto_no_tiene_acceso(sub):
+    a = Almacen()
+    e = evento("POST /consultas", cuerpo={"pregunta": "hola"})
+    e["requestContext"]["authorizer"]["jwt"]["claims"]["sub"] = sub
+    assert _llamar(a, e)["statusCode"] == 401 and a.items == {} and a.invocaciones == []
+
+
+@pytest.mark.parametrize("largo, status", [(1, 202), (api.MAX_PREGUNTA, 202), (api.MAX_PREGUNTA + 1, 400)])
+def test_el_largo_de_la_pregunta_tiene_sus_limites(largo, status):
+    a = Almacen()
+    assert _llamar(a, evento("POST /consultas", cuerpo={"pregunta": "x" * largo}))["statusCode"] == status
+
+
+def test_el_cuerpo_de_la_respuesta_conserva_los_acentos():
+    assert "año" in api._respuesta(200, {"r": "año"})["body"]
+
+
+def test_el_trabajador_conserva_los_acentos_de_lo_que_guarda():
+    guardados = {}
+    worker.procesar({"id": "c-1", "claims": {}, "pregunta": "hola"},
+                    correr=lambda ev: {"estado": "respondida", "respuesta": "x", "decisiones": [{"a": "año"}],
+                                       "resultados": [{"clave": "señal"}]},
+                    actualizar=lambda i, c: guardados.update(c))
+    assert guardados["decisiones_json"] == '[{"a": "año"}]' and guardados["resultados_json"] == '[{"clave": "señal"}]'
