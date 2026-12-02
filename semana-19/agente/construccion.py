@@ -37,6 +37,8 @@ MODELO = "MODELO"     # the model id or inference profile ARN the agent calls (s
 FUNCION_HERRAMIENTAS = "FUNCION_HERRAMIENTAS"     # environment variable names (no defaults: fail closed)
 GUARDRAIL_ID = "GUARDRAIL_ID"
 GUARDRAIL_VERSION = "GUARDRAIL_VERSION"
+KB_ID = "KB_ID"                  # week 20, activity 6 (H2): the Knowledge Base id and how many passages to retrieve
+KB_RESULTADOS = "KB_RESULTADOS"
 GRUPO_SPANS = "GRUPO_SPANS"      # CloudWatch Logs group of the span lines (set by the stack)
 CAMINO_HERRAMIENTAS = "CAMINO_HERRAMIENTAS"   # activity 7: directo (lambda.invoke, default) | gateway (MCP)
 GATEWAY_URL = "GATEWAY_URL"      # the gateway's MCP endpoint, required when the path is gateway
@@ -213,6 +215,22 @@ def camino(entorno) -> str:
     return valor
 
 
+def buscador_de_significados(entorno, cliente_kb, cliente_guardrail, guardrail: dict):
+    """H2 (ADR 0008): describir_esquema's meanings from the Knowledge Base, or None when the stack sets no KB_ID.
+    A KB_ID without its result count, or without a client, is a configuration error (fail closed)."""
+    from agente import significados
+    if KB_ID not in entorno and KB_RESULTADOS not in entorno:
+        return None
+    if KB_ID not in entorno or cliente_kb is None:
+        raise RuntimeError("KB_ID and KB_RESULTADOS go together, with a bedrock-agent-runtime client")
+    try:
+        resultados = int(entorno[KB_RESULTADOS])
+    except (KeyError, ValueError):
+        raise RuntimeError(f"{KB_RESULTADOS} must be an integer") from None
+    return significados.buscador(cliente_kb, cliente_guardrail, kb_id=entorno[KB_ID], resultados=resultados,
+                                 guardrail=guardrail)
+
+
 def exigir_entorno(entorno) -> None:
     requeridas = [MODELO, FUNCION_HERRAMIENTAS, GUARDRAIL_ID, GUARDRAIL_VERSION, GRUPO_SPANS]
     if camino(entorno) == "gateway":
@@ -226,11 +244,11 @@ def exigir_entorno(entorno) -> None:
 
 def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, cliente_logs=None,
               flujo_spans: str = "agente", token: str | None = None, abrir_mcp=None,
-              max_segundos: float | None = None) -> dict:
+              max_segundos: float | None = None, cliente_kb=None) -> dict:
     """The collaborators of agente.handler.tratar_pregunta. Missing environment is an error, not a default.
     `token` is the user's access token (only the gateway path uses it); `abrir_mcp` replaces the MCP session in tests.
     `max_segundos` is the worker's deadline for the loop (week 20, activity 6, ADR 0018): the loop's own default (180 s)
-    is above the agent's timeout."""
+    is above the agent's timeout. `cliente_kb` (bedrock-agent-runtime) is used only when the stack sets KB_ID."""
     entorno = os.environ if entorno is None else entorno
     exigir_entorno(entorno)
     via = camino(entorno)
@@ -270,4 +288,5 @@ def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, 
         "cerrar": cerrar,
         "precios_por_modelo": PRECIOS_POR_MODELO if modo_ruteo == "r1" else None,
         "ruta": RUTA_DE_RUTEO[modo_ruteo],
+        "buscar_significados": buscador_de_significados(entorno, cliente_kb, cliente_converse, guardrail),
     }
