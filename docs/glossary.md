@@ -143,6 +143,7 @@ without the plugin, on Haiku. Terms whose meaning is not the sum of their words 
 | `limite_alcanzado` | limit reached (turns, tokens or budget) |
 | `en_espera` | waiting (paused for a human approval) |
 | `en_curso` | in progress |
+| `motivo` of an `error`: `timeout`, `crash`, `tiempo`, `vencida`, `arranque` | reason: the agent ran out of time; it failed without an answer; it stopped itself before the timeout; the question was never run in time or nothing reported back; the agent could not be started (ADR 0018) |
 | `completada` | completed |
 | `aprobada`, `aprobar` | approved, approve |
 | `rechazada`, `rechazado`, `rechazar` | rejected, reject |
@@ -271,6 +272,15 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `descripcion`, `unidad_formato`, `reglas`, `pii`, `confianza`, `nota_confianza` | an enriched dictionary entry: description, unit or format, known rules or validations, personal data yes/no, confidence (`alta`, `media`, `baja`) and why (activity 5) |
 | `columna`, `_tabla` | column; `_tabla` in a `recordId` key marks a table record (no column) |
 | `recordId`, `modelInput`, `manifest.json.out` | Bedrock batch names (not Spanish): the record id, the request body, and the job summary with record and token counts |
+| `capacidad` (in `spike/perfiles.json`) | capacity: the throttling, concurrency and deadlines of a profile, derived by `semana-20/capacidad/limites.py` (ADR 0017) |
+| `parametros`, `medicion`, `cotas_qpm`, `cota_que_manda` | parameters, measurement, the queries per minute each quota sustains, and the bound that binds |
+| `solicitudes_qpm`, `tokens_qpm` | queries per minute the requests quota and the tokens quota sustain |
+| `tokens_cuota` | the tokens one query takes from the tokens-per-minute quota: uncached input, cache writes, and output times the burndown |
+| `margen_cuota`, `holgura_sondeo`, `sondeo_s` | the share of the quota used; the slack factor on polling; the client's polling interval |
+| `concurrencia`: `agente`, `consultas` | reserved concurrency of the agent and of the questions function |
+| `plazo_bucle_s` | the loop's deadline: the most seconds the agent loop runs before it stops itself (ADR 0018) |
+| `edad_maxima_evento_s` | the maximum age of an asynchronous event in Lambda's queue (MaximumEventAgeInSeconds) |
+| `vencimiento_en_curso_s` | after this many seconds a question still `en_curso` is reported as `error` with reason `vencida` |
 
 ## Command-line flags
 

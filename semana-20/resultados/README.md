@@ -22,7 +22,7 @@ Script paths are relative to `semana-20/`.
 
 | File(s) | What it is | Written by / Read by |
 |---|---|---|
-| `*.md` | The English reports: [linea_base.md](linea_base.md) (activity 1: baseline, regression gate, prices and limits), [atribucion.md](atribucion.md) (activity 2: cost attribution), [cache.md](cache.md) (activity 3) and [ruteo.md](ruteo.md) (activity 4: model routing) and [batch.md](batch.md) (activity 5: batch inference) | Written by hand from the raw files |
+| `*.md` | The English reports: [linea_base.md](linea_base.md) (activity 1: baseline, regression gate, prices and limits), [atribucion.md](atribucion.md) (activity 2: cost attribution), [cache.md](cache.md) (activity 3) and [ruteo.md](ruteo.md) (activity 4: model routing) and [batch.md](batch.md) (activity 5: batch inference) and [capacidad.md](capacidad.md) (activity 6: capacity) | Written by hand from the raw files |
 | `corrida_corregida/crudo_eval.json` | Activity 1: the raw corrected run of week 19's 20 gold-set tasks against the deployed endpoint, with the per-task budget raised to its ceiling | `linea_base/corrida.py --si` / `linea_base/verificar.py`, `cache/medir.py` |
 | `corrida_corregida_detalle.jsonl` | Activity 1: one row per task of the corrected run (20 tasks and 2 warm-up rows), in the same schema as week 19's `eval_aws_detalle.jsonl` | `linea_base/corrida.py` (`--informe` rewrites it from the raw file) / `tests/test_atribucion_corrida.py` |
 | `linea_base_verificacion.json` | Activity 1: the checks of the baseline, the regression gate and its decision, and the handoff items from week 19 | `linea_base/verificar.py` / `tests/test_linea_base.py` |
@@ -56,6 +56,7 @@ Script paths are relative to `semana-20/`.
 | `lote/juez.json` | Activity 5, step 5: the week 19 judge (Nova Pro, a Bedrock evaluation job over existing answers) on a sample of 30 on-demand answers (2026-11-30): the job's state and duration, the estimate, the mean of Faithfulness and Correctness, and per record its scores, the judge's explanation and the deterministic verdict; no ARN, no account | `lote/juez.py --si` / `tests/test_lote_juez.py`, [batch.md](batch.md) |
 | `batch_detalle.jsonl` | Activity 5, step 6: one line per batch record (101): the on-demand measures (attempts, retries, latencies, tokens, USD, stop reason, code fence, failure), the deterministic verdict, the judge's scores where sampled, and the batch side, pending | `lote/publicar.py --escribir` / `tests/test_lote_publicar.py`, [batch.md](batch.md) |
 | `diccionario_enriquecido/*` | Activity 5, step 6: the enriched data dictionary (JSON and Markdown) for Manuel's review, not loaded into the KB or the loader without his OK; its own [README](diccionario_enriquecido/README.md) | `lote/publicar.py --escribir` / `tests/test_lote_publicar.py` |
+| `capacidad/cuotas.json` | Activity 6, step 1: the quotas read from Service Quotas on 2026-12-02 (Haiku 4.5 cross-Region requests and tokens per minute, Lambda concurrency, API Gateway rate and burst), with the documented rules for counting tokens and unreserved concurrency; no account | read-only operator, `aws service-quotas` (no script) / `capacidad/limites.py`, `tests/test_capacidad_limites.py` |
 
 ## Keys
 
