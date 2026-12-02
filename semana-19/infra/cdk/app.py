@@ -217,8 +217,11 @@ def politica_limite() -> list[iam.PolicyStatement]:
         # Week 20, activity 4: with RUTEO=r1, the router candidates' foundation models; their application profiles are
         # under application-inference-profile/* already (r1 requires the profiles, so no system profile is added).
         # The profile in any Region (activity 8, for room): a ceiling over the three destinations the role names.
-        _declaracion(sid="GuardrailDelAgenteDelLimite", actions=["bedrock:ApplyGuardrail"],
-                     resources=[f"arn:{Aws.PARTITION}:bedrock:{REGION}:{Aws.ACCOUNT_ID}:guardrail/*",
+        # Week 20, activity 6 (H2): Retrieve joins ApplyGuardrail on the account's Bedrock resources in this Region. Each
+        # action applies only to its own resource type (guardrail, knowledge-base), so the ceiling stays the same for
+        # ApplyGuardrail; one statement for both keeps the boundary under IAM's 6,144 characters with RUTEO=r1.
+        _declaracion(sid="BedrockDelAgenteDelLimite", actions=["bedrock:ApplyGuardrail", "bedrock:Retrieve"],
+                     resources=[f"arn:{Aws.PARTITION}:bedrock:{REGION}:{Aws.ACCOUNT_ID}:*",
                                 f"arn:{Aws.PARTITION}:bedrock:*:{Aws.ACCOUNT_ID}:guardrail-profile/us.guardrail.v1:0"]),
         _declaracion(sid="ConectarBdDelLimite", actions=["rds-db:connect"],
                      resources=[f"arn:{Aws.PARTITION}:rds-db:{REGION}:{Aws.ACCOUNT_ID}:dbuser:*/{u}"
@@ -1150,6 +1153,7 @@ class Datos(Stack):
         suprimir_iam5(rol_kb, ["LeerLosDocs"])
         cdk.CfnOutput(self, "BucketDocsKb", value=bucket_docs.bucket_name)
         cdk.CfnOutput(self, "KbId", value=kb_lab.attr_knowledge_base_id)
+        self.kb = kb_lab          # week 20, activity 6 (H2): the agent retrieves from it (stack computo)
         cdk.CfnOutput(self, "DataSourceId", value=fuente.attr_data_source_id)
         self.cargador = cargador
         cdk.CfnOutput(self, "ArnSecretoBd", value=bd.secret.secret_arn)
@@ -1305,7 +1309,7 @@ class Computo(Stack):
     def __init__(self, scope: Construct, id: str, *, llave: kms.IKey, red: ec2.Vpc, bd: rds.DatabaseInstance,
                  sg_bd: ec2.SecurityGroup, sg_endpoints: ec2.SecurityGroup, guardrail_id: str, guardrail_version: str,
                  perfil_agente: str | None = None, perfiles_ruteo: dict[str, str] | None = None,
-                 **kwargs) -> None:
+                 kb: bedrock.CfnKnowledgeBase | None = None, **kwargs) -> None:
         super().__init__(scope, id, **kwargs)
         codigo = lambda_.Code.from_asset(str(Path(__file__).resolve().parents[2] / "computo"), exclude=["tests", "__pycache__"])
 
@@ -1508,6 +1512,12 @@ class Computo(Stack):
             sid="GuardrailDelAgente", actions=["bedrock:ApplyGuardrail"],
             resources=[f"arn:{Aws.PARTITION}:bedrock:{REGION}:{Aws.ACCOUNT_ID}:guardrail/{guardrail_id}",
                        *arns_perfil_guardrail()]))
+        if kb is not None:
+            # Week 20, activity 6 (H2, ADR 0008): Retrieve on this stack's Knowledge Base only.
+            agente.add_to_role_policy(_declaracion(
+                sid="RecuperarDeLaKb", actions=["bedrock:Retrieve"], resources=[kb.attr_knowledge_base_arn]))
+            agente.add_environment("KB_ID", kb.attr_knowledge_base_id)
+            agente.add_environment("KB_RESULTADOS", str(CFG["kb"]["resultados"]))
         agente.add_to_role_policy(_declaracion(
             sid="EscribirSpansDelAgente", actions=["logs:CreateLogStream", "logs:PutLogEvents"],
             resources=[grupo_spans.log_group_arn, f"{grupo_spans.log_group_arn}:*"]))
@@ -2066,6 +2076,7 @@ def construir(app: cdk.App) -> None:
     pilas = [control, base, datos, ia]
     if os.environ.get("COMPUTO") == "1" and not modo_lote():   # LOTE=1 wins: desplegar.sh exports COMPUTO=1 always
         computo = Computo(app, "semana19-computo", llave=base.llave, red=base.red, bd=datos.bd, sg_bd=datos.sg_bd,
+                          kb=datos.kb,
                           sg_endpoints=base.sg_endpoints, guardrail_id=ia.guardrail_id,
                           guardrail_version=ia.guardrail_version,
                           perfil_agente=ia.perfiles["agente"] if usar_perfil_de_aplicacion() else None,

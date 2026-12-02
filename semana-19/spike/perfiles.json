@@ -64,6 +64,9 @@
       "plazo_bucle_s": 98,
       "edad_maxima_evento_s": 60,
       "vencimiento_en_curso_s": 210
+    },
+    "kb": {
+      "resultados": 3
     }
   },
   "prod": {
@@ -129,6 +132,9 @@
       "plazo_bucle_s": 98,
       "edad_maxima_evento_s": 60,
       "vencimiento_en_curso_s": 210
+    },
+    "kb": {
+      "resultados": 3
     }
   },
   "claves_usadas_en_spike": [

@@ -262,7 +262,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "49a5b2e699e233bd0c56b744e5187549f3e288f5a068354de3238aaa493c3a1e",
+        "huella": "789db71805969a0da113a6ef5f0ac8429378a7789d66a01ee57cc0470546a79d",
         "hallazgos": [
           {
             "findingType": "SUGGESTION",
@@ -271,7 +271,7 @@
             "learnMoreLink": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-policy-checks.html#access-analyzer-reference-policy-checks-suggestion-redundant-resource",
             "ruta": [
               "Statement",
-              3,
+              4,
               "Resource",
               0
             ]
@@ -345,7 +345,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "5aec4835e0fd8d228990bc922df52e1b5d72dec245635893fe605c676b1817ca",
+        "huella": "1669e82d65dc57532a16ad63fc3abe5d03b378539830666b4f2828c70e858aee",
         "hallazgos": []
       },
       {
@@ -884,7 +884,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "49a5b2e699e233bd0c56b744e5187549f3e288f5a068354de3238aaa493c3a1e",
+        "huella": "789db71805969a0da113a6ef5f0ac8429378a7789d66a01ee57cc0470546a79d",
         "hallazgos": [
           {
             "findingType": "SUGGESTION",
@@ -893,7 +893,7 @@
             "learnMoreLink": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-policy-checks.html#access-analyzer-reference-policy-checks-suggestion-redundant-resource",
             "ruta": [
               "Statement",
-              3,
+              4,
               "Resource",
               0
             ]
@@ -967,7 +967,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "5aec4835e0fd8d228990bc922df52e1b5d72dec245635893fe605c676b1817ca",
+        "huella": "1669e82d65dc57532a16ad63fc3abe5d03b378539830666b4f2828c70e858aee",
         "hallazgos": []
       },
       {
