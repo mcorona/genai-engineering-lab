@@ -1,0 +1,203 @@
+{
+  "fecha": "2026-12-02",
+  "region": "us-east-1",
+  "modelo": "anthropic.claude-haiku-4-5-20251001-v1:0",
+  "fuente": "M: Price List API (AmazonBedrockFoundationModels, by SKU) and Bedrock get-foundation-model / list-foundation-models, read-only operator. D: AWS documentation with its link. Nothing is bought.",
+  "bajo_demanda": {
+    "geo": {
+      "entrada": {
+        "sku": "JQDUC8Q4K8C6GSGH",
+        "usagetype": "USE1-MP:USE1_InputTokenCount-Units",
+        "unidad": "1M tokens",
+        "descripcion": "AWS Marketplace software usage|us-east-1|Million Input Tokens Regional",
+        "usd": 1.1
+      },
+      "salida": {
+        "sku": "X629GDA2GXAP6R54",
+        "usagetype": "USE1-MP:USE1_OutputTokenCount-Units",
+        "unidad": "1M tokens",
+        "descripcion": "AWS Marketplace software usage|us-east-1|Million Response Tokens Regional",
+        "usd": 5.5
+      },
+      "cache_lectura": {
+        "sku": "VJXPZKPF7EDCFXN3",
+        "usagetype": "USE1-MP:USE1_CacheReadInputTokenCount-Units",
+        "unidad": "1M tokens",
+        "descripcion": "AWS Marketplace software usage|us-east-1|Million Cache Read Input Tokens Regional",
+        "usd": 0.11
+      },
+      "cache_escritura_5m": {
+        "sku": "CDG7WESKYQ9N9KDN",
+        "usagetype": "USE1-MP:USE1_CacheWriteInputTokenCount-Units",
+        "unidad": "1M tokens",
+        "descripcion": "AWS Marketplace software usage|us-east-1|Million Cache Write Input Tokens Regional",
+        "usd": 1.375
+      }
+    },
+    "global": {
+      "entrada": {
+        "sku": "DY4B4Q3TRTAY8V6G",
+        "usagetype": "USE1-MP:USE1_InputTokenCount_Global-Units",
+        "unidad": "1M tokens",
+        "descripcion": "AWS Marketplace software usage|us-east-1|Million Input Tokens Global",
+        "usd": 1.0
+      },
+      "salida": {
+        "sku": "XADKFYXVGBFBJSU7",
+        "usagetype": "USE1-MP:USE1_OutputTokenCount_Global-Units",
+        "unidad": "1M tokens",
+        "descripcion": "AWS Marketplace software usage|us-east-1|Million Response Tokens Global",
+        "usd": 5.0
+      },
+      "cache_lectura": {
+        "sku": "V6YWAS4REFW47M5K",
+        "usagetype": "USE1-MP:USE1_CacheReadInputTokenCount_Global-Units",
+        "unidad": "1M tokens",
+        "descripcion": "AWS Marketplace software usage|us-east-1|Million Cache Read Input Tokens Global",
+        "usd": 0.1
+      },
+      "cache_escritura_5m": {
+        "sku": "W4WDUUMEWN8ZMKYT",
+        "usagetype": "USE1-MP:USE1_CacheWriteInputTokenCount_Global-Units",
+        "unidad": "1M tokens",
+        "descripcion": "AWS Marketplace software usage|us-east-1|Million Cache Write Input Tokens Global",
+        "usd": 1.25
+      }
+    },
+    "marca": "M",
+    "unidad_calculo": "USD per 1M tokens"
+  },
+  "reservado": {
+    "1_mes": {
+      "geo": {
+        "entrada": {
+          "sku": "WFDJPN3RNP3N6NWZ",
+          "usagetype": "USE1-MP:USE1_Reserved_1Month_InputTPM_Geo-Units",
+          "unidad": "1M TPM Hour",
+          "descripcion": "AWS Marketplace software usage|us-east-1|Per Hour per 1K Input TPM Reserved 1 Month Regional",
+          "usd": 0.066
+        },
+        "salida": {
+          "sku": "NBCPQTKQRKGSQ75J",
+          "usagetype": "USE1-MP:USE1_Reserved_1Month_OutputTPM_Geo-Units",
+          "unidad": "1M TPM Hour",
+          "descripcion": "AWS Marketplace software usage|us-east-1|Per Hour per 1K Output TPM Reserved 1 Month Regional",
+          "usd": 0.33
+        }
+      },
+      "global": {
+        "entrada": {
+          "sku": "YJFU5XBU67BFQMCX",
+          "usagetype": "USE1-MP:USE1_Reserved_1Month_InputTPM_Global-Units",
+          "unidad": "1M TPM Hour",
+          "descripcion": "AWS Marketplace software usage|us-east-1|Per Hour per 1K Input TPM Reserved 1 Month Global",
+          "usd": 0.06
+        },
+        "salida": {
+          "sku": "SHU8SWFE8GBAQTTK",
+          "usagetype": "USE1-MP:USE1_Reserved_1Month_OutputTPM_Global-Units",
+          "unidad": "1M TPM Hour",
+          "descripcion": "AWS Marketplace software usage|us-east-1|Per Hour per 1K Output TPM Reserved 1 Month Global",
+          "usd": 0.3
+        }
+      }
+    },
+    "3_meses": {
+      "geo": {
+        "entrada": {
+          "sku": "X6EFEEBNCHT9594X",
+          "usagetype": "USE1-MP:USE1_Reserved_3Month_InputTPM_Geo-Units",
+          "unidad": "1M TPM Hour",
+          "descripcion": "AWS Marketplace software usage|us-east-1|Per Hour per 1K Input TPM Reserved 3 Month Regional",
+          "usd": 0.0594
+        },
+        "salida": {
+          "sku": "NNDNGXGPTYYKYS5U",
+          "usagetype": "USE1-MP:USE1_Reserved_3Month_OutputTPM_Geo-Units",
+          "unidad": "1M TPM Hour",
+          "descripcion": "AWS Marketplace software usage|us-east-1|Per Hour per 1K Output TPM Reserved 3 Month Regional",
+          "usd": 0.297
+        }
+      },
+      "global": {
+        "entrada": {
+          "sku": "RMNG53S49ZTEK6HS",
+          "usagetype": "USE1-MP:USE1_Reserved_3Month_InputTPM_Global-Units",
+          "unidad": "1M TPM Hour",
+          "descripcion": "AWS Marketplace software usage|us-east-1|Per Hour per 1K Input TPM Reserved 3 Month Global",
+          "usd": 0.054
+        },
+        "salida": {
+          "sku": "P2NHPZ82T9FY9YPQ",
+          "usagetype": "USE1-MP:USE1_Reserved_3Month_OutputTPM_Global-Units",
+          "unidad": "1M TPM Hour",
+          "descripcion": "AWS Marketplace software usage|us-east-1|Per Hour per 1K Output TPM Reserved 3 Month Global",
+          "usd": 0.27
+        }
+      }
+    },
+    "marca": "M",
+    "unidad_calculo": "USD per hour per 1K TPM",
+    "unidad_nota": "R: the rows' unit field says '1M TPM Hour' and their description 'Per Hour per 1K Input TPM'. The description is the one consistent with on-demand: 1K TPM for one hour is 60,000 tokens, which at 1.10 USD per 1M is 0.066, the 1-month regional input price (and 60,000 x 5.50 / 1M = 0.33 for output). So 1 month reserved costs what on-demand costs at 100% use; 3 months, 10% less.",
+    "minimo_tpm_entrada": 100000,
+    "minimo_tpm_salida": 10000,
+    "reglas": {
+      "marca": "D",
+      "fuente": "https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html",
+      "texto": [
+        "Customers can reserve capacity for 1 month or 3 month duration. Customers pay a fixed price per 1K tokens-per-minute and are billed monthly.",
+        "Minimum input tokens-per-minute (TPM): 100,000",
+        "Minimum output tokens-per-minute (TPM): 10,000",
+        "When your application needs more tokens-per-minute capacity than what you reserved, the service automatically overflows to the Standard tier",
+        "your tokens-per-minute consumption includes both InputTokenCount and CacheWriteInputTokens",
+        "To get access to the Reserved tier, please contact your AWS account team."
+      ],
+      "no_dicho": [
+        "whether Haiku 4.5 is offered in the Reserved tier (the page points to the model cards; the Price List has the rows)",
+        "the increment above the minimum",
+        "cancellation before the term ends",
+        "how cache reads are billed under a reservation"
+      ]
+    }
+  },
+  "aprovisionado_por_unidades": {
+    "haiku_4_5_tipos_de_inferencia": [
+      "INFERENCE_PROFILE"
+    ],
+    "marca_tipos": "M (get-foundation-model)",
+    "modelos_con_provisioned_us_east_1": [
+      "amazon.nova-pro-v1:0:24k",
+      "amazon.nova-pro-v1:0:300k",
+      "amazon.nova-2-lite-v1:0:256k",
+      "amazon.nova-lite-v1:0:24k",
+      "amazon.nova-lite-v1:0:300k",
+      "amazon.nova-micro-v1:0:24k",
+      "amazon.nova-micro-v1:0:128k",
+      "amazon.titan-embed-text-v1:2:8k",
+      "amazon.titan-embed-image-v1:0",
+      "cohere.embed-english-v3:0:512",
+      "cohere.embed-multilingual-v3:0:512"
+    ],
+    "marca_modelos": "M (list-foundation-models --by-inference-type PROVISIONED)",
+    "claude_soportados": {
+      "marca": "D",
+      "fuente": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-thru-supported.html",
+      "texto": "Claude 3 Haiku and Claude 3 Sonnet only, in ap-south-1; no Claude 4.x"
+    },
+    "rendimiento_por_unidad": {
+      "marca": "N",
+      "fuente": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
+      "texto": "For more information about what an MU specifies, pricing per MU, and to request limit increases, contact your AWS account manager."
+    },
+    "nova_2_lite_sin_compromiso": {
+      "usd_por_unidad_hora": 60.5,
+      "sku": "RAXDRDKBA5JXTZUR",
+      "marca": "M",
+      "fuente": "semana-20/resultados/linea_base.md section 4"
+    }
+  },
+  "latencia_optimizada": {
+    "haiku_4_5": "N: no Price List row and no documentation read that offers it",
+    "unico_con_filas": "Nova Pro (SMX6CK9YP4NWDC8W, 9ZG8UHUQKAKDXPNY), linea_base.md section 4.5"
+  }
+}

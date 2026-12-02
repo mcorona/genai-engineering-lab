@@ -1,0 +1,137 @@
+{
+  "modelo": "anthropic.claude-haiku-4-5-20251001-v1:0",
+  "fecha_precios": "2026-12-02",
+  "supuestos": {
+    "tokens_por_consulta": {
+      "entrada": 4877.4,
+      "salida": 1847.15,
+      "cache_lectura": 17894.6,
+      "cache_escritura": 5671.45
+    },
+    "dias_mes": 30.0,
+    "horas_mes": 730.0,
+    "horas_dia": 8.0,
+    "volumenes": [
+      10,
+      100,
+      1000
+    ],
+    "cuota_consultas_por_minuto": 9.6154,
+    "cache_lectura_bajo_reserva": "N: taken at the on-demand cache-read price"
+  },
+  "por_volumen": [
+    {
+      "consultas_dia": 10,
+      "carga_tpm": {
+        "entrada": 219.7677,
+        "salida": 38.4823
+      },
+      "usd_mes": {
+        "bajo_demanda_geo": 7.587334,
+        "reservado_1_mes_geo": 7227.590522,
+        "reservado_3_meses_geo": 6504.890522,
+        "bajo_demanda_global": 6.897577,
+        "reservado_1_mes_global": 6570.536838,
+        "reservado_3_meses_global": 5913.536838,
+        "latencia_optimizada": null,
+        "aprovisionado_por_unidades": null
+      },
+      "mas_barata": "bajo_demanda_global",
+      "recomendacion": "bajo_demanda_geo"
+    },
+    {
+      "consultas_dia": 100,
+      "carga_tpm": {
+        "entrada": 2197.6771,
+        "salida": 384.8229
+      },
+      "usd_mes": {
+        "bajo_demanda_geo": 75.873344,
+        "reservado_1_mes_geo": 7232.905218,
+        "reservado_3_meses_geo": 6510.205218,
+        "bajo_demanda_global": 68.975768,
+        "reservado_1_mes_global": 6575.36838,
+        "reservado_3_meses_global": 5918.36838,
+        "latencia_optimizada": null,
+        "aprovisionado_por_unidades": null
+      },
+      "mas_barata": "bajo_demanda_global",
+      "recomendacion": "bajo_demanda_geo"
+    },
+    {
+      "consultas_dia": 1000,
+      "carga_tpm": {
+        "entrada": 21976.7708,
+        "salida": 3848.2292
+      },
+      "usd_mes": {
+        "bajo_demanda_geo": 758.733443,
+        "reservado_1_mes_geo": 7286.05218,
+        "reservado_3_meses_geo": 6563.35218,
+        "bajo_demanda_global": 689.757675,
+        "reservado_1_mes_global": 6623.6838,
+        "reservado_3_meses_global": 5966.6838,
+        "latencia_optimizada": null,
+        "aprovisionado_por_unidades": null
+      },
+      "mas_barata": "bajo_demanda_global",
+      "recomendacion": "bajo_demanda_geo"
+    }
+  ],
+  "equilibrio": {
+    "horas_dia": {
+      "consultas_dia_con_la_reserva_llena": 4550.3,
+      "por_opcion": {
+        "reservado_1_mes_geo": {
+          "usd_mes_reserva_minima": 7227.0,
+          "consultas_dia": null,
+          "brecha_usd_mes_con_la_reserva_llena": 4638.1
+        },
+        "reservado_3_meses_geo": {
+          "usd_mes_reserva_minima": 6504.3,
+          "consultas_dia": null,
+          "brecha_usd_mes_con_la_reserva_llena": 3915.4
+        },
+        "reservado_1_mes_global": {
+          "usd_mes_reserva_minima": 6570.0,
+          "consultas_dia": null,
+          "brecha_usd_mes_con_la_reserva_llena": 4216.45
+        },
+        "reservado_3_meses_global": {
+          "usd_mes_reserva_minima": 5913.0,
+          "consultas_dia": null,
+          "brecha_usd_mes_con_la_reserva_llena": 3559.45
+        }
+      }
+    },
+    "24_horas_pareja": {
+      "consultas_dia_con_la_reserva_llena": 13650.8,
+      "por_opcion": {
+        "reservado_1_mes_geo": {
+          "usd_mes_reserva_minima": 7227.0,
+          "consultas_dia": 12284.1,
+          "cabe_en_la_cuota_de_hoy": true
+        },
+        "reservado_3_meses_geo": {
+          "usd_mes_reserva_minima": 6504.3,
+          "consultas_dia": 10454.0,
+          "cabe_en_la_cuota_de_hoy": true
+        },
+        "reservado_1_mes_global": {
+          "usd_mes_reserva_minima": 6570.0,
+          "consultas_dia": 12284.1,
+          "cabe_en_la_cuota_de_hoy": true
+        },
+        "reservado_3_meses_global": {
+          "usd_mes_reserva_minima": 5913.0,
+          "consultas_dia": 10454.0,
+          "cabe_en_la_cuota_de_hoy": true
+        }
+      }
+    }
+  },
+  "no_ofrecido": {
+    "latencia_optimizada": "N: no Price List row and no documentation read that offers it",
+    "aprovisionado_por_unidades": "Haiku 4.5 supports INFERENCE_PROFILE only (M), and the provisioned-throughput models list no Claude 4.x (D)"
+  }
+}

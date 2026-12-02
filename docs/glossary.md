@@ -290,6 +290,19 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `significados` (`agente/significados.py`), `fragmentos`, `buscador`, `buscar_significados` | meanings: the passages the Knowledge Base retrieves for the question, next to `describir_esquema`'s catalog; passages; the function that retrieves them |
 | `fuente: catalogo`, `kb:legado_<view>.md` | source: the database catalog; a document of the Knowledge Base |
 | `KB_ID`, `KB_RESULTADOS`, `kb.resultados` | the agent's Knowledge Base id; how many passages it retrieves |
+| `aprovisionado` (`capacidad/aprovisionado.py`) | provisioned: the monthly price of each way to buy model throughput, at three volumes; nothing is bought |
+| `aprovisionado_precios.json` | the prices (Price List SKU) and rules (documentation link) that `aprovisionado.py` reads |
+| `bajo_demanda` | on demand: pay per token, no commitment |
+| `reservado`, `plazo`: `1_mes`, `3_meses` | the Reserved tier: tokens per minute bought for a term of 1 or 3 months, billed every hour |
+| `geo`, `global` (`GEOGRAFIAS`) | the cross-region profile's geography: regional (`us.`, the US) or global (any commercial Region) |
+| `aprovisionado_por_unidades` | provisioned throughput by model units (the classic form); not offered for Claude 4.x |
+| `latencia_optimizada` | latency-optimized inference; not offered for Haiku 4.5 |
+| `carga_tpm`, `desborde` | the tokens per minute a volume puts on a reservation; overflow, the share above it, billed on demand |
+| `reserva_mes`, `reservado_mes`, `bajo_demanda_mes` | USD per month: the minimum reservation alone; the reservation with overflow and cache reads; on demand |
+| `saturacion`, `reserva_llena` | saturation: the queries per day that fill the minimum reservation on both sides |
+| `equilibrio`, `brecha` | break-even: the queries per day where a reservation costs what on demand costs; the gap between the two |
+| `24_horas_pareja` | the load spread evenly over 24 hours (the other case is the quotation's 8 h day) |
+| `mas_barata`, `no_ofrecido` | the cheapest option offered; the options not offered for the model, with the evidence |
 | `no_disponible` | not available: the Knowledge Base or the guardrail failed, so the catalog goes alone |
 
 ## Command-line flags
