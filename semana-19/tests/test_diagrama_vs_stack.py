@@ -31,6 +31,7 @@ NODOS = {
     "consultas": [("semana19-computo", "AWS::Lambda::Function", "FuncionConsultas")],
     "tconsultas": [("semana19-computo", "AWS::DynamoDB::Table", "Consultas")],
     "agente": [("semana19-computo", "AWS::Lambda::Function", "FuncionAgente")],
+    "fallo": [("semana19-computo", "AWS::Lambda::Function", "FuncionFalloAgente")],
     "aprobar": [("semana19-computo", "AWS::Lambda::Function", "FuncionAprobar")],
     "registrar": [("semana19-computo", "AWS::Lambda::Function", "FuncionRegistrarToken")],
     "ttokens": [("semana19-computo", "AWS::DynamoDB::Table", "Tokens")],
