@@ -197,6 +197,13 @@
       ],
       "fuente": "Sum of four Price List rows (M), AmazonBedrock us-east-1: Guardrail-ContentPolicyUnitsConsumed 0.00015, Guardrail-TopicPolicyUnitsConsumed 0.00015, Guardrail-SensitiveInformationPolicyPaidUnitsConsumed 0.0001, Guardrail-ContextualGroundingPolicyUnitsConsumed 0.0001 per text unit; word filters are 0 (R2D7FYEB69K2YUJ3). An upper bound: whether grounding is billed without qualifiers, and whether the standard tier bills the GuardrailChecks rows instead, are N. The text-unit size is N until the live run reads ApplyGuardrail's usage.",
       "fecha": "2026-12-02"
+    },
+    "kms_solicitud": {
+      "valor": 3e-06,
+      "unidad": "USD por solicitud",
+      "marca": "M",
+      "fuente": "Price List API, AWSKMS us-east-1, usagetype us-east-1-KMS-Requests, SKU MFEBZPX8NHM5FY7Z ($0.03 per 10000 KMS requests), read with the read-only operator",
+      "fecha": "2026-12-02"
     }
   }
 }
