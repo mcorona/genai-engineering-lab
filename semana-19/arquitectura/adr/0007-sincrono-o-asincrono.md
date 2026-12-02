@@ -20,8 +20,10 @@ week 17 wall-clock budget is below that timeout. The API never waits on the loop
 ## Consequences
 
 - A result store is needed (DynamoDB on-demand, KMS, TTL) with a gateway endpoint if anything in the VPC touches it.
-- The client polls; the answer carries its status (`pendiente`, `respondida`, `requiere_aclaracion`, `abstenida`,
-  `presupuesto_agotado`).
+- The client polls; the answer carries its status: `en_curso` while it runs, then the agent's terminal state
+  (`respondida`, `requiere_aclaracion`, `abstenida`, `limite_alcanzado`, `error`). This list said `pendiente` and
+  `presupuesto_agotado`, which the questions path never writes (`pendiente` is a purchase order's state); week 20, activity 6 corrected it, and
+  [ADR 0018](0018-estados-terminales.md) adds the reason (`motivo`) of an `error`.
 - Costs: DynamoDB on-demand is not priced in `precios.json`; it is **not quoted** yet.
 
 ### Activity 7: the token on the asynchronous path

@@ -1,0 +1,53 @@
+{
+  "fecha": "2026-12-02T17:46:58Z",
+  "region": "us-east-1",
+  "fuente": "M: Service Quotas get-service-quota and list-service-quotas, read-only operator; D: AWS documentation, read 2026-12-02",
+  "bedrock": {
+    "L-CCA5DF70": {
+      "nombre": "Cross-region model inference requests per minute for Anthropic Claude Haiku 4.5",
+      "valor": 50.0,
+      "ajustable": true,
+      "marca": "M"
+    },
+    "L-58BE175A": {
+      "nombre": "Cross-region model inference tokens per minute for Anthropic Claude Haiku 4.5",
+      "valor": 5000000.0,
+      "ajustable": true,
+      "marca": "M"
+    },
+    "conteo_tpm": {
+      "formula": "InputTokenCount + CacheWriteInputTokenCount + OutputTokenCount x burndown; cache reads do not count",
+      "burndown_salida": 5,
+      "marca": "D",
+      "nota": "The page gives 5x for 'all other Anthropic models version 4.7 and below'; it does not name Haiku 4.5, so its 5x is inferred from its version.",
+      "fuente": "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas-token-burndown.html"
+    }
+  },
+  "lambda": {
+    "L-B99A9384": {
+      "nombre": "Concurrent executions",
+      "valor": 400.0,
+      "ajustable": true,
+      "marca": "M"
+    },
+    "sin_reservar_minimo": {
+      "valor": 100,
+      "marca": "D",
+      "fuente": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
+    }
+  },
+  "apigateway": {
+    "L-8A5B8E43": {
+      "nombre": "Throttle rate",
+      "valor": 10000.0,
+      "ajustable": true,
+      "marca": "M"
+    },
+    "L-CDF5615A": {
+      "nombre": "Throttle burst rate",
+      "valor": 5000.0,
+      "ajustable": false,
+      "marca": "M"
+    }
+  }
+}

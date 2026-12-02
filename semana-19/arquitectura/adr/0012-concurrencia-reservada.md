@@ -2,8 +2,10 @@
 
 ## Context
 
-The account's Lambda concurrent executions quota is **400** (Service Quotas, read on this date). AWS requires leaving a
-minimum of 10 unreserved, which the quota allows.
+The account's Lambda concurrent executions quota is **400** (Service Quotas, read on this date; again on 2026-12-02).
+AWS requires leaving a minimum of **100** unreserved: "You can reserve up to the Unreserved account concurrency value
+minus 100" ([configuration-concurrency](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html),
+read 2026-12-02). This ADR said 10 until week 20, activity 6 corrected it; the quota allows either.
 
 ## Alternatives
 
@@ -17,6 +19,9 @@ minimum of 10 unreserved, which the quota allows.
 ## Consequences
 
 - No quota increase is needed.
+- Week 20, activity 6 ([ADR 0017](0017-throttling-y-concurrencia.md)): the agent's and the questions function's
+  values now come from `spike/perfiles.json` (`capacidad.concurrencia`), sized to the API throttling. The agent goes
+  from 2 to 4. The total reserved is 21 of the 300 the account can reserve.
 
 ## Costs
 

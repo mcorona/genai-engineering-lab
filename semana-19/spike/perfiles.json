@@ -10,7 +10,61 @@
     "api": "HTTP",
     "waf": false,
     "proteccion_borrado_bd": false,
-    "retencion_flow_logs_dias": 1
+    "retencion_flow_logs_dias": 1,
+    "capacidad": {
+      "parametros": {
+        "percentil": 0.95,
+        "margen_cuota": 0.8,
+        "sondeo_s": 1.0,
+        "holgura_sondeo": 2.0,
+        "aprobaciones_rps": 1.0,
+        "timeout_agente_s": 120,
+        "factor_paso": 1.5,
+        "escritura_s": 5,
+        "edad_maxima_evento_s": 60,
+        "margen_lectura_s": 30,
+        "concurrencia_consultas": 5
+      },
+      "medicion": {
+        "llamadas_mediana": 5.0,
+        "llamadas_p95": 10.1,
+        "llamadas_max": 12,
+        "tokens_cuota_p95": 34035.3,
+        "tokens_cuota_max": 46961,
+        "latencia_p95_s": 48.7165,
+        "paso_max_s": 10.6923
+      },
+      "cotas_qpm": {
+        "solicitudes_qpm": 4.9505,
+        "tokens_qpm": 146.9063
+      },
+      "cota_que_manda": "solicitudes_qpm",
+      "throttling": {
+        "POST /consultas": {
+          "rate": 0.066,
+          "burst": 4
+        },
+        "GET /consultas/{id}": {
+          "rate": 8.0,
+          "burst": 16
+        },
+        "POST /aprobaciones/{id}": {
+          "rate": 1.0,
+          "burst": 2
+        },
+        "$default": {
+          "rate": 1.0,
+          "burst": 2
+        }
+      },
+      "concurrencia": {
+        "agente": 4,
+        "consultas": 5
+      },
+      "plazo_bucle_s": 98,
+      "edad_maxima_evento_s": 60,
+      "vencimiento_en_curso_s": 210
+    }
   },
   "prod": {
     "politica_borrado": "RETAIN",
@@ -21,7 +75,61 @@
     "api": "REST",
     "waf": true,
     "proteccion_borrado_bd": true,
-    "retencion_flow_logs_dias": 365
+    "retencion_flow_logs_dias": 365,
+    "capacidad": {
+      "parametros": {
+        "percentil": 0.95,
+        "margen_cuota": 0.8,
+        "sondeo_s": 1.0,
+        "holgura_sondeo": 2.0,
+        "aprobaciones_rps": 1.0,
+        "timeout_agente_s": 120,
+        "factor_paso": 1.5,
+        "escritura_s": 5,
+        "edad_maxima_evento_s": 60,
+        "margen_lectura_s": 30,
+        "concurrencia_consultas": 5
+      },
+      "medicion": {
+        "llamadas_mediana": 5.0,
+        "llamadas_p95": 10.1,
+        "llamadas_max": 12,
+        "tokens_cuota_p95": 34035.3,
+        "tokens_cuota_max": 46961,
+        "latencia_p95_s": 48.7165,
+        "paso_max_s": 10.6923
+      },
+      "cotas_qpm": {
+        "solicitudes_qpm": 4.9505,
+        "tokens_qpm": 146.9063
+      },
+      "cota_que_manda": "solicitudes_qpm",
+      "throttling": {
+        "POST /consultas": {
+          "rate": 0.066,
+          "burst": 4
+        },
+        "GET /consultas/{id}": {
+          "rate": 8.0,
+          "burst": 16
+        },
+        "POST /aprobaciones/{id}": {
+          "rate": 1.0,
+          "burst": 2
+        },
+        "$default": {
+          "rate": 1.0,
+          "burst": 2
+        }
+      },
+      "concurrencia": {
+        "agente": 4,
+        "consultas": 5
+      },
+      "plazo_bucle_s": 98,
+      "edad_maxima_evento_s": 60,
+      "vencimiento_en_curso_s": 210
+    }
   },
   "claves_usadas_en_spike": [
     "politica_borrado",
