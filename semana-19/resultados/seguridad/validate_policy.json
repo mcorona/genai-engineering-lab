@@ -15,7 +15,7 @@
       "hallazgos": {
         "ERROR": 2,
         "SUGGESTION": 3,
-        "WARNING": 1
+        "WARNING": 2
       }
     },
     "prod": {
@@ -27,14 +27,14 @@
       "hallazgos": {
         "ERROR": 2,
         "SUGGESTION": 3,
-        "WARNING": 1
+        "WARNING": 2
       }
     }
   },
   "hallazgos_por_tipo": {
     "ERROR": 4,
     "SUGGESTION": 6,
-    "WARNING": 2
+    "WARNING": 4
   },
   "errores_o_advertencias_de_seguridad": 0,
   "desmentidos_por_un_despliegue": 4,
@@ -68,7 +68,7 @@
         "campo": "KeyPolicy",
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "8da9e57f882a81087a7e00dc5f675cb7c1ffbd7bfb57e524d9d9e395986223e6",
+        "huella": "f2b86b57bfd4edd60aef33b9b3b22f9f38c0fbfabb078c762bd294aa92cbe513",
         "hallazgos": [
           {
             "findingType": "WARNING",
@@ -280,23 +280,37 @@
       },
       {
         "stack": "semana19-computo",
-        "recurso": "AprobacionRole2D85028A",
+        "recurso": "RolAprobacion3F9A8AB0",
         "tipo": "AWS::IAM::Role",
         "campo": "AssumeRolePolicyDocument",
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": "AWS::IAM::AssumeRolePolicyDocument",
-        "huella": "2b054f22d9bda5be023b5fe57a133d27833263377bef2600efae2aa8d0674612",
+        "huella": "627abb55d3d6b088a8cc37bd7ad41a826b7a26b62bb4672d5414d3a371a290c1",
         "hallazgos": []
       },
       {
         "stack": "semana19-computo",
-        "recurso": "AprobacionRoleDefaultPolicyA1FD41A7",
+        "recurso": "RolAprobacionDefaultPolicy48C771C0",
         "tipo": "AWS::IAM::Policy",
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "44a95c1f8476f7be5f4ee5e224e7a0e348f4af7937e04b8a2efb2fd76f9d9404",
-        "hallazgos": []
+        "huella": "dc5dd97445c99419fea7fa410a40018780da4613fc9114b8a51f6888fa76f7d1",
+        "hallazgos": [
+          {
+            "findingType": "WARNING",
+            "issueCode": "TYPE_MISMATCH",
+            "detalle": "Use the operator type String instead of operator ARN for the condition key kms:EncryptionContext:SourceArn.",
+            "learnMoreLink": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-policy-checks.html#access-analyzer-reference-policy-checks-general-warning-type-mismatch",
+            "ruta": [
+              "Statement",
+              3,
+              "Condition",
+              "ArnLike",
+              "kms:EncryptionContext:SourceArn"
+            ]
+          }
+        ]
       },
       {
         "stack": "semana19-computo",
@@ -345,7 +359,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "1669e82d65dc57532a16ad63fc3abe5d03b378539830666b4f2828c70e858aee",
+        "huella": "569153765207e04ae242c20fdf7a32e062509a2ad5ec76f58f509470f8c354c9",
         "hallazgos": []
       },
       {
@@ -558,7 +572,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "d334dd1310ab0609ad34aa0936fb610e8bddd2f9387aa18075cb8c17df03128d",
+        "huella": "01320d012cd97191a2bb0b9f069658e414f8c30a334c0b4c78608939f9bd3b20",
         "hallazgos": []
       },
       {
@@ -690,7 +704,7 @@
         "campo": "KeyPolicy",
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "8da9e57f882a81087a7e00dc5f675cb7c1ffbd7bfb57e524d9d9e395986223e6",
+        "huella": "f2b86b57bfd4edd60aef33b9b3b22f9f38c0fbfabb078c762bd294aa92cbe513",
         "hallazgos": [
           {
             "findingType": "WARNING",
@@ -902,23 +916,37 @@
       },
       {
         "stack": "semana19-computo",
-        "recurso": "AprobacionRole2D85028A",
+        "recurso": "RolAprobacion3F9A8AB0",
         "tipo": "AWS::IAM::Role",
         "campo": "AssumeRolePolicyDocument",
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": "AWS::IAM::AssumeRolePolicyDocument",
-        "huella": "2b054f22d9bda5be023b5fe57a133d27833263377bef2600efae2aa8d0674612",
+        "huella": "627abb55d3d6b088a8cc37bd7ad41a826b7a26b62bb4672d5414d3a371a290c1",
         "hallazgos": []
       },
       {
         "stack": "semana19-computo",
-        "recurso": "AprobacionRoleDefaultPolicyA1FD41A7",
+        "recurso": "RolAprobacionDefaultPolicy48C771C0",
         "tipo": "AWS::IAM::Policy",
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "44a95c1f8476f7be5f4ee5e224e7a0e348f4af7937e04b8a2efb2fd76f9d9404",
-        "hallazgos": []
+        "huella": "dc5dd97445c99419fea7fa410a40018780da4613fc9114b8a51f6888fa76f7d1",
+        "hallazgos": [
+          {
+            "findingType": "WARNING",
+            "issueCode": "TYPE_MISMATCH",
+            "detalle": "Use the operator type String instead of operator ARN for the condition key kms:EncryptionContext:SourceArn.",
+            "learnMoreLink": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-policy-checks.html#access-analyzer-reference-policy-checks-general-warning-type-mismatch",
+            "ruta": [
+              "Statement",
+              3,
+              "Condition",
+              "ArnLike",
+              "kms:EncryptionContext:SourceArn"
+            ]
+          }
+        ]
       },
       {
         "stack": "semana19-computo",
@@ -967,7 +995,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "1669e82d65dc57532a16ad63fc3abe5d03b378539830666b4f2828c70e858aee",
+        "huella": "569153765207e04ae242c20fdf7a32e062509a2ad5ec76f58f509470f8c354c9",
         "hallazgos": []
       },
       {
@@ -1180,7 +1208,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "d334dd1310ab0609ad34aa0936fb610e8bddd2f9387aa18075cb8c17df03128d",
+        "huella": "01320d012cd97191a2bb0b9f069658e414f8c30a334c0b4c78608939f9bd3b20",
         "hallazgos": []
       },
       {

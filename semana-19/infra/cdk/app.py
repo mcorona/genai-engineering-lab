@@ -73,6 +73,10 @@ PREFIJO_ROLES_CDK = "cdk-s19-"
 ETIQUETA_COSTO = "user:proyecto$semana19"
 GRUPO_FLOW_LOGS = "/semana19/base/flowlogs"
 PREFIJO_LOGS = "/semana19/"
+# Roles that call KMS without kms:ViaService (permissions boundary, KmsDirectoDelLimite). Week 20, activity 6 (H10).
+ROL_MAQUINA_APROBACION = "semana19-aprobacion-sfn"
+ROL_KB = "semana19-kb"
+ROLES_KMS_DIRECTO = ("semana19-gateway-*", ROL_KB, ROL_MAQUINA_APROBACION)
 
 ARN_PARTICION = f"arn:{Aws.PARTITION}"
 
@@ -122,14 +126,14 @@ def politica_limite() -> list[iam.PolicyStatement]:
     # Activity 7: the managed policy limit is 6,144 characters and this one was at 5,975. The statements with the same
     # actions (log writes) or with resource '*' and no condition are merged: the same permissions in fewer statements.
     return [
-        # Log writes: the project's groups (/semana19/*, the guardrail creator's /semana19/ia/* among them) and the
-        # loader's group, created by Lambda on its first run. Week 20, activity 4: /semana19/ia/*:* is gone, for room;
+        # Log writes: the project's groups (/semana19/*, the guardrail creator's /semana19/ia/* among them). Week 20,
+        # activity 6 (H10): the loader writes to /semana19/datos/cargador, so /aws/lambda/semana19-datos* is gone.
+        # Week 20, activity 4: /semana19/ia/*:* is gone, for room;
         # /semana19/* already covers it ("If the * wildcard is the last character of a resource ARN segment, it can
         # expand to match beyond the colon boundaries", IAM Resource element, read 2026-11-27), as it covers the
         # agent's span streams in /semana19/agente/spans.
         _declaracion(sid="LogsDelLimite", actions=["logs:CreateLogStream", "logs:PutLogEvents"],
-                     resources=[f"arn:{Aws.PARTITION}:logs:{REGION}:{Aws.ACCOUNT_ID}:log-group:{PREFIJO_LOGS}*",
-                                f"arn:{Aws.PARTITION}:logs:{REGION}:{Aws.ACCOUNT_ID}:log-group:/aws/lambda/semana19-datos*:*"]),
+                     resources=[f"arn:{Aws.PARTITION}:logs:{REGION}:{Aws.ACCOUNT_ID}:log-group:{PREFIJO_LOGS}*"]),
         # Actions AWS does not authorize on a narrower resource (one statement; the reasons per group are in EXCEPCIONES):
         # describing log groups; log delivery, which Step Functions validates with the machine's role (activity 6);
         # X-Ray traces; reading CloudFormation; the default security group's rules (CDK's custom resource empties them);
@@ -168,12 +172,15 @@ def politica_limite() -> list[iam.PolicyStatement]:
             resources=[f"arn:{Aws.PARTITION}:kms:{REGION}:{Aws.ACCOUNT_ID}:key/*"],
             conditions={"StringEquals": {"kms:ViaService": [f"bedrock.{REGION}.amazonaws.com",
                                                             f"bedrock-agentcore.{REGION}.amazonaws.com"]}}),
-        # The gateway's role calls KMS itself (no kms:ViaService) to encrypt its target's configuration: key use for
-        # the roles of semana19-gateway only; their own policy names the base key (activity 7).
-        _declaracion(sid="KmsDelGatewayDelLimite", actions=[
+        # Roles that call KMS themselves (no kms:ViaService), each named here; their own policy names the base key.
+        # The gateway's roles encrypt the target's configuration (activity 7). Week 20, activity 6 (H10): the state
+        # machine's role encrypts executions, and kms:ViaService on it can stop them (step-functions/latest/dg/
+        # encryption-at-rest.html); the Knowledge Base's role encrypts the ingestion's transient data
+        # (bedrock/latest/userguide/encryption-kb.html).
+        _declaracion(sid="KmsDirectoDelLimite", actions=[
             "kms:Decrypt", "kms:GenerateDataKey", "kms:DescribeKey", "kms:CreateGrant"],
             resources=[f"arn:{Aws.PARTITION}:kms:{REGION}:{Aws.ACCOUNT_ID}:key/*"],
-            conditions={"ArnLike": {"aws:PrincipalArn": arn_iam("role/semana19-gateway-*")}}),
+            conditions={"ArnLike": {"aws:PrincipalArn": [arn_iam(f"role/{r}") for r in ROLES_KMS_DIRECTO]}}),
         # Ceiling for the guardrail creator's role (stack semana19-ia): Guardrail actions only, in this account and Region.
         _declaracion(sid="GuardrailDelLimite", actions=[
             "bedrock:CreateGuardrail", "bedrock:UpdateGuardrail", "bedrock:DeleteGuardrail", "bedrock:GetGuardrail",
@@ -200,10 +207,6 @@ def politica_limite() -> list[iam.PolicyStatement]:
                      resources=[f"arn:{Aws.PARTITION}:bedrock:{REGION}::foundation-model/amazon.titan-embed-text-v2:0"]),
         _declaracion(sid="SecretoBdLeer", actions=["secretsmanager:GetSecretValue"],
                      resources=[f"arn:{Aws.PARTITION}:secretsmanager:{REGION}:{Aws.ACCOUNT_ID}:secret:semana19datos*"]),
-        # The loader's log group is created by Lambda on the first run; without this the boundary blocks it and
-        # the function's errors are invisible. Scoped to the functions of the datos stack.
-        _declaracion(sid="LogsDeLaLambdaDatos", actions=["logs:CreateLogGroup"],
-                     resources=[f"arn:{Aws.PARTITION}:logs:{REGION}:{Aws.ACCOUNT_ID}:log-group:/aws/lambda/semana19-datos*"]),
         # Ceiling of the computo roles (activity 6): what the agent, the tools, the writer and the approval flow call.
         # Without these the boundary denies the call even though the role's own policy allows it (verified with
         # iam simulate-principal-policy on the deployed roles: implicitDeny, AllowedByPermissionsBoundary=False).
@@ -743,6 +746,33 @@ class RetencionDeLogs:
             node.retention_in_days = CFG["retencion_logs_dias"]
 
 
+def contexto_de_logs_con_arn_like(rol: iam.Role) -> None:
+    """CDK grants a state machine's role kms:GenerateDataKey with StringEquals on kms:EncryptionContext:SourceArn =
+    arn:...:logs:<region>:<account>:*. That value is a pattern, so the operator becomes ArnLike."""
+    politica = rol.node.find_child("DefaultPolicy").node.default_child
+    declaraciones = Stack.of(rol).resolve(politica.policy_document)["Statement"]
+    (i,) = [n for n, d in enumerate(declaraciones)
+            if "kms:EncryptionContext:SourceArn" in d.get("Condition", {}).get("StringEquals", {})]
+    valor = declaraciones[i]["Condition"]["StringEquals"]["kms:EncryptionContext:SourceArn"]
+    politica.add_property_deletion_override(f"PolicyDocument.Statement.{i}.Condition.StringEquals")
+    politica.add_property_override(f"PolicyDocument.Statement.{i}.Condition.ArnLike",
+                                   {"kms:EncryptionContext:SourceArn": valor})
+
+
+@jsii.implements(IAspect)
+class VariablesConLaLlave:
+    """Week 20, activity 6 (H10): every function of the stack keeps its environment variables under the project key,
+    not the AWS managed key aws/lambda. Lambda creates a grant with the deployer's permissions (the key policy's
+    RolesConNombre); the execution role needs nothing (lambda/latest/dg/configuration-envvars-encryption.html)."""
+
+    def __init__(self, llave_arn: str) -> None:
+        self._llave_arn = llave_arn
+
+    def visit(self, node):
+        if isinstance(node, lambda_.CfnFunction):
+            node.kms_key_arn = self._llave_arn
+
+
 class Control(Stack):
     """No assets and no BootstrapVersion parameter: it is deployed before the bootstrap exists."""
 
@@ -859,7 +889,7 @@ class Control(Stack):
         suprimir_iam5(limite, ["LogsDelLimite", "SinArnDelLimite", "CdkAssumeRoles",
                                "DocsDatosLeerYListar", "DocsDatosEscribir",
                                "IndiceKbDatos", "SecretoBdLeer", "KmsViaServiciosDelLimite", "BucketDelJuezDelLimite",
-                               "LogsDeLaLambdaDatos"])
+                               ])
         saltar_checkov(limite, {"CKV_AWS_111": "Default SG reads and revocations with no ARN, and names by prefix semana19-*/cdk-s19-*; see EXCEPCIONES."})
         suprimir_iam5(ejecucion, ["VpcYRedes", "LlavesKms", "GruposDeLogs", "DescribirGruposDeLogs",
                                   "FuncionesDeCustomResourceDelProyecto", "RolesConLimite"])
@@ -935,6 +965,15 @@ class Base(Stack):
                 # effect: CloudWatch Logs may read the key's metadata, nothing else.
                 _declaracion(sid="LogsDelProyectoDescribeLaLlave", actions=["kms:DescribeKey"],
                              principals=[iam.ServicePrincipal(f"logs.{region}.amazonaws.com")], resources=["*"]),
+                # Week 20, activity 6 (H10): S3 Vectors maintains the index of the project's vector buckets in the
+                # background; statement as in s3-vectors-data-encryption.html (read 2026-12-02), bucket name narrowed.
+                _declaracion(sid="S3VectorsMantieneElIndice", actions=["kms:Decrypt"], resources=["*"],
+                             principals=[iam.ServicePrincipal("indexing.s3vectors.amazonaws.com")],
+                             conditions={
+                                 "ArnLike": {"aws:SourceArn": f"arn:{Aws.PARTITION}:s3vectors:{region}:{cuenta}:bucket/semana19-kb-*"},
+                                 "StringEquals": {"aws:SourceAccount": cuenta},
+                                 "ForAnyValue:StringEquals": {"kms:EncryptionContextKeys": ["aws:s3vectors:arn",
+                                                                                            "aws:s3vectors:resource-id"]}}),
             ]))
 
         grupo = logs.CfnLogGroup(
@@ -969,6 +1008,14 @@ class Base(Stack):
         red.add_flow_log("FlujosDeLaRed", destination=ec2.FlowLogDestination.to_cloud_watch_logs(
             logs.LogGroup.from_log_group_arn(self, "GrupoFlowLogsRef", grupo.attr_arn), rol_flow),
             traffic_type=ec2.FlowLogTrafficType.ALL)
+
+        # Week 20, activity 6 (H10): CDK's function that empties the default security group had no log group in the
+        # template, so the Lambda runtime created one without the key. It writes to a project group instead.
+        grupo_sg = logs.LogGroup(self, "LogsRestringirSg", log_group_name=f"{PREFIJO_LOGS}base/restringir-sg",
+                                 retention=logs.RetentionDays.ONE_WEEK, encryption_key=llave, removal_policy=BORRADO)
+        manejador_sg = self.node.find_child("Custom::VpcRestrictDefaultSGCustomResourceProvider").node.find_child("Handler")
+        manejador_sg.add_property_override("LoggingConfig", {"LogGroup": grupo_sg.log_group_name})
+        manejador_sg.add_dependency(grupo_sg.node.default_child)
 
         self.red = red
         self.llave = llave
@@ -1076,8 +1123,13 @@ class Datos(Stack):
             policy_document=politica_cuenta)
 
         # One-shot loader: seed 42, legado schema, copilot_ro and order_writer. Invoked by hand, once per session.
+        # Week 20, activity 6 (H10): the loader writes to a project group on the key; before, the Lambda runtime created
+        # /aws/lambda/<name> without it, and the boundary needed CreateLogGroup for that.
+        grupo_cargador = logs.LogGroup(self, "LogsCargador", log_group_name=f"{PREFIJO_LOGS}datos/cargador",
+                                       retention=logs.RetentionDays.ONE_WEEK, encryption_key=llave,
+                                       removal_policy=RemovalPolicy.DESTROY)
         cargador = lambda_.Function(
-            self, "Cargador", runtime=lambda_.Runtime.PYTHON_3_13, handler="handler.handler",
+            self, "Cargador", log_group=grupo_cargador, runtime=lambda_.Runtime.PYTHON_3_13, handler="handler.handler",
             code=lambda_.Code.from_asset(str(Path(__file__).resolve().parents[1] / "loader")),
             timeout=Duration.seconds(300), memory_size=512,
             vpc=red, vpc_subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_ISOLATED),
@@ -1099,14 +1151,19 @@ class Datos(Stack):
             self, "DocsKb", encryption=s3.BucketEncryption.KMS, encryption_key=llave, bucket_key_enabled=True,
             block_public_access=s3.BlockPublicAccess.BLOCK_ALL, enforce_ssl=True, versioned=True,
             removal_policy=RemovalPolicy.DESTROY, auto_delete_objects=False)
-        vb = s3v.CfnVectorBucket(self, "VectoresKb", vector_bucket_name=f"semana19-kb-{Aws.ACCOUNT_ID}-{self.region}")
+        # Week 20, activity 6 (H10): SSE-KMS with the project key, by full ARN (S3 Vectors takes no alias). It cannot be
+        # changed after the bucket exists; the stack is created per session, so the next deploy creates it this way.
+        vb = s3v.CfnVectorBucket(
+            self, "VectoresKb", vector_bucket_name=f"semana19-kb-{Aws.ACCOUNT_ID}-{self.region}",
+            encryption_configuration=s3v.CfnVectorBucket.EncryptionConfigurationProperty(
+                sse_type="aws:kms", kms_key_arn=llave.key_arn))
         indice = s3v.CfnIndex(
             self, "IndiceKb", vector_bucket_arn=vb.attr_vector_bucket_arn, index_name="legado-kb",
             data_type="float32", dimension=1024, distance_metric="cosine")
         indice.add_dependency(vb)
         modelo_titan = f"arn:{Aws.PARTITION}:bedrock:{self.region}::foundation-model/amazon.titan-embed-text-v2:0"
         rol_kb = iam.Role(
-            self, "RolKb", role_name="semana19-kb",
+            self, "RolKb", role_name=ROL_KB,
             assumed_by=iam.ServicePrincipal("bedrock.amazonaws.com", conditions={
                 "StringEquals": {"aws:SourceAccount": Aws.ACCOUNT_ID}}),
             description="Knowledge Base role: reads the docs bucket and the vector index, embeds with Titan V2.")
@@ -1117,8 +1174,10 @@ class Datos(Stack):
             "s3vectors:QueryVectors", "s3vectors:ListVectors"], resources=[indice.attr_index_arn]))
         rol_kb.add_to_principal_policy(_declaracion(sid="EmbeberConTitan", actions=["bedrock:InvokeModel"],
                                                     resources=[modelo_titan]))
-        rol_kb.add_to_principal_policy(_declaracion(sid="DescifrarDocs", actions=["kms:Decrypt", "kms:DescribeKey"],
-                                                    resources=[llave.key_arn]))
+        # Decrypt: the documents and the vectors (through S3 Vectors). GenerateDataKey: the vectors it writes and the
+        # ingestion's transient data (week 20, activity 6, H10; bedrock/latest/userguide/encryption-kb.html).
+        rol_kb.add_to_principal_policy(_declaracion(sid="UsarLaLlave", actions=[
+            "kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey"], resources=[llave.key_arn]))
         kb_lab = bedrock.CfnKnowledgeBase(
             self, "KbLegado", name="semana19-legado", role_arn=rol_kb.role_arn,
             knowledge_base_configuration=bedrock.CfnKnowledgeBase.KnowledgeBaseConfigurationProperty(
@@ -1137,7 +1196,9 @@ class Datos(Stack):
             self, "FuenteDocsKb", knowledge_base_id=kb_lab.attr_knowledge_base_id, name="docs-legado",
             data_source_configuration=bedrock.CfnDataSource.DataSourceConfigurationProperty(
                 type="S3", s3_configuration=bedrock.CfnDataSource.S3DataSourceConfigurationProperty(
-                    bucket_arn=bucket_docs.bucket_arn, inclusion_prefixes=["docs/"])))
+                    bucket_arn=bucket_docs.bucket_arn, inclusion_prefixes=["docs/"])),
+            server_side_encryption_configuration=bedrock.CfnDataSource.ServerSideEncryptionConfigurationProperty(
+                kms_key_arn=llave.key_arn))
         fuente.add_dependency(kb_lab)
         cargador.add_to_role_policy(_declaracion(sid="EscribirDocsKb", actions=["s3:PutObject"],
                                                  resources=[bucket_docs.arn_for_objects("docs/*")]))
@@ -1311,6 +1372,7 @@ class Computo(Stack):
                  perfil_agente: str | None = None, perfiles_ruteo: dict[str, str] | None = None,
                  kb: bedrock.CfnKnowledgeBase | None = None, **kwargs) -> None:
         super().__init__(scope, id, **kwargs)
+        Aspects.of(self).add(VariablesConLaLlave(llave.key_arn))
         codigo = lambda_.Code.from_asset(str(Path(__file__).resolve().parents[2] / "computo"), exclude=["tests", "__pycache__"])
 
         def grupo(nombre: str) -> logs.LogGroup:
@@ -1551,8 +1613,18 @@ class Computo(Stack):
                                                "decision.$": "$.decision"}),
             payload_response_only=True, result_path="$.resultado")
 
+        # Week 20, activity 6 (H10): executions encrypted with the project key. The role has a name so the boundary can
+        # let it call KMS without kms:ViaService (KmsDirectoDelLimite); CDK grants it Decrypt and GenerateDataKey with
+        # the state machine's ARN as encryption context. StartExecution and SendTaskSuccess need no key permission
+        # (step-functions/latest/dg/encryption-at-rest.html, read 2026-12-02).
+        rol_maquina = iam.Role(
+            self, "RolAprobacion", role_name=ROL_MAQUINA_APROBACION,
+            assumed_by=iam.ServicePrincipal("states.amazonaws.com", conditions={
+                "StringEquals": {"aws:SourceAccount": Aws.ACCOUNT_ID}}),
+            description="Approval state machine: invokes its functions, writes its logs, encrypts its executions.")
         maquina = sfn.StateMachine(
-            self, "Aprobacion", state_machine_name="semana19-aprobacion",
+            self, "Aprobacion", state_machine_name="semana19-aprobacion", role=rol_maquina,
+            encryption_configuration=sfn.CustomerManagedEncryptionConfiguration(llave),
             definition_body=sfn.DefinitionBody.from_chainable(proponer.next(espera).next(decidir)),
             logs=sfn.LogOptions(destination=grupo("aprobacion"), level=sfn.LogLevel.ALL, include_execution_data=False),
             tracing_enabled=True, timeout=Duration.hours(24))
@@ -1601,9 +1673,12 @@ class Computo(Stack):
             id="AwsSolutions-IAM5", reason="Read and delete on the tokens table (and its indexes). | DecisionAlFlujo: " + EXCEPCIONES["DecisionAlFlujo"])], apply_to_children=True)
         NagSuppressions.add_resource_suppressions(maquina.role, [NagPackSuppression(
             id="AwsSolutions-IAM5", reason="Step Functions requires logs:*Log* on '*' to deliver its logs (it does not accept a narrower resource); the invocation of the logging Lambda is scoped to its ARN.")], apply_to_children=True)
-        # The approval state machine writes to its log group, which is encrypted with the stack key. The key policy does
-        # not name this role, so the role gets the key actions in its own policy (the key policy's account root allows it).
-        llave.grant(maquina.role, "kms:Decrypt", "kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey")
+        # Week 19 (#227) granted this role the key's encrypt and decrypt actions with no condition, for its encrypted log
+        # group; the boundary then narrowed them to DynamoDB, S3 and Secrets Manager. Week 20, activity 6 (H10): the
+        # executions are on the key, CDK grants the two context-bound statements the Step Functions guide asks for, and
+        # KmsDirectoDelLimite would no longer narrow an unconditioned grant, so there is none. The logs statement's
+        # context is an ARN pattern: ArnLike, not StringEquals (ValidatePolicy WILDCARD_WITHOUT_LIKE_OPERATOR).
+        contexto_de_logs_con_arn_like(rol_maquina)
         herramientas.add_to_role_policy(iam.PolicyStatement(
             sid="ArrancarAprobacion", actions=["states:StartExecution"], resources=[maquina.state_machine_arn]))
         herramientas.add_environment("ARN_APROBACION", maquina.state_machine_arn)  # herramientas/construccion.REQUERIDAS

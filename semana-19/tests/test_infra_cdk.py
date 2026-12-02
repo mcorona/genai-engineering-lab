@@ -884,8 +884,10 @@ def test_limite_compactado_conserva_las_acciones_sin_arn(perfil):
         "states:SendTaskSuccess", "states:SendTaskFailure"}
     logs, st = lim["LogsDelLimite"]
     assert logs == {"logs:CreateLogStream", "logs:PutLogEvents"}
-    destinos = sorted(texto(r) for r in st["Resource"])
-    assert [d.split("log-group:")[1] for d in destinos] == ["/aws/lambda/semana19-datos*:*", "/semana19/*"]
+    destinos = sorted(texto(r) for r in (st["Resource"] if isinstance(st["Resource"], list) else [st["Resource"]]))
+    # Week 20, activity 6 (H10): every function writes to a /semana19/ group of its template, the loader included.
+    assert [d.split("log-group:")[1] for d in destinos] == ["/semana19/*"]
+    assert "LogsDeLaLambdaDatos" not in lim
 
 
 @pytest.mark.parametrize("perfil", PERFILES)
@@ -1092,12 +1094,16 @@ def test_cloudformation_administra_las_politicas_de_los_roles_de_la_actividad7(p
 
 
 @pytest.mark.parametrize("perfil", PERFILES)
-def test_limite_deja_al_rol_del_gateway_usar_llaves_sin_via_service(perfil):
-    """AgentCore encrypts the target's configuration calling KMS as the gateway's role (no kms:ViaService, first
-    deploy 2026-11-18): the boundary allows it for the roles of semana19-gateway only."""
-    acciones, st = _acciones_del_limite(perfil)["KmsDelGatewayDelLimite"]
+def test_limite_deja_usar_llaves_sin_via_service_solo_a_tres_roles(perfil):
+    """KMS called by the role itself, with no kms:ViaService: AgentCore encrypts the target's configuration as the
+    gateway's role (first deploy 2026-11-18); Step Functions encrypts executions as the state machine's role, and
+    kms:ViaService on that role can stop executions (step-functions/latest/dg/encryption-at-rest.html); the Knowledge
+    Base's role encrypts the ingestion's transient data (bedrock/latest/userguide/encryption-kb.html). Week 20,
+    activity 6 (H10): these three roles only."""
+    acciones, st = _acciones_del_limite(perfil)["KmsDirectoDelLimite"]
     assert acciones == {"kms:Decrypt", "kms:GenerateDataKey", "kms:DescribeKey", "kms:CreateGrant"}
-    assert texto(st["Condition"]["ArnLike"]["aws:PrincipalArn"]).endswith(":role/semana19-gateway-*")
+    roles = sorted(texto(r).rsplit(":role/", 1)[1] for r in st["Condition"]["ArnLike"]["aws:PrincipalArn"])
+    assert roles == ["semana19-aprobacion-sfn", "semana19-gateway-*", "semana19-kb"]
     assert list(st["Condition"]) == ["ArnLike"]
 
 

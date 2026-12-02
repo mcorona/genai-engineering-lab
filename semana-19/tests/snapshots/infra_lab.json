@@ -87,6 +87,10 @@
       "AWS::KMS::Alias"
     ],
     [
+      "LogsRestringirSg",
+      "AWS::Logs::LogGroup"
+    ],
+    [
       "Red",
       "AWS::EC2::VPC"
     ],
@@ -179,6 +183,10 @@
     [
       "KbLegado",
       "AWS::Bedrock::KnowledgeBase"
+    ],
+    [
+      "LogsCargador",
+      "AWS::Logs::LogGroup"
     ],
     [
       "PostgreSQL",
