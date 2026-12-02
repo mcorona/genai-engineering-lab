@@ -78,7 +78,7 @@ flowchart LR
   cargador --> rds
   cargador --> docs
   docs --> kb
-  kb -.->|"Retrieve: ADR 0008, not wired"| agente
+  kb -->|"Retrieve in describir_esquema, each passage through ApplyGuardrail (H2)"| agente
   agente --> cw
   tools --> ep
   kms -.-> rds
