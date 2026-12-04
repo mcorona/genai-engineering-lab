@@ -310,6 +310,15 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `CIFRADO_FUERA_DE_LA_LLAVE`, `fuera_de_la_llave` | encryption off the key: the registry of encryptable resources left off the project key (empty since H10); the resources the synth leaves off it |
 | `en_su_llave`, `llave_bootstrap`, `ALIAS_BOOTSTRAP` | on its key: on the project key, or the bootstrap's assets bucket on the bootstrap's own key (H14) |
 | `kms_solicitud` | KMS request: the price of one request to a customer managed key |
+| `vivo` (`capacidad/vivo.py`) | live: the live test of H1, H4 and H2, simulation by default, one phase per run |
+| `rafaga` | burst: 3 times the `POST /consultas` burst at once, with the agent forced to crash (0 tokens) |
+| `exigir_agente` | require the agent: nothing is sent unless the deployed agent runs the phase's mode |
+| `juzgar_rafaga`, `juzgar_timeout`, `juzgar_h2` | judge a phase: its pass criteria, and the failures by name when it does not pass |
+| `admitidas`, `rechazadas_429`, `admitidas_maximas` | admitted (202), throttled (429), and the most the bucket can admit: its burst plus what refills during the burst |
+| `TAREAS_H2`, `tareas_h2` | H2's two tasks: per language, the cheapest `respondida` task of the cache run that called `describir_esquema` |
+| `tope_h2` | H2's cap: the model's 0.30 USD and 200,000 tokens over every h2 attempt in the folder |
+| `evidencia` | evidence: the read-only phase (stage throttling, guardrail metrics, KMS event counts, Knowledge Base warnings) |
+| `periodo` | period: the UTC days of the live test, the one Cost Explorer call's time period |
 
 ## Command-line flags
 
