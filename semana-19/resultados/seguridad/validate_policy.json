@@ -435,7 +435,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "081ee48bc97e88b9f978810d2cf2f4e901a2ee81f47da01bda2a1356b192c766",
+        "huella": "ade31722fecf1810dededb7ce758e1cdd484a1779e1f4e12c89ddc6e645e0e65",
         "hallazgos": [
           {
             "findingType": "ERROR",
@@ -1071,7 +1071,7 @@
         "campo": "PolicyDocument",
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "081ee48bc97e88b9f978810d2cf2f4e901a2ee81f47da01bda2a1356b192c766",
+        "huella": "ade31722fecf1810dededb7ce758e1cdd484a1779e1f4e12c89ddc6e645e0e65",
         "hallazgos": [
           {
             "findingType": "ERROR",

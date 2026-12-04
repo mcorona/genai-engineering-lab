@@ -537,14 +537,15 @@ def politica_ejecucion_computo() -> list[iam.PolicyStatement]:
         _declaracion(sid="LlaveDeLaTablaPorCfn", actions=["kms:CreateGrant", "kms:ListGrants", "kms:DescribeKey"],
                      resources=["*"],
                      conditions={"StringEquals": {"kms:ViaService": f"dynamodb.{REGION}.amazonaws.com"}}),
-        # Roles of computo (names start with semana19-computo-): CloudFormation reads and writes their inline and attached
-        # policies. Creation still needs the boundary (RolesConLimite); these calls carry no boundary key, so they are
-        # listed here, limited to this stack's role names. They cannot change the boundary.
+        # Roles of computo (names start with semana19-computo-, plus the approval state machine's fixed name, which the
+        # boundary names for KMS since H10): CloudFormation reads and writes their inline and attached policies.
+        # Creation still needs the boundary (RolesConLimite); these calls carry no boundary key, so they are listed
+        # here, limited to this stack's role names. They cannot change the boundary.
         _declaracion(sid="RolesDeComputoPorCfn", actions=[
             "iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies", "iam:ListRoleTags",
             "iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:AttachRolePolicy", "iam:DetachRolePolicy",
             "iam:DeleteRole", "iam:UpdateAssumeRolePolicy", "iam:TagRole", "iam:UntagRole"],
-            resources=[arn_iam("role/semana19-computo-*")]),
+            resources=[arn_iam("role/semana19-computo-*"), arn_iam(f"role/{ROL_MAQUINA_APROBACION}")]),
         # Access logs of the HTTP API: API Gateway enables delivery to the log group. Delivery actions have no ARN.
         _declaracion(sid="EntregaDeLogsDeApiPorCfn", actions=[
             "logs:CreateLogDelivery", "logs:DeleteLogDelivery", "logs:GetLogDelivery", "logs:UpdateLogDelivery",
