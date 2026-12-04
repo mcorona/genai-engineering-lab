@@ -1,0 +1,335 @@
+"""Week 20, activity 6, step 7: the live test's tool (capacidad/vivo.py), offline and $0: what each phase requires of
+the deployed agent, how its result is judged, the caps, and the one Cost Explorer call's ledger."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+S20 = Path(__file__).absolute().parents[1]
+sys.path.insert(0, str(S20 / "capacidad"))
+
+import vivo as V  # noqa: E402
+
+CAP = V.capacidad()
+BURST = CAP["throttling"]["POST /consultas"]["burst"]
+
+
+# ---------------------------------------------------------------- what each phase requires of the deployed agent
+
+@pytest.mark.parametrize("fase,falla", [("rafaga", "crash"), ("timeout", "timeout")])
+def test_las_fases_sin_modelo_exigen_su_falla_forzada_en_lab(fase, falla):
+    V.exigir_agente({"S19_FORZAR_FALLO": falla, "S19_PERFIL": "lab"}, fase)
+    for variables in ({}, {"S19_FORZAR_FALLO": falla}, {"S19_FORZAR_FALLO": falla, "S19_PERFIL": "prod"},
+                      {"S19_FORZAR_FALLO": "crash" if falla == "timeout" else "timeout", "S19_PERFIL": "lab"}):
+        with pytest.raises(SystemExit):
+            V.exigir_agente(variables, fase)
+
+
+def test_h2_exige_el_agente_normal_con_su_base_de_conocimiento():
+    V.exigir_agente({"KB_ID": "ABCDEFGHIJ", "KB_RESULTADOS": "3"}, "h2")
+    for variables in ({}, {"KB_ID": "ABCDEFGHIJ"}, {"KB_RESULTADOS": "3"},
+                      {"KB_ID": "ABCDEFGHIJ", "KB_RESULTADOS": "3", "S19_FORZAR_FALLO": "crash", "S19_PERFIL": "lab"}):
+        with pytest.raises(SystemExit):
+            V.exigir_agente(variables, "h2")
+
+
+def test_una_fase_desconocida_no_se_corre():
+    with pytest.raises(SystemExit):
+        V.exigir_agente({}, "borrar")
+
+
+# ---------------------------------------------------------------- the burst (H1)
+
+def _rafaga(codigos, finales=None, spans=0, segundos=1.0):
+    ids = [f"id{i}" for i, c in enumerate(codigos) if c == 202]
+    finales = finales if finales is not None else {i: {"estado": "error", "motivo": "crash"} for i in ids}
+    return V.juzgar_rafaga(codigos, finales, spans=spans, segundos=segundos, limites=CAP["throttling"]["POST /consultas"])
+
+
+def test_la_rafaga_pasa_con_429_y_cada_admitida_en_error_por_crash_sin_spans():
+    r = _rafaga([202] * BURST + [429] * (2 * BURST))
+    assert r["ok"] and (r["admitidas"], r["rechazadas_429"], r["otros"]) == (BURST, 2 * BURST, 0)
+    assert r["admitidas_maximas"] == BURST + 1   # one more token refills within the burst's second at 0.066/s
+    assert _rafaga([202] * BURST + [429] * 8, segundos=30.0)["admitidas_maximas"] == BURST + 2   # ceil(0.066 x 30)
+
+
+@pytest.mark.parametrize("codigos,finales,spans,falla", [
+    ([202] * 12, None, 0, "sin_429"),
+    ([202] * 4 + [429] * 7 + [500], None, 0, "otros_codigos"),
+    ([202] * 4 + [429] * 8, {"id0": {"estado": "respondida"}}, 0, "admitidas_no_terminaron_en_crash"),
+    ([202] * 4 + [429] * 8, None, 3, "spans_del_agente"),
+    ([202] * 7 + [429] * 5, None, 0, "admitidas_sobre_el_burst"),
+    ([429] * 12, None, 0, "ninguna_admitida"),
+])
+def test_la_rafaga_falla_y_dice_por_que(codigos, finales, spans, falla):
+    r = _rafaga(codigos, finales, spans)
+    assert not r["ok"] and falla in r["fallas"]
+
+
+# ---------------------------------------------------------------- the forced timeout (H4)
+
+def test_el_timeout_forzado_termina_en_error_por_timeout_antes_del_vencimiento():
+    r = V.juzgar_timeout({"estado": "error", "motivo": "timeout"}, spans=0, latencia_s=130.0, vencimiento_s=210)
+    assert r["ok"] and r["fallas"] == []
+
+
+@pytest.mark.parametrize("final,spans,latencia,falla", [
+    ({"estado": "error", "motivo": "vencida"}, 0, 215.0, "no_termino_por_timeout"),
+    ({"estado": "en_curso"}, 0, 240.0, "no_termino_por_timeout"),
+    ({"estado": "error", "motivo": "timeout"}, 1, 130.0, "spans_del_agente"),
+    ({"estado": "error", "motivo": "timeout"}, 0, 211.0, "despues_del_vencimiento"),
+])
+def test_el_timeout_forzado_falla_y_dice_por_que(final, spans, latencia, falla):
+    r = V.juzgar_timeout(final, spans=spans, latencia_s=latencia, vencimiento_s=210)
+    assert not r["ok"] and falla in r["fallas"]
+
+
+# ---------------------------------------------------------------- H2
+
+def _fila(id_, herramientas=("describir_esquema", "ejecutar_sql"), estado="respondida"):
+    return {"id_tarea": id_, "estado": estado, "costo_usd": 0.02,
+            "spans_herramientas": [{"gen_ai.tool.name": h} for h in herramientas]}
+
+
+def test_las_tareas_de_h2_salen_de_la_regla_sobre_la_corrida_de_cache():
+    crudo = json.loads((S20 / "resultados" / "cache" / "crudo_eval.json").read_text(encoding="utf-8"))
+    assert V.tareas_h2(crudo) == V.TAREAS_H2 == ("r05-es", "s06-en")
+
+
+def test_la_regla_de_h2_toma_la_respondida_mas_barata_por_idioma_que_describe_el_esquema():
+    crudo = {"filas": [{**_fila("a-es"), "costo_usd": 0.03}, {**_fila("b-es"), "costo_usd": 0.01},
+                       {**_fila("c-es", ("ejecutar_sql",)), "costo_usd": 0.001},
+                       {**_fila("d-en", estado="abstenida"), "costo_usd": 0.001}, _fila("e-en")]}
+    assert V.tareas_h2(crudo) == ("b-es", "e-en")
+
+
+def test_h2_pasa_cuando_cada_tarea_describe_el_esquema_y_el_guardrail_revisa_pasajes():
+    r = V.juzgar_h2([_fila("s06-es"), _fila("s06-en")], {"apply_guardrail": 6, "kb_no_disponible": 0})
+    assert r["ok"] and r["fallas"] == []
+
+
+@pytest.mark.parametrize("filas,evidencia,falla", [
+    ([_fila("s06-es", ("ejecutar_sql",)), _fila("s06-en")], {"apply_guardrail": 3, "kb_no_disponible": 0},
+     "sin_describir_esquema"),
+    ([_fila("s06-es"), _fila("s06-en")], {"apply_guardrail": 0, "kb_no_disponible": 0}, "sin_apply_guardrail"),
+    ([_fila("s06-es"), _fila("s06-en")], {"apply_guardrail": 6, "kb_no_disponible": 1}, "kb_no_disponible"),
+    ([_fila("s06-es"), {"id_tarea": "s06-en", "estado": "no_corrida"}], {"apply_guardrail": 6, "kb_no_disponible": 0},
+     "tareas_sin_correr"),
+    ([_fila("s06-es"), _fila("s06-en")], None, "sin_evidencia"),
+])
+def test_h2_falla_y_dice_por_que(filas, evidencia, falla):
+    r = V.juzgar_h2(filas, evidencia)
+    assert not r["ok"] and falla in r["fallas"]
+
+
+def test_el_tope_de_h2_cuenta_las_corridas_previas_de_su_carpeta(tmp_path):
+    (tmp_path / "h2.json").write_text(json.dumps({"gasto": {"usd": 0.05, "tokens": 40_000}}))
+    (tmp_path / "h2_descartada_1.json").write_text(json.dumps({"gasto": {"usd": 0.10, "tokens": 60_000}}))
+    (tmp_path / "rafaga.json").write_text(json.dumps({"gasto": {"usd": 9.0, "tokens": 9}}))
+    t = V.tope_h2(tmp_path)
+    assert (t.usd, t.tokens, round(t.gastado_usd, 6), t.gastado_tokens) == (0.30, 200_000, 0.15, 100_000)
+
+
+# ---------------------------------------------------------------- read-only evidence
+
+def test_el_throttling_desplegado_se_compara_con_el_perfil():
+    etapa = {"DefaultRouteSettings": {"ThrottlingRateLimit": 1.0, "ThrottlingBurstLimit": 2},
+             "RouteSettings": {r: {"ThrottlingRateLimit": v["rate"], "ThrottlingBurstLimit": v["burst"]}
+                               for r, v in CAP["throttling"].items() if r != "$default"}}
+    assert V.throttling_de(etapa, CAP["throttling"])["coincide"]
+    etapa["RouteSettings"]["POST /consultas"]["ThrottlingBurstLimit"] = 50
+    r = V.throttling_de(etapa, CAP["throttling"])
+    assert not r["coincide"] and r["desplegado"]["POST /consultas"] == {"rate": 0.066, "burst": 50}
+
+
+def test_los_eventos_de_kms_se_cuentan_sin_guardar_ips_ni_cuentas():
+    def evento(nombre, identidad, ip="203.0.113.7"):
+        return {"EventName": nombre, "CloudTrailEvent": json.dumps(
+            {"eventName": nombre, "sourceIPAddress": ip, "userIdentity": identidad, "recipientAccountId": "123456789012"})}
+    rol = {"type": "AssumedRole", "arn": "arn:aws:sts::123456789012:assumed-role/semana19-agente/x",
+           "sessionContext": {"sessionIssuer": {"userName": "semana19-agente"}}}
+    eventos = [evento("Decrypt", rol), evento("Decrypt", rol),
+               evento("GenerateDataKey", {"type": "AWSService", "invokedBy": "bedrock.amazonaws.com"}, "bedrock.amazonaws.com")]
+    r = V.contar_kms(eventos)
+    assert r == {"total": 3, "por_evento_y_origen": {"Decrypt rol:semana19-agente": 2,
+                                                     "GenerateDataKey bedrock.amazonaws.com": 1}}
+    assert "203.0.113" not in json.dumps(r) and "123456789012" not in json.dumps(r)
+
+
+def test_las_metricas_del_guardrail_se_filtran_por_su_id_y_sin_cuenta():
+    m = [{"MetricName": "Invocations", "suma": 6.0,
+          "Dimensions": [{"Name": "GuardrailArn", "Value": "arn:aws:bedrock:us-east-1:123456789012:guardrail/abc123"},
+                         {"Name": "Operation", "Value": "ApplyGuardrail"}]},
+         {"MetricName": "TextUnitCount", "suma": 9.0,
+          "Dimensions": [{"Name": "GuardrailArn", "Value": "arn:aws:bedrock:us-east-1:123456789012:guardrail/abc123"},
+                         {"Name": "Operation", "Value": "ApplyGuardrail"}]},
+         {"MetricName": "Invocations", "suma": 50.0,
+          "Dimensions": [{"Name": "GuardrailArn", "Value": "arn:aws:bedrock:us-east-1:123456789012:guardrail/otro99"}]}]
+    r = V.metricas_guardrail(m, "abc123", ["123456789012"])
+    assert [x["metrica"] for x in r] == ["Invocations", "TextUnitCount"]
+    assert "123456789012" not in json.dumps(r) and V.invocaciones_apply(r) == 6
+
+
+def test_lo_escrito_al_repo_no_lleva_la_cuenta(tmp_path):
+    """The files go through week 19's one redaction (comun/redaccion.py, with its own tests for tokens and emails)."""
+    archivo = V.escribir("x.json", {"z": "rápida", "arn": "arn:aws:lambda:us-east-1:123456789012:function:f",
+                                    "c": "cuenta 123456789012"}, ["123456789012"], tmp_path / "a" / "b")
+    texto = archivo.read_text(encoding="utf-8")
+    assert "123456789012" not in texto and "rápida" in texto and texto.index('"arn"') < texto.index('"z"')
+    assert V.escribir("x.json", {}, (), tmp_path / "a" / "b").read_text(encoding="utf-8") == "{}\n"
+
+
+# ---------------------------------------------------------------- the plan and the one Cost Explorer call
+
+def test_el_plan_sigue_el_orden_y_cabe_en_los_topes():
+    p = V.plan()
+    assert [f["fase"] for f in p["fases"]] == ["rafaga", "timeout", "h2", "evidencia"]
+    assert p["tope_modelo"] == {"usd": 0.30, "tokens": 200_000}
+    assert p["fases"][0]["solicitudes"] == 3 * BURST and p["fases"][2]["tareas"] == ["r05-es", "s06-en"]
+    assert p["fases"][2]["tope_por_tarea"]["usd"] * 2 <= p["tope_modelo"]["usd"]
+    assert p["estimacion"]["esperado_usd"] <= p["estimacion"]["cota_usd"]
+    assert [p["fases"][0]["tokens_modelo"], p["fases"][1]["tokens_modelo"], p["fases"][1]["solicitudes"]] == [0, 0, 1]
+
+
+def test_el_periodo_de_cost_explorer_cubre_los_dias_utc_de_la_prueba():
+    crudos = [{"fecha_utc": "2026-12-03"}, {"fecha_utc": "2026-12-05"}, {"fecha_utc": "2026-12-04"}, {}]
+    assert V.periodo(crudos) == ("2026-12-03", "2026-12-06")
+    with pytest.raises(SystemExit):
+        V.periodo([])
+
+
+class _Ce:
+    def __init__(self, falla=False):
+        self.llamadas, self.falla = [], falla
+
+    def get_cost_and_usage(self, **kw):
+        self.llamadas.append(kw)
+        if self.falla:
+            raise RuntimeError("throttled")
+        return {"ResultsByTime": [{"TimePeriod": {"Start": "2026-12-03"}, "Groups": [
+            {"Keys": ["Amazon Bedrock", "Usage"], "Metrics": {"UnblendedCost": {"Amount": "0.05"}}},
+            {"Keys": ["AWS Lambda", "Usage"], "Metrics": {"UnblendedCost": {"Amount": "0.001"}}},
+            {"Keys": ["Amazon Bedrock", "Usage"], "Metrics": {"UnblendedCost": {"Amount": "0.02"}}},
+            {"Keys": ["Amazon Bedrock", "Credit"], "Metrics": {"UnblendedCost": {"Amount": "-0.05"}}}]}]}
+
+
+def test_cost_explorer_se_llama_una_sola_vez_y_el_registro_va_antes(tmp_path):
+    registro = tmp_path / "a" / "vivo" / "cost_explorer.json"
+    ce = _Ce()
+    r = V.costo(ce, ("2026-12-03", "2026-12-05"), registro)
+    assert r["uso_usd"] == 0.071 and r["creditos_usd"] == -0.05 and len(ce.llamadas) == 1
+    assert r["por_servicio"] == {"Amazon Bedrock": 0.07, "AWS Lambda": 0.001}
+    assert r["periodo"] == {"inicio": "2026-12-03", "fin_exclusivo": "2026-12-05"}
+    assert ce.llamadas[0]["TimePeriod"] == {"Start": "2026-12-03", "End": "2026-12-05"}
+    with pytest.raises(SystemExit):
+        V.costo(_Ce(), ("2026-12-03", "2026-12-05"), registro)
+
+
+def test_una_llamada_fallida_a_cost_explorer_tambien_gasta_la_unica(tmp_path):
+    registro = tmp_path / "cost_explorer.json"
+    with pytest.raises(RuntimeError):
+        V.costo(_Ce(falla=True), ("2026-12-03", "2026-12-05"), registro)
+    assert len(json.loads(registro.read_text(encoding="utf-8"))) == 1
+    with pytest.raises(SystemExit):
+        V.costo(_Ce(), ("2026-12-03", "2026-12-05"), registro)
+
+
+def test_sin_si_no_hay_llamadas_a_aws(capsys):
+    assert V.main([]) == 0
+    salida = capsys.readouterr().out
+    assert "Simulation: no AWS calls were made" in salida and '"rafaga"' in salida
+    assert V.main(["timeout"]) == 0 and "Simulation" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- the live helpers, with fakes
+
+def test_esperar_sondea_hasta_que_cada_pregunta_sale_de_en_curso():
+    respuestas = {"a": iter(["en_curso", "error"]), "b": iter(["en_curso", "en_curso", "respondida"])}
+    llamadas = []
+
+    def http(metodo, ruta, token, cuerpo):
+        i = ruta.rsplit("/", 1)[1]
+        llamadas.append(i)
+        return 200, {"estado": next(respuestas[i]), "motivo": "crash" if i == "a" else None}
+
+    reloj, siestas = iter(range(100)), []
+    r = V.esperar(http, "t", ["a", "b"], 50, reloj=lambda: next(reloj), dormir=siestas.append)
+    assert r == {"a": {"estado": "error", "motivo": "crash"}, "b": {"estado": "respondida", "motivo": None}}
+    assert llamadas == ["a", "b", "a", "b", "b"] and siestas == [V.SONDEO_S] * 3
+
+
+def test_esperar_se_rinde_en_el_limite_y_deja_fuera_la_que_sigue_en_curso():
+    reloj, llamadas = iter(range(100, 1000, 10)), []
+    r = V.esperar(lambda *a: llamadas.append(a) or (200, {"estado": "en_curso"}), "t", ["a"], 20,
+                  reloj=lambda: next(reloj), dormir=lambda s: None)
+    assert r == {} and len(llamadas) == 1   # polled at 10 s; at 20 s the limit has passed
+
+
+def test_un_h2_repetido_guarda_el_anterior_como_descartado(tmp_path):
+    assert V.descartar_h2(tmp_path) is None
+    (tmp_path / "h2.json").write_text("{}")
+    assert V.descartar_h2(tmp_path).name == "h2_descartada_1.json"
+    (tmp_path / "h2.json").write_text("{}")
+    assert V.descartar_h2(tmp_path).name == "h2_descartada_2.json" and not (tmp_path / "h2.json").exists()
+
+
+class _Cw:
+    def __init__(self):
+        self.pedidas = []
+
+    def get_paginator(self, nombre):
+        assert nombre == "list_metrics"
+        dims = lambda g: [{"Name": "GuardrailArn", "Value": f"arn:aws:bedrock:us-east-1:123456789012:guardrail/{g}"}]  # noqa: E731
+        return type("P", (), {"paginate": lambda _s, **kw: [{"Metrics": [
+            {"MetricName": "Invocations", "Dimensions": dims("abc123")},
+            {"MetricName": "Invocations", "Dimensions": dims("otro99")}]}]})()
+
+    def get_metric_statistics(self, **kw):
+        self.pedidas.append(kw["MetricName"])
+        return {"Datapoints": [{"Sum": 2.0}, {"Sum": 4.0}]}
+
+
+def test_las_sumas_del_guardrail_piden_solo_sus_metricas():
+    cw = _Cw()
+    ahora = V.datetime.now(V.timezone.utc)
+    r = V.sumas_guardrail(cw, "abc123", ahora, ahora)
+    assert [m["suma"] for m in r] == [6.0] and cw.pedidas == ["Invocations"]
+
+
+def test_sin_401_y_403_no_se_manda_ninguna_tarea():
+    ok = [{"esperado": 401, "obtenido": 401, "ok": True}, {"esperado": 403, "obtenido": 403, "ok": True}]
+    assert V.exigir_acceso(ok) == ok
+    for acceso in ([], [ok[0], {"esperado": 403, "obtenido": 200, "ok": False}]):
+        with pytest.raises(SystemExit):
+            V.exigir_acceso(acceso)
+
+
+def test_la_ayuda_muestra_solo_la_primera_linea_del_modulo(capsys):
+    with pytest.raises(SystemExit):
+        V.main(["--help"])
+    ayuda = capsys.readouterr().out
+    assert "the live test of H1" in ayuda and "Phases, in order" not in ayuda
+
+
+# ---------------------------------------------------------------- the judges at their boundaries
+
+def test_la_rafaga_en_sus_fronteras():
+    assert _rafaga([202] * (BURST + 1) + [429] * 7)["ok"]            # exactly the most the bucket admits
+    assert "spans_del_agente" in _rafaga([202] * BURST + [429] * 8, spans=1)["fallas"]
+    finales = {f"id{i}": {"estado": "error", "motivo": "crash"} for i in range(BURST)}
+    finales["ajena"] = {"estado": "respondida"}                       # a question the burst did not admit
+    assert "admitidas_no_terminaron_en_crash" in _rafaga([202] * BURST + [429] * 8, finales)["fallas"]
+
+
+def test_el_timeout_justo_en_el_vencimiento_todavia_pasa():
+    assert V.juzgar_timeout({"estado": "error", "motivo": "timeout"}, spans=0, latencia_s=210.0, vencimiento_s=210)["ok"]
+
+
+def test_h2_en_sus_fronteras():
+    filas = [_fila("r05-es"), _fila("s06-en")]
+    assert V.juzgar_h2(filas, {"apply_guardrail": 1, "kb_no_disponible": 0})["ok"]
+    assert V.juzgar_h2(filas, {"apply_guardrail": 1})["ok"]                      # no warning lines counted
+    assert "sin_apply_guardrail" in V.juzgar_h2(filas, {"kb_no_disponible": 0})["fallas"]
