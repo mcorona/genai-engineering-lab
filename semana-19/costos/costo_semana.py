@@ -94,14 +94,20 @@ def informe_md(r: dict) -> list[str]:
     return l
 
 
-def correr(cliente, ruta_registro: Path = REGISTRO) -> dict:
+def llamada_registrada(cliente, ruta_registro: Path, pedido: dict, maximo: int = MAX_LLAMADAS) -> dict:
+    """The ledger every one-call Cost Explorer script shares (week 20's ruteo/costo_infra.py too): the call is
+    recorded before it is made, and none is made once the ledger holds `maximo`."""
     llamadas = json.loads(ruta_registro.read_text(encoding="utf-8")) if ruta_registro.exists() else []
-    if len(llamadas) >= MAX_LLAMADAS:
-        raise SystemExit(f"The record already has {len(llamadas)} call(s) out of {MAX_LLAMADAS}: no further call is made.")
+    if len(llamadas) >= maximo:
+        raise SystemExit(f"The record already has {len(llamadas)} call(s) out of {maximo}: no further call is made.")
     llamadas.append({"fecha": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                     "operacion": "GetCostAndUsage", "solicitud": solicitud()})
+                     "operacion": "GetCostAndUsage", "solicitud": pedido})
     ruta_registro.write_text(json.dumps(llamadas, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return resumen(cliente.get_cost_and_usage(**solicitud()))
+    return cliente.get_cost_and_usage(**pedido)
+
+
+def correr(cliente, ruta_registro: Path = REGISTRO) -> dict:
+    return resumen(llamada_registrada(cliente, ruta_registro, solicitud()))
 
 
 def main(argv=None, cliente=None) -> int:
