@@ -1,0 +1,410 @@
+{
+  "solicitud": {
+    "TimePeriod": {
+      "Start": "2026-11-28",
+      "End": "2026-11-30"
+    },
+    "Granularity": "DAILY",
+    "Metrics": [
+      "UnblendedCost"
+    ],
+    "Filter": {
+      "Tags": {
+        "Key": "proyecto",
+        "Values": [
+          "semana19"
+        ]
+      }
+    },
+    "GroupBy": [
+      {
+        "Type": "TAG",
+        "Key": "componente"
+      },
+      {
+        "Type": "DIMENSION",
+        "Key": "USAGE_TYPE"
+      }
+    ]
+  },
+  "dias": [
+    {
+      "dia": "2026-11-28",
+      "estimado": false,
+      "modelo_usd": 0.0,
+      "infra_usd": 0.2857234906,
+      "infra_por_componente_usd": {
+        "(sin etiqueta)": 0.0,
+        "base": 0.1269444445,
+        "datos": 0.1587790461,
+        "ia": 0.0
+      },
+      "filas": [
+        {
+          "componente": "(sin etiqueta)",
+          "tipo_de_uso": "us-east-1-KMS-Requests",
+          "usd": 0.0
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "Lambda-GB-Second",
+          "usd": 0.0
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "Request",
+          "usd": 0.0
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "USE1-VendedLog-Bytes",
+          "usd": 0.0
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "USE1-VpcEndpoint-Hours",
+          "usd": 0.12
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "us-east-1-KMS-Keys",
+          "usd": 0.0069444445
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "us-east-1-KMS-Requests",
+          "usd": 0.0
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Global-Bucket-Hrs-FreeTier",
+          "usd": 0.0
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "InstanceUsage:db.t4g.micro",
+          "usd": 0.079226656
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Lambda-GB-Second",
+          "usd": 0.0
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "RDS:GP3-Storage",
+          "usd": 0.0158178239
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Request",
+          "usd": 0.0
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Requests-Tier1",
+          "usd": 6.5e-05
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Requests-Tier2",
+          "usd": 2.04e-05
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "USE1-AWSSecretsManager-Secrets",
+          "usd": 0.0027860099
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "USE1-AWSSecretsManagerAPIRequest",
+          "usd": 0.00011
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "USE1-VpcEndpoint-Bytes",
+          "usd": 9.5e-08
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "USE1-VpcEndpoint-Hours",
+          "usd": 0.06
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Vectors-Put-Bytes",
+          "usd": 0.0001430511
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Vectors-Request-Tier1",
+          "usd": 0.00011
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Vectors-Request-Tier2",
+          "usd": 0.000495
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Vectors-Request-Tier3",
+          "usd": 5e-06
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Vectors-TimedStorage-ByteHrs",
+          "usd": 1.02e-08
+        },
+        {
+          "componente": "ia",
+          "tipo_de_uso": "Lambda-GB-Second",
+          "usd": 0.0
+        },
+        {
+          "componente": "ia",
+          "tipo_de_uso": "Request",
+          "usd": 0.0
+        },
+        {
+          "componente": "ia",
+          "tipo_de_uso": "USE1-VendedLog-Bytes",
+          "usd": 0.0
+        }
+      ]
+    },
+    {
+      "dia": "2026-11-29",
+      "estimado": false,
+      "modelo_usd": 0.929258865,
+      "infra_usd": 0.1348083895,
+      "infra_por_componente_usd": {
+        "(sin etiqueta)": 0.0,
+        "base": 0.0655555556,
+        "computo": 0.0006666875,
+        "datos": 0.0685861464,
+        "ia": 0.0
+      },
+      "filas": [
+        {
+          "componente": "(sin etiqueta)",
+          "tipo_de_uso": "us-east-1-KMS-Requests",
+          "usd": 0.0
+        },
+        {
+          "componente": "agente",
+          "tipo_de_uso": "USE1-MP:USE1_CacheReadInputTokenCount-Units",
+          "usd": 0.06273234
+        },
+        {
+          "componente": "agente",
+          "tipo_de_uso": "USE1-MP:USE1_CacheWriteInputTokenCount-Units",
+          "usd": 0.3786035
+        },
+        {
+          "componente": "agente",
+          "tipo_de_uso": "USE1-MP:USE1_InputTokenCount-Units",
+          "usd": 0.0331562
+        },
+        {
+          "componente": "agente",
+          "tipo_de_uso": "USE1-MP:USE1_OutputTokenCount-Units",
+          "usd": 0.437624
+        },
+        {
+          "componente": "agente",
+          "tipo_de_uso": "USE1-NovaLite-cache-read-input-token-count",
+          "usd": 0.001695345
+        },
+        {
+          "componente": "agente",
+          "tipo_de_uso": "USE1-NovaLite-cache-write-input-token-count",
+          "usd": 0.0
+        },
+        {
+          "componente": "agente",
+          "tipo_de_uso": "USE1-NovaLite-input-tokens",
+          "usd": 0.01208916
+        },
+        {
+          "componente": "agente",
+          "tipo_de_uso": "USE1-NovaLite-output-tokens",
+          "usd": 0.00335832
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "Lambda-GB-Second",
+          "usd": 0.0
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "Request",
+          "usd": 0.0
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "USE1-VendedLog-Bytes",
+          "usd": 0.0
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "USE1-VpcEndpoint-Hours",
+          "usd": 0.06
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "us-east-1-KMS-Keys",
+          "usd": 0.0055555556
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "us-east-1-KMS-Requests",
+          "usd": 0.0
+        },
+        {
+          "componente": "computo",
+          "tipo_de_uso": "DataTransfer-Out-Bytes",
+          "usd": 0.0
+        },
+        {
+          "componente": "computo",
+          "tipo_de_uso": "Lambda-GB-Second",
+          "usd": 0.0
+        },
+        {
+          "componente": "computo",
+          "tipo_de_uso": "ReadRequestUnits",
+          "usd": 3.10625e-05
+        },
+        {
+          "componente": "computo",
+          "tipo_de_uso": "Request",
+          "usd": 0.0
+        },
+        {
+          "componente": "computo",
+          "tipo_de_uso": "USE1-ApiGatewayHttpRequest",
+          "usd": 0.00053
+        },
+        {
+          "componente": "computo",
+          "tipo_de_uso": "USE1-CognitoEssentialsMAU",
+          "usd": 0.0
+        },
+        {
+          "componente": "computo",
+          "tipo_de_uso": "USE1-VendedLog-Bytes",
+          "usd": 0.0
+        },
+        {
+          "componente": "computo",
+          "tipo_de_uso": "WriteRequestUnits",
+          "usd": 0.000105625
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "DataTransfer-Out-Bytes",
+          "usd": 0.0
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "InstanceUsage:db.t4g.micro",
+          "usd": 0.046346656
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Lambda-GB-Second",
+          "usd": 0.0
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "RDS:GP3-Storage",
+          "usd": 0.0092532406
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Request",
+          "usd": 0.0
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Requests-Tier1",
+          "usd": 7.5e-05
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Requests-Tier2",
+          "usd": 2.2e-05
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "USE1-AWSSecretsManager-Secrets",
+          "usd": 0.0016759137
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "USE1-AWSSecretsManagerAPIRequest",
+          "usd": 0.00024
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "USE1-DataTransfer-xAZ-In-Bytes",
+          "usd": 0.0
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "USE1-DataTransfer-xAZ-Out-Bytes",
+          "usd": 0.0
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "USE1-VpcEndpoint-Bytes",
+          "usd": 2.85e-07
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "USE1-VpcEndpoint-Hours",
+          "usd": 0.01
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Vectors-Put-Bytes",
+          "usd": 0.0001430511
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Vectors-Request-Tier1",
+          "usd": 0.00011
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Vectors-Request-Tier2",
+          "usd": 0.000715
+        },
+        {
+          "componente": "datos",
+          "tipo_de_uso": "Vectors-Request-Tier3",
+          "usd": 5e-06
+        },
+        {
+          "componente": "ia",
+          "tipo_de_uso": "Lambda-GB-Second",
+          "usd": 0.0
+        },
+        {
+          "componente": "ia",
+          "tipo_de_uso": "Request",
+          "usd": 0.0
+        },
+        {
+          "componente": "ia",
+          "tipo_de_uso": "USE1-VendedLog-Bytes",
+          "usd": 0.0
+        }
+      ]
+    }
+  ],
+  "total": {
+    "modelo_usd": 0.929258865,
+    "infra_usd": 0.4205318801
+  }
+}
