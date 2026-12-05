@@ -19,12 +19,10 @@ import importlib.util
 import json
 import os
 import re
+from typing import NamedTuple
 from pathlib import Path
 
 S20 = Path(__file__).resolve().parents[1]
-SALIDA = S20 / "resultados" / "ruteo" / "cost_explorer.json"
-REGISTRO = S20 / "resultados" / "ruteo" / "cost_explorer_llamadas.json"
-INICIO, FIN = "2026-11-28", "2026-11-30"      # End is exclusive: 11-28 and 11-29 UTC
 MAX_LLAMADAS = 1
 SIN_ETIQUETA = "(sin etiqueta)"
 CUENTA = re.compile(r"(?<!\d)\d{12}(?!\d)")
@@ -40,8 +38,20 @@ def _cargar_costo_semana():
 _COSTO_SEMANA = _cargar_costo_semana()   # the shared one-call ledger
 
 
-def solicitud() -> dict:
-    return {"TimePeriod": {"Start": INICIO, "End": FIN}, "Granularity": "DAILY", "Metrics": ["UnblendedCost"],
+class Ventana(NamedTuple):
+    """One call's UTC days (end exclusive), where its result goes and its own ledger."""
+    inicio: str
+    fin: str
+    salida: Path
+    registro: Path
+
+
+R1 = Ventana("2026-11-28", "2026-11-30", S20 / "resultados" / "ruteo" / "cost_explorer.json",
+             S20 / "resultados" / "ruteo" / "cost_explorer_llamadas.json")   # 11-28 and 11-29 UTC
+
+
+def solicitud(v: Ventana = R1) -> dict:
+    return {"TimePeriod": {"Start": v.inicio, "End": v.fin}, "Granularity": "DAILY", "Metrics": ["UnblendedCost"],
             "Filter": {"Tags": {"Key": "proyecto", "Values": ["semana19"]}},
             "GroupBy": [{"Type": "TAG", "Key": "componente"}, {"Type": "DIMENSION", "Key": "USAGE_TYPE"}]}
 
@@ -66,9 +76,9 @@ def _dia(periodo: dict) -> dict:
             "infra_por_componente_usd": dict(sorted(infra.items())), "filas": filas}
 
 
-def resumen(respuesta: dict) -> dict:
+def resumen(respuesta: dict, v: Ventana = R1) -> dict:
     dias = [_dia(p) for p in respuesta["ResultsByTime"]]
-    return {"solicitud": solicitud(), "dias": dias,
+    return {"solicitud": solicitud(v), "dias": dias,
             "total": {"modelo_usd": round(sum(d["modelo_usd"] for d in dias), 10),
                       "infra_usd": round(sum(d["infra_usd"] for d in dias), 10)}}
 
@@ -81,24 +91,24 @@ def escribir(r: dict, ruta: Path) -> Path:
     return ruta
 
 
-def correr(cliente, ruta_registro: Path) -> dict:
-    return resumen(_COSTO_SEMANA.llamada_registrada(cliente, ruta_registro, solicitud(), MAX_LLAMADAS))
+def correr(cliente, ruta_registro: Path, v: Ventana = R1) -> dict:
+    return resumen(_COSTO_SEMANA.llamada_registrada(cliente, ruta_registro, solicitud(v), MAX_LLAMADAS), v)
 
 
-def main(argv=None, cliente=None) -> int:
+def main(argv=None, cliente=None, ventana: Ventana = R1) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--si", "--yes", action="store_true", help="make the one call (by default only prints it)")
     a = ap.parse_args(argv)
     if not a.si:
-        print(json.dumps(solicitud(), indent=2))
+        print(json.dumps(solicitud(ventana), indent=2))
         print("Simulation: no AWS calls were made. Add --si (--yes) for the one call (0.01 USD).")
         return 0
     if cliente is None:  # pragma: no cover - the real client
         import boto3  # noqa: PLC0415
         cliente = boto3.Session(profile_name=os.environ.get("S19_PERFIL", "semana19-lectura"),
                                 region_name="us-east-1").client("ce")
-    r = correr(cliente, REGISTRO)
-    escribir(r, SALIDA)
+    r = correr(cliente, ventana.registro, ventana)
+    escribir(r, ventana.salida)
     print(json.dumps({"dias": [{k: d[k] for k in ("dia", "estimado", "modelo_usd", "infra_usd")} for d in r["dias"]],
                       "total": r["total"]}))
     return 0

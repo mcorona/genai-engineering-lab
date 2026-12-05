@@ -4,8 +4,9 @@ The job writes one description per column of the legacy schema from the facts th
 records run on demand and in a Bedrock batch inference job, with the same model and the same prompt. The design is
 [ADR 0016](../../semana-19/arquitectura/adr/0016-inferencia-por-lotes.md). Glossary: [batch inference job](../../docs/glossary.md).
 
-**Status:** steps 1 (inventory and design) and 2 onward are in progress. Sections 3 to 7 are filled by the steps that
-produce them.
+**Status:** closed on 2026-12-05 without the batch inference job (plan B, Manuel's decision). AWS refused batch
+inference for this account (section 4.3), so the batch side is quoted, not measured. Everything else ran and is
+measured, and Cost Explorer checked it in its one call (sections 3 and 7).
 
 ## 1. The columns
 
@@ -184,10 +185,10 @@ added as 0).
 |---|---|---|---|---|
 | On demand, 101 records | input 83,919 tokens (246,470 characters / 2.937, activity 3's median ratio, M); output 300 per record (S) | 0.258961 | 0.524433 (the cap's bound: characters / 2.0 in, 700 out) | 0.210676 (67,719 in, 24,761 out, at the Price List price; M) |
 | Batch, the same 101 records | the same tokens at the batch price, half of on demand (M) | 0.129480 | 0.262216 | 0 (the job was refused at creation: section 4) |
-| Stack hours | only the two prorated KMS keys, 0.00274 USD per hour (`modelo.py`, M), for at most 26 hours: the 24-hour timeout plus 2 hours | 0.071233 | 0.071233 | N until Cost Explorer: the stacks were up about 21 minutes |
-| Cost Explorer | one request the next day (M) | 0.01 | 0.01 | pending (the next day, with Manuel's OK) |
-| S3 and KMS requests | a 251 KB input, its output and a few hundred requests for one day | N | N | Cost Explorer |
-| **Total** | | **0.469674** | **0.867882** | |
+| Stack hours | only the two prorated KMS keys, 0.00274 USD per hour (`modelo.py`, M), for at most 26 hours: the 24-hour timeout plus 2 hours | 0.071233 | 0.071233 | 0.001389 (the KMS keys, Cost Explorer, M): three short cycles on 2026-11-30 UTC, not one of 26 hours |
+| Cost Explorer | one request (M) | 0.01 | 0.01 | 0.01, one call on 2026-12-05 (the API's price per request; not under the tag) |
+| S3 and KMS requests | a 251 KB input, its output and a few hundred requests for one day | N | N | 0.000213 (S3 requests on `eval`, Cost Explorer, M) |
+| **Total** | | **0.469674** | **0.867882** | **0.222277**: 0.212277 under the tag in Cost Explorer plus the call's 0.01; the judge apart (section 7) |
 
 - **The input range:** activity 3's highest and lowest fitted ratios (3.57 and 2.70) give 69,039 to 91,285 tokens.
   The cap's bound, at 2.0, gives 123,257.
@@ -269,8 +270,25 @@ email shape with `(at)`, the facts' mask (`salida.sin_forma_de_correo`), so the 
   took 347 s to deploy and 155 s to tear down (`semana-19/resultados/tiempos_despliegue.jsonl`). Sending the case does
   not enable batch by itself; the next try waits for AWS's answer.
 
-Until then, the batch inference side of this section (submit time, states, time to Completed, the manifest) and the
-record-by-record comparison of step 5 are open.
+**AWS's answer, 2026-12-05 (case 179643742900770, Bedrock, severity high):** the Bedrock team refused it. Quoted
+from the case:
+
+> batch inference access for a given account may depend on regional factors, payment history, and usage patterns. We
+> are unable to approve your request at this time.
+
+Technical support has no way to override or escalate it; eligibility is re-evaluated automatically with the account's
+payment cycle. The only other route AWS offered is its Sales team.
+
+**Plan B (Manuel, 2026-12-05):** the activity closes without the batch inference job.
+
+- **Not measured, and never filled with an estimate:** the batch job's submit time, states, time to Completed and
+  manifest; its cost; and the record-by-record comparison against on demand (step 5).
+- **Quoted instead:** the batch line stays the prediction's, at the Price List's batch price (half of on demand):
+  0.129480 USD expected for the 101 records, 0.001043 USD per record (section 3, `cotizacion.md`).
+- **What is measured stays the on-demand side:** 101 of 101, 0.210676 USD, Cost Explorer equal to the tokens at the
+  Price List price (section 7).
+- **If AWS enables batch later,** the run is the same as in step 4: `desplegar.sh --solo-lote`, then
+  `lote/correr.py --si` under the same caps, and the comparison is added then.
 
 ## 5. Quality
 
@@ -398,12 +416,20 @@ Batch inference answers within a 24-hour window, at half the on-demand price, wi
 
 | Item | Authorized | Real | How |
 |---|---|---|---|
-| On demand, 101 records | cap 0.53 USD | 0.210676 USD | tokens × Price List (M); Cost Explorer pending |
-| Batch, 101 records | cap 0.27 USD | 0: refused at creation | no job ran |
-| Stack hours | 0.071233 USD (26 h) | N | up about 21 min on 2026-11-29 and 25 min on 2026-11-30 |
-| Judge, 30 records | cap 0.34 USD | N | the evaluation job reports no tokens; Cost Explorer |
-| Cost Explorer | 0.01 USD, one call | not spent yet | after the batch inference job runs |
-| **Step 3's total** | **0.867882 USD** (judge apart) | **0.210676 USD measured**, the rest N | |
+| On demand, 101 records | cap 0.53 USD | 0.210676 USD | tokens × Price List (M); Cost Explorer 0.210676 USD, the same |
+| Batch, 101 records | cap 0.27 USD | 0: refused at creation, then by AWS (section 4.3) | no job ran |
+| Stack hours | 0.071233 USD (26 h) | 0.001389 USD (the KMS keys) | Cost Explorer (M); up about 21 min on 2026-11-29 and 25 min on 2026-11-30, Guadalajara |
+| S3 requests | N | 0.000213 USD | Cost Explorer (M) |
+| Judge, 30 records | cap 0.34 USD | N | the evaluation job reports no tokens, and its Nova Pro usage does not appear under the `proyecto` tag in Cost Explorer; the cause is not verified |
+| Cost Explorer | 0.01 USD, one call | 0.01 USD | one call, 2026-12-05 |
+| **Step 3's total** | **0.867882 USD** (judge apart) | **0.222277 USD**, the judge N | |
+
+Cost Explorer's one call (`lote/cost_explorer.py`, [lote/cost_explorer.json](lote/cost_explorer.json)): 2026-11-30 UTC,
+DAILY, UnblendedCost, tag `proyecto=semana19`, by tag `componente` and usage type, read on 2026-12-05 UTC and no longer
+Estimated. That one UTC day holds all three cycles: the on-demand run started at 18:51 on 2026-11-29 in Guadalajara,
+00:51 UTC on 11-30. Model 0.210676 USD, all on `enriquecimiento` (Claude through the Marketplace usage types: input
+0.074491, output 0.136186); infrastructure 0.001601 USD. It reuses activity 4's script with this day, its own ledger
+and its own result.
 
 The quote, predicted against real with the error, is in `semana-19/resultados/cotizacion.md` (week 20, activity 5): on
 demand −18.6%, within ±20%, so the model stands.
