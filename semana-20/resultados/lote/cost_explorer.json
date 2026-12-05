@@ -1,0 +1,114 @@
+{
+  "solicitud": {
+    "TimePeriod": {
+      "Start": "2026-11-30",
+      "End": "2026-12-01"
+    },
+    "Granularity": "DAILY",
+    "Metrics": [
+      "UnblendedCost"
+    ],
+    "Filter": {
+      "Tags": {
+        "Key": "proyecto",
+        "Values": [
+          "semana19"
+        ]
+      }
+    },
+    "GroupBy": [
+      {
+        "Type": "TAG",
+        "Key": "componente"
+      },
+      {
+        "Type": "DIMENSION",
+        "Key": "USAGE_TYPE"
+      }
+    ]
+  },
+  "dias": [
+    {
+      "dia": "2026-11-30",
+      "estimado": false,
+      "modelo_usd": 0.2106764,
+      "infra_usd": 0.0016014889,
+      "infra_por_componente_usd": {
+        "base": 0.0013888889,
+        "eval": 0.0002126,
+        "ia": 0.0
+      },
+      "filas": [
+        {
+          "componente": "base",
+          "tipo_de_uso": "Lambda-GB-Second",
+          "usd": 0.0
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "Request",
+          "usd": 0.0
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "us-east-1-KMS-Keys",
+          "usd": 0.0013888889
+        },
+        {
+          "componente": "base",
+          "tipo_de_uso": "us-east-1-KMS-Requests",
+          "usd": 0.0
+        },
+        {
+          "componente": "enriquecimiento",
+          "tipo_de_uso": "USE1-MP:USE1_InputTokenCount-Units",
+          "usd": 0.0744909
+        },
+        {
+          "componente": "enriquecimiento",
+          "tipo_de_uso": "USE1-MP:USE1_OutputTokenCount-Units",
+          "usd": 0.1361855
+        },
+        {
+          "componente": "eval",
+          "tipo_de_uso": "DataTransfer-In-Bytes",
+          "usd": 0.0
+        },
+        {
+          "componente": "eval",
+          "tipo_de_uso": "DataTransfer-Out-Bytes",
+          "usd": 0.0
+        },
+        {
+          "componente": "eval",
+          "tipo_de_uso": "Requests-Tier1",
+          "usd": 0.000155
+        },
+        {
+          "componente": "eval",
+          "tipo_de_uso": "Requests-Tier2",
+          "usd": 5.76e-05
+        },
+        {
+          "componente": "ia",
+          "tipo_de_uso": "Lambda-GB-Second",
+          "usd": 0.0
+        },
+        {
+          "componente": "ia",
+          "tipo_de_uso": "Request",
+          "usd": 0.0
+        },
+        {
+          "componente": "ia",
+          "tipo_de_uso": "USE1-VendedLog-Bytes",
+          "usd": 0.0
+        }
+      ]
+    }
+  ],
+  "total": {
+    "modelo_usd": 0.2106764,
+    "infra_usd": 0.0016014889
+  }
+}

@@ -578,3 +578,8 @@ README (last).
   2026-11-28 and 11-29 UTC. R1's infrastructure 0.420532 USD; R1's model 0.929259 USD, equal to its spans. R0's
   model spend is untagged and stays the spans' figure. Activity 4 in AWS: 2.179436 USD (`resultados/ruteo.md` §6).
   The one-call ledger moved to `costo_semana.llamada_registrada`, shared by both scripts.
+- 2026-12-05: activity 5 closed under plan B. AWS refused batch inference for the account (case 179643742900770,
+  2026-12-05), so the batch job, its metrics and the record-by-record comparison are not measured; the batch line
+  stays quoted. Cost Explorer's one call (`lote/cost_explorer.py`, 2026-11-30 UTC): model 0.210676 USD, equal to the
+  on-demand tokens at the Price List price; infrastructure 0.001601 USD; the judge's usage is not under the tag (N).
+  `resultados/batch.md` §3, §4.3 and §7; `cotizacion.md`.

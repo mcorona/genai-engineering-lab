@@ -347,9 +347,8 @@ week 19's, and the tests prove it (ADR 0015, Consequences). Another candidate se
   tag `componente` and usage type, over 2026-11-28 and 2026-11-29 UTC, no longer Estimated.
   - **Infrastructure: 0.420532 USD** for R1's two deploy-and-teardown cycles: 0.285723 on 11-28 (base 0.126944, datos
     0.158779) and 0.134808 on 11-29 (base 0.065556, datos 0.068586, computo 0.000667). The VPC interface endpoints
-    (0.25) and the RDS instance with its storage (0.150645) are 95% of it. Activity 5 deployed its base late on
-    2026-11-29 (Guadalajara), without interface endpoints and without datos: its only possible share of these two days
-    is part of the base KMS key's prorated 0.005556 on 11-29, so the figure is R1's within that.
+    (0.25) and the RDS instance with its storage (0.150645) are 95% of it. Activity 5's first stacks went up at 18:51
+    on 2026-11-29 in Guadalajara, 00:51 UTC on 11-30, so neither of these two UTC days holds any of it.
   - **Model: 0.929259 USD on 11-29 UTC, the same as R1's spans** (0.041952 + 0.887307 = 0.929259): Claude
     (Haiku 4.5 and Sonnet 4.6 through the Marketplace usage types) 0.912115 and Nova Lite 0.017142.
   - **R0's 0.829645 USD is not in the call**: R0 called Haiku 4.5 from the Mac through the system inference profile
