@@ -574,3 +574,7 @@ README (last).
 - 2026-11-30: activity 5, a second batch try after the case was sent: refused the same way, no job, no charge for
   inference. Torn down to `"quedan": "nada"` (`resultados/batch.md` §4.3). #398: `hechos.py` builds its SQL with
   quoted identifiers (sec-mode SAST).
+- 2026-12-04: activity 4, the open cost item: one Cost Explorer call (`ruteo/costo_infra.py`, Manuel's OK) for
+  2026-11-28 and 11-29 UTC. R1's infrastructure 0.420532 USD; R1's model 0.929259 USD, equal to its spans. R0's
+  model spend is untagged and stays the spans' figure. Activity 4 in AWS: 2.179436 USD (`resultados/ruteo.md` §6).
+  The one-call ledger moved to `costo_semana.llamada_registrada`, shared by both scripts.

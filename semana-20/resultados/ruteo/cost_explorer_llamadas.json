@@ -1,0 +1,34 @@
+[
+  {
+    "fecha": "2026-12-05T02:55:02Z",
+    "operacion": "GetCostAndUsage",
+    "solicitud": {
+      "TimePeriod": {
+        "Start": "2026-11-28",
+        "End": "2026-11-30"
+      },
+      "Granularity": "DAILY",
+      "Metrics": [
+        "UnblendedCost"
+      ],
+      "Filter": {
+        "Tags": {
+          "Key": "proyecto",
+          "Values": [
+            "semana19"
+          ]
+        }
+      },
+      "GroupBy": [
+        {
+          "Type": "TAG",
+          "Key": "componente"
+        },
+        {
+          "Type": "DIMENSION",
+          "Key": "USAGE_TYPE"
+        }
+      ]
+    }
+  }
+]
