@@ -81,18 +81,18 @@ def test_una_segunda_llamada_se_niega_sin_tocar_aws(tmp_path):
     assert otro.llamadas == [] and len(json.loads(registro.read_text())) == 1
 
 
-def test_la_simulacion_no_llama_ni_escribe(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(C, "REGISTRO", tmp_path / "llamadas.json")
-    monkeypatch.setattr(C, "SALIDA", tmp_path / "salida.json")
-    assert C.main([]) == 0
+def _ventana(tmp_path, inicio="2026-11-28", fin="2026-11-30"):
+    return C.Ventana(inicio, fin, tmp_path / "salida.json", tmp_path / "llamadas.json")
+
+
+def test_la_simulacion_no_llama_ni_escribe(tmp_path, capsys):
+    assert C.main([], ventana=_ventana(tmp_path)) == 0
     assert "Simulation" in capsys.readouterr().out
     assert not (tmp_path / "llamadas.json").exists() and not (tmp_path / "salida.json").exists()
 
 
-def test_con_si_escribe_el_resumen(tmp_path, monkeypatch):
-    monkeypatch.setattr(C, "REGISTRO", tmp_path / "llamadas.json")
-    monkeypatch.setattr(C, "SALIDA", tmp_path / "salida.json")
-    assert C.main(["--si"], cliente=Falso()) == 0
+def test_con_si_escribe_el_resumen(tmp_path):
+    assert C.main(["--si"], cliente=Falso(), ventana=_ventana(tmp_path)) == 0
     assert json.loads((tmp_path / "salida.json").read_text())["total"]["infra_usd"] == pytest.approx(0.204)
 
 
@@ -106,3 +106,25 @@ def test_no_escribe_un_numero_de_cuenta(tmp_path):
     assert not salida.exists()
     C.escribir(C.resumen(RESP), salida)
     assert salida.exists()
+
+
+def test_otra_ventana_pide_sus_dias_y_lleva_su_propio_registro(tmp_path):
+    """Activity 5 reuses the script with its own day, ledger and result; R1's ledger does not count against it."""
+    v = _ventana(tmp_path, "2026-11-30", "2026-12-01")
+    assert C.solicitud(v)["TimePeriod"] == {"Start": "2026-11-30", "End": "2026-12-01"}
+    assert C.solicitud(v)["Filter"] == C.solicitud()["Filter"] and C.solicitud(v)["GroupBy"] == C.solicitud()["GroupBy"]
+    cliente = Falso()
+    assert C.main(["--si"], cliente=cliente, ventana=v) == 0
+    assert cliente.llamadas == [C.solicitud(v)]
+    assert json.loads(v.salida.read_text())["solicitud"]["TimePeriod"]["Start"] == "2026-11-30"
+    with pytest.raises(SystemExit, match="no further call"):
+        C.main(["--si"], cliente=Falso(), ventana=v)
+
+
+def test_el_lote_usa_el_30_de_noviembre_utc():
+    spec_l = importlib.util.spec_from_file_location("lote_cost_explorer", S20 / "lote" / "cost_explorer.py")
+    L = importlib.util.module_from_spec(spec_l)
+    spec_l.loader.exec_module(L)
+    assert (L.VENTANA.inicio, L.VENTANA.fin) == ("2026-11-30", "2026-12-01")
+    assert L.VENTANA.registro.name == "cost_explorer_llamadas.json" and L.VENTANA.registro.parent.name == "lote"
+    assert L.VENTANA.salida != C.R1.salida and L.VENTANA.registro != C.R1.registro
