@@ -1,0 +1,14 @@
+{
+  "estado": "error",
+  "fallas": [],
+  "fecha_utc": "2026-12-05",
+  "gasto": {
+    "tokens": 0,
+    "usd": 0.0
+  },
+  "latencia_s": 130.89,
+  "motivo": "timeout",
+  "ok": true,
+  "spans_del_agente": 0,
+  "vencimiento_s": 210
+}

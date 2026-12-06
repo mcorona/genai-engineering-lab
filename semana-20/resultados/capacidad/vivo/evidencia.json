@@ -1,0 +1,227 @@
+{
+  "fecha_utc": "2026-12-06",
+  "guardrail": [
+    {
+      "dimensiones": {
+        "GuardrailContentSource": "Input",
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "TextUnitCount",
+      "suma": 110.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailArn": "arn:aws:bedrock:us-east-1:<account>:guardrail/2ediahwqlzj2",
+        "GuardrailVersion": "1"
+      },
+      "metrica": "InvocationsIntervened",
+      "suma": 0.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailContentSource": "Input",
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "InvocationLatency",
+      "suma": 8643.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailArn": "arn:aws:bedrock:us-east-1:<account>:guardrail/2ediahwqlzj2",
+        "GuardrailVersion": "1"
+      },
+      "metrica": "Invocations",
+      "suma": 26.0
+    },
+    {
+      "dimensiones": {
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "Invocations",
+      "suma": 26.0
+    },
+    {
+      "dimensiones": {
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "TextUnitCount",
+      "suma": 160.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailArn": "arn:aws:bedrock:us-east-1:<account>:guardrail/2ediahwqlzj2",
+        "GuardrailVersion": "1"
+      },
+      "metrica": "TextUnitCount",
+      "suma": 160.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailContentSource": "Output",
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "InvocationLatency",
+      "suma": 3961.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailContentSource": "Output",
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "Invocations",
+      "suma": 10.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailContentSource": "Output",
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "TextUnitCount",
+      "suma": 50.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailContentSource": "Output",
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "InvocationsIntervened",
+      "suma": 0.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailContentSource": "Input",
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "InvocationsIntervened",
+      "suma": 0.0
+    },
+    {
+      "dimensiones": {
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "InvocationsIntervened",
+      "suma": 0.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailArn": "arn:aws:bedrock:us-east-1:<account>:guardrail/2ediahwqlzj2",
+        "GuardrailVersion": "1"
+      },
+      "metrica": "InvocationLatency",
+      "suma": 12604.0
+    },
+    {
+      "dimensiones": {
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "InvocationLatency",
+      "suma": 12604.0
+    },
+    {
+      "dimensiones": {
+        "GuardrailContentSource": "Input",
+        "Operation": "ApplyGuardrail"
+      },
+      "metrica": "Invocations",
+      "suma": 16.0
+    }
+  ],
+  "h2": {
+    "evidencia": {
+      "apply_guardrail": 6,
+      "desglose_guardrail": {
+        "entrada": 16,
+        "fallas": [],
+        "invocaciones": 26,
+        "llamadas_modelo": 10,
+        "pasajes": 6,
+        "salida": 10
+      },
+      "kb_no_disponible": 0
+    },
+    "fallas": [],
+    "ok": true,
+    "tareas": [
+      {
+        "costo_usd": 0.046723600000000004,
+        "describir_esquema": 1,
+        "estado": "respondida",
+        "id": "r05-es"
+      },
+      {
+        "costo_usd": 0.0332761,
+        "describir_esquema": 1,
+        "estado": "respondida",
+        "id": "s06-en"
+      }
+    ]
+  },
+  "kms": {
+    "por_evento_y_origen": {
+      "Decrypt bedrock.amazonaws.com": 74,
+      "Decrypt cloudformation.amazonaws.com": 7,
+      "Decrypt dynamodb.amazonaws.com": 44,
+      "Decrypt fas.s3.amazonaws.com": 15,
+      "Decrypt lambda.amazonaws.com": 11,
+      "Decrypt logs.amazonaws.com": 23,
+      "Decrypt resource-explorer-2.amazonaws.com": 1,
+      "Decrypt rol:semana19-computo-FuncionAgenteServiceRole7F9E6BDA-DBzEbZmABA7y": 1,
+      "Decrypt rol:semana19-computo-FuncionHerramientasServiceRole1FF7-7WKlUBG6u5SK": 1,
+      "Decrypt secretsmanager.amazonaws.com": 1,
+      "DescribeKey hooks.cloudformation.amazonaws.com": 1,
+      "Encrypt bedrock.amazonaws.com": 72,
+      "Encrypt cloudformation.amazonaws.com": 1,
+      "Encrypt logs.amazonaws.com": 14,
+      "GenerateDataKey fas.s3.amazonaws.com": 54,
+      "GenerateDataKey logs.amazonaws.com": 8,
+      "GenerateDataKey vpc-flow-logs.amazonaws.com": 1,
+      "GetKeyPolicy hooks.cloudformation.amazonaws.com": 1,
+      "GetKeyRotationStatus hooks.cloudformation.amazonaws.com": 1,
+      "ListResourceTags hooks.cloudformation.amazonaws.com": 1
+    },
+    "total": 332
+  },
+  "throttling": {
+    "coincide": true,
+    "desplegado": {
+      "$default": {
+        "burst": 2,
+        "rate": 1.0
+      },
+      "GET /consultas/{id}": {
+        "burst": 16,
+        "rate": 8.0
+      },
+      "POST /aprobaciones/{id}": {
+        "burst": 2,
+        "rate": 1.0
+      },
+      "POST /consultas": {
+        "burst": 4,
+        "rate": 0.066
+      }
+    },
+    "perfil": {
+      "$default": {
+        "burst": 2,
+        "rate": 1.0
+      },
+      "GET /consultas/{id}": {
+        "burst": 16,
+        "rate": 8.0
+      },
+      "POST /aprobaciones/{id}": {
+        "burst": 2,
+        "rate": 1.0
+      },
+      "POST /consultas": {
+        "burst": 4,
+        "rate": 0.066
+      }
+    }
+  },
+  "ventana_utc": [
+    "2026-12-05T21:41:32.404000+00:00",
+    "2026-12-05T21:45:47.761000+00:00"
+  ]
+}

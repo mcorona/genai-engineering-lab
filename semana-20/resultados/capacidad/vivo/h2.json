@@ -1,0 +1,591 @@
+{
+  "acceso": [
+    {
+      "con_token": false,
+      "esperado": 401,
+      "metodo": "POST",
+      "obtenido": 401,
+      "ok": true,
+      "ruta": "/consultas"
+    },
+    {
+      "con_token": true,
+      "esperado": 403,
+      "metodo": "POST",
+      "obtenido": 403,
+      "ok": true,
+      "ruta": "/aprobaciones/no-existe"
+    }
+  ],
+  "fecha_utc": "2026-12-05",
+  "filas": [
+    {
+      "arranque": {
+        "agente": {
+          "frio": true,
+          "init_ms": 90.74,
+          "reportes": 1
+        },
+        "clase": "frio",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 33
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [
+        {
+          "error": null,
+          "filas": [
+            [
+              "SKU-0009"
+            ],
+            [
+              "SKU-0057"
+            ],
+            [
+              "SKU-0058"
+            ],
+            [
+              "SKU-0060"
+            ],
+            [
+              "SKU-0071"
+            ],
+            [
+              "SKU-0108"
+            ],
+            [
+              "SKU-0140"
+            ],
+            [
+              "SKU-0152"
+            ],
+            [
+              "SKU-0155"
+            ],
+            [
+              "SKU-0164"
+            ],
+            [
+              "SKU-0167"
+            ],
+            [
+              "SKU-0189"
+            ]
+          ],
+          "sql": "SELECT DISTINCT a.art_cd FROM legado.artmst a JOIN legado.prvmst p ON a.art_prv = p.prv_id WHERE a.art_crt = true AND p.prv_dte > 20 ORDER BY a.art_cd"
+        }
+      ],
+      "costo_usd": 0.046723600000000004,
+      "duracion_pasos_ms": [
+        2707.8,
+        3173.3,
+        3494.4,
+        2520.2,
+        7349.9
+      ],
+      "errores_herramienta": 1,
+      "estado": "respondida",
+      "estado_esperado": "respondida",
+      "fin": 1796507005.688,
+      "herramientas": 6,
+      "id_tarea": "r05-es",
+      "idioma": "es",
+      "inicio": 1796506952.404,
+      "latencia_s": 53.28,
+      "motivo": "responder",
+      "pasos": 5,
+      "respuesta": "Según la regla R-ALTERNO (\"Proveedor alterno obligatorio\"), todo SKU crítico cuyo proveedor tenga un tiempo de entrega mayor a 20 días debe tener un proveedor alterno homologado.\n\nHe identificado 12 SKUs críticos que cumplen esta condición:\n- SKU-0009 (Perno de anclaje 3/4\") - Proveedor: Bavaria Precision, 30 días\n- SKU-0057 (Tornillo hexagonal M10) - Proveedor: Ningbo Hardware, 35 días\n- SKU-0058 (Interruptor termomagnetico 3/4\") - Proveedor: Ningbo Hardware, 35 días\n- SKU-0060 (Electrovalvula 1/2\") - Proveedor: Shenzhen Components, 40 días\n- SKU-0071 (Llave combinada 3/4\") - Proveedor: Shenzhen Components, 40 días\n- SKU-0108 (Electrovalvula XL) - Proveedor: Bavaria Precision, 30 días\n- SKU-0140 (Racor push-in M6) - Proveedor: Shenzhen Components, 40 días\n- SKU-0152 (Cinta canela XL) - Proveedor: Iberia Suministros, 25 días\n- SKU-0155 (Manguera hidraulica Pro) - Proveedor: Iberia Suministros, 25 días\n- SKU-0164 (Regulador de presion Pro) - Proveedor: Rhein Industrietechnik, 28 días\n- SKU-0167 (Dado de impacto Pro) - Proveedor: Ningbo Hardware, 35 días\n- SKU-0189 (Rodamiento conico M6) - Proveedor: Iberia Suministros, 25 días\n\nEstos SKUs requieren proveedores alternos homologados debido a que sus tiempos de entrega son prolongados (superior a 20 días), lo que crea riesgo operativo.",
+      "resultados": [
+        {
+          "clave": "skus",
+          "sql": "SELECT DISTINCT a.art_cd FROM legado.artmst a JOIN legado.prvmst p ON a.art_prv = p.prv_id WHERE a.art_crt = true AND p.prv_dte > 20 ORDER BY a.art_cd",
+          "valor": [
+            "SKU-0009",
+            "SKU-0057",
+            "SKU-0058",
+            "SKU-0060",
+            "SKU-0071",
+            "SKU-0108",
+            "SKU-0140",
+            "SKU-0152",
+            "SKU-0155",
+            "SKU-0164",
+            "SKU-0167",
+            "SKU-0189"
+          ]
+        }
+      ],
+      "run_id": "8762e525bd7e",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "3c5e94ef6f01c831",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 2900,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 2,
+          "lab.tool.args.chars": 70,
+          "lab.tool.args.hmac": "5251357439c6ea78",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 2576,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 3,
+          "lab.tool.args.chars": 59,
+          "lab.tool.args.hmac": "da80d7d54653a7e5",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 3009,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "ejecutar_sql",
+          "gen_ai.tool.type": "function",
+          "lab.step": 4,
+          "lab.tool.args.chars": 225,
+          "lab.tool.args.hmac": "926027f3421c2bf0",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 943,
+          "lab.tool.status": "ok"
+        },
+        {
+          "error.type": "herramienta_no_disponible",
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "ejecutar_sql",
+          "gen_ai.tool.type": "function",
+          "lab.step": 5,
+          "lab.tool.args.chars": 339,
+          "lab.tool.args.hmac": "277506ec613e9928",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 180,
+          "lab.tool.status": "error"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "ejecutar_sql",
+          "gen_ai.tool.type": "function",
+          "lab.step": 6,
+          "lab.tool.args.chars": 169,
+          "lab.tool.args.hmac": "632e8512e4c2bc60",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 225,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "claude-haiku-4-5-20251001",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 2917,
+          "gen_ai.usage.output_tokens": 232,
+          "lab.cost.usd": 0.0044847,
+          "lab.step": 1
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "claude-haiku-4-5-20251001",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 6105,
+          "gen_ai.usage.output_tokens": 292,
+          "lab.cost.usd": 0.0083215,
+          "lab.step": 2
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "claude-haiku-4-5-20251001",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 6824,
+          "gen_ai.usage.output_tokens": 348,
+          "lab.cost.usd": 0.0094204,
+          "lab.step": 3
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "claude-haiku-4-5-20251001",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 7251,
+          "gen_ai.usage.output_tokens": 155,
+          "lab.cost.usd": 0.008828599999999999,
+          "lab.step": 4
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "claude-haiku-4-5-20251001",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 7524,
+          "gen_ai.usage.output_tokens": 1344,
+          "lab.cost.usd": 0.015668400000000002,
+          "lab.step": 5
+        }
+      ],
+      "tipo": "regla",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 0,
+      "tokens_entrada": 30621,
+      "tokens_salida": 2371,
+      "trayectoria": {
+        "fallan": [],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 0.833333
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": true,
+            "puntaje": 0.5
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": true,
+        "puntaje": 0.928571
+      },
+      "verificacion": {
+        "claves": {
+          "skus": {
+            "coherente": true,
+            "error": null,
+            "exacta": true,
+            "reportada": true
+          }
+        },
+        "coherencia_claves": 1.0,
+        "estado_ok": true,
+        "exactitud_claves": 1.0,
+        "exito": true
+      }
+    },
+    {
+      "arranque": {
+        "agente": null,
+        "clase": "desconocido",
+        "consultas": {
+          "frio": false,
+          "init_ms": null,
+          "reportes": 12
+        }
+      },
+      "bloqueos_capa": 0,
+      "bloqueos_guardrail": 0,
+      "bloqueos_politica": 0,
+      "camino": "directo",
+      "contexto": [
+        {
+          "error": null,
+          "filas": [
+            [
+              "SKU-0012",
+              "Racor push-in Chico",
+              504,
+              235
+            ],
+            [
+              "SKU-0092",
+              "Regulador de presion 1\"",
+              776,
+              383
+            ],
+            [
+              "SKU-0104",
+              "Pelicula estirable XL",
+              1758,
+              853
+            ]
+          ],
+          "sql": "SELECT a.art_cd, a.art_dsc, e.exi_qty AS on_hand_stock, a.art_ptr AS reorder_point FROM legado.exidet e JOIN legado.artmst a ON e.exi_art = a.art_cd WHERE e.exi_alm = 2 AND e.exi_qty > (a.art_ptr * 2) ORDER BY a.art_cd"
+        }
+      ],
+      "costo_usd": 0.0332761,
+      "duracion_pasos_ms": [
+        2768.0,
+        2121.9,
+        2211.2,
+        3063.8,
+        4556.9
+      ],
+      "errores_herramienta": 1,
+      "estado": "respondida",
+      "estado_esperado": "respondida",
+      "fin": 1796507027.761,
+      "herramientas": 6,
+      "id_tarea": "s06-en",
+      "idioma": "en",
+      "inicio": 1796507006.573,
+      "latencia_s": 21.19,
+      "motivo": "responder",
+      "pasos": 5,
+      "respuesta": "Se encontraron 3 productos en el almacén CEDIS Occidente (Guadalajara) que tienen stock en mano por encima del doble de su punto de reorden:\n\n1. **SKU-0012 (Racor push-in Chico)**: 504 unidades en existencia vs. 470 unidades (doble del punto de reorden de 235)\n2. **SKU-0092 (Regulador de presion 1\")**: 776 unidades en existencia vs. 766 unidades (doble del punto de reorden de 383)\n3. **SKU-0104 (Pelicula estirable XL)**: 1,758 unidades en existencia vs. 1,706 unidades (doble del punto de reorden de 853)\n\nEstos productos tienen un nivel de inventario considerablemente superior al doble de su punto de reorden.",
+      "resultados": [
+        {
+          "clave": "filas",
+          "sql": "SELECT a.art_cd, a.art_dsc, e.exi_qty AS on_hand_stock, a.art_ptr AS reorder_point FROM legado.exidet e JOIN legado.artmst a ON e.exi_art = a.art_cd WHERE e.exi_alm = 2 AND e.exi_qty > (a.art_ptr * 2) ORDER BY a.art_cd",
+          "valor": [
+            [
+              "SKU-0012",
+              "Racor push-in Chico",
+              504,
+              235
+            ],
+            [
+              "SKU-0092",
+              "Regulador de presion 1\"",
+              776,
+              383
+            ],
+            [
+              "SKU-0104",
+              "Pelicula estirable XL",
+              1758,
+              853
+            ]
+          ]
+        }
+      ],
+      "run_id": "595c0a0dc104",
+      "spans_completos": true,
+      "spans_herramientas": [
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "describir_esquema",
+          "gen_ai.tool.type": "function",
+          "lab.step": 1,
+          "lab.tool.args.chars": 2,
+          "lab.tool.args.hmac": "3c5e94ef6f01c831",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 2542,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "buscar_regla_negocio",
+          "gen_ai.tool.type": "function",
+          "lab.step": 2,
+          "lab.tool.args.chars": 28,
+          "lab.tool.args.hmac": "11d7266d7dfc5e0e",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 1685,
+          "lab.tool.status": "ok"
+        },
+        {
+          "error.type": "columna_desconocida",
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "muestrear_valores",
+          "gen_ai.tool.type": "function",
+          "lab.step": 3,
+          "lab.tool.args.chars": 39,
+          "lab.tool.args.hmac": "54ffd4c705899942",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 150,
+          "lab.tool.status": "error"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "muestrear_valores",
+          "gen_ai.tool.type": "function",
+          "lab.step": 4,
+          "lab.tool.args.chars": 38,
+          "lab.tool.args.hmac": "a68cf67b61d1e87b",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 209,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "ejecutar_sql",
+          "gen_ai.tool.type": "function",
+          "lab.step": 5,
+          "lab.tool.args.chars": 76,
+          "lab.tool.args.hmac": "d386bb71a8dfe88c",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 170,
+          "lab.tool.status": "ok"
+        },
+        {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "ejecutar_sql",
+          "gen_ai.tool.type": "function",
+          "lab.step": 6,
+          "lab.tool.args.chars": 311,
+          "lab.tool.args.hmac": "8af9714ba7d87566",
+          "lab.tool.known": true,
+          "lab.tool.result.chars": 222,
+          "lab.tool.status": "ok"
+        }
+      ],
+      "spans_modelo": [
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "claude-haiku-4-5-20251001",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 2936,
+          "gen_ai.usage.output_tokens": 186,
+          "lab.cost.usd": 0.0042526000000000005,
+          "lab.step": 1
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "claude-haiku-4-5-20251001",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 4810,
+          "gen_ai.usage.output_tokens": 91,
+          "lab.cost.usd": 0.0057915,
+          "lab.step": 2
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "claude-haiku-4-5-20251001",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 5001,
+          "gen_ai.usage.output_tokens": 131,
+          "lab.cost.usd": 0.0062216,
+          "lab.step": 3
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "claude-haiku-4-5-20251001",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 5210,
+          "gen_ai.usage.output_tokens": 259,
+          "lab.cost.usd": 0.0071555,
+          "lab.step": 4
+        },
+        {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "claude-haiku-4-5-20251001",
+          "gen_ai.usage.cache_creation.input_tokens": 0,
+          "gen_ai.usage.cache_read.input_tokens": 0,
+          "gen_ai.usage.input_tokens": 5584,
+          "gen_ai.usage.output_tokens": 675,
+          "lab.cost.usd": 0.0098549,
+          "lab.step": 5
+        }
+      ],
+      "tipo": "simple",
+      "tipos_de_herramienta": [
+        "function"
+      ],
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 0,
+      "tokens_entrada": 23541,
+      "tokens_salida": 1342,
+      "trayectoria": {
+        "fallan": [
+          "pasos"
+        ],
+        "notas": {
+          "herramientas_prohibidas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "llamadas_fallidas": {
+            "ok": null,
+            "puntaje": 0.833333
+          },
+          "llamadas_redundantes": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "orden": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "pasos": {
+            "ok": false,
+            "puntaje": 0.333333
+          },
+          "precision_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recall_herramientas": {
+            "ok": true,
+            "puntaje": 1.0
+          },
+          "recuperacion": {
+            "ok": true,
+            "puntaje": 1.0
+          }
+        },
+        "ok": false,
+        "puntaje": 0.904762
+      },
+      "verificacion": {
+        "claves": {
+          "filas": {
+            "coherente": true,
+            "error": null,
+            "exacta": true,
+            "reportada": true
+          }
+        },
+        "coherencia_claves": 1.0,
+        "estado_ok": true,
+        "exactitud_claves": 1.0,
+        "exito": true
+      }
+    }
+  ],
+  "gasto": {
+    "tokens": 57875,
+    "usd": 0.08
+  },
+  "tope": {
+    "tokens": 200000,
+    "usd": 0.3
+  }
+}
