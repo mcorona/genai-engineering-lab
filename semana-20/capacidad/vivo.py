@@ -62,6 +62,7 @@ SONDEO_S = 2.0
 MARGEN_ESPERA_S = 30
 MAX_LLAMADAS_CE = 1
 NAMESPACE_GUARDRAIL = "AWS/Bedrock/Guardrails"
+DIMENSIONES_DE_OPERACION = {"Operation", "GuardrailContentSource"}
 AVISO_KB = '"knowledge base not available"'      # agente/significados.py, its only log line
 ESTIMACION = {"esperado_usd": 0.19, "cota_usd": 0.44, "fuente": "estimate presented 2026-12-02, Manuel's OK"}
 
@@ -132,8 +133,8 @@ def tareas_h2(crudo: dict) -> tuple[str, ...]:
 
 
 def juzgar_h2(filas: list[dict], evidencia: dict | None) -> dict:
-    """H2 passes when each task ran and called describir_esquema, the guardrail checked passages (ApplyGuardrail
-    calls in its metrics), and the agent never logged the Knowledge Base as unavailable."""
+    """H2 passes when each task ran and called describir_esquema, the guardrail checked passages (pasajes_revisados over
+    its metrics), and the agent never logged the Knowledge Base as unavailable."""
     if evidencia is None:
         return {"fallas": ["sin_evidencia"], "ok": False}
     corridas = [f for f in filas if f.get("estado") != "no_corrida"]
@@ -191,17 +192,49 @@ def contar_kms(eventos: list[dict]) -> dict:
     return {"total": len(eventos), "por_evento_y_origen": dict(sorted(cuentas.items()))}
 
 
+def _de_la_operacion(dimensiones: list[dict]) -> bool:
+    """An account-level set: CloudWatch publishes Operation and GuardrailContentSource without the guardrail's ARN
+    (measured 2026-12-05). pasajes_revisados checks that this guardrail was the only one in the window."""
+    nombres = {d["Name"] for d in dimensiones}
+    return "Operation" in nombres and nombres <= DIMENSIONES_DE_OPERACION
+
+
 def metricas_guardrail(metricas: list[dict], guardrail_id: str, cuentas: list[str]) -> list[dict]:
-    """The guardrail's metric sums of the window, only this guardrail's, redacted."""
-    propias = [m for m in metricas if any(d["Value"].endswith(f"/{guardrail_id}") or d["Value"] == guardrail_id
-                                          for d in m["Dimensions"])]
+    """The guardrail's metric sums of the window: this guardrail's and the account's per operation, redacted."""
+    propias = [m for m in metricas if _de_la_operacion(m["Dimensions"]) or any(
+        d["Value"].endswith(f"/{guardrail_id}") or d["Value"] == guardrail_id for d in m["Dimensions"])]
     return redactar([{"metrica": m["MetricName"], "dimensiones": {d["Name"]: d["Value"] for d in m["Dimensions"]},
                       "suma": m["suma"]} for m in propias], cuentas)
 
 
-def invocaciones_apply(metricas: list[dict]) -> int:
-    return int(sum(m["suma"] for m in metricas
-                   if m["metrica"] == "Invocations" and m["dimensiones"].get("Operation") == "ApplyGuardrail"))
+def guardrail_de(salidas_ia: list[dict]) -> str:
+    """The guardrail's ID from semana19-ia's outputs. Not from the agent's environment: it is encrypted with the
+    stack's KMS key, and the read-only profile that gathers the evidence has no kms:Decrypt (nor should it)."""
+    for salida in salidas_ia:
+        if salida.get("OutputKey") == "IdGuardrail":
+            return salida["OutputValue"]
+    raise SystemExit("semana19-ia has no IdGuardrail output: the evidence is not written")
+
+
+def _invocaciones(metricas: list[dict], **dimensiones) -> int:
+    return int(sum(m["suma"] for m in metricas if m["metrica"] == "Invocations" and m["dimensiones"] == dimensiones))
+
+
+def pasajes_revisados(metricas: list[dict], llamadas_modelo: int) -> dict:
+    """The Knowledge Base passages the guardrail checked in the window. Converse's guardrail is counted under
+    Operation=ApplyGuardrail too, once on Input and once on Output per model call (the live run of 2026-12-05: 10
+    calls, 10 Output, 16 Input), so the passages, checked with source INPUT only, are Input minus the model calls.
+    They count only when the window is consistent: the account's operation total equals this guardrail's (no other
+    guardrail ran) and Output equals the model calls."""
+    propio = int(sum(m["suma"] for m in metricas if m["metrica"] == "Invocations" and "GuardrailArn" in m["dimensiones"]))
+    entrada = _invocaciones(metricas, Operation="ApplyGuardrail", GuardrailContentSource="Input")
+    salida = _invocaciones(metricas, Operation="ApplyGuardrail", GuardrailContentSource="Output")
+    fallas = [nombre for nombre, falla in (
+        ("otro_guardrail_en_la_ventana", _invocaciones(metricas, Operation="ApplyGuardrail") != propio),
+        ("salida_distinta_de_llamadas_al_modelo", salida != llamadas_modelo),
+        ("sin_pasajes", entrada - llamadas_modelo <= 0)) if falla]
+    return {"invocaciones": propio, "entrada": entrada, "salida": salida, "llamadas_modelo": llamadas_modelo,
+            "pasajes": 0 if fallas else entrada - llamadas_modelo, "fallas": fallas}
 
 
 # ---------------------------------------------------------------- the plan, the files and Cost Explorer
@@ -295,7 +328,8 @@ def descartar_h2(carpeta: Path = SALIDA) -> Path | None:
 def sumas_guardrail(cw, guardrail_id: str, desde: datetime, hasta: datetime) -> list[dict]:
     """The guardrail's metrics in the window (ListMetrics, then one GetMetricStatistics per metric), with their sum."""
     metricas = [m for p in cw.get_paginator("list_metrics").paginate(Namespace=NAMESPACE_GUARDRAIL)
-                for m in p["Metrics"] if any(guardrail_id in d["Value"] for d in m["Dimensions"])]
+                for m in p["Metrics"] if _de_la_operacion(m["Dimensions"])
+                or any(guardrail_id in d["Value"] for d in m["Dimensions"])]
     for m in metricas:
         datos = cw.get_metric_statistics(Namespace=NAMESPACE_GUARDRAIL, MetricName=m["MetricName"],
                                          Dimensions=m["Dimensions"], StartTime=desde, EndTime=hasta, Period=60,
@@ -371,7 +405,7 @@ def correr_evidencia(perfil: str, cap: dict) -> Path:  # pragma: no cover
     hasta = datetime.fromtimestamp(max(f["fin"] for f in corridas) + 120, timezone.utc)
     lam = s.client("lambda")
     conf = lam.get_function_configuration(FunctionName=computo["ArnAgente"])
-    guardrail_id = conf["Environment"]["Variables"]["GUARDRAIL_ID"]
+    guardrail_id = guardrail_de(cfn.describe_stacks(StackName="semana19-ia")["Stacks"][0]["Outputs"])
     metricas = metricas_guardrail(sumas_guardrail(s.client("cloudwatch"), guardrail_id, desde, hasta), guardrail_id, [cuenta])
     eventos = [e for p in s.client("cloudtrail").get_paginator("lookup_events").paginate(
         LookupAttributes=[{"AttributeKey": "EventSource", "AttributeValue": "kms.amazonaws.com"}],
@@ -379,7 +413,8 @@ def correr_evidencia(perfil: str, cap: dict) -> Path:  # pragma: no cover
     avisos = s.client("logs").filter_log_events(
         logGroupName=conf["LoggingConfig"]["LogGroup"], startTime=int(desde.timestamp() * 1000),
         endTime=int(hasta.timestamp() * 1000), filterPattern=AVISO_KB).get("events", [])
-    evidencia = {"apply_guardrail": invocaciones_apply(metricas), "kb_no_disponible": len(avisos)}
+    desglose = pasajes_revisados(metricas, sum(len(f.get("spans_modelo") or []) for f in corridas))
+    evidencia = {"apply_guardrail": desglose["pasajes"], "kb_no_disponible": len(avisos), "desglose_guardrail": desglose}
     return escribir("evidencia.json", {
         "fecha_utc": _hoy_utc(), "ventana_utc": [desde.isoformat(), hasta.isoformat()],
         "throttling": throttling_de(etapa, cap["throttling"]), "guardrail": metricas, "kms": contar_kms(eventos),

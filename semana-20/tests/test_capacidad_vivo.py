@@ -170,7 +170,47 @@ def test_las_metricas_del_guardrail_se_filtran_por_su_id_y_sin_cuenta():
           "Dimensions": [{"Name": "GuardrailArn", "Value": "arn:aws:bedrock:us-east-1:123456789012:guardrail/otro99"}]}]
     r = V.metricas_guardrail(m, "abc123", ["123456789012"])
     assert [x["metrica"] for x in r] == ["Invocations", "TextUnitCount"]
-    assert "123456789012" not in json.dumps(r) and V.invocaciones_apply(r) == 6
+    assert "123456789012" not in json.dumps(r)
+
+
+def _inv(suma, **dims):
+    return {"metrica": "Invocations", "dimensiones": dims, "suma": suma}
+
+
+def test_las_metricas_de_operacion_de_la_cuenta_se_guardan_sin_arn():
+    """CloudWatch publishes Operation and GuardrailContentSource in dimension sets without the guardrail's ARN
+    (measured 2026-12-05): they are kept, next to this guardrail's own; another guardrail's are not."""
+    m = [{"MetricName": "Invocations", "suma": 16.0, "Dimensions": [{"Name": "Operation", "Value": "ApplyGuardrail"},
+                                                                     {"Name": "GuardrailContentSource", "Value": "Input"}]},
+         {"MetricName": "Invocations", "suma": 50.0,
+          "Dimensions": [{"Name": "GuardrailArn", "Value": "arn:aws:bedrock:us-east-1:123456789012:guardrail/otro99"}]}]
+    r = V.metricas_guardrail(m, "abc123", ["123456789012"])
+    assert r == [_inv(16.0, Operation="ApplyGuardrail", GuardrailContentSource="Input")]
+
+
+def _ventana(propio=26.0, operacion=26.0, entrada=16.0, salida=10.0):
+    return [_inv(propio, GuardrailArn="arn:aws:bedrock:us-east-1:<account>:guardrail/abc123", GuardrailVersion="1"),
+            _inv(operacion, Operation="ApplyGuardrail"),
+            _inv(entrada, Operation="ApplyGuardrail", GuardrailContentSource="Input"),
+            _inv(salida, Operation="ApplyGuardrail", GuardrailContentSource="Output")]
+
+
+def test_los_pasajes_revisados_son_las_entradas_menos_las_llamadas_al_modelo():
+    """The live run of 2026-12-05: 10 Converse calls (each checked once on input, once on output) and 6 passages
+    through ApplyGuardrail with source INPUT: 26 = 16 Input + 10 Output."""
+    r = V.pasajes_revisados(_ventana(), llamadas_modelo=10)
+    assert r == {"invocaciones": 26, "entrada": 16, "salida": 10, "llamadas_modelo": 10, "pasajes": 6, "fallas": []}
+
+
+@pytest.mark.parametrize("ventana,llamadas,falla", [
+    (_ventana(operacion=40.0), 10, "otro_guardrail_en_la_ventana"),
+    (_ventana(salida=9.0), 10, "salida_distinta_de_llamadas_al_modelo"),
+    (_ventana(salida=11.0), 10, "salida_distinta_de_llamadas_al_modelo"),
+    (_ventana(entrada=10.0), 10, "sin_pasajes"),
+])
+def test_los_pasajes_no_se_cuentan_si_la_ventana_no_cuadra(ventana, llamadas, falla):
+    r = V.pasajes_revisados(ventana, llamadas_modelo=llamadas)
+    assert r["pasajes"] == 0 and falla in r["fallas"]
 
 
 def test_lo_escrito_al_repo_no_lleva_la_cuenta(tmp_path):
@@ -333,3 +373,15 @@ def test_h2_en_sus_fronteras():
     assert V.juzgar_h2(filas, {"apply_guardrail": 1, "kb_no_disponible": 0})["ok"]
     assert V.juzgar_h2(filas, {"apply_guardrail": 1})["ok"]                      # no warning lines counted
     assert "sin_apply_guardrail" in V.juzgar_h2(filas, {"kb_no_disponible": 0})["fallas"]
+
+
+def test_el_guardrail_de_la_evidencia_sale_de_las_salidas_de_ia_sin_descifrar_el_entorno_del_agente():
+    """The read-only profile has no kms:Decrypt, so the agent's encrypted environment is out of reach: the guardrail's
+    ID comes from semana19-ia's IdGuardrail output, which describe-stacks returns in plain text."""
+    salidas = [{"OutputKey": "VersionGuardrail", "OutputValue": "1"}, {"OutputKey": "IdGuardrail", "OutputValue": "gr123"}]
+    assert V.guardrail_de(salidas) == "gr123"
+
+
+def test_sin_la_salida_del_guardrail_la_evidencia_no_se_escribe():
+    with pytest.raises(SystemExit, match="IdGuardrail"):
+        V.guardrail_de([{"OutputKey": "VersionGuardrail", "OutputValue": "1"}])
