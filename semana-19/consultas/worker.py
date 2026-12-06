@@ -59,7 +59,7 @@ def procesar(event: dict, *, correr: Callable, actualizar: Callable, plazo_s: fl
 def _correr(id_consulta: str, event: dict, correr: Callable, plazo_s: float | None) -> dict:
     try:
         res = correr({"id": id_consulta, "claims": event["claims"], "pregunta": event["pregunta"],
-                      "token": event.get("token"), "max_segundos": plazo_s})
+                      "token": event.get("token"), "max_segundos": plazo_s, "traza": event.get("traza")})
     except Exception as error:  # noqa: BLE001 — every failure ends as 'error'
         posiciones = [f"{f.filename}:{f.lineno}:{f.name}" for f in traceback.extract_tb(error.__traceback__)]
         log.error("consulta %s fallida: %s en %s", id_consulta, type(error).__name__, " > ".join(posiciones[-6:]))

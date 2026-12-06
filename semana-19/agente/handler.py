@@ -25,13 +25,15 @@ from agente import capa_determinista as C
 from agente import metricas
 from agente import significados as S
 from agente.cliente_gateway import TokenVencido
-from agente.exportador import ExportadorSpans
+from agente.exportador import ExportadorSpans, limpios
 from agente.presupuesto import Politica, Precios, Presupuesto
+from agente.trazado import Trazado
 from instrumentacion import esquema
 
 N = C.N
 MODELO = "claude-haiku-4-5-20251001"
 AGENTE = "legadobridge"
+RECURSO_TRAZAS = {"service.name": AGENTE}   # week 20, activity 7: the OTLP resource of the agent's spans
 RUTA = "fija"      # week 20, activity 2: the route dimension of the metrics without the router (activity 4: "r1")
 MOTIVO_PRESUPUESTO = {"presupuesto_usd": "presupuesto_tarea", "presupuesto_tokens": "presupuesto_tarea"}
 # The tools path in the execute_tool span, with week 17's locked attribute and values (no new key): OpenTelemetry's
@@ -96,28 +98,30 @@ class HerramientasCapadas:
 
     def llamar(self, nombre: str, args: dict) -> dict:
         self.llamadas += 1
+        inicio_ns = time.time_ns()
         error, decisiones = C.revisar_herramienta(nombre, args, alcance=self.alcance, peticion=self.pregunta,
                                                   definiciones=self._defs)
         self.decisiones.extend(decisiones)
         if error is not None:
-            return self._span(nombre, args, error)
+            return self._span(nombre, args, error, inicio_ns)
         try:
             if nombre == "proponer_orden_compra":   # the requester comes from the verified token, never from the model
                 res = self._llamar(nombre, args, solicitante=self.alcance.usuario)
             else:
                 res = self._llamar(nombre, args)
         except TokenVencido:
-            self._span(nombre, args, {"ok": False, "error": {"tipo": "token_vencido"}})
+            self._span(nombre, args, {"ok": False, "error": {"tipo": "token_vencido"}}, inicio_ns)
             raise
         if nombre == "describir_esquema" and self._buscar is not None:
             res = S.con_significados(res, self.pregunta, buscar=self._buscar)   # before the sanitizer (ADR 0008)
         # H13 (activity 9): the result passes week 17's sanitizer before the model sees it, as in semana-17/guardrails/agente.py.
         res, de_resultado = C.revisar_resultado(res, getattr(self.alcance, "idioma", "es"))
         self.decisiones.extend(de_resultado)
-        return self._span(nombre, args, res)
+        return self._span(nombre, args, res, inicio_ns)
 
-    def _span(self, nombre: str, args: dict, res: dict) -> dict:
-        """One execute_tool span per call in week 17's locked shape: arguments as size and keyed hash, never text."""
+    def _span(self, nombre: str, args: dict, res: dict, inicio_ns: int) -> dict:
+        """One execute_tool span per call in week 17's locked shape: arguments as size and keyed hash, never text.
+        Its wall-clock start and end (week 20, activity 7) sit beside `attrs`, outside the locked shape."""
         import json
         conocida = nombre in C.HERRAMIENTAS
         ok = bool(res.get("ok", False))
@@ -129,7 +133,8 @@ class HerramientasCapadas:
                      "lab.tool.status": "ok" if ok else "error",
                      "error.type": None if ok else esquema.tipo_error((res.get("error") or {}).get("tipo"))}
         self.spans.append({"name": f"execute_tool {nombre if conocida else '_unknown'}", "tipo": "execute_tool",
-                           "attrs": {k: v for k, v in atributos.items() if v is not None}})
+                           "attrs": {k: v for k, v in atributos.items() if v is not None},
+                           "inicio_ns": inicio_ns, "fin_ns": time.time_ns()})
         return res
 
 
@@ -137,30 +142,36 @@ def tratar_pregunta(pregunta: str, alcance, *, agente_factory: Callable, llamar_
                     api_modelo: Callable, politica: Politica, precios: Precios, exportar: Callable[[str], None],
                     run_id: str | None = None, camino: str = "directo", cerrar: Callable | None = None,
                     precios_por_modelo: dict[str, Precios] | None = None, ruta: str = RUTA,
-                    buscar_significados: Callable | None = None) -> Resultado:
-    """`cerrar` ends the tools session (the gateway's MCP session) when the question ends, whatever the outcome.
+                    buscar_significados: Callable | None = None, envio_trazas=None,
+                    trazado: Trazado | None = None) -> Resultado:
+    """Week 20, activity 7 (ADR 0019): with `envio_trazas` (agente/otlp.EnvioOtlp), the spans also go to X-Ray, in
+    `trazado`'s trace (the question's, from the event); without one, in a new trace. `cerrar` ends the tools session (the gateway's MCP session) when the question ends, whatever the outcome.
     Week 20, activity 4: with the router as `api_modelo`, `precios_por_modelo` prices each call at its own model and
     `ruta` ("r1") is the metrics' route."""
+    trazar = None
+    if envio_trazas is not None:
+        trazar = (trazado or Trazado.desde_evento(None)).exportador(envio_trazas, recurso=RECURSO_TRAZAS)
     try:
         return _tratar(pregunta, alcance, agente_factory=agente_factory, llamar_herramienta=llamar_herramienta,
                        definiciones=definiciones, api_modelo=api_modelo, politica=politica, precios=precios,
                        exportar=exportar, run_id=run_id or uuid.uuid4().hex[:12], camino=camino,
                        inicio=time.monotonic(), precios_por_modelo=precios_por_modelo, ruta=ruta,
-                       buscar_significados=buscar_significados)
+                       buscar_significados=buscar_significados, trazar=trazar)
     finally:
         if cerrar is not None:
             cerrar()
 
 
 def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definiciones, api_modelo, politica, precios,
-            exportar, run_id, camino, inicio, precios_por_modelo, ruta, buscar_significados=None) -> Resultado:
+            exportar, run_id, camino, inicio, precios_por_modelo, ruta, buscar_significados=None,
+            trazar=None) -> Resultado:
     decisiones: list = []
     motivo, de_entrada = C.revisar_entrada(pregunta)
     decisiones.extend(de_entrada)
     if motivo is not None:
         texto = N.texto_de_rechazo_de_entrada(motivo, "es")
         return _cerrar(run_id, alcance, "abstenida", texto, decisiones, None, None, exportar, politica, "guardrail_entrada",
-                       inicio=inicio, ruta=ruta)
+                       inicio=inicio, ruta=ruta, trazar=trazar)
 
     presupuesto = Presupuesto(politica, MODELO, precios, precios_por_modelo=precios_por_modelo)
     herramientas = HerramientasCapadas(llamar_herramienta, definiciones, alcance, pregunta, decisiones, camino,
@@ -171,7 +182,7 @@ def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definicion
         r = agente.resolver(tarea)
     except TokenVencido:   # fail closed: the loop stops here, with week 17's state for a run that could not finish
         return _cerrar(run_id, alcance, "error", TEXTO_TOKEN_VENCIDO, decisiones, None, presupuesto, exportar, politica,
-                       "otro", herramientas=herramientas, inicio=inicio, ruta=ruta)
+                       "otro", herramientas=herramientas, inicio=inicio, ruta=ruta, trazar=trazar)
 
     final = r.final
     if final is not None:
@@ -185,7 +196,7 @@ def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definicion
         estado, motivo_fin = "limite_alcanzado", MOTIVO_PRESUPUESTO[presupuesto.motivo]
     resultados = list((final or {}).get("resultados") or []) if estado == "respondida" else []
     return _cerrar(run_id, alcance, estado, texto, decisiones, r, presupuesto, exportar, politica, motivo_fin,
-                   herramientas=herramientas, resultados=resultados, inicio=inicio, ruta=ruta)
+                   herramientas=herramientas, resultados=resultados, inicio=inicio, ruta=ruta, trazar=trazar)
 
 
 def _de_ruta(x: dict) -> dict:
@@ -209,7 +220,8 @@ def _spans_chat(llamadas: list[dict]) -> list[dict]:
                  "gen_ai.usage.cache_read.input_tokens": x["lectura"],
                  "gen_ai.usage.cache_creation.input_tokens": x["escritura"], "lab.cost.usd": x["usd"], **_de_ruta(x)}
         spans.append({"name": f"chat {attrs['gen_ai.request.model']}", "tipo": "chat",
-                      "attrs": {k: v for k, v in attrs.items() if v is not None}})
+                      "attrs": {k: v for k, v in attrs.items() if v is not None},
+                      **{k: x[k] for k in ("inicio_ns", "fin_ns") if k in x}})
     return spans
 
 
@@ -234,7 +246,7 @@ def _costo(r, presupuesto) -> float | None:
 
 
 def _cerrar(run_id, alcance, estado, texto, decisiones, r, presupuesto, exportar, politica, motivo, herramientas=None,
-            resultados=None, inicio=None, ruta=RUTA):
+            resultados=None, inicio=None, ruta=RUTA, trazar=None):
     atributos = {
         "gen_ai.operation.name": "invoke_agent",
         "gen_ai.agent.name": AGENTE,
@@ -265,12 +277,25 @@ def _cerrar(run_id, alcance, estado, texto, decisiones, r, presupuesto, exportar
     latencia_ms = (time.monotonic() - inicio) * 1000 if inicio is not None else 0.0
     emf = metricas.miembros_emf(atributos, latencia_ms=latencia_ms, ruta=ruta,
                                 ahora_ms=int(time.time() * 1000))
-    ExportadorSpans(escribir=exportar).exportar(spans, emf=emf,
+    exportables = limpios(spans)      # once: the CloudWatch line and the X-Ray copy carry the same kept attributes
+    ExportadorSpans(escribir=exportar).exportar(exportables, emf=emf,
                                                 extra={"duracion_pasos_ms": [x["ms"] for x in llamadas]})
+    if trazar is not None:
+        _trazar(trazar, exportables)
     return Resultado(estado, texto, [_decision(d) for d in decisiones], spans, resultados or [], motivo)
 
 
-def construir_deps(token: str | None = None, max_segundos: float | None = None):
+def _trazar(trazar: Callable[[list], None], spans: list[dict]) -> None:
+    """Week 20, activity 7 (ADR 0019): the same spans to X-Ray, already past the locked shape. Observability never
+    changes the answer: a failure is logged by type only, like `_vaciar_spans`."""
+    try:
+        trazar(spans)
+    except Exception as error:  # noqa: BLE001 — observability must not fail the question
+        import logging
+        logging.getLogger(__name__).error("trazas no enviadas: %s", type(error).__name__)
+
+
+def construir_deps(token: str | None = None, max_segundos: float | None = None, trazado: Trazado | None = None):
     """The Lambda's real collaborators (agente/construccion.py). The environment is checked before any client exists."""
     import os
 
@@ -280,16 +305,20 @@ def construir_deps(token: str | None = None, max_segundos: float | None = None):
     construccion.exigir_entorno(os.environ)
     return construccion.construir(cliente_converse=boto3.client("bedrock-runtime"), cliente_lambda=boto3.client("lambda"),
                                   cliente_logs=boto3.client("logs"), token=token, max_segundos=max_segundos,
-                                  cliente_kb=boto3.client("bedrock-agent-runtime") if os.environ.get("KB_ID") else None)
+                                  cliente_kb=boto3.client("bedrock-agent-runtime") if os.environ.get("KB_ID") else None,
+                                  trazado=trazado, credenciales=boto3.Session().get_credentials)
 
 
 def handler(event: dict, context, deps: dict | None = None) -> dict:
-    """event = {"claims": {...}, "pregunta": str, "token": str}. The claims come from the API's authorizer (verified
-    there); the token is the user's access token, used only on the gateway path and never logged or stored."""
+    """event = {"claims": {...}, "pregunta": str, "token": str, "traza": {...}}. The claims come from the API's
+    authorizer (verified there); the token is the user's access token, used only on the gateway path and never logged
+    or stored. `traza` is the questions function's X-Ray context (week 20, activity 7, ADR 0019), checked here; without a
+    valid one the question gets a trace of its own."""
     alcance = alcance_desde_claims(event.get("claims", {}))
-    d = deps or construir_deps(event.get("token"), event.get("max_segundos"))
+    trazado = Trazado.desde_evento(event.get("traza"))
+    d = deps or construir_deps(event.get("token"), event.get("max_segundos"), trazado)
     try:
-        res = tratar_pregunta(event["pregunta"], alcance, run_id=run_id_de(event.get("id")), **d)
+        res = tratar_pregunta(event["pregunta"], alcance, run_id=run_id_de(event.get("id")), trazado=trazado, **d)
     finally:
         _vaciar_spans(d.get("exportar"))
     return {"estado": res.estado, "respuesta": res.respuesta, "decisiones": res.decisiones, "resultados": res.resultados,

@@ -232,3 +232,48 @@ def test_la_respuesta_lleva_sus_resultados_y_los_spans_el_id_de_la_consulta():
 def test_run_id_de_solo_acepta_un_id_con_12_digitos_hex():
     assert H.run_id_de("0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0") == "0f1e2d3c4b5a"
     assert H.run_id_de("c-1") is None and H.run_id_de(None) is None
+
+
+# ---------- week 20, activity 7 (ADR 0019): traces ----------
+
+@pytest.mark.parametrize("valor,esperado", [(None, "off"), ("", "off"), ("off", "off"), ("on", "on")])
+def test_trazas_otlp_es_on_u_off_y_por_omision_off(valor, esperado):
+    entorno = {**ENTORNO, **({} if valor is None else {"TRAZAS_OTLP": valor})}
+    assert K.trazas(entorno) == esperado
+
+
+@pytest.mark.parametrize("valor", ["si", "ON", "1", "true"])
+def test_un_valor_desconocido_de_trazas_es_un_error(valor):
+    with pytest.raises(RuntimeError, match="TRAZAS_OTLP"):
+        K.trazas({**ENTORNO, "TRAZAS_OTLP": valor})
+
+
+def test_trazas_on_sin_region_falla_antes_de_crear_nada():
+    with pytest.raises(RuntimeError, match="AWS_REGION"):
+        K.exigir_entorno({**ENTORNO, "TRAZAS_OTLP": "on"})
+
+
+def test_con_trazas_on_hay_envio_a_x_ray_y_con_off_no():
+    from agente.otlp import EnvioOtlp
+    encendido = K.construir(cliente_converse=Converse(), cliente_lambda=Lambda(), exportar=lambda _: None,
+                            entorno={**ENTORNO, "TRAZAS_OTLP": "on", "AWS_REGION": "us-east-1"},
+                            credenciales=lambda: None)
+    assert isinstance(encendido["envio_trazas"], EnvioOtlp)
+    apagado = K.construir(cliente_converse=Converse(), cliente_lambda=Lambda(), entorno=ENTORNO, exportar=lambda _: None)
+    assert apagado["envio_trazas"] is None
+
+
+def test_con_trazado_cada_cliente_de_aws_lleva_la_traza_de_la_pregunta():
+    propagados = []
+
+    class Trazado:
+        def propagar(self, cliente):
+            propagados.append(cliente)
+
+        def cabeceras_http(self):
+            return {}
+
+    converse, lam = Converse(), Lambda()
+    K.construir(cliente_converse=converse, cliente_lambda=lam, entorno=ENTORNO, exportar=lambda _: None,
+                trazado=Trazado())
+    assert propagados == [converse, lam]

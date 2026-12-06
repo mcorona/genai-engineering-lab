@@ -66,3 +66,37 @@ def test_iniciar_envia_la_orden_como_entrada_del_flujo():
     entrada = json.loads(llamada["input"])
     assert entrada["id"] == id_solicitud
     assert entrada["solicitud"] == {"sku": "SKU-0001", "cantidad": 3, "motivo": "reposicion"}
+
+
+class _ClienteSfn:
+    def __init__(self):
+        self.enviados = []
+
+    def start_execution(self, **kw):
+        self.enviados.append(kw)
+
+
+def test_el_flujo_arranca_en_la_traza_de_la_lambda_con_raiz_y_muestreo():
+    """Week 20, activity 7 (ADR 0019): Step Functions asks callers using an SDK to set traceHeader themselves."""
+    cliente = _ClienteSfn()
+    cabecera = "Root=1-6754a1b2-0123456789abcdef01234567;Parent=a1b2c3d4e5f60718;Sampled=1;Lineage=1:ab:0"
+    C.iniciar_real(ENTORNO["ARN_APROBACION"], cliente=cliente, cabecera=lambda: cabecera)(json.dumps({"sku": "SKU-0001"}))
+    assert cliente.enviados[0]["traceHeader"] == "Root=1-6754a1b2-0123456789abcdef01234567;Sampled=1"
+
+
+@pytest.mark.parametrize("cabecera", [None, "", "Root=1-6754a1b2-0123;Sampled=1", "Root=1-6754a1b2-0123456789abcdef01234567\r\nX: y"])
+def test_sin_cabecera_valida_el_flujo_arranca_sin_traceheader(cabecera):
+    cliente = _ClienteSfn()
+    C.iniciar_real(ENTORNO["ARN_APROBACION"], cliente=cliente, cabecera=lambda: cabecera)(json.dumps({"sku": "SKU-0001"}))
+    assert "traceHeader" not in cliente.enviados[0]
+
+
+def test_por_omision_la_cabecera_sale_del_entorno_de_la_lambda_en_cada_llamada(monkeypatch):
+    cliente = _ClienteSfn()
+    iniciar = C.iniciar_real(ENTORNO["ARN_APROBACION"], cliente=cliente)
+    monkeypatch.setenv("_X_AMZN_TRACE_ID", "Root=1-6754a1b2-0123456789abcdef01234567;Sampled=0")
+    iniciar(json.dumps({"sku": "SKU-0001"}))
+    monkeypatch.setenv("_X_AMZN_TRACE_ID", "Root=1-6754a1b3-0123456789abcdef01234567;Sampled=1")
+    iniciar(json.dumps({"sku": "SKU-0001"}))
+    assert [e["traceHeader"] for e in cliente.enviados] == [
+        "Root=1-6754a1b2-0123456789abcdef01234567;Sampled=0", "Root=1-6754a1b3-0123456789abcdef01234567;Sampled=1"]

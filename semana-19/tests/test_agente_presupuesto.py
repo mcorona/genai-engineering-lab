@@ -79,3 +79,27 @@ def test_tokens_de_cache_se_suman_por_tarea_y_faltantes_cuentan_cero():
     envuelta({"messages": []})
     envuelta({"messages": []})
     assert (p.cache_lectura, p.cache_escritura) == (300, 40)
+
+
+def test_cada_llamada_registra_su_duracion_sus_tiempos_y_su_costo_con_cache(monkeypatch):
+    """Week 20, activity 7 (ADR 0019): the chat span's start and end come from here; activity 3's `ms` and the cost
+    with the cache from the same record."""
+    from agente import presupuesto as modulo
+
+    class Reloj:
+        monotonic = iter([10.0, 10.2505]).__next__
+        time_ns = iter([1_765_000_000_000_000_000, 1_765_000_000_250_500_000]).__next__
+
+    monkeypatch.setattr(modulo, "time", Reloj)
+
+    def api(c):
+        r = _respuesta(1000, 500)
+        r["usage"].update(cache_read_input_tokens=2000, cache_creation_input_tokens=100)
+        return r
+
+    p = Presupuesto(_pol(), MODELO, PRECIOS)
+    p.envolver(api)({"messages": [], "max_tokens": 900})
+    [x] = p.por_llamada
+    assert x["ms"] == 250.5
+    assert (x["inicio_ns"], x["fin_ns"]) == (1_765_000_000_000_000_000, 1_765_000_000_250_500_000)
+    assert x["usd"] == pytest.approx(1000 * 1.1 / 1e6 + 500 * 5.5 / 1e6 + 2000 * 0.11 / 1e6 + 100 * 1.375 / 1e6)

@@ -90,6 +90,8 @@ class Presupuesto:
         self.costo_cache = 0.0      # activity 3: USD of those cache tokens (the loop's cost leaves them out)
         self._cacheado = 0          # the prefix the last call read or wrote: the next one should read it
         self.por_llamada: list[dict] = []   # activity 3: each model call's tokens, cost and duration (chat spans)
+        # week 20, activity 7 (ADR 0019): unrouted calls also carry their wall-clock start and end (inicio_ns, fin_ns)
+        # for the X-Ray spans; a routed api() call may hold two model calls in one window, so those carry none
 
     def _restante(self) -> dict[str, Gasto]:
         return {"tarea": Gasto(usd=self.pol.tarea.usd - self.gastado.usd,
@@ -168,9 +170,9 @@ class Presupuesto:
                 self.motivo = f"presupuesto_{d.motivo}"
                 return {"content": [], "stop_reason": "max_tokens", "usage": {"input_tokens": 0, "output_tokens": 0}}
             cuerpo = dict(cuerpo, max_tokens=d.max_tokens)
-            t0 = time.monotonic()
+            t0, inicio_ns = time.monotonic(), time.time_ns()
             resp = api(cuerpo)
-            ms = round((time.monotonic() - t0) * 1000, 1)
+            ms, fin_ns = round((time.monotonic() - t0) * 1000, 1), time.time_ns()
             self.llamadas += 1
             uso = resp.get("usage", {})
             tin, tout = uso.get("input_tokens", 0), uso.get("output_tokens", 0)
@@ -185,6 +187,7 @@ class Presupuesto:
                                  tokens=self.gastado.tokens + tin + tout
                                  + self.precios.tokens_equivalentes(lectura, escritura))
             self.por_llamada.append({"paso": self.llamadas, "entrada": tin, "salida": tout, "lectura": lectura,
-                                     "escritura": escritura, "usd": self.precios.usd(tin, tout) + cache_usd, "ms": ms})
+                                     "escritura": escritura, "usd": self.precios.usd(tin, tout) + cache_usd, "ms": ms,
+                                     "inicio_ns": inicio_ns, "fin_ns": fin_ns})
             return resp
         return con_presupuesto
