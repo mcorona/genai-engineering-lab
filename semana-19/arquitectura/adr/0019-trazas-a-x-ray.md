@@ -38,9 +38,14 @@ Week 20, activity 7. This is the design, fixed before the code. The results will
   - The limits per request are 5 MB uncompressed, 10,000 spans and 200 KB per span. Span timestamps can be at most
     14 days in the past.
   - "Make sure Transaction Search is enabled before you use the OTLP Endpoint for traces."
-  - The IAM action is `xray:PutTraceSegments`: "`xray:PutTraceSegments` is the action that authorizes sending spans
-    to the OTLP traces endpoint" (D,
-    [xray-opentelemetry-bearer-token](https://docs.aws.amazon.com/xray/latest/devguide/xray-opentelemetry-bearer-token.html)).
+  - The IAM action is **N**, because two pages disagree:
+    - "`xray:PutTraceSegments` is the action that authorizes sending spans to the OTLP traces endpoint" (D,
+      [xray-opentelemetry-bearer-token](https://docs.aws.amazon.com/xray/latest/devguide/xray-opentelemetry-bearer-token.html)).
+    - The Service Authorization Reference lists `xray:PutSpans`, "Grants permission to upload OpenTelemetry spans to
+      AWS X-Ray", and links it to the OTLP endpoint page (D,
+      [list_awsx-ray](https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsx-ray.html)).
+    - `PutTraceSegments`, `PutTelemetryRecords` and `PutSpans` have no resource type there, so only `*` applies.
+  - The agent's role gets both actions, and the live run records which one AWS checks.
   - The SigV4 signing name is **N**. The host is `xray.*`, so the design signs as `xray`, and the live run confirms it.
 - **Transaction Search is already on (A):**
   - `xray get-trace-segment-destination` returns `CloudWatchLogs`, `ACTIVE`.
@@ -139,8 +144,9 @@ layer and no new dependency.**
 
 - Direct path:
   - The agent registers a botocore `before-call` handler on its `lambda` client.
-  - The handler sets `X-Amzn-Trace-Id` to the question's `Root`, the current span as `Parent`, and the sampling
-    flag.
+  - The handler sets `X-Amzn-Trace-Id` to the question's `Root`, the `invoke_agent` span as `Parent`, and the
+    sampling flag. The parent is the agent's span, not each tool call's: the header is fixed once per question.
+  - The same handler is registered on the Bedrock clients, so the model calls also carry the question's trace.
   - The tools Lambda's `AWS::Lambda` segments then join the question's trace.
 - Gateway path (b):
   - The MCP client sends the same header, and a W3C `traceparent` made from the same ids, to the gateway.
@@ -207,7 +213,10 @@ layer and no new dependency.**
   `aws/spans` has no customer-managed key, which is acceptable because the spans carry no text (users as keyed
   hashes, week 17).
 - The tools Lambda's function segments may be missing from the VPC. That is accepted over an hourly endpoint.
-- The agent's role gains `xray:PutTraceSegments` (CDK's active tracing adds it). Nothing else is granted.
+- With `TRAZAS_OTLP=on` at synth time, CDK's active tracing gives `xray:PutTraceSegments` and
+  `xray:PutTelemetryRecords` to the questions, agent and tools roles. The agent's role also gets `xray:PutSpans`.
+  All three only accept `*`. Each needs a cdk-nag IAM5 suppression with its own reason, and Manuel approves it before
+  it is added. Nothing else is granted. With `off`, the default, the templates do not change.
 
 ## Costs
 
