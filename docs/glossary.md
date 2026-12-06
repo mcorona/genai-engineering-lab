@@ -328,6 +328,13 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `fuera_de_su_llave`, `cualquiera`, `ninguna`, `otra` | off its own key: the resources whose key is not the expected one; any key (a function without variables); no key; a key that is neither the base nor the bootstrap key |
 | `denegados` | denied: the creation events AWS refused, counted by name and not judged |
 
+### Traces (week 20, activity 7)
+
+| Term | Meaning |
+|---|---|
+| `traza` | trace: the question's X-Ray trace context, which `POST /consultas` puts in the agent's asynchronous event (ADR 0019) |
+| `root`, `padre`, `muestreada` | the trace context's fields: the trace id (32 hex digits), the parent span id (16 hex digits) and whether X-Ray sampled it |
+
 ## Command-line flags
 
 The scripts take Spanish flags. Each Spanish flag also takes an English alias on the same option, so `--si` and
@@ -564,7 +571,7 @@ Spanish words used in folder names, file names, JSON and CSV keys and flags. Wor
 | maximo | maximum | mediana | median | medir | measure |
 | mermas | shrinkage | metricas | metrics | minimo | minimal |
 | modelo | model | modificadas | modified | modo | mode |
-| motores | engines | muestreo | sampling | multiagente | multi-agent |
+| motores | engines | muestreada, muestreo | sampled, sampling | multiagente | multi-agent |
 | multisalto | multi-hop | multisemilla | multi-seed | navegador | browser |
 | navegar | browse | necesarias | required | negocio | business |
 | nivel | level | nombre, nombres | name(s) | normalizacion | normalization |
@@ -574,6 +581,7 @@ Spanish words used in folder names, file names, JSON and CSV keys and flags. Wor
 | oferta | offer | omision, omisiones | omission(s) | operacion | operation |
 | operador | operator | orden, ordenes | order(s) | orquestar | orchestrate |
 | otro, otra | other | pantalla | screen | paquete | package |
+| padre | parent | | | | |
 | paradas | stops | paralelo | parallel | parciales | partial |
 | pareado | paired | pares | pairs | paro | stop |
 | pasaje, pasajes | passage(s) | pasarela | gateway | pasos | steps |
@@ -618,7 +626,7 @@ Spanish words used in folder names, file names, JSON and CSV keys and flags. Wor
 | tablero | dashboard | tareas | tasks | tarifas | rates |
 | temperaturas | temperatures | texto, textos | text(s) | tiempos | times |
 | tipo | type | todo | all | transferencias | transfers |
-| transporte | transport | trayectoria | trajectory | trazas | traces |
+| transporte | transport | trayectoria | trajectory | traza, trazas | trace(s) |
 | turno, turnos | turn(s) | unidad, unidades | unit(s) | uso | use, usage |
 | usuario | user | vaciar | empty | valida, valido | valid |
 | validacion | validation | validado | validated | validar | validate |
