@@ -4,8 +4,6 @@
 [ADR 0017](../../semana-19/arquitectura/adr/0017-throttling-y-concurrencia.md) ·
 [ADR 0018](../../semana-19/arquitectura/adr/0018-estados-terminales.md)
 
-This report fills in as the activity's pull requests merge. A section marked *pending* has no result yet.
-
 ## 1. The quota and the measured steps
 
 Quotas, read with the read-only operator on 2026-12-02 ([cuotas.json](capacidad/cuotas.json)):
@@ -223,8 +221,8 @@ The reservation is billed at its minimum every hour of the month. Under it, cach
 ## 8. Live test and real cost
 
 The tool is [`capacidad/vivo.py`](../capacidad/vivo.py) (#417): one phase per run, simulation by default.
-- **Caps in code:** the model's 0.30 USD and 200,000 tokens over every h2 attempt; one Cost Explorer call, with its
-  ledger written before the call.
+- **Caps in code:** the model's 0.30 USD and 200,000 tokens over every h2 attempt; the Cost Explorer calls Manuel
+  approved (one, then a second on 2026-12-06), with the ledger written before each call.
 - **The model is called only in h2.** The burst and the forced timeout cost 0 tokens.
 - **Manuel's OK:** about 0.19 USD expected (0.44 bound) on 2026-12-02, then a total cap of 0.68 USD for both attempts
   on 2026-12-04.
@@ -248,9 +246,34 @@ The tool is [`capacidad/vivo.py`](../capacidad/vivo.py) (#417): one phase per ru
 | H2 Retrieve | 2 of 2 exact; 6 passages through the guardrail; 0.0799997 USD | [h2.json](capacidad/vivo/h2.json), [evidencia.json](capacidad/vivo/evidencia.json) |
 | H10, H14 keys at rest | 33 of 33 resources on their key | [cifrado.json](capacidad/vivo/cifrado.json) |
 
-**Real cost:** *pending.* The model's spend is the 0.0799997 USD above, from the spans. The infrastructure and the
-total against the 0.68 USD cap come from the one Cost Explorer call (`vivo.py costo`). That call waits until Cost
-Explorer has the 2026-12-05 day.
+**Real cost: 0.918169 USD against the 0.68 USD cap (+35%), over the cap.** From Cost Explorer, `UnblendedCost` by
+service and record type, UTC days 2026-12-04 to 2026-12-06
+([costo.json](capacidad/vivo/costo.json), ledger [cost_explorer.json](capacidad/vivo/cost_explorer.json)).
+
+| Service | 12-04 | 12-05 | 12-06 | Total USD |
+|---|---|---|---|---|
+| Amazon Virtual Private Cloud | 0.12 | 0.33 | 0.02 | 0.47 |
+| Amazon Relational Database Service | 0.070781 | 0.206452 | 0.021637 | 0.29887 |
+| Claude Haiku 4.5 (Amazon Bedrock Edition) | | 0.08 | | 0.08 |
+| AWS Key Management Service | 0.008065 | 0.02957 | 0.005376 | 0.043011 |
+| Amazon Bedrock | 0.000014 | 0.012835 | | 0.012849 |
+| AWS Secrets Manager | 0.001643 | 0.006263 | 0.000683 | 0.008589 |
+| Amazon Simple Storage Service | 0.001282 | 0.003194 | 0.000241 | 0.004717 |
+| Amazon API Gateway, Amazon DynamoDB | | 0.000133 | | 0.000133 |
+| **Activity 6** | **0.201785** | **0.668446** | **0.047937** | **0.918169** |
+| AWS Cost Explorer | | 0.06 | | 0.06 |
+| **All usage in the window** | | | | **0.978169** |
+
+- **Credits** cover all of it (−0.978169 USD), so the net charge is 0.
+- **Cost Explorer's 0.06 USD** on 2026-12-05 is left out of the activity's total: activities 4 and 5 made their own
+  calls that day, and the row does not say whose each call was.
+- **The model:** 0.08 USD for Haiku 4.5, the same as the spans (0.0799997). The rest is infrastructure: the stacks were
+  up about 6.3 h in attempt 1, 5.1 h in the paused deploy and 5 h in attempt 2, against the 3 h of the estimate.
+  VPC and RDS are 84% of the total.
+- **Two calls:** the first (2026-12-05, 21:57 GDL) asked for 12-05 and 12-06 only. The tool took its days from the
+  live results, and attempt 1 left none. 12-05 was not complete yet (0.433456 USD then,
+  [costo_llamada_1.json](capacidad/vivo/costo_llamada_1.json)). On 2026-12-06 Manuel approved a second call from
+  12-04 (`vivo.py costo --desde 2026-12-04`), and the tool now allows two.
 
 ## 9. Validation per bullet and per finding
 
@@ -275,7 +298,7 @@ with its evidence.
 | 12 | Deliverable: `resultados/capacidad.md`, the throttling ADR and its tests | ✅ | This report; ADR 0017 and 0018; `test_infra_capacidad.py`, `test_consultas_terminales.py`, `semana-20/tests/test_capacidad_*.py` |
 | 13 | AIP-C01: D4, D2 | ✅ | [aip_c01.md](../../semana-19/resultados/aip_c01.md): D2 +2 concepts, D4 +3 (#427) |
 | 14 | Time: ~2 h | ❌ | Steps 1 to 6 on 2026-12-02; two live attempts on 2026-12-04 and 2026-12-05, the first stopped by the deploy (#418) |
-| 15 | Cost: cents, the stack up for the throttling and timeout tests | *pending* | The one Cost Explorer call (section 8) |
+| 15 | Cost: cents, the stack up for the throttling and timeout tests | ❌ | 0.918169 USD from Cost Explorer against the 0.68 USD cap (+35%); credits cover it. Two attempts and a paused deploy kept the stacks up about 16 h, not 3 (section 8) |
 
 **Per finding:**
 

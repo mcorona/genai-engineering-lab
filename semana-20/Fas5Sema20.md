@@ -2,7 +2,7 @@
 
 > Spanish names (folders, files, JSON keys, flags, stack names, status values) are explained in the [glossary](../docs/glossary.md). The documentation is in English. Spanish data and recorded results stay as they are: the README in each data or results folder describes them in English.
 
-## Status (2026-12-05)
+## Status (2026-12-06)
 
 | Activity | Status | Result | Evidence |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | 3. Prompt caching | Closed | 20 tasks: 0.505822 USD against 0.927825 (−45.5%), 17/20, 55 of 55 possible cache reads hit. Quotation v3 was off by −0.9%. Cost Explorer shows 0.54729378 USD for `componente=agente`, the same as the spans; the activity cost 0.69 USD against the authorized 0.73 to 1.34 | [cache.md](resultados/cache.md) |
 | 4. Model routing | Closed | The in-house router (R1): 16/20 against 17/20, no regression, but 0.885288 USD against 0.505822 (+75%), so it is rejected and `RUTEO` stays `off`. R2 (Intelligent Prompt Routing) not built. R3 (free models on the Mac): 18/20 and 19/20 at $0, a reference only | [ruteo.md](resultados/ruteo.md) |
 | 5. Batch inference | Closed under plan B | On demand: 101 of 101, 0.210676 USD (−18.6% against the prediction), the same in Cost Explorer. Deterministic check 98/101; judge on 30: Correctness 1.00, Faithfulness 0.89. AWS refused batch inference for the account, so the batch line stays quoted. Manuel reviewed the data dictionary (6 corrected, 6 kept); it is not loaded into the KB | [batch.md](resultados/batch.md) |
-| 6. Capacity | In progress (the real cost waits for Cost Explorer) | Throttling per route from the binding quota; H1, H4, H2, H10 and H14 fixed and verified live: 12 at once gave 5 admitted and 7 × 429; a forced timeout ended `error` at 130.89 s; 2 of 2 tasks exact with 6 passages through the guardrail; 33 of 33 resources on their key. Provisioned throughput priced, nothing bought: on demand wins at 10 to 1,000 queries a day | [capacidad.md](resultados/capacidad.md) |
+| 6. Capacity | Closed | Throttling per route from the binding quota; H1, H4, H2, H10 and H14 fixed and verified live: 12 at once gave 5 admitted and 7 × 429; a forced timeout ended `error` at 130.89 s; 2 of 2 tasks exact with 6 passages through the guardrail; 33 of 33 resources on their key. Provisioned throughput priced, nothing bought: on demand wins at 10 to 1,000 queries a day. Real cost 0.918169 USD in Cost Explorer against the 0.68 USD cap, over it (credits cover it) | [capacidad.md](resultados/capacidad.md) |
 | 7–10 | Not started | Traces, the dashboard and the alarm, the optimized run, CI and the README | [Activities](#activities) |
 
 Repo: `mcorona/genai-engineering-lab`. Folder: `semana-20/`. Each activity closes with a PR, green checks and a merge
@@ -616,3 +616,7 @@ README (last).
   - The real cost waits for the one Cost Explorer call (`resultados/capacidad.md` §8).
   - Manuel accepted the CloudTrail read in place of `verificar_desplegado.py`, rather than a new deploy.
   - The validation table per bullet and per finding is `resultados/capacidad.md` §9.
+- 2026-12-06: activity 6 closed.
+  - Real cost from Cost Explorer: 0.918169 USD against the 0.68 USD cap (+35%); credits cover it.
+  - The first call missed 2026-12-04, so Manuel approved a second one (`vivo.py costo --desde`).
+  - 13 bullets ✅, 1 ✅ by decision, 2 ❌ (time and cost); the five findings ✅.
