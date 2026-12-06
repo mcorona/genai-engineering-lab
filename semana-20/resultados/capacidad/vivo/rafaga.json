@@ -1,0 +1,17 @@
+{
+  "admitidas": 5,
+  "admitidas_maximas": 5,
+  "fallas": [],
+  "fecha_utc": "2026-12-05",
+  "gasto": {
+    "tokens": 0,
+    "usd": 0.0
+  },
+  "ok": true,
+  "otros": 0,
+  "rechazadas_429": 7,
+  "segundos_de_la_rafaga": 8.703,
+  "solicitudes": 12,
+  "spans_del_agente": 0,
+  "terminales_crash": 5
+}
