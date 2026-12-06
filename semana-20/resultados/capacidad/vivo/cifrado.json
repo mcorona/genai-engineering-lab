@@ -1,0 +1,213 @@
+{
+  "cifrado": {
+    "denegados": {},
+    "fallas": [],
+    "fuera_de_su_llave": [],
+    "ok": true,
+    "recursos": [
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-kb-<account>-us-east-1",
+        "tipo": "vectores"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-aprobacion",
+        "tipo": "maquina_de_estados"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19 knowledge base LNV9Q3UDUP",
+        "tipo": "origen_de_datos"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-computo-FuncionConsultas473B0684-TJqtMWxQxeNZ",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-computo-FuncionAgente1EADB7D9-p5O20YnY0JVf",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-computo-FuncionHerramientas10B13045-IqBQZbOO7DX6",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-computo-FuncionEscritor4DED88EF-HWz5RgALBra3",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-computo-FuncionFalloAgente12F2410C-hhfMkX0VMNBX",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-computo-FuncionAprobarC2637364-sIj4XUHUk0Zj",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-computo-FuncionRegistrarTokenDF67B75B-Ty5TC5MG88CX",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "cualquiera",
+        "llave": "base",
+        "nombre": "semana19-computo-FuncionTokens559D9185-ZMMK9aBLqyqi",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "cualquiera",
+        "llave": "ninguna",
+        "nombre": "semana19-ia-CreadorGuardrail7EC797F5-3pD3q3fWknim",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "cualquiera",
+        "llave": "ninguna",
+        "nombre": "semana19-datos-Cargador29E38F40-bGquAl5HghmX",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "cualquiera",
+        "llave": "ninguna",
+        "nombre": "semana19-base-CustomVpcRestrictDefaultSGCustomReso-E1lXdn4CTL5d",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-computo-FuncionAgente1EADB7D9-p5O20YnY0JVf",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-computo-FuncionAgente1EADB7D9-p5O20YnY0JVf",
+        "tipo": "funcion"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/escritor",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/agente",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/herramientas",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/api-acceso",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/consultas",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/fallo-agente",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/aprobar",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/aprobacion",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/spans",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/registrar-token",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/computo/tokens",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/ia/creador-guardrail",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/datos/cargador",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/base/flowlogs",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "/semana19/base/restringir-sg",
+        "tipo": "grupo_de_logs"
+      },
+      {
+        "esperada": "base",
+        "llave": "base",
+        "nombre": "semana19-datos-docskb68d14a8c-xw8zejy6kgps",
+        "tipo": "bucket"
+      },
+      {
+        "esperada": "bootstrap",
+        "llave": "bootstrap",
+        "nombre": "cdk-s19-assets-<account>-us-east-1",
+        "tipo": "bucket"
+      }
+    ]
+  },
+  "fecha_utc": "2026-12-06",
+  "ventana_utc": [
+    "2026-12-05T20:00:00+00:00",
+    "2026-12-05T21:45:47.761000+00:00"
+  ]
+}
