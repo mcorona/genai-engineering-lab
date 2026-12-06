@@ -614,3 +614,5 @@ README (last).
   - `verificar_desplegado.py`, which the plan names for the H2 and H10 re-check, was not re-run: the stacks were
     already down.
   - The real cost waits for the one Cost Explorer call (`resultados/capacidad.md` §8).
+  - Manuel accepted the CloudTrail read in place of `verificar_desplegado.py`, rather than a new deploy.
+  - The validation table per bullet and per finding is `resultados/capacidad.md` §9.

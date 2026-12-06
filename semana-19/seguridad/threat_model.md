@@ -174,7 +174,7 @@ The results and their files are in [`semana-20/resultados/capacidad.md`](../../s
 
 **Residual:**
 - `verificar_desplegado.py` was not re-run for H2 and H10, because the stacks were torn down before. The CloudTrail
-  check reads the same keys.
+  check reads the same keys, and Manuel accepted it in its place on 2026-12-05.
 - Step Functions log delivery under `ArnLike` (#416) is not observed: no approval ran.
 - The KB passages go through the guardrail and then the deterministic layer's sanitizer
   (`agente/handler.py`, ADR 0008), so H13's residual (the iny-d3 pattern) applies to them as to any tool result.

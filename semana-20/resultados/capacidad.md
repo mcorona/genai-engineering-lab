@@ -152,7 +152,7 @@ The design and the offline tests are #416:
 **H10 and H14 hold in the deployed account.** Two limits:
 - **`verificar_desplegado.py` was not re-run.** The plan names it for this re-check. It reads live resources, and
   the stacks were torn down before this check was built. The CloudTrail read above checks the same keys, resource by
-  resource.
+  resource. On 2026-12-05 Manuel accepted this read in its place, rather than a new deploy to re-run the script.
 - **#416's residual risk is not observed.** The state machine was created on the key, but no approval ran, so the
   delivery of an execution's log under `ArnLike` on `SourceArn` was not seen.
 
@@ -251,3 +251,38 @@ The tool is [`capacidad/vivo.py`](../capacidad/vivo.py) (#417): one phase per ru
 **Real cost:** *pending.* The model's spend is the 0.0799997 USD above, from the spans. The infrastructure and the
 total against the 0.68 USD cap come from the one Cost Explorer call (`vivo.py costo`). That call waits until Cost
 Explorer has the 2026-12-05 day.
+
+## 9. Validation per bullet and per finding
+
+Each row of the plan's activity 6 ([Week 20 plan](../Fas5Sema20.md#6-capacity-throttling-quotas-and-provisioned-throughput)),
+with its evidence.
+
+**Per bullet:**
+
+| # | Bullet of the plan | Status | Evidence |
+|---|---|---|---|
+| 1 | Throttling (H1): rate and burst per route, derived from the model quota and the steps per query, with the math in the ADR | ✅ | Section 1 and 2; [ADR 0017](../../semana-19/arquitectura/adr/0017-throttling-y-concurrencia.md); [`capacidad/limites.py`](../capacidad/limites.py) (#411, #413) |
+| 2 | Test: synth carries the values | ✅ | `semana-19/tests/test_infra_capacidad.py`, lab and prod, 12 passed, cdk-nag 0 (#413) |
+| 3 | Test: a live burst over the limit gets 429 without reaching the agent, $0 in model tokens | ✅ | 12 at once: 5 admitted, 7 × 429, 0 agent spans, 0 tokens ([rafaga.json](capacidad/vivo/rafaga.json)) |
+| 4 | H2 fixed: the agent calls the Knowledge Base, as ADR 0008 decided | ✅ | `describir_esquema` calls `Retrieve` through `ApplyGuardrail` (#414); live 2 of 2 exact, 6 passages checked (section 5) |
+| 5 | H10 fixed: the resources not on the project key | ✅ | The base key on every resource that takes it (#416); live 33 of 33 resources on their key (section 6, #426) |
+| 6 | H2 and H10 re-checked with `verificar_desplegado.py`, or carried to week 21 with its reason | ✅ by decision | Not re-run: the stacks were down before the check was built. The CloudTrail read and the deployed templates check the same keys ([cifrado.json](capacidad/vivo/cifrado.json)) and the H2 evidence is read live ([evidencia.json](capacidad/vivo/evidencia.json)). Manuel accepted this in its place on 2026-12-05 |
+| 7 | Async timeout (H4): a question whose agent times out or crashes reaches a terminal state, tested offline | ✅ | Section 4: 73 tests, mutation 58 of 58 killed (#413); [ADR 0018](../../semana-19/arquitectura/adr/0018-estados-terminales.md) |
+| 8 | H4 tested live with a forced timeout | ✅ | `error`/`timeout` at 130.89 s, before 210 s; 5 × `error`/`crash` ([timeout.json](capacidad/vivo/timeout.json)) |
+| 9 | Provisioned throughput priced: on demand, cross-region on demand, latency-optimized if it exists, provisioned with and without commitment, at three client volumes | ✅ | Section 7: every option with its SKU or link; latency-optimized and model-unit provisioned throughput are not offered for Haiku 4.5; 10, 100 and 1,000 queries a day (#415) |
+| 10 | The break-even volume and the recommendation per volume | ✅ | Section 7: never at 8 h a day; about 10,500 (3 months) or 12,300 (1 month) queries a day over 24 h; on demand at all three volumes |
+| 11 | Nothing is bought | ✅ | No provisioned throughput, reservation or commitment; the tool only reads the Price List (#415) |
+| 12 | Deliverable: `resultados/capacidad.md`, the throttling ADR and its tests | ✅ | This report; ADR 0017 and 0018; `test_infra_capacidad.py`, `test_consultas_terminales.py`, `semana-20/tests/test_capacidad_*.py` |
+| 13 | AIP-C01: D4, D2 | ✅ | [aip_c01.md](../../semana-19/resultados/aip_c01.md): D2 +2 concepts, D4 +3 (#427) |
+| 14 | Time: ~2 h | ❌ | Steps 1 to 6 on 2026-12-02; two live attempts on 2026-12-04 and 2026-12-05, the first stopped by the deploy (#418) |
+| 15 | Cost: cents, the stack up for the throttling and timeout tests | *pending* | The one Cost Explorer call (section 8) |
+
+**Per finding:**
+
+| Finding | Fix | Offline | Live | Status |
+|---|---|---|---|---|
+| H1 throttling | #413, ADR 0017 | Synth, lab and prod, 12 passed | 5 admitted, 7 × 429, 0 tokens | ✅ |
+| H2 Retrieve | #414, ADR 0008 | `test_agente_significados.py` and the role's `Retrieve` scope | 2 of 2 exact, 6 passages through the guardrail, 0 interventions | ✅ |
+| H4 terminal states | #413, ADR 0018 | 73 tests, mutation 58 of 58 | `timeout` at 130.89 s; 5 × `crash` | ✅ |
+| H10 keys at rest | #416 | `test_infra_cifrado.py` | 33 of 33 resources on their key, from CloudTrail and the deployed templates | ✅ |
+| H14 bootstrap key | #416 (`--bootstrap-customer-key`) | `test_infra_cifrado.py` | The assets bucket on the bootstrap's key | ✅ |
