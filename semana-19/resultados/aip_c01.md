@@ -27,7 +27,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D2: Implementation and integration (26%)
 
-11 concepts.
+13 concepts (11 from week 19, 2 from week 20's activity 6).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -42,6 +42,8 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | Keyless CI to AWS with GitHub OIDC, and why the required check stays AWS-free | 10 | week 12's `semana-12/infra/aws_ci_oidc.sh`; decision 1.4 of activity 10 | not used in week 19: an OIDC failure would block the required check, and PRs from forks get no OIDC token | documented |
 | A deploy and teardown runbook with measured times | 10 | `semana-19/README.md` | `tiempos_despliegue.jsonl`, `base.md` | measured |
 | Verifiable exit criteria: each part of criterion 19 linked to its evidence | 10 | root `README.md`, `docs/exit-criteria.md` | 8 parts, each with its evidence file: 6 met; KMS at rest partial (H10, H14); the mini eval in regression, 9/20 | done 2026-11-23 |
+| Asynchronous failures reach a terminal state: an on-failure destination, a loop deadline under the Lambda timeout, a safety net on read | week 20, 6 | `semana-19/consultas/fallo.py`, ADR 0018 | forced timeout live: `error`/`timeout` at 130.89 s, before the 210 s net; 5 forced crashes `error`/`crash` (`semana-20/resultados/capacidad.md` §4) | measured 2026-12-05 |
+| Retrieval on the request path, each passage through `ApplyGuardrail` before the model (Converse's guardrail does not check tool results) | week 20, 6 | `agente/significados.py`, ADR 0008 | 2 of 2 tasks exact; 6 passages checked, 0 interventions; 0.0799997 USD (`capacidad.md` §5) | measured 2026-12-05 |
 
 ## D3: AI safety, security and governance (20%)
 
@@ -79,7 +81,8 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D4: Operational efficiency and optimization (12%)
 
-24 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 4 from its activity 5).
+27 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 4 from its activity 5, 3 from its
+activity 6).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -102,6 +105,9 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | Cost per record on demand, and batch projected from it | week 20, 5 | `lote/on_demand.py` | 101 of 101, 0 failures, 0 retries, median latency 1.75 s; 0.002086 USD per record measured; batch 0.001043 (S) (`semana-19/resultados/cotizacion.md`) | measured 2026-11-29 (on demand) |
 | Prediction before the run and its error; the bound used for the caps | week 20, 5 | `lote/prediccion.py`; caps in `correr.py`, `on_demand.py`, `juez.py` | on demand −18.6%, within ±20%; the input was 3.64 characters per token against activity 3's 2.70 to 3.57, and the cap's bound (2.0) held | measured 2026-11-29 |
 | Where batch fits and where it does not (the interactive loop) | week 20, 5 | `semana-20/resultados/batch.md` §6 | enrichment, offline answers, nightly reports: yes; the agent loop and approvals: no | documented |
+| Quota burndown: cache reads do not count against tokens per minute, output counts 5 times; which quota binds | week 20, 6 | `semana-20/capacidad/limites.py`, `resultados/capacidad/cuotas.json` | at the cache run's p95 (10.1 calls, 34,035.3 quota tokens per query) the 50 requests per minute bind: 4.9505 queries per minute against 146.9063 (`capacidad.md` §1, §2) | read 2026-12-02 |
+| Throttling per route derived from the binding quota, with a margin | week 20, 6 | ADR 0017, `spike/perfiles.json` (`capacidad`) | `POST /consultas` 0.066/s, burst 4; live: 12 at once, 5 admitted, 7 answered 429, 0 tokens (`capacidad.md` §2) | measured 2026-12-05 |
+| On demand, cross-region and the Reserved tier priced at three volumes, with the break-even | week 20, 6 | `semana-20/capacidad/aprovisionado.py` (prices by SKU) | on demand wins at 10, 100 and 1,000 queries a day; on an 8 h day no reservation pays back; over 24 h, 10,454 (3 months) or 12,284 (1 month) a day; no model units for Haiku 4.5 (`capacidad.md` §7) | priced 2026-12-02; nothing bought |
 | Per-task token budget calibrated per model | 8 | `agente/construccion.py` (week 17's 46,000 tokens, Haiku 5.5) | 5 of 20 tasks stopped by it on Haiku 4.5 | fails |
 | Real cost per query from the bill, reconciled with the spans (other activities' runs on the same UTC day set apart) | 8 | `eval/costo_real.py` | `resultados/costo_real.md`: 0.030913 USD per task for the model alone, 0.038562 USD with every per-query line (upper bound), 57 tasks; the Haiku line minus activity 7's runs equals the spans to the cent | measured 2026-11-21 |
 | Quotation error and the model's correction, both versions kept | 8 | `costos/modelo.py --version v1/v2` | `cotizacion.md`: v1 −61.3% per query (model part), v2 −0.1%; per hour −10.3% (lab), prod n/a | measured 2026-11-21 |
@@ -138,9 +144,9 @@ and 24; the weeks that already plan an item are named.
 | 1.2.2, 2.4.4, 2.2.3 | Switching models without code changes, model routing and cascading: the model is one constant (`ia/config.py`) | week 20 (routing and cascading) |
 | 1.2.4 | Custom models: fine-tuning, adapters, a model registry, rollback | weeks 23–24 (study) |
 | 1.3.1, 1.3.2 | Data quality pipelines (Glue Data Quality) and multimodal inputs | weeks 23–24 |
-| 1.4.3, 1.4.5, 1.5.4, 1.5.5 | Vector index tuning, keeping the KB current, hybrid search with reranking, query expansion. The KB is deployed but off the request path (H2) | week 20 (H2), weeks 23–24 |
+| 1.4.3, 1.4.5, 1.5.4, 1.5.5 | Vector index tuning, keeping the KB current, hybrid search with reranking, query expansion. The KB is on the request path since week 20 (H2, D2 above); the rest is not shown | weeks 23–24 |
 | 1.6.2, 1.6.6, 2.1.1 | Conversational memory and Prompt Flows; agent frameworks with memory (Strands, Agent Squad) | weeks 23–24 |
-| 2.2.1, 4.1.3, 4.2.3 | Provisioned throughput, batch inference and capacity planning. Batch inference was built and its on-demand side measured in week 20's activity 5; the job itself was refused by the account | week 20 (batch inference, pending AWS), activity 6 (capacity) |
+| 2.2.1, 4.1.3, 4.2.3 | Batch inference was built and its on-demand side measured in week 20's activity 5; the job itself was refused by the account. Capacity and provisioned throughput are priced and planned in activity 6 (D4 above); nothing bought | not reachable in this account (the batch job) |
 | 2.3.5 | CI/CD with CodePipeline and CodeBuild: the lab's CI is GitHub Actions | weeks 23–24 |
 | 2.4.2, 2.5.1 | Streaming responses: the API is asynchronous with polling (ADR 0007) | weeks 23–24 |
 | 2.4.3, 2.5.6, 5.2.5 | X-Ray tracing: spans go to CloudWatch Logs only | week 20 |
