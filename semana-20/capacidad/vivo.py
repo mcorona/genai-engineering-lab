@@ -5,6 +5,7 @@
     S19_PERFIL=manuel-admin .venv/bin/python semana-20/capacidad/vivo.py timeout --si    agent deployed with S19_FORZAR_FALLO=timeout
     S19_PERFIL=manuel-admin .venv/bin/python semana-20/capacidad/vivo.py h2 --si         agent deployed normally (KB_ID set)
     S19_PERFIL=semana19-lectura .venv/bin/python semana-20/capacidad/vivo.py evidencia --si   read-only, 15 min after h2
+    S19_PERFIL=semana19-lectura .venv/bin/python semana-20/capacidad/vivo.py cifrado --si --desde 2026-12-05T20:00:00+00:00
     S19_PERFIL=semana19-lectura .venv/bin/python semana-20/capacidad/vivo.py costo --si       the one Cost Explorer call
 
 Phases, in order (Manuel's OK of 2026-12-02: about 0.19 USD expected, 0.44 bound, one Cost Explorer call):
@@ -18,6 +19,10 @@ Phases, in order (Manuel's OK of 2026-12-02: about 0.19 USD expected, 0.44 bound
 - evidencia: read-only, with the operator: the stage's throttling against the profile, the guardrail's metrics
   (ApplyGuardrail calls and text units), the KMS events and the agent log's "knowledge base not available" lines in
   the h2 window. CloudTrail delivers within about 15 minutes, so it runs after that.
+- cifrado (H10, H14), read-only: CloudTrail's creation events from the deploy's start (--desde) to the h2 run. Every
+  project resource that takes a key must name the base key, the assets bucket the bootstrap's customer key; which
+  functions have variables comes from the deployed templates (CloudTrail hides them). Free, and possible while
+  CloudTrail keeps the events and CloudFormation the deleted stacks (90 days), also after the teardown.
 - costo: one GetCostAndUsage call over the UTC days of the test, at least a day after the teardown. The ledger is
   written before the call, so a failed call also spends it.
 
@@ -237,6 +242,162 @@ def pasajes_revisados(metricas: list[dict], llamadas_modelo: int) -> dict:
             "pasajes": 0 if fallas else entrada - llamadas_modelo, "fallas": fallas}
 
 
+# ---------------------------------------------------------------- H10 and H14 in the deployed account
+
+ALIAS_BASE = "alias/semana19"                    # the base stack's key
+ALIAS_BOOTSTRAP = "alias/cdk-s19-assets-key"     # desplegar.sh bootstraps with --bootstrap-customer-key (H14)
+PREFIJO_ASSETS = "cdk-s19-assets-"
+CUALQUIERA = "cualquiera"                        # a function without environment variables has nothing to encrypt
+ETIQUETA_PILA, ETIQUETA_LOGICO = "aws:cloudformation:stack-id", "aws:cloudformation:logical-id"
+EVENTOS_CIFRADO = ("CreateAlias", "CreateVectorBucket", "CreateStateMachine", "CreateDataSource",
+                   "CreateFunction20150331", "UpdateFunctionConfiguration20150331v2", "CreateLogGroup",
+                   "PutBucketEncryption")
+REQUERIDOS = ("vectores", "maquina_de_estados", "origen_de_datos", "funcion", "grupo_de_logs")
+
+
+def _id_de_llave(valor) -> str | None:
+    return valor.rsplit("/", 1)[-1] if isinstance(valor, str) and valor else None
+
+
+def _vectores(p: dict) -> tuple:
+    c = p.get("encryptionConfiguration") or {}
+    return "vectores", p.get("vectorBucketName"), c.get("kmsKeyArn") if c.get("sseType") == "aws:kms" else None
+
+
+def _maquina(p: dict) -> tuple:
+    c = p.get("encryptionConfiguration") or {}
+    return "maquina_de_estados", p.get("name"), c.get("kmsKeyId") if c.get("type") == "CUSTOMER_MANAGED_KMS_KEY" else None
+
+
+def _origen_de_datos(p: dict) -> tuple:
+    """CloudTrail hides the data source's name, so it is named by its knowledge base."""
+    return ("origen_de_datos", f"semana19 knowledge base {p.get('knowledgeBaseId')}",
+            (p.get("serverSideEncryptionConfiguration") or {}).get("kmsKeyArn"))
+
+
+def _funcion(p: dict) -> tuple:
+    return "funcion", p.get("functionName"), p.get("kMSKeyArn")
+
+
+def _funcion_cambiada(p: dict) -> tuple | None:
+    """An update without `environment` leaves the variables as they were: nothing to judge."""
+    return _funcion(p) if "environment" in p else None
+
+
+def _grupo_de_logs(p: dict) -> tuple:
+    return "grupo_de_logs", p.get("logGroupName"), p.get("kmsKeyId")
+
+
+def _bucket(p: dict) -> tuple:
+    regla = (p.get("ServerSideEncryptionConfiguration") or {}).get("Rule") or {}
+    regla = regla[0] if isinstance(regla, list) and regla else regla
+    por_omision = (regla.get("ApplyServerSideEncryptionByDefault") or {}) if isinstance(regla, dict) else {}
+    return "bucket", p.get("bucketName"), (
+        por_omision.get("KMSMasterKeyID") if por_omision.get("SSEAlgorithm") == "aws:kms" else None)
+
+
+EXTRACTORES = {"CreateVectorBucket": _vectores, "CreateStateMachine": _maquina, "CreateDataSource": _origen_de_datos,
+               "CreateFunction20150331": _funcion, "UpdateFunctionConfiguration20150331v2": _funcion_cambiada,
+               "CreateLogGroup": _grupo_de_logs, "PutBucketEncryption": _bucket}
+
+
+def _alias(eventos: list[dict], nombre: str) -> list[str | None]:
+    return [_id_de_llave(e["requestParameters"].get("targetKeyId")) for e in eventos
+            if e["eventName"] == "CreateAlias" and e["requestParameters"].get("aliasName") == nombre]
+
+
+def _clase(valor, llaves: dict[str, str]) -> str:
+    ident = _id_de_llave(valor)
+    if ident is None:
+        return "ninguna"
+    return next((clase for clase, id_llave in llaves.items() if id_llave == ident), "otra")
+
+
+def _esperada(tipo: str, nombre: str, variables: dict[str, bool]) -> str:
+    if tipo == "funcion" and variables.get(nombre) is False:
+        return CUALQUIERA
+    return "bootstrap" if nombre.startswith(PREFIJO_ASSETS) else "base"
+
+
+def _recurso(evento: dict, llaves: dict[str, str], variables: dict[str, bool]) -> dict | None:
+    hallado = EXTRACTORES[evento["eventName"]](evento["requestParameters"]) if evento["eventName"] in EXTRACTORES else None
+    if hallado is None:
+        return None
+    tipo, nombre, valor = hallado
+    if not (isinstance(nombre, str) and ("semana19" in nombre or nombre.startswith(PREFIJO_ASSETS))):
+        return None
+    return {"tipo": tipo, "nombre": nombre, "llave": _clase(valor, llaves), "esperada": _esperada(tipo, nombre, variables)}
+
+
+def juzgar_cifrado(eventos: list[dict], variables: dict[str, bool]) -> dict:
+    """H10 and H14 in one deploy, from CloudTrail's creation events (requestParameters). Each project resource that
+    takes a key must name its own: the base key (alias/semana19), or the bootstrap's customer key for the assets
+    bucket. CloudTrail hides a function's variables, so `variables` (variables_por_funcion, from the deployed
+    templates) says which have them; a function it does not name must carry the key. What is stored is the key's
+    class (base, bootstrap, otra, ninguna), never its ID; denied events are counted, not judged."""
+    validos = [e for e in eventos if not e.get("errorCode") and e.get("requestParameters")]
+    alias = {"base": _alias(validos, ALIAS_BASE), "bootstrap": _alias(validos, ALIAS_BOOTSTRAP)}
+    llaves = {clase: ids[0] for clase, ids in alias.items() if len(ids) == 1}
+    recursos = [r for r in (_recurso(e, llaves, variables) for e in validos) if r]
+    fuera = [r for r in recursos if r["esperada"] != CUALQUIERA and r["llave"] != r["esperada"]]
+    fallas = _fallas_de_cifrado(alias, recursos, fuera)
+    return {"recursos": recursos, "fuera_de_su_llave": fuera, "denegados": _denegados(eventos),
+            "fallas": fallas, "ok": not fallas}
+
+
+def _denegados(eventos: list[dict]) -> dict[str, int]:
+    cuentas: dict[str, int] = {}
+    for e in eventos:
+        if e.get("errorCode"):
+            cuentas[e["eventName"]] = cuentas.get(e["eventName"], 0) + 1
+    return dict(sorted(cuentas.items()))
+
+
+def _fallas_de_cifrado(alias: dict[str, list], recursos: list[dict], fuera: list[dict]) -> list[str]:
+    tipos = {r["tipo"] for r in recursos}
+    fallas = [f"alias_{clase}" for clase, ids in alias.items() if len(ids) != 1]
+    fallas += [f"falta_{tipo}" for tipo in REQUERIDOS if tipo not in tipos]
+    if not any(r["esperada"] == "bootstrap" for r in recursos):
+        fallas.append("falta_bucket_de_assets")
+    return fallas + (["fuera_de_su_llave"] if fuera else [])
+
+
+def _creaciones_de_funcion(eventos: list[dict]) -> list[dict]:
+    return [e["requestParameters"] for e in eventos
+            if e["eventName"] == "CreateFunction20150331" and not e.get("errorCode") and e.get("requestParameters")]
+
+
+def pilas_de_funciones(eventos: list[dict]) -> list[str]:
+    """The stacks whose deployed templates say which functions have environment variables."""
+    return sorted({(p.get("tags") or {}).get(ETIQUETA_PILA) for p in _creaciones_de_funcion(eventos)} - {None})
+
+
+def variables_por_funcion(eventos: list[dict], plantillas: dict[str, dict]) -> dict[str, bool]:
+    """Whether each created function has environment variables, from its stack's deployed template (CloudFormation
+    keeps a deleted stack's template, read by its stack ID). A function whose template is missing is left out, so the
+    judge requires the key of it."""
+    variables = {}
+    for p in _creaciones_de_funcion(eventos):
+        etiquetas = p.get("tags") or {}
+        recursos = (plantillas.get(etiquetas.get(ETIQUETA_PILA)) or {}).get("Resources", {})
+        if etiquetas.get(ETIQUETA_LOGICO) in recursos:
+            variables[p["functionName"]] = bool(recursos[etiquetas[ETIQUETA_LOGICO]].get("Properties", {}).get("Environment"))
+    return variables
+
+
+def ventana_cifrado(desde: str | None, filas_h2: list[dict]) -> tuple[datetime, datetime]:
+    """From the deploy's start (ISO 8601 with its UTC offset, given by the operator) to 2 minutes after the last h2
+    task: one deploy, so one base key and one bootstrap key."""
+    try:
+        inicio = datetime.fromisoformat(desde)
+    except (TypeError, ValueError):
+        raise SystemExit("cifrado needs --desde, the deploy's start in ISO 8601 with its UTC offset") from None
+    fin = datetime.fromtimestamp(max(f["fin"] for f in filas_h2) + 120, timezone.utc)
+    if inicio.tzinfo is None or inicio >= fin:
+        raise SystemExit("--desde must carry its UTC offset and come before the h2 run")
+    return inicio, fin
+
+
 # ---------------------------------------------------------------- the plan, the files and Cost Explorer
 
 def plan(cap: dict | None = None) -> dict:
@@ -251,7 +412,8 @@ def plan(cap: dict | None = None) -> dict:
                  "vencimiento_s": cap["vencimiento_en_curso_s"], "tokens_modelo": 0},
                 {"fase": "h2", "agente": "normal, KB_ID", "tareas": list(TAREAS_H2),
                  "tope_por_tarea": {"usd": limite.usd, "tokens": limite.tokens}},
-                {"fase": "evidencia", "perfil": "semana19-lectura", "costo": "read-only"}],
+                {"fase": "evidencia", "perfil": "semana19-lectura", "costo": "read-only"},
+                {"fase": "cifrado", "perfil": "semana19-lectura", "costo": "read-only", "eventos": list(EVENTOS_CIFRADO)}],
             "cost_explorer": {"llamadas_maximas": MAX_LLAMADAS_CE, "registro": REGISTRO_CE.name}}
 
 
@@ -423,14 +585,15 @@ def correr_evidencia(perfil: str, cap: dict) -> Path:  # pragma: no cover
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
-    ap.add_argument("fase", nargs="?", choices=(*FASES, "evidencia", "costo"))
+    ap.add_argument("fase", nargs="?", choices=(*FASES, "evidencia", "cifrado", "costo"))
     ap.add_argument("--si", "--yes", action="store_true", help="act (by default it only simulates)")
+    ap.add_argument("--desde", "--since", help="cifrado: the deploy's start, ISO 8601 with its UTC offset")
     a = ap.parse_args(argv)
     if not a.si or a.fase is None:
         print(json.dumps(plan(), ensure_ascii=False, indent=2))
         print("Simulation: no AWS calls were made. Name a phase and add --si (--yes) to act.")
         return 0
-    return _actuar(a.fase, os.environ.get("S19_PERFIL", "manuel-admin"))  # pragma: no cover
+    return _actuar(a.fase, os.environ.get("S19_PERFIL", "manuel-admin"), a.desde)  # pragma: no cover
 
 
 def correr_costo(perfil: str) -> Path:  # pragma: no cover - live only
@@ -452,9 +615,30 @@ def _eval_aws():  # pragma: no cover - live only
     return E
 
 
-def _actuar(fase: str, perfil: str) -> int:  # pragma: no cover - live only
+def correr_cifrado(perfil: str, desde: str | None) -> Path:  # pragma: no cover - live only
+    import boto3
+    h2 = json.loads((SALIDA / "h2.json").read_text(encoding="utf-8"))
+    inicio, fin = ventana_cifrado(desde, [f for f in h2["filas"] if f.get("fin") is not None])
+    s = boto3.Session(profile_name=perfil, region_name="us-east-1")
+    cuenta = s.client("sts").get_caller_identity()["Account"]
+    paginas = s.client("cloudtrail").get_paginator("lookup_events")
+    eventos = [json.loads(e["CloudTrailEvent"]) for nombre in EVENTOS_CIFRADO for p in paginas.paginate(
+        LookupAttributes=[{"AttributeKey": "EventName", "AttributeValue": nombre}], StartTime=inicio, EndTime=fin)
+        for e in p["Events"]]
+    cfn = s.client("cloudformation")
+    plantillas = {}
+    for pila in pilas_de_funciones(eventos):
+        cuerpo = cfn.get_template(StackName=pila, TemplateStage="Original")["TemplateBody"]
+        plantillas[pila] = json.loads(cuerpo) if isinstance(cuerpo, str) else cuerpo
+    return escribir("cifrado.json", {"fecha_utc": _hoy_utc(), "ventana_utc": [inicio.isoformat(), fin.isoformat()],
+                                    "cifrado": juzgar_cifrado(eventos, variables_por_funcion(eventos, plantillas))},
+                    [cuenta])
+
+
+def _actuar(fase: str, perfil: str, desde: str | None = None) -> int:  # pragma: no cover - live only
     cap = capacidad()
     fases = {"evidencia": lambda: correr_evidencia(perfil, cap), "costo": lambda: correr_costo(perfil),
+             "cifrado": lambda: correr_cifrado(perfil, desde),
              "rafaga": lambda: correr_rafaga(_eval_aws(), perfil, cap),
              "timeout": lambda: correr_timeout(_eval_aws(), perfil, cap), "h2": lambda: correr_h2(_eval_aws(), perfil)}
     print(fases[fase]())
