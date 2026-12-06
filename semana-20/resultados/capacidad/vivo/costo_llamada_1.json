@@ -1,0 +1,149 @@
+{
+  "creditos_usd": -0.433456,
+  "estimacion": {
+    "cota_usd": 0.44,
+    "esperado_usd": 0.19,
+    "fuente": "estimate presented 2026-12-02, Manuel's OK"
+  },
+  "filas": [
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS CloudFormation",
+      "tipo": "Usage",
+      "usd": 0.0
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS Cost Explorer",
+      "tipo": "Credit",
+      "usd": -0.06
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS Cost Explorer",
+      "tipo": "Usage",
+      "usd": 0.06
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS Data Transfer",
+      "tipo": "Credit",
+      "usd": -1.6e-09
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS Glue",
+      "tipo": "Usage",
+      "usd": 0.0
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS Key Management Service",
+      "tipo": "Credit",
+      "usd": -0.02150536
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS Key Management Service",
+      "tipo": "Usage",
+      "usd": 0.02150536
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS Lambda",
+      "tipo": "Usage",
+      "usd": 0.0
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS Secrets Manager",
+      "tipo": "Credit",
+      "usd": -0.004121768
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS Secrets Manager",
+      "tipo": "Usage",
+      "usd": 0.0041217566
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AWS Step Functions",
+      "tipo": "Usage",
+      "usd": 0.0
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "Amazon Bedrock",
+      "tipo": "Credit",
+      "usd": -1.38e-05
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "Amazon Bedrock",
+      "tipo": "Usage",
+      "usd": 1.38e-05
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "Amazon Relational Database Service",
+      "tipo": "Credit",
+      "usd": -0.1358564907
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "Amazon Relational Database Service",
+      "tipo": "Usage",
+      "usd": 0.1358564902
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "Amazon Simple Storage Service",
+      "tipo": "Credit",
+      "usd": -0.0019580527
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "Amazon Simple Storage Service",
+      "tipo": "Usage",
+      "usd": 0.0019580533
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "Amazon Virtual Private Cloud",
+      "tipo": "Credit",
+      "usd": -0.2100000951
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "Amazon Virtual Private Cloud",
+      "tipo": "Usage",
+      "usd": 0.2100000951
+    },
+    {
+      "dia": "2026-12-05",
+      "servicio": "AmazonCloudWatch",
+      "tipo": "Usage",
+      "usd": 0.0
+    }
+  ],
+  "periodo": {
+    "fin_exclusivo": "2026-12-07",
+    "inicio": "2026-12-05"
+  },
+  "por_servicio": {
+    "AWS CloudFormation": 0.0,
+    "AWS Cost Explorer": 0.06,
+    "AWS Glue": 0.0,
+    "AWS Key Management Service": 0.021505,
+    "AWS Lambda": 0.0,
+    "AWS Secrets Manager": 0.004122,
+    "AWS Step Functions": 0.0,
+    "Amazon Bedrock": 1.4e-05,
+    "Amazon Relational Database Service": 0.135856,
+    "Amazon Simple Storage Service": 0.001958,
+    "Amazon Virtual Private Cloud": 0.21,
+    "AmazonCloudWatch": 0.0
+  },
+  "uso_usd": 0.433456
+}

@@ -1,0 +1,48 @@
+[
+  {
+    "cuando_utc": "2026-12-06T04:57:22+00:00",
+    "solicitud": {
+      "TimePeriod": {
+        "Start": "2026-12-05",
+        "End": "2026-12-07"
+      },
+      "Granularity": "DAILY",
+      "Metrics": [
+        "UnblendedCost"
+      ],
+      "GroupBy": [
+        {
+          "Type": "DIMENSION",
+          "Key": "SERVICE"
+        },
+        {
+          "Type": "DIMENSION",
+          "Key": "RECORD_TYPE"
+        }
+      ]
+    }
+  },
+  {
+    "cuando_utc": "2026-12-06T17:56:12+00:00",
+    "solicitud": {
+      "TimePeriod": {
+        "Start": "2026-12-04",
+        "End": "2026-12-07"
+      },
+      "Granularity": "DAILY",
+      "Metrics": [
+        "UnblendedCost"
+      ],
+      "GroupBy": [
+        {
+          "Type": "DIMENSION",
+          "Key": "SERVICE"
+        },
+        {
+          "Type": "DIMENSION",
+          "Key": "RECORD_TYPE"
+        }
+      ]
+    }
+  }
+]

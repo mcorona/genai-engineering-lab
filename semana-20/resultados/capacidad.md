@@ -4,8 +4,6 @@
 [ADR 0017](../../semana-19/arquitectura/adr/0017-throttling-y-concurrencia.md) ·
 [ADR 0018](../../semana-19/arquitectura/adr/0018-estados-terminales.md)
 
-This report fills in as the activity's pull requests merge. A section marked *pending* has no result yet.
-
 ## 1. The quota and the measured steps
 
 Quotas, read with the read-only operator on 2026-12-02 ([cuotas.json](capacidad/cuotas.json)):
@@ -152,7 +150,7 @@ The design and the offline tests are #416:
 **H10 and H14 hold in the deployed account.** Two limits:
 - **`verificar_desplegado.py` was not re-run.** The plan names it for this re-check. It reads live resources, and
   the stacks were torn down before this check was built. The CloudTrail read above checks the same keys, resource by
-  resource.
+  resource. On 2026-12-05 Manuel accepted this read in its place, rather than a new deploy to re-run the script.
 - **#416's residual risk is not observed.** The state machine was created on the key, but no approval ran, so the
   delivery of an execution's log under `ArnLike` on `SourceArn` was not seen.
 
@@ -223,8 +221,8 @@ The reservation is billed at its minimum every hour of the month. Under it, cach
 ## 8. Live test and real cost
 
 The tool is [`capacidad/vivo.py`](../capacidad/vivo.py) (#417): one phase per run, simulation by default.
-- **Caps in code:** the model's 0.30 USD and 200,000 tokens over every h2 attempt; one Cost Explorer call, with its
-  ledger written before the call.
+- **Caps in code:** the model's 0.30 USD and 200,000 tokens over every h2 attempt; the Cost Explorer calls Manuel
+  approved (one, then a second on 2026-12-06), with the ledger written before each call.
 - **The model is called only in h2.** The burst and the forced timeout cost 0 tokens.
 - **Manuel's OK:** about 0.19 USD expected (0.44 bound) on 2026-12-02, then a total cap of 0.68 USD for both attempts
   on 2026-12-04.
@@ -248,6 +246,66 @@ The tool is [`capacidad/vivo.py`](../capacidad/vivo.py) (#417): one phase per ru
 | H2 Retrieve | 2 of 2 exact; 6 passages through the guardrail; 0.0799997 USD | [h2.json](capacidad/vivo/h2.json), [evidencia.json](capacidad/vivo/evidencia.json) |
 | H10, H14 keys at rest | 33 of 33 resources on their key | [cifrado.json](capacidad/vivo/cifrado.json) |
 
-**Real cost:** *pending.* The model's spend is the 0.0799997 USD above, from the spans. The infrastructure and the
-total against the 0.68 USD cap come from the one Cost Explorer call (`vivo.py costo`). That call waits until Cost
-Explorer has the 2026-12-05 day.
+**Real cost: 0.918169 USD against the 0.68 USD cap (+35%), over the cap.** From Cost Explorer, `UnblendedCost` by
+service and record type, UTC days 2026-12-04 to 2026-12-06
+([costo.json](capacidad/vivo/costo.json), ledger [cost_explorer.json](capacidad/vivo/cost_explorer.json)).
+
+| Service | 12-04 | 12-05 | 12-06 | Total USD |
+|---|---|---|---|---|
+| Amazon Virtual Private Cloud | 0.12 | 0.33 | 0.02 | 0.47 |
+| Amazon Relational Database Service | 0.070781 | 0.206452 | 0.021637 | 0.29887 |
+| Claude Haiku 4.5 (Amazon Bedrock Edition) | | 0.08 | | 0.08 |
+| AWS Key Management Service | 0.008065 | 0.02957 | 0.005376 | 0.043011 |
+| Amazon Bedrock | 0.000014 | 0.012835 | | 0.012849 |
+| AWS Secrets Manager | 0.001643 | 0.006263 | 0.000683 | 0.008589 |
+| Amazon Simple Storage Service | 0.001282 | 0.003194 | 0.000241 | 0.004717 |
+| Amazon API Gateway, Amazon DynamoDB | | 0.000133 | | 0.000133 |
+| **Activity 6** | **0.201785** | **0.668446** | **0.047937** | **0.918169** |
+| AWS Cost Explorer | | 0.06 | | 0.06 |
+| **All usage in the window** | | | | **0.978169** |
+
+- **Credits** cover all of it (−0.978169 USD), so the net charge is 0.
+- **Cost Explorer's 0.06 USD** on 2026-12-05 is left out of the activity's total: activities 4 and 5 made their own
+  calls that day, and the row does not say whose each call was.
+- **The model:** 0.08 USD for Haiku 4.5, the same as the spans (0.0799997). The rest is infrastructure: the stacks were
+  up about 6.3 h in attempt 1, 5.1 h in the paused deploy and 5 h in attempt 2, against the 3 h of the estimate.
+  VPC and RDS are 84% of the total.
+- **Two calls:** the first (2026-12-05, 21:57 GDL) asked for 12-05 and 12-06 only. The tool took its days from the
+  live results, and attempt 1 left none. 12-05 was not complete yet (0.433456 USD then,
+  [costo_llamada_1.json](capacidad/vivo/costo_llamada_1.json)). On 2026-12-06 Manuel approved a second call from
+  12-04 (`vivo.py costo --desde 2026-12-04`), and the tool now allows two.
+
+## 9. Validation per bullet and per finding
+
+Each row of the plan's activity 6 ([Week 20 plan](../Fas5Sema20.md#6-capacity-throttling-quotas-and-provisioned-throughput)),
+with its evidence.
+
+**Per bullet:**
+
+| # | Bullet of the plan | Status | Evidence |
+|---|---|---|---|
+| 1 | Throttling (H1): rate and burst per route, derived from the model quota and the steps per query, with the math in the ADR | ✅ | Section 1 and 2; [ADR 0017](../../semana-19/arquitectura/adr/0017-throttling-y-concurrencia.md); [`capacidad/limites.py`](../capacidad/limites.py) (#411, #413) |
+| 2 | Test: synth carries the values | ✅ | `semana-19/tests/test_infra_capacidad.py`, lab and prod, 12 passed, cdk-nag 0 (#413) |
+| 3 | Test: a live burst over the limit gets 429 without reaching the agent, $0 in model tokens | ✅ | 12 at once: 5 admitted, 7 × 429, 0 agent spans, 0 tokens ([rafaga.json](capacidad/vivo/rafaga.json)) |
+| 4 | H2 fixed: the agent calls the Knowledge Base, as ADR 0008 decided | ✅ | `describir_esquema` calls `Retrieve` through `ApplyGuardrail` (#414); live 2 of 2 exact, 6 passages checked (section 5) |
+| 5 | H10 fixed: the resources not on the project key | ✅ | The base key on every resource that takes it (#416); live 33 of 33 resources on their key (section 6, #426) |
+| 6 | H2 and H10 re-checked with `verificar_desplegado.py`, or carried to week 21 with its reason | ✅ by decision | Not re-run: the stacks were down before the check was built. The CloudTrail read and the deployed templates check the same keys ([cifrado.json](capacidad/vivo/cifrado.json)) and the H2 evidence is read live ([evidencia.json](capacidad/vivo/evidencia.json)). Manuel accepted this in its place on 2026-12-05 |
+| 7 | Async timeout (H4): a question whose agent times out or crashes reaches a terminal state, tested offline | ✅ | Section 4: 73 tests, mutation 58 of 58 killed (#413); [ADR 0018](../../semana-19/arquitectura/adr/0018-estados-terminales.md) |
+| 8 | H4 tested live with a forced timeout | ✅ | `error`/`timeout` at 130.89 s, before 210 s; 5 × `error`/`crash` ([timeout.json](capacidad/vivo/timeout.json)) |
+| 9 | Provisioned throughput priced: on demand, cross-region on demand, latency-optimized if it exists, provisioned with and without commitment, at three client volumes | ✅ | Section 7: every option with its SKU or link; latency-optimized and model-unit provisioned throughput are not offered for Haiku 4.5; 10, 100 and 1,000 queries a day (#415) |
+| 10 | The break-even volume and the recommendation per volume | ✅ | Section 7: never at 8 h a day; about 10,500 (3 months) or 12,300 (1 month) queries a day over 24 h; on demand at all three volumes |
+| 11 | Nothing is bought | ✅ | No provisioned throughput, reservation or commitment; the tool only reads the Price List (#415) |
+| 12 | Deliverable: `resultados/capacidad.md`, the throttling ADR and its tests | ✅ | This report; ADR 0017 and 0018; `test_infra_capacidad.py`, `test_consultas_terminales.py`, `semana-20/tests/test_capacidad_*.py` |
+| 13 | AIP-C01: D4, D2 | ✅ | [aip_c01.md](../../semana-19/resultados/aip_c01.md): D2 +2 concepts, D4 +3 (#427) |
+| 14 | Time: ~2 h | ❌ | Steps 1 to 6 on 2026-12-02; two live attempts on 2026-12-04 and 2026-12-05, the first stopped by the deploy (#418) |
+| 15 | Cost: cents, the stack up for the throttling and timeout tests | ❌ | 0.918169 USD from Cost Explorer against the 0.68 USD cap (+35%); credits cover it. Two attempts and a paused deploy kept the stacks up about 16 h, not 3 (section 8) |
+
+**Per finding:**
+
+| Finding | Fix | Offline | Live | Status |
+|---|---|---|---|---|
+| H1 throttling | #413, ADR 0017 | Synth, lab and prod, 12 passed | 5 admitted, 7 × 429, 0 tokens | ✅ |
+| H2 Retrieve | #414, ADR 0008 | `test_agente_significados.py` and the role's `Retrieve` scope | 2 of 2 exact, 6 passages through the guardrail, 0 interventions | ✅ |
+| H4 terminal states | #413, ADR 0018 | 73 tests, mutation 58 of 58 | `timeout` at 130.89 s; 5 × `crash` | ✅ |
+| H10 keys at rest | #416 | `test_infra_cifrado.py` | 33 of 33 resources on their key, from CloudTrail and the deployed templates | ✅ |
+| H14 bootstrap key | #416 (`--bootstrap-customer-key`) | `test_infra_cifrado.py` | The assets bucket on the bootstrap's key | ✅ |
