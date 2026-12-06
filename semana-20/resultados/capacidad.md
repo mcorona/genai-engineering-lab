@@ -49,7 +49,18 @@ The math is [ADR 0017](../../semana-19/arquitectura/adr/0017-throttling-y-concur
 | `POST /aprobaciones/{id}` | 1 | 2 |
 | stage default | 1 | 2 |
 
-*Pending:* the synth test (step 5) and the live burst (step 7).
+**Synth (#413):** `semana-19/tests/test_infra_capacidad.py` synthesizes lab and prod and finds these values on the
+stage, with a snapshot per profile; a route without its setting fails the synth. 12 passed; cdk-nag 0 non-compliant.
+
+**Live, 2026-12-05** ([rafaga.json](capacidad/vivo/rafaga.json)), with the agent deployed to crash before it is built
+(`S19_FORZAR_FALLO=crash`, lab only), so no admitted question reaches the model:
+
+| Requests at once | Admitted (202) | Most the bucket admits | 429 | Other | Admitted that ended `error` / `crash` | Agent spans | Tokens |
+|---|---|---|---|---|---|---|---|
+| 12 (3 × the burst of 4); the burst took 8.703 s | 5 | 5 (burst 4 + refill) | 7 | 0 | 5 | 0 | 0 |
+
+The stage as deployed matched the profile on all four routes, read back with the read-only operator
+([evidencia.json](capacidad/vivo/evidencia.json), `throttling.coincide`). **H1 holds.**
 
 ## 3. Concurrency and the event's maximum age
 
@@ -65,15 +76,85 @@ deadline in the worker (the loop stops at 98 seconds of the 120-second timeout; 
 above the timeout) and a safety net in `GET` after 210 seconds. The state the threat model called `pendiente` is
 `en_curso`.
 
-*Pending:* the offline tests (step 5) and the forced timeout (step 7).
+**Offline (#413):** `consultas/fallo.py` (the destination), the worker's deadline and the `GET` safety net; 73 tests,
+mutation 58 of 58 killed. Negative tests: a failure record with an invalid id changes nothing; the token, the question
+and the error message never reach the log; the forced failure is refused outside lab.
+
+**Live, 2026-12-05:**
+- **Timeout** ([timeout.json](capacidad/vivo/timeout.json)): one question, the agent deployed to sleep past its
+  120-second timeout (`S19_FORZAR_FALLO=timeout`). The question ended `error` with reason `timeout` at 130.89 s, before
+  the safety net's 210 s. 0 agent spans, 0 tokens.
+- **Crash:** the 5 questions admitted by the burst (section 2) ended `error` with reason `crash`, written by the same
+  destination.
+
+**H4 holds.**
 
 ## 5. Retrieve on the query path (H2)
 
-*Pending (step 3).*
+The design is in [ADR 0008](../../semana-19/arquitectura/adr/0008-describir-esquema-y-kb.md) (week 20 section,
+#414):
+- `describir_esquema` calls `Retrieve` with the question and adds up to 3 passages under `significados`, each with
+  its source.
+- Each passage goes through the guardrail with `ApplyGuardrail` (source INPUT) before the model sees it, because
+  Converse's guardrail does not check tool results (D).
+- The agent role may call `Retrieve` on the project's knowledge base only.
+
+**Live, 2026-12-05** ([h2.json](capacidad/vivo/h2.json), [evidencia.json](capacidad/vivo/evidencia.json)):
+- **Access first:** `POST /consultas` without a token got 401, and an approval that is not the caller's got 403.
+  Only then were the tasks sent.
+- **The two tasks**, through the normal agent with `KB_ID` (`TAREAS_H2`):
+
+| Task | State | Exact answer | `describir_esquema` | Latency, s | Tokens in / out | USD | Trajectory |
+|---|---|---|---|---|---|---|---|
+| r05-es | `respondida` | yes | 1 | 53.28 | 30,621 / 2,371 | 0.0467236 | 0.928571, passes |
+| s06-en | `respondida` | yes | 1 | 21.19 | 23,541 / 1,342 | 0.0332761 | 0.904762; the `pasos` note fails (more steps than the reference) |
+
+- **Model spend:** 57,875 tokens and 0.0799997 USD, under the phase's cap of 0.30 USD and 200,000 tokens.
+- **The guardrail checked the passages.** CloudWatch counts Converse's own guardrail calls under
+  `Operation=ApplyGuardrail` too: once on Input and once on Output per model call.
+  - This guardrail: 26 invocations, the same as the account's `ApplyGuardrail` total in the window, so no other
+    guardrail ran.
+  - Output 10, the same as the 10 model calls; Input 16.
+  - Passages checked: 16 − 10 = **6**, the 3 passages of each of the 2 `describir_esquema` calls.
+  - The guardrail intervened 0 times.
+  - The agent logged "knowledge base not available" 0 times.
+- `ApplyGuardrail` is a data event, so CloudTrail's event history does not show it (H11). The count comes from
+  CloudWatch.
+
+**H2 holds.** Reading the evidence needed one fix (#422): the read-only operator cannot decrypt the agent's
+environment (H10 at work), so the guardrail's id comes from stack `semana19-ia`'s output, and the passages are counted
+over the dimension sets CloudWatch actually publishes.
 
 ## 6. The project key at rest (H10, H14)
 
-*Pending (step 4).*
+The design and the offline tests are #416:
+- **H10:** the base key on the Lambda environments, every log group, the state machine, the vector bucket and the KB
+  data source.
+- **H14:** the CDK bootstrap with its own customer key for the assets bucket.
+
+**Live**, read-only with the operator, on 2026-12-06 over the 2026-12-05 deploy ([cifrado.json](capacidad/vivo/cifrado.json),
+`vivo.py cifrado`, #426):
+- It reads CloudTrail's creation events and the deployed templates (CloudTrail hides a function's variables).
+- 33 project resources, each on its own key, no failure:
+
+| Resource | Key |
+|---|---|
+| The vector bucket, the approval state machine, the KB data source, the docs bucket | base |
+| 15 log groups `/semana19/*` | base |
+| 9 function events with variables (7 creations, 2 updates of the agent) | base |
+| The CDK assets bucket | the bootstrap's own key (H14) |
+| 4 functions without variables | `FuncionTokens` on the base key anyway; the guardrail creator, the loader and CDK's default security group handler on none (nothing to encrypt) |
+
+- During the h2 window CloudTrail recorded 332 KMS events, counted by origin
+  ([evidencia.json](capacidad/vivo/evidencia.json), `kms`). Among the origins: Bedrock, DynamoDB, S3, CloudWatch Logs,
+  Lambda, and the agent's and tools' roles.
+
+**H10 and H14 hold in the deployed account.** Two limits:
+- **`verificar_desplegado.py` was not re-run.** The plan names it for this re-check. It reads live resources, and
+  the stacks were torn down before this check was built. The CloudTrail read above checks the same keys, resource by
+  resource.
+- **#416's residual risk is not observed.** The state machine was created on the key, but no approval ran, so the
+  delivery of an execution's log under `ArnLike` on `SourceArn` was not seen.
 
 ## 7. Provisioned throughput, priced
 
@@ -141,4 +222,32 @@ The reservation is billed at its minimum every hour of the month. Under it, cach
 
 ## 8. Live test and real cost
 
-*Pending (step 7).*
+The tool is [`capacidad/vivo.py`](../capacidad/vivo.py) (#417): one phase per run, simulation by default.
+- **Caps in code:** the model's 0.30 USD and 200,000 tokens over every h2 attempt; one Cost Explorer call, with its
+  ledger written before the call.
+- **The model is called only in h2.** The burst and the forced timeout cost 0 tokens.
+- **Manuel's OK:** about 0.19 USD expected (0.44 bound) on 2026-12-02, then a total cap of 0.68 USD for both attempts
+  on 2026-12-04.
+
+**The runs:**
+- **Attempt 1, 2026-12-04:** stopped when stack `semana19-computo` failed. Its execution policy did not cover the
+  approval role's fixed name. The fix is #418, and its test crosses every named role with the execution policies.
+  Everything was torn down.
+- **Attempt 2, 2026-12-05:**
+  - A first deploy on the night of 12-04 was paused and torn down before any phase ran.
+  - Then: the burst, the timeout, h2, the evidence (#422) and the encryption check (#426).
+  - Torn down with `destruir.sh --si --todo`.
+  - The read-only inventory found nothing left (`"quedan": "nada"`).
+  - The deploy and teardown times are in
+    [`tiempos_despliegue.jsonl`](../../semana-19/resultados/tiempos_despliegue.jsonl).
+
+| Finding | Result | File |
+|---|---|---|
+| H1 throttling | 12 at once: 5 admitted, 7 answered 429, 0 tokens | [rafaga.json](capacidad/vivo/rafaga.json) |
+| H4 terminal states | `error`/`timeout` at 130.89 s (< 210 s); 5 × `error`/`crash` | [timeout.json](capacidad/vivo/timeout.json) |
+| H2 Retrieve | 2 of 2 exact; 6 passages through the guardrail; 0.0799997 USD | [h2.json](capacidad/vivo/h2.json), [evidencia.json](capacidad/vivo/evidencia.json) |
+| H10, H14 keys at rest | 33 of 33 resources on their key | [cifrado.json](capacidad/vivo/cifrado.json) |
+
+**Real cost:** *pending.* The model's spend is the 0.0799997 USD above, from the spans. The infrastructure and the
+total against the 0.68 USD cap come from the one Cost Explorer call (`vivo.py costo`). That call waits until Cost
+Explorer has the 2026-12-05 day.
