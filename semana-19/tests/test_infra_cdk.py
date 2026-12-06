@@ -340,11 +340,11 @@ def test_sin_monitor_de_anomalias_hasta_confirmar_su_precio(perfil):
 # ---------------------------------------------------------------- wildcards and naming
 
 
-def _plantilla_computo(perfil: str, pila: str = "semana19-computo") -> dict:
+def _plantilla_computo(perfil: str, pila: str = "semana19-computo", trazas: str = "off") -> dict:
     """The compute stack (COMPUTO=1) is scanned too: its wildcards are in the same register. So is the judge's
-    stack semana19-eval (activity 8), synthesized with it."""
+    stack semana19-eval (activity 8), synthesized with it. `trazas` is TRAZAS_OTLP (week 20, activity 7)."""
     salida = Path(tempfile.mkdtemp(prefix=f"s19-computo-{perfil}-"))
-    entorno = {**os.environ, "PERFIL": perfil, "CDK_OUTDIR": str(salida), "COMPUTO": "1"}
+    entorno = {**os.environ, "PERFIL": perfil, "CDK_OUTDIR": str(salida), "COMPUTO": "1", "TRAZAS_OTLP": trazas}
     r = subprocess.run([sys.executable, str(APP)], env=entorno, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-2000:]
     return json.loads((salida / f"{pila}.template.json").read_text(encoding="utf-8"))
@@ -353,7 +353,9 @@ def _plantilla_computo(perfil: str, pila: str = "semana19-computo") -> dict:
 @pytest.mark.parametrize("perfil", PERFILES)
 def test_comodines_coinciden_con_el_registro(perfil):
     usados = set()
+    # Week 20, activity 7: the compute stack with TRAZAS_OTLP=on too, so TrazasAXRay is checked where it exists.
     plantillas = list(sintetizar(perfil)["plantillas"].values()) + [_plantilla_computo(perfil),
+                                                                    _plantilla_computo(perfil, trazas="on"),
                                                                     _plantilla_computo(perfil, "semana19-eval")]
     for pl in plantillas:
         for _, _, st in declaraciones(pl):

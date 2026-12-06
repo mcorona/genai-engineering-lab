@@ -213,10 +213,14 @@ layer and no new dependency.**
   `aws/spans` has no customer-managed key, which is acceptable because the spans carry no text (users as keyed
   hashes, week 17).
 - The tools Lambda's function segments may be missing from the VPC. That is accepted over an hourly endpoint.
-- With `TRAZAS_OTLP=on` at synth time, CDK's active tracing gives `xray:PutTraceSegments` and
-  `xray:PutTelemetryRecords` to the questions, agent and tools roles. The agent's role also gets `xray:PutSpans`.
-  All three only accept `*`. Each needs a cdk-nag IAM5 suppression with its own reason, and Manuel approves it before
-  it is added. Nothing else is granted. With `off`, the default, the templates do not change.
+- With `TRAZAS_OTLP=on` at synth time, the questions, agent and tools functions get active tracing, and each of their
+  roles gets one statement, Sid `TrazasAXRay`, with `xray:PutTraceSegments` and `xray:PutTelemetryRecords`. The
+  agent's role also gets `xray:PutSpans`, and so does the permissions boundary. All three only accept `*`.
+  - The statement is written by the stack, not by CDK's `tracing` argument: CDK's grant has no Sid, so it would not
+    match the register of wildcards (`infra/cdk/excepciones.py`).
+  - The cdk-nag IAM5 suppression on each role carries the register's reason. Manuel approved it on 2026-12-06.
+  - Nothing else is granted, and nothing to read.
+  - With `off`, the default, the templates do not change (`tests/test_infra_trazas.py`).
 
 ## Costs
 
