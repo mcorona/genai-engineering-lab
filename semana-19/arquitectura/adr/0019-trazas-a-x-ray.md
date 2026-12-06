@@ -199,6 +199,24 @@ layer and no new dependency.**
 - The live run opens the console on the same questions. `trazas.md` records what it shows that activity 8's
   dashboard does not, and what it costs. It is kept only if it adds something.
 
+### (8) Reading the traces back
+
+- With Transaction Search on, `BatchGetTraces` does not find the traces: "You cannot find traces through this API if
+  Transaction Search is enabled since trace is not indexed in X-Ray" (D,
+  [API_BatchGetTraces](https://docs.aws.amazon.com/xray/latest/api/API_BatchGetTraces.html), read 2026-12-06).
+- The spans are in the `aws/spans` log group (D,
+  [Transaction Search](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Transaction-Search.html)).
+  `StartTraceRetrieval` reads them for up to 100 trace IDs and a time range, and `ListRetrievedTraces` returns them,
+  in `XRAY` or `OTEL` form, once the retrieval is `COMPLETE` (D,
+  [API_StartTraceRetrieval](https://docs.aws.amazon.com/xray/latest/api/API_StartTraceRetrieval.html),
+  [API_ListRetrievedTraces](https://docs.aws.amazon.com/xray/latest/api/API_ListRetrievedTraces.html)).
+- The trace IDs come from `GetTraceSummaries`, which sees the indexed spans. For the run, the indexing goes from 1% to
+  100% and back (Manuel's OK, 2026-12-06), so every question's trace has a summary.
+- The read-only operator can do all of it: `ReadOnlyAccess` (version v192) lists `xray:Get*`,
+  `xray:StartTraceRetrieval` and `xray:ListRetrievedTraces` (A, read with `semana19-lectura` on 2026-12-06).
+- A charge for the retrieval itself is not stated on those pages: **N**, left to Cost Explorer.
+- The tool is `semana-20/trazas/en_vivo.py`.
+
 ## Consequences
 
 - One question gives one trace: the questions Lambda, the asynchronous hop, the agent's loop, the model calls, the
@@ -229,5 +247,6 @@ layer and no new dependency.**
 - Per span: ingestion into `aws/spans` as CloudWatch Logs, 0.50 USD per GB beyond 5 GB per month (M,
   `S8QGXX5R2BKKMDSJ`). The bytes per span are measured in the live run.
 - 1% of the spans are indexed by the default rule, 0.00000075 USD per span (M, `FBU5ADNKR93A95EP`).
+  During the run every span is indexed (100%), at the same price; the count of spans is measured.
 - No layer, no Application Signals, no endpoint and no model invocation logging: 0.
 - The run's estimate, with the stack's measured cost per hour and its margin, goes to Manuel before any deploy.
