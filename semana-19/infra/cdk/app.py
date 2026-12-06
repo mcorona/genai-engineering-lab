@@ -143,6 +143,7 @@ def politica_limite() -> list[iam.PolicyStatement]:
             "logs:CreateLogDelivery", "logs:GetLogDelivery", "logs:UpdateLogDelivery", "logs:DeleteLogDelivery",
             "logs:ListLogDeliveries", "logs:PutResourcePolicy", "logs:DescribeResourcePolicies",
             "xray:PutTraceSegments", "xray:PutTelemetryRecords", "xray:GetSamplingRules", "xray:GetSamplingTargets",
+            *(["xray:PutSpans"] if trazas_activas() else []),
             "cloudformation:Describe*", "cloudformation:Get*", "cloudformation:List*",
             "ec2:DescribeSecurityGroups", "ec2:RevokeSecurityGroupIngress", "ec2:RevokeSecurityGroupEgress",
             "ec2:CreateNetworkInterface", "ec2:DescribeNetworkInterfaces", "ec2:DeleteNetworkInterface",
@@ -709,7 +710,10 @@ def politica_ejecucion_datos() -> list[iam.PolicyStatement]:
 
 
 def suprimir_iam5(constructo, sids: list[str]) -> None:
-    """cdk-nag suppression for IAM5 under this construct; the reason is the register entry for each Sid."""
+    """cdk-nag suppression for IAM5 under this construct; the reason is the register entry for each Sid. No Sids, no
+    suppression."""
+    if not sids:
+        return
     razon = " | ".join(f"{s}: {EXCEPCIONES[s]}" for s in sids)
     NagSuppressions.add_resource_suppressions(
         constructo, [NagPackSuppression(id="AwsSolutions-IAM5", reason=razon)], apply_to_children=True)
@@ -1510,6 +1514,7 @@ class Computo(Stack):
             id="AwsSolutions-IAM4", reason="AWSLambdaVPCAccessExecutionRole: create and delete the Lambda's network interface in its subnet and write its logs; the minimum managed policy for a function inside the VPC.")])
         NagSuppressions.add_resource_suppressions(herramientas, [NagPackSuppression(
             id="AwsSolutions-L1", reason="Runtime Python 3.13, the latest approved for the lab (same as the rest of the stack's functions).")])
+        suprimir_iam5(herramientas.role, trazar(herramientas))
 
         # Agent (activity 6b): the week 13 loop with the guardrail, the budget and the spans of week 17. Outside the VPC:
         # it calls Bedrock and the tools function through their public endpoints. Not behind any route yet.
@@ -1557,7 +1562,8 @@ class Computo(Stack):
                          "S19_RUTA_SEMANA13": "/var/task/semana-13", "TABLA_CONSULTAS": tabla_consultas.table_name,
                          "MODELO": perfil_agente or perfil_modelo,
                          **entorno_del_camino(), **entorno_del_presupuesto(), **entorno_de_la_cache(),
-                         **entorno_del_ruteo(perfiles_ruteo), **entorno_del_plazo(), **entorno_de_falla_forzada()},
+                         **entorno_del_ruteo(perfiles_ruteo), **entorno_del_plazo(), **entorno_de_falla_forzada(),
+                         **entorno_de_trazas()},
             description="Agent (activity 6b): answers a question with the week 13 loop, the guardrail and the budget.")
         # Week 20, activity 2: with the application profile, the role names that profile in place of the system one;
         # the foundation model behind it stays the only model (inference-profiles-prereq: the profile and the
@@ -1593,7 +1599,7 @@ class Computo(Stack):
             id="AwsSolutions-IAM4", reason="AWSLambdaBasicExecutionRole: write its logs to its own group; the function is outside the VPC.")])
         NagSuppressions.add_resource_suppressions(agente, [NagPackSuppression(
             id="AwsSolutions-L1", reason="Runtime Python 3.13, the latest approved for the lab (same as the rest of the stack's functions).")])
-        suprimir_iam5(agente.role, ["ModeloDeHaikuPorConverse", "EscribirSpansDelAgente"])
+        suprimir_iam5(agente.role, ["ModeloDeHaikuPorConverse", "EscribirSpansDelAgente", *trazar(agente, otlp=True)])
 
         # The workflow (spec: "writes the PENDING_APPROVAL request; waits for the task token"): the writer inserts the
         # pending order, the token is stored with the order's required level and requester, and after the approver's
@@ -1710,6 +1716,7 @@ class Computo(Stack):
             id="AwsSolutions-IAM4", reason="AWSLambdaBasicExecutionRole: write its logs to its own group; the function is outside the VPC.")])
         NagSuppressions.add_resource_suppressions(consultas_api, [NagPackSuppression(
             id="AwsSolutions-L1", reason="Runtime Python 3.13, the latest approved for the lab (same as the rest of the stack's functions).")])
+        suprimir_iam5(consultas_api.role, trazar(consultas_api))
 
         # Activity 9: the checkov findings of this stack that stay, each with its reason (the fixes are above:
         # reserved concurrency on every function and no async retries for the agent).
@@ -1800,6 +1807,33 @@ def entorno_del_plazo() -> dict:
     the invocation has left minus MARGEN_PLAZO_S."""
     plazo = CAP["plazo_bucle_s"]
     return {"PLAZO_BUCLE_S": str(plazo), "MARGEN_PLAZO_S": str(CAP["parametros"]["timeout_agente_s"] - plazo)}
+
+
+def trazas_activas() -> bool:
+    """Week 20, activity 7 (ADR 0019), chosen at synth time with TRAZAS_OTLP=on: active tracing on the questions, agent
+    and tools functions, and the agent's copy of its spans to X-Ray's OTLP endpoint. The default (off) adds nothing,
+    so the week 19 templates do not change."""
+    valor = os.environ.get("TRAZAS_OTLP") or "off"
+    if valor not in ("on", "off"):
+        raise RuntimeError(f"unknown TRAZAS_OTLP: {valor}")
+    return valor == "on"
+
+
+def trazar(funcion: lambda_.Function, *, otlp: bool = False) -> list[str]:
+    """With TRAZAS_OTLP=on: active tracing on the function and one statement, Sid TrazasAXRay, with the X-Ray writes
+    on its role (xray:PutSpans too when it sends spans to the OTLP endpoint, `otlp`). Set on the CloudFormation
+    resource instead of CDK's `tracing` argument, whose grant has no Sid and would not match the register. Returns
+    the Sids to suppress for IAM5: none when off."""
+    if not trazas_activas():
+        return []
+    funcion.node.default_child.tracing_config = lambda_.CfnFunction.TracingConfigProperty(mode="Active")
+    acciones = ["xray:PutTraceSegments", "xray:PutTelemetryRecords", *(["xray:PutSpans"] if otlp else [])]
+    funcion.add_to_role_policy(_declaracion(sid="TrazasAXRay", actions=acciones, resources=["*"]))
+    return ["TrazasAXRay"]
+
+
+def entorno_de_trazas() -> dict:
+    return {"TRAZAS_OTLP": "on"} if trazas_activas() else {}
 
 
 def entorno_de_falla_forzada() -> dict:
