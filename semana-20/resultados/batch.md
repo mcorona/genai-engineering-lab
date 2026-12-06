@@ -349,6 +349,8 @@ the model marked them true:
   personal data. The model carried the table's flag down to the column.
 - **The rule stays as fixed:** the audit is the reference, so these are failures. Whether a contact's identifier or job
   title is personal data in Mexican law is a question for the review of the dictionary, not for this check.
+  **Manuel's review (2026-12-05) kept the audit's `false` for both**; the job title is noted as a quasi-identifier
+  ([diccionario_enriquecido/README.md](diccionario_enriquecido/README.md#the-review-2026-12-05)).
 
 Two more facts, descriptive only (they were not rules fixed beforehand):
 - **Spanish against English, same column (46 pairs):** `pii` differs in 1, the confidence in 6, and whether there is

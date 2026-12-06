@@ -271,6 +271,9 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `exigir`, `exigir_entorno`, `exigir_codigo` | require: the Lambda environment and code a run checks before sending a task |
 | `descripcion`, `unidad_formato`, `reglas`, `pii`, `confianza`, `nota_confianza` | an enriched dictionary entry: description, unit or format, known rules or validations, personal data yes/no, confidence (`alta`, `media`, `baja`) and why (activity 5) |
 | `columna`, `_tabla` | column; `_tabla` in a `recordId` key marks a table record (no column) |
+| `revision.json`, `revision`, `final` | Manuel's review of the enriched dictionary: one decision per entry; each entry's decision and reason; the model's answer with the review's corrections (the model's own stays in `respuestas`) |
+| `corregir`, `sin_cambio` | a review decision: correct (with the corrected fields) or keep the model's answer unchanged |
+| quasi-identifier | a field that does not identify a person alone but can single one out combined with others (a contact's job title with the supplier) |
 | `recordId`, `modelInput`, `manifest.json.out` | Bedrock batch names (not Spanish): the record id, the request body, and the job summary with record and token counts |
 | `capacidad` (in `spike/perfiles.json`) | capacity: the throttling, concurrency and deadlines of a profile, derived by `semana-20/capacidad/limites.py` (ADR 0017) |
 | `parametros`, `medicion`, `cotas_qpm`, `cota_que_manda` | parameters, measurement, the queries per minute each quota sustains, and the bound that binds |

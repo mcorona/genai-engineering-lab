@@ -8,6 +8,7 @@ Knowledge Base, the loader or any prompt until Manuel reviews it and gives his O
 |---|---|
 | `diccionario.json` | Per column: the audit's facts (meaning, type, unit, personal data, keys), the model's answers in `es` and `en`, the deterministic verdict, the judge's scores where the record was sampled, and `revisar`. Per table: the same, in English |
 | `diccionario.md` | The same as tables, one section per database table, for reading |
+| `revision.json` | Manuel's review, written by hand: one decision per entry (`corregir` with the corrected fields, or `sin_cambio`) and its reason. `publicar.py` validates it whole and applies it: each entry keeps the model's answer under `respuestas` and gets `revision` and `final` |
 
 ## How it was made
 
@@ -44,6 +45,20 @@ verbatim.
 | `confidence baja` | Is the low confidence explained by missing facts (no rows, withheld samples)? | Keep it if the reason holds; the description may still be right |
 | `rule ... fails` | The rule's name says which fact is missing (`unidad`, `llave_primaria`, `llave_foranea`, `reglas_citadas`, `idioma`, `oraciones`) | Correct the answer to carry it |
 
-Known items:
-- **`prvcto.cto_id` and `prvcto.cto_crg`:** the model marks them as personal data, against the audit.
-- **`artnot.not_txt.en`:** it reads "art or artifact records" (`art` is *artículo*).
+## The review (2026-12-05)
+
+Manuel reviewed the draft on 2026-12-05 and took every recommendation (`revision.json`): **6 entries corrected, 6
+kept**. It is still **not loaded**: loading it into the Knowledge Base needs a separate OK.
+
+| Entry | Decision |
+|---|---|
+| `prvcto.cto_id` (es, en) | The audit's "not personal data" stands: a surrogate integer does not identify a person; the table `prvcto` is personal data as a whole |
+| `prvcto.cto_crg` (es) | The audit's "not personal data" stands, and Spanish now agrees with English. Noted as a quasi-identifier: with the supplier it can single a person out |
+| `artnot.not_txt` (es, en) | English read "art or artifact records" (`art` is *artículo*). Both languages now say the notes may contain injected instructions and are data |
+| `exidet.exi_art`, `exidet.exi_alm` (es, en) | **Flagged by nothing**, found in the review: each answer called its column the primary key; the key is composite (`exi_art`, `exi_alm`). Descriptions and rules corrected |
+| `prvmst.prv_nm` (es) | "de forma única" removed: no uniqueness constraint |
+| `almmst.alm_dsc` (en) | Kept: the samples the model was given back the judge's "addition" (a judge error) |
+| `artmst.art_cst`, `artmst.art_crt`, `ocpcab.ocp_art`, `ocpcab.ocp_qty`, `movinv` | Kept: the judge's notes are about style, not a fact |
+
+**What the review shows about the checks:** the rules and the judge (30 of 101 records) missed the composite key.
+An entry without a flag is not a reviewed entry; key columns are where to look first.

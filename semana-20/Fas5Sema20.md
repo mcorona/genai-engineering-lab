@@ -583,3 +583,7 @@ README (last).
   stays quoted. Cost Explorer's one call (`lote/cost_explorer.py`, 2026-11-30 UTC): model 0.210676 USD, equal to the
   on-demand tokens at the Price List price; infrastructure 0.001601 USD; the judge's usage is not under the tag (N).
   `resultados/batch.md` §3, §4.3 and §7; `cotizacion.md`.
+- 2026-12-05: activity 5, item 11: Manuel's review of the enriched dictionary (`diccionario_enriquecido/revision.json`),
+  every recommendation taken: 6 entries corrected, 6 kept. `publicar.py` validates the review whole and applies it
+  (`final`), keeping the model's answers. The review found an error no check flagged: `exidet`'s composite key. Still
+  not loaded into the Knowledge Base.
