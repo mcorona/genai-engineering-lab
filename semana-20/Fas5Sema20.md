@@ -2,7 +2,7 @@
 
 > Spanish names (folders, files, JSON keys, flags, stack names, status values) are explained in the [glossary](../docs/glossary.md). The documentation is in English. Spanish data and recorded results stay as they are: the README in each data or results folder describes them in English.
 
-## Status (2026-11-30)
+## Status (2026-12-05)
 
 | Activity | Status | Result | Evidence |
 |---|---|---|---|
@@ -10,8 +10,9 @@
 | 2. Cost attribution | Closed | Cost Explorer shows 0.0985182 USD for `componente=agente`, the same as the spans and EMF | [atribucion.md](resultados/atribucion.md) |
 | 3. Prompt caching | Closed | 20 tasks: 0.505822 USD against 0.927825 (−45.5%), 17/20, 55 of 55 possible cache reads hit. Quotation v3 was off by −0.9%. Cost Explorer shows 0.54729378 USD for `componente=agente`, the same as the spans; the activity cost 0.69 USD against the authorized 0.73 to 1.34 | [cache.md](resultados/cache.md) |
 | 4. Model routing | Closed | The in-house router (R1): 16/20 against 17/20, no regression, but 0.885288 USD against 0.505822 (+75%), so it is rejected and `RUTEO` stays `off`. R2 (Intelligent Prompt Routing) not built. R3 (free models on the Mac): 18/20 and 19/20 at $0, a reference only | [ruteo.md](resultados/ruteo.md) |
-| 5. Batch inference | In progress (batch inference job pending AWS) | On demand: 101 of 101, 0.210676 USD (−18.6% against the prediction). Deterministic check 98/101; judge on 30: Correctness 1.00, Faithfulness 0.89. `CreateModelInvocationJob` refused at the account level; a support case is open. The data dictionary is drafted for Manuel's review | [batch.md](resultados/batch.md) |
-| 6–10 | Not started | Capacity, traces, the dashboard and the alarm, the optimized run, CI and the README | [Activities](#activities) |
+| 5. Batch inference | Closed under plan B | On demand: 101 of 101, 0.210676 USD (−18.6% against the prediction), the same in Cost Explorer. Deterministic check 98/101; judge on 30: Correctness 1.00, Faithfulness 0.89. AWS refused batch inference for the account, so the batch line stays quoted. Manuel reviewed the data dictionary (6 corrected, 6 kept); it is not loaded into the KB | [batch.md](resultados/batch.md) |
+| 6. Capacity | In progress (the real cost waits for Cost Explorer) | Throttling per route from the binding quota; H1, H4, H2, H10 and H14 fixed and verified live: 12 at once gave 5 admitted and 7 × 429; a forced timeout ended `error` at 130.89 s; 2 of 2 tasks exact with 6 passages through the guardrail; 33 of 33 resources on their key. Provisioned throughput priced, nothing bought: on demand wins at 10 to 1,000 queries a day | [capacidad.md](resultados/capacidad.md) |
+| 7–10 | Not started | Traces, the dashboard and the alarm, the optimized run, CI and the README | [Activities](#activities) |
 
 Repo: `mcorona/genai-engineering-lab`. Folder: `semana-20/`. Each activity closes with a PR, green checks and a merge
 before moving on to the next. Documentation goes in separate PRs.
@@ -587,3 +588,29 @@ README (last).
   every recommendation taken: 6 entries corrected, 6 kept. `publicar.py` validates the review whole and applies it
   (`final`), keeping the model's answers. The review found an error no check flagged: `exidet`'s composite key. Still
   not loaded into the Knowledge Base.
+- 2026-12-02: activity 6, steps 1 to 6 ($0 in AWS but read-only calls).
+  - #411: quotas read (`cuotas.json`), the math (`capacidad/limites.py`), ADR 0017 and ADR 0018. Reading the code
+    found that the week 13 loop's 180 s limit sat above the agent's 120 s timeout, and that a throttled asynchronous
+    event waits up to 6 hours whatever `retry_attempts` says.
+  - #413 (H1, H4): throttling per route, the agent's concurrency 2 → 4, event age 60 s, the on-failure destination,
+    the loop's deadline and the `GET` safety net.
+  - #414 (H2): `describir_esquema` retrieves the KB's meanings through `ApplyGuardrail`.
+  - #416 (H10, H14): the base key on every resource that takes it; the bootstrap with its own key.
+  - #415: provisioned throughput priced; on demand wins at the three volumes; nothing bought.
+- 2026-12-04: activity 6, live attempt 1 (Manuel's OK: about 0.19 USD expected, 0.44 bound, then a 0.68 USD cap for
+  both attempts). #417 built the live tool, simulation by default. Stack computo failed: its execution policy did not
+  cover the approval role's fixed name from #416. Fixed in #418, with a test that crosses every named role with the
+  execution policies. Everything torn down; the next deploy was paused that night and torn down too.
+- 2026-12-05: activity 6, live attempt 2.
+  - H1: 12 at once, 5 admitted, 7 × 429, 0 tokens.
+  - H4: a forced timeout ended `error`/`timeout` at 130.89 s.
+  - H2: 2 of 2 tasks exact, 0.0799997 USD.
+  - The evidence phase failed twice against the live stacks and was fixed in #422: the read-only operator cannot
+    decrypt the agent's environment, and CloudWatch publishes the guardrail's operation counts without its ARN. The
+    guardrail checked 6 passages.
+  - Torn down, inventory `"nada"`. Results in #424 and #425.
+  - #426: a read-only `cifrado` phase reads H10 and H14 from CloudTrail's creation events and the deployed templates:
+    33 of 33 resources on their key.
+  - `verificar_desplegado.py`, which the plan names for the H2 and H10 re-check, was not re-run: the stacks were
+    already down.
+  - The real cost waits for the one Cost Explorer call (`resultados/capacidad.md` §8).
