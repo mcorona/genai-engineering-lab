@@ -322,6 +322,11 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `tope_h2` | H2's cap: the model's 0.30 USD and 200,000 tokens over every h2 attempt in the folder |
 | `evidencia` | evidence: the read-only phase (stage throttling, guardrail metrics, KMS event counts, Knowledge Base warnings) |
 | `periodo` | period: the UTC days of the live test, the one Cost Explorer call's time period |
+| `cifrado`, `juzgar_cifrado` | encryption: the read-only phase that checks H10 and H14 in the deployed account from CloudTrail's creation events; its judge |
+| `ventana_cifrado`, `--desde` (`--since`) | the encryption window: from the deploy's start, given with its UTC offset, to 2 minutes after the h2 run (one deploy, one key of each kind) |
+| `variables_por_funcion`, `pilas_de_funciones` | which functions have environment variables, read from their stacks' deployed templates (CloudTrail hides the variables) |
+| `fuera_de_su_llave`, `cualquiera`, `ninguna`, `otra` | off its own key: the resources whose key is not the expected one; any key (a function without variables); no key; a key that is neither the base nor the bootstrap key |
+| `denegados` | denied: the creation events AWS refused, counted by name and not judged |
 
 ## Command-line flags
 
