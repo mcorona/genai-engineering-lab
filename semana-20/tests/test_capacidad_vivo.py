@@ -241,6 +241,19 @@ def test_el_periodo_de_cost_explorer_cubre_los_dias_utc_de_la_prueba():
         V.periodo([])
 
 
+def test_el_periodo_empieza_antes_si_un_intento_sin_resultados_tambien_gasto():
+    crudos = [{"fecha_utc": "2026-12-05"}, {"fecha_utc": "2026-12-06"}]
+    assert V.periodo(crudos, "2026-12-04") == ("2026-12-04", "2026-12-07")
+    assert V.periodo(crudos, "2026-12-05") == ("2026-12-05", "2026-12-07")
+
+
+@pytest.mark.parametrize("desde", ["2026-12-06", "ayer", "2026-12-4", "20261204", "2026-12-04T00:00:00+00:00",
+                                   "2026-13-01", ""])
+def test_un_inicio_mal_escrito_o_que_deja_fuera_un_dia_de_la_prueba_se_rechaza(desde):
+    with pytest.raises(SystemExit):
+        V.periodo([{"fecha_utc": "2026-12-05"}], desde)
+
+
 class _Ce:
     def __init__(self, falla=False):
         self.llamadas, self.falla = [], falla
@@ -256,7 +269,8 @@ class _Ce:
             {"Keys": ["Amazon Bedrock", "Credit"], "Metrics": {"UnblendedCost": {"Amount": "-0.05"}}}]}]}
 
 
-def test_cost_explorer_se_llama_una_sola_vez_y_el_registro_va_antes(tmp_path):
+def test_cost_explorer_se_llama_solo_las_veces_que_cubre_el_ok_y_el_registro_va_antes(tmp_path):
+    assert V.MAX_LLAMADAS_CE == 2
     registro = tmp_path / "a" / "vivo" / "cost_explorer.json"
     ce = _Ce()
     r = V.costo(ce, ("2026-12-03", "2026-12-05"), registro)
@@ -264,15 +278,20 @@ def test_cost_explorer_se_llama_una_sola_vez_y_el_registro_va_antes(tmp_path):
     assert r["por_servicio"] == {"Amazon Bedrock": 0.07, "AWS Lambda": 0.001}
     assert r["periodo"] == {"inicio": "2026-12-03", "fin_exclusivo": "2026-12-05"}
     assert ce.llamadas[0]["TimePeriod"] == {"Start": "2026-12-03", "End": "2026-12-05"}
+    V.costo(ce, ("2026-12-02", "2026-12-05"), registro)
+    assert len(json.loads(registro.read_text(encoding="utf-8"))) == 2
+    tercera = _Ce()
     with pytest.raises(SystemExit):
-        V.costo(_Ce(), ("2026-12-03", "2026-12-05"), registro)
+        V.costo(tercera, ("2026-12-03", "2026-12-05"), registro)
+    assert tercera.llamadas == [] and len(json.loads(registro.read_text(encoding="utf-8"))) == 2
 
 
-def test_una_llamada_fallida_a_cost_explorer_tambien_gasta_la_unica(tmp_path):
+def test_una_llamada_fallida_a_cost_explorer_tambien_gasta_la_suya(tmp_path):
     registro = tmp_path / "cost_explorer.json"
-    with pytest.raises(RuntimeError):
-        V.costo(_Ce(falla=True), ("2026-12-03", "2026-12-05"), registro)
-    assert len(json.loads(registro.read_text(encoding="utf-8"))) == 1
+    for _ in range(V.MAX_LLAMADAS_CE):
+        with pytest.raises(RuntimeError):
+            V.costo(_Ce(falla=True), ("2026-12-03", "2026-12-05"), registro)
+    assert len(json.loads(registro.read_text(encoding="utf-8"))) == V.MAX_LLAMADAS_CE
     with pytest.raises(SystemExit):
         V.costo(_Ce(), ("2026-12-03", "2026-12-05"), registro)
 

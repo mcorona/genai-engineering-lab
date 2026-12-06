@@ -6,7 +6,7 @@
     S19_PERFIL=manuel-admin .venv/bin/python semana-20/capacidad/vivo.py h2 --si         agent deployed normally (KB_ID set)
     S19_PERFIL=semana19-lectura .venv/bin/python semana-20/capacidad/vivo.py evidencia --si   read-only, 15 min after h2
     S19_PERFIL=semana19-lectura .venv/bin/python semana-20/capacidad/vivo.py cifrado --si --desde 2026-12-05T20:00:00+00:00
-    S19_PERFIL=semana19-lectura .venv/bin/python semana-20/capacidad/vivo.py costo --si       the one Cost Explorer call
+    S19_PERFIL=semana19-lectura .venv/bin/python semana-20/capacidad/vivo.py costo --si --desde 2026-12-04
 
 Phases, in order (Manuel's OK of 2026-12-02: about 0.19 USD expected, 0.44 bound, one Cost Explorer call):
 - rafaga (H1): 3 x the burst of POST /consultas at once. The agent is deployed to crash before it is built, so no
@@ -24,7 +24,9 @@ Phases, in order (Manuel's OK of 2026-12-02: about 0.19 USD expected, 0.44 bound
   functions have variables comes from the deployed templates (CloudTrail hides them). Free, and possible while
   CloudTrail keeps the events and CloudFormation the deleted stacks (90 days), also after the teardown.
 - costo: one GetCostAndUsage call over the UTC days of the test, at least a day after the teardown. The ledger is
-  written before the call, so a failed call also spends it.
+  written before the call, so a failed call also spends it. --desde (a UTC date) starts the window earlier, for an
+  attempt that spent money without leaving a result; it may not leave out a day of the test. Manuel's OK covers
+  MAX_LLAMADAS_CE calls: the first (2026-12-05) had no --desde and missed the first attempt's day.
 
 A phase refuses to send anything unless the deployed agent is in that phase's mode (exigir_agente). What reaches the
 repository is redacted (accounts, tokens, emails); KMS events are stored as counts, never IPs or identities.
@@ -65,7 +67,7 @@ HERRAMIENTA_H2 = "describir_esquema"
 PREGUNTA_SIN_MODELO = "Live capacity test: this question never reaches the model."
 SONDEO_S = 2.0
 MARGEN_ESPERA_S = 30
-MAX_LLAMADAS_CE = 1
+MAX_LLAMADAS_CE = 2                  # Manuel's OKs: 2026-12-02 (the first) and 2026-12-06 (the window the first missed)
 NAMESPACE_GUARDRAIL = "AWS/Bedrock/Guardrails"
 DIMENSIONES_DE_OPERACION = {"Operation", "GuardrailContentSource"}
 AVISO_KB = '"knowledge base not available"'      # agente/significados.py, its only log line
@@ -425,13 +427,21 @@ def escribir(nombre: str, datos, cuentas=(), carpeta: Path = SALIDA) -> Path:
     return archivo
 
 
-def periodo(crudos: list[dict]) -> tuple[str, str]:
-    """The UTC days of the test, End exclusive (Cost Explorer's TimePeriod)."""
+def periodo(crudos: list[dict], desde: str | None = None) -> tuple[str, str]:
+    """The UTC days of the test, End exclusive (Cost Explorer's TimePeriod). `desde` starts it earlier, never later."""
     dias = sorted({c["fecha_utc"] for c in crudos if c.get("fecha_utc")})
     if not dias:
         raise SystemExit("no live phase has run: nothing to ask Cost Explorer")
     fin = datetime.strptime(dias[-1], "%Y-%m-%d").date() + timedelta(days=1)
-    return dias[0], fin.isoformat()
+    if desde is None:
+        return dias[0], fin.isoformat()
+    try:
+        valido = datetime.strptime(desde, "%Y-%m-%d").date().isoformat() == desde
+    except ValueError:
+        valido = False
+    if not valido or desde > dias[0]:
+        raise SystemExit(f"costo --desde must be a UTC date YYYY-MM-DD on or before {dias[0]}, the test's first day")
+    return desde, fin.isoformat()
 
 
 def costo(cliente, dias: tuple[str, str], registro: Path = REGISTRO_CE) -> dict:
@@ -587,7 +597,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("fase", nargs="?", choices=(*FASES, "evidencia", "cifrado", "costo"))
     ap.add_argument("--si", "--yes", action="store_true", help="act (by default it only simulates)")
-    ap.add_argument("--desde", "--since", help="cifrado: the deploy's start, ISO 8601 with its UTC offset")
+    ap.add_argument("--desde", "--since", help="cifrado: the deploy's start, ISO 8601 with its UTC offset; "
+                                               "costo: the window's first UTC day, YYYY-MM-DD")
     a = ap.parse_args(argv)
     if not a.si or a.fase is None:
         print(json.dumps(plan(), ensure_ascii=False, indent=2))
@@ -596,11 +607,12 @@ def main(argv=None) -> int:
     return _actuar(a.fase, os.environ.get("S19_PERFIL", "manuel-admin"), a.desde)  # pragma: no cover
 
 
-def correr_costo(perfil: str) -> Path:  # pragma: no cover - live only
+def correr_costo(perfil: str, desde: str | None) -> Path:  # pragma: no cover - live only
     import boto3
     crudos = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(SALIDA.glob("*.json")) if p != REGISTRO_CE]
+    dias = periodo(crudos, desde)
     ce = boto3.Session(profile_name=perfil, region_name="us-east-1").client("ce")
-    return escribir("costo.json", costo(ce, periodo(crudos)))
+    return escribir("costo.json", costo(ce, dias))
 
 
 def _eval_aws():  # pragma: no cover - live only
@@ -637,7 +649,7 @@ def correr_cifrado(perfil: str, desde: str | None) -> Path:  # pragma: no cover 
 
 def _actuar(fase: str, perfil: str, desde: str | None = None) -> int:  # pragma: no cover - live only
     cap = capacidad()
-    fases = {"evidencia": lambda: correr_evidencia(perfil, cap), "costo": lambda: correr_costo(perfil),
+    fases = {"evidencia": lambda: correr_evidencia(perfil, cap), "costo": lambda: correr_costo(perfil, desde),
              "cifrado": lambda: correr_cifrado(perfil, desde),
              "rafaga": lambda: correr_rafaga(_eval_aws(), perfil, cap),
              "timeout": lambda: correr_timeout(_eval_aws(), perfil, cap), "h2": lambda: correr_h2(_eval_aws(), perfil)}
