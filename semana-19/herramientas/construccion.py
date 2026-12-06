@@ -11,11 +11,13 @@ import os
 import sys
 import uuid
 from pathlib import Path
+from typing import Callable
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "infra" / "loader" / "vendor"))  # pg8000, vendored with the loader (pure Python)
 sys.path.insert(0, str(RAIZ))
 
+from agente import traza as T  # noqa: E402
 from herramientas import handler as H  # noqa: E402
 
 REQUERIDAS = ("HOST_BD", "ARN_APROBACION", "AWS_REGION")
@@ -39,15 +41,26 @@ def conectar_real(host: str, region: str, generar=None):
                          ssl_context=H.contexto_tls())
 
 
-def iniciar_real(arn: str, cliente=None):
+def _cabecera_de_la_lambda() -> str | None:
+    return os.environ.get("_X_AMZN_TRACE_ID")
+
+
+def iniciar_real(arn: str, cliente=None, cabecera: Callable[[], str | None] = _cabecera_de_la_lambda):
+    """Week 20, activity 7 (ADR 0019): the execution joins this Lambda's trace. Step Functions asks SDK callers to set
+    `traceHeader` themselves, as `Root=…;Sampled=…`. The Lambda's header is read at each call (it changes per
+    invocation) and checked first; a malformed one is not sent, and the execution starts without it."""
     def iniciar(entrada_json: str) -> str:
         nonlocal cliente
         if cliente is None:  # created on first use, never at construction
             import boto3
             cliente = boto3.client("stepfunctions")
         id_solicitud = str(uuid.uuid4())
+        extra = {}
+        ctx = T.desde_cabecera_xray(cabecera())
+        if ctx is not None:
+            extra["traceHeader"] = T.cabecera_step_functions(ctx)
         cliente.start_execution(stateMachineArn=arn, name=id_solicitud,
-                                input=json.dumps({"id": id_solicitud, "solicitud": json.loads(entrada_json)}))
+                                input=json.dumps({"id": id_solicitud, "solicitud": json.loads(entrada_json)}), **extra)
         return id_solicitud
 
     return iniciar

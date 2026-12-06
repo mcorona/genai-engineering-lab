@@ -64,13 +64,15 @@ def test_el_handler_devuelve_el_motivo_del_corte():
 def test_el_handler_pasa_el_plazo_del_evento_a_la_construccion(monkeypatch):
     vistos = {}
 
-    def construir_deps(token=None, max_segundos=None):
-        vistos.update(token=token, max_segundos=max_segundos)
+    def construir_deps(token=None, max_segundos=None, trazado=None):
+        vistos.update(token=token, max_segundos=max_segundos, root=trazado.ctx.root, heredada=trazado.heredada)
         raise RuntimeError("stop here")
 
     monkeypatch.setattr(H, "construir_deps", construir_deps)
+    traza = {"root": "6754a1b20123456789abcdef01234567", "padre": "a1b2c3d4e5f60718", "muestreada": True}
     try:
-        H.handler({"claims": CLAIMS, "pregunta": "x", "token": "t", "max_segundos": 12.0}, None)
+        H.handler({"claims": CLAIMS, "pregunta": "x", "token": "t", "max_segundos": 12.0, "traza": traza}, None)
     except RuntimeError:
         pass
-    assert vistos == {"token": "t", "max_segundos": 12.0}
+    # week 20, activity 7: the event's trace reaches the construction too (ADR 0019)
+    assert vistos == {"token": "t", "max_segundos": 12.0, "root": traza["root"], "heredada": True}

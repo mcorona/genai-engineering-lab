@@ -163,12 +163,18 @@ def _al_contrato_semana13(cuerpo, *, fallo: bool) -> dict:
     return {"ok": True, **cuerpo}
 
 
-def presupuesto(entorno) -> str:
-    """The per-task budget in use. Unknown values are an error, never a silent fall back to the default."""
-    valor = entorno.get(PRESUPUESTO_TAREA) or "semana17"
-    if valor not in PRESUPUESTOS:
-        raise RuntimeError(f"{PRESUPUESTO_TAREA} desconocido: {valor}")
+def _opcion(entorno, variable: str, permitidas, omision: str) -> str:
+    """One closed option of the environment: unset or empty is the default; an unknown value is an error, never a
+    silent fall back to the default."""
+    valor = entorno.get(variable) or omision
+    if valor not in permitidas:
+        raise RuntimeError(f"{variable} desconocido: {valor}")
     return valor
+
+
+def presupuesto(entorno) -> str:
+    """The per-task budget in use."""
+    return _opcion(entorno, PRESUPUESTO_TAREA, PRESUPUESTOS, "semana17")
 
 
 def politica_de_la_tarea(entorno=None) -> Politica:
@@ -179,22 +185,31 @@ def politica_de_la_tarea(entorno=None) -> Politica:
 
 
 def cache(entorno) -> tuple[str, str]:
-    """(mode, TTL) of prompt caching. Unknown values are an error, never a silent fall back to the default."""
-    modo = entorno.get(CACHE_PROMPT) or CACHE_PROMPT_POR_OMISION
-    ttl = entorno.get(CACHE_TTL) or CACHE_TTL_POR_OMISION
-    if modo not in MODOS_CACHE:
-        raise RuntimeError(f"{CACHE_PROMPT} desconocido: {modo}")
-    if ttl not in TTLS_CACHE:
-        raise RuntimeError(f"{CACHE_TTL} desconocido: {ttl}")
-    return modo, ttl
+    """(mode, TTL) of prompt caching."""
+    return (_opcion(entorno, CACHE_PROMPT, MODOS_CACHE, CACHE_PROMPT_POR_OMISION),
+            _opcion(entorno, CACHE_TTL, TTLS_CACHE, CACHE_TTL_POR_OMISION))
+
+
+TRAZAS_OTLP = "TRAZAS_OTLP"      # week 20, activity 7 (ADR 0019): on | off (default) — the spans' copy to X-Ray
+MODOS_TRAZAS = ("on", "off")
+
+
+def trazas(entorno) -> str:
+    """Whether the agent sends its spans to X-Ray."""
+    return _opcion(entorno, TRAZAS_OTLP, MODOS_TRAZAS, "off")
+
+
+def envio_de_trazas(entorno, credenciales):
+    """The X-Ray sender, or None when TRAZAS_OTLP is off. The region is the Lambda's own (AWS_REGION)."""
+    if trazas(entorno) == "off":
+        return None
+    from agente.otlp import EnvioOtlp
+    return EnvioOtlp(region=entorno.get("AWS_REGION", ""), credenciales=credenciales)
 
 
 def ruteo(entorno) -> str:
-    """The routing mode. Unknown values are an error, never a silent fall back to the default."""
-    valor = entorno.get(RUTEO) or RUTEO_POR_OMISION
-    if valor not in MODOS_RUTEO:
-        raise RuntimeError(f"{RUTEO} desconocido: {valor}")
-    return valor
+    """The routing mode."""
+    return _opcion(entorno, RUTEO, MODOS_RUTEO, RUTEO_POR_OMISION)
 
 
 def candidatos(entorno, modo_cache: str, ttl: str) -> tuple[R.Candidato, ...]:
@@ -208,11 +223,8 @@ def candidatos(entorno, modo_cache: str, ttl: str) -> tuple[R.Candidato, ...]:
 
 
 def camino(entorno) -> str:
-    """The tools path. Unknown values are an error, never a silent fall back to the default."""
-    valor = entorno.get(CAMINO_HERRAMIENTAS) or "directo"
-    if valor not in CAMINOS:
-        raise RuntimeError(f"{CAMINO_HERRAMIENTAS} desconocido: {valor}")
-    return valor
+    """The tools path."""
+    return _opcion(entorno, CAMINO_HERRAMIENTAS, CAMINOS, "directo")
 
 
 def buscador_de_significados(entorno, cliente_kb, cliente_guardrail, guardrail: dict):
@@ -237,20 +249,36 @@ def exigir_entorno(entorno) -> None:
         requeridas.append(GATEWAY_URL)
     if ruteo(entorno) == "r1":
         requeridas += [VARIABLE_POR_MODELO[m] for m in RUTEO_CANDIDATOS if VARIABLE_POR_MODELO[m] not in requeridas]
+    if trazas(entorno) == "on":
+        requeridas.append("AWS_REGION")
     faltan = [n for n in requeridas if not entorno.get(n)]
     if faltan:
         raise RuntimeError(f"faltan variables de entorno: {', '.join(faltan)}")
 
 
+def _con_traza(trazado, *clientes) -> dict[str, str] | None:
+    """Week 20, activity 7 (ADR 0019): every AWS call of these clients carries the question's trace; returns the same
+    context as HTTP headers for the gateway's session. Without a trace, nothing changes (None)."""
+    if trazado is None:
+        return None
+    for cliente in clientes:
+        if cliente is not None:
+            trazado.propagar(cliente)
+    return trazado.cabeceras_http()
+
+
 def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, cliente_logs=None,
               flujo_spans: str = "agente", token: str | None = None, abrir_mcp=None,
-              max_segundos: float | None = None, cliente_kb=None) -> dict:
+              max_segundos: float | None = None, cliente_kb=None, trazado=None, credenciales=None) -> dict:
     """The collaborators of agente.handler.tratar_pregunta. Missing environment is an error, not a default.
     `token` is the user's access token (only the gateway path uses it); `abrir_mcp` replaces the MCP session in tests.
     `max_segundos` is the worker's deadline for the loop (week 20, activity 6, ADR 0018): the loop's own default (180 s)
-    is above the agent's timeout. `cliente_kb` (bedrock-agent-runtime) is used only when the stack sets KB_ID."""
+    is above the agent's timeout. `cliente_kb` (bedrock-agent-runtime) is used only when the stack sets KB_ID.
+    `trazado` (week 20, activity 7, ADR 0019): every AWS call of these clients, and the gateway's session, carry the
+    question's trace; `credenciales` sign the X-Ray copy of the spans when TRAZAS_OTLP is on."""
     entorno = os.environ if entorno is None else entorno
     exigir_entorno(entorno)
+    cabeceras_traza = _con_traza(trazado, cliente_converse, cliente_lambda, cliente_kb)
     via = camino(entorno)
     guardrail = {"guardrailIdentifier": entorno[GUARDRAIL_ID], "guardrailVersion": entorno[GUARDRAIL_VERSION]}
     Agente, bucle = cargar_bucle_semana13()
@@ -270,7 +298,8 @@ def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, 
     cerrar = None
     if via == "gateway":
         from agente.cliente_gateway import LlamadorGateway
-        llamar_real = LlamadorGateway(entorno[GATEWAY_URL], token, al_contrato=_al_contrato_semana13, abrir=abrir_mcp)
+        llamar_real = LlamadorGateway(entorno[GATEWAY_URL], token, al_contrato=_al_contrato_semana13, abrir=abrir_mcp,
+                                      cabeceras_traza=cabeceras_traza)
         cerrar = llamar_real.cerrar
     else:
         llamar_real = llamador_de_herramientas(cliente_lambda, entorno[FUNCION_HERRAMIENTAS])
@@ -289,4 +318,5 @@ def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, 
         "precios_por_modelo": PRECIOS_POR_MODELO if modo_ruteo == "r1" else None,
         "ruta": RUTA_DE_RUTEO[modo_ruteo],
         "buscar_significados": buscador_de_significados(entorno, cliente_kb, cliente_converse, guardrail),
+        "envio_trazas": envio_de_trazas(entorno, credenciales),
     }

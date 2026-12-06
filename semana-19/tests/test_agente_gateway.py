@@ -87,7 +87,16 @@ def test_la_propuesta_lleva_el_solicitante_del_token_y_las_lecturas_no():
     assert s.llamadas[1][1] == {"sql": "SELECT 1"}
 
 
-def test_la_sesion_real_manda_el_token_del_usuario_en_authorization(monkeypatch):
+TRAZA = {"X-Amzn-Trace-Id": "Root=1-6754a1b2-0123456789abcdef01234567;Parent=a1b2c3d4e5f60718;Sampled=1",
+         "traceparent": "00-6754a1b20123456789abcdef01234567-a1b2c3d4e5f60718-01"}
+
+
+@pytest.mark.parametrize("cabeceras_traza,extra", [
+    (None, {}),
+    (TRAZA, TRAZA),                                                     # week 20, activity 7: the question's trace
+    ({**TRAZA, "Authorization": "Bearer otro"}, TRAZA),                 # it can never replace the user's token
+])
+def test_la_sesion_real_manda_el_token_del_usuario_en_authorization(monkeypatch, cabeceras_traza, extra):
     """_abrir_mcp builds the HTTP client with `Authorization: Bearer <token>` and hands it to the transport."""
     import mcp
     import mcp.client.streamable_http as transporte
@@ -123,10 +132,11 @@ def test_la_sesion_real_manda_el_token_del_usuario_en_authorization(monkeypatch)
     monkeypatch.setattr(transporte, "streamable_http_client", streamable)
     monkeypatch.setattr(mcp, "ClientSession", Sesion)
     token = jwt(sub="sub-1")
-    ll = G.LlamadorGateway("https://gw.invalid/mcp", token, al_contrato=K._al_contrato_semana13, reloj=lambda: AHORA)
+    ll = G.LlamadorGateway("https://gw.invalid/mcp", token, al_contrato=K._al_contrato_semana13, reloj=lambda: AHORA,
+                           cabeceras_traza=cabeceras_traza)
     assert ll("describir_esquema", {})["ok"] is True
     ll.cerrar()
-    assert visto == {"headers": {"Authorization": f"Bearer {token}"}, "url": "https://gw.invalid/mcp",
+    assert visto == {"headers": {**extra, "Authorization": f"Bearer {token}"}, "url": "https://gw.invalid/mcp",
                      "http_client": "http", "inicializada": True}
 
 

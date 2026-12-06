@@ -39,6 +39,12 @@ def _limpio(span: dict) -> tuple[dict, list[str]]:
     return kept, sorted(claves_malas)
 
 
+def limpios(spans: list[dict]) -> list[dict]:
+    """Week 20, activity 7: the spans with only the attributes the locked shape keeps (other top-level keys, such as
+    the times, unchanged). The X-Ray copy is made from these, so it never carries what the CloudWatch line drops."""
+    return [{**span, "attrs": _limpio(span)[0]} for span in spans]
+
+
 class ExportadorSpans:
     def __init__(self, escribir: Callable[[str], None] = None):
         self.escribir = escribir or (lambda linea: print(linea, flush=True))

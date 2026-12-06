@@ -81,14 +81,16 @@ def _no_autorizado(error: BaseException) -> bool:
     return any(getattr(getattr(e, "response", None), "status_code", None) == 401 for e in _cadena(error))
 
 
-def _abrir_mcp(url: str, token: str):
-    """The real session: streamable HTTP with the user's token, then initialize."""
+def _abrir_mcp(url: str, token: str, cabeceras_traza: dict[str, str] | None = None):
+    """The real session: streamable HTTP with the user's token, then initialize. Week 20, activity 7 (ADR 0019): the
+    question's trace headers go too; they cannot replace the Authorization header."""
+    cabeceras = {**(cabeceras_traza or {}), "Authorization": f"Bearer {token}"}
     @contextlib.asynccontextmanager
     async def abrir():
         from mcp import ClientSession
         from mcp.client.streamable_http import create_mcp_http_client, streamable_http_client
 
-        async with create_mcp_http_client(headers={"Authorization": f"Bearer {token}"}) as http:
+        async with create_mcp_http_client(headers=cabeceras) as http:
             async with streamable_http_client(url, http_client=http) as (leer, escribir, *_):
                 async with ClientSession(leer, escribir) as sesion:
                     await sesion.initialize()
@@ -110,10 +112,10 @@ class LlamadorGateway:
     """Same signature as the direct caller (agente/construccion.llamador_de_herramientas): (name, args, requester)."""
 
     def __init__(self, url: str, token: str, *, al_contrato: Callable, abrir: Callable | None = None,
-                 reloj: Callable[[], float] = time.time):
+                 reloj: Callable[[], float] = time.time, cabeceras_traza: dict[str, str] | None = None):
         if not url or not token:
             raise RuntimeError("camino gateway sin URL o sin token")
-        self._abrir = abrir if abrir is not None else _abrir_mcp(url, token)
+        self._abrir = abrir if abrir is not None else _abrir_mcp(url, token, cabeceras_traza)
         self._exp = expiracion(token)
         self._reloj, self._al_contrato = reloj, al_contrato
         self._pila: contextlib.ExitStack | None = None

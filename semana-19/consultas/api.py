@@ -18,6 +18,8 @@ import time
 import uuid
 from typing import Any, Callable
 
+from agente import traza as T
+
 MAX_PREGUNTA = 1000
 VIGENCIA_SEGUNDOS = 7 * 24 * 3600
 CAMPOS_PUBLICOS = ("id", "estado", "respuesta")
@@ -54,8 +56,19 @@ def _cuerpo(event: dict) -> Any:
     return json.loads(crudo)
 
 
+def _evento_del_agente(id_consulta: str, claims: dict, pregunta: str, token: str | None, cabecera: str | None) -> dict:
+    """The asynchronous event. Week 20, activity 7 (ADR 0019): `traza` carries this function's X-Ray context to the
+    agent, only when the header parses; a malformed one is left out and the agent starts a trace of its own."""
+    evento = {"id": id_consulta, "claims": claims, "pregunta": pregunta, "token": token}
+    ctx = T.desde_cabecera_xray(cabecera)
+    if ctx is not None:
+        evento["traza"] = T.a_evento(ctx)
+    return evento
+
+
 def crear(event: dict, *, guardar: Callable, invocar: Callable, actualizar: Callable,
-          ahora: Callable = time.time, nuevo_id: Callable = lambda: str(uuid.uuid4())) -> dict:
+          ahora: Callable = time.time, nuevo_id: Callable = lambda: str(uuid.uuid4()),
+          traza: Callable[[], str | None] = lambda: None) -> dict:
     try:
         claims = _claims(event)
         dueno = dueno_de(claims)
@@ -72,7 +85,7 @@ def crear(event: dict, *, guardar: Callable, invocar: Callable, actualizar: Call
     marca = int(ahora())
     guardar({"id": id_consulta, "dueno": dueno, "estado": "en_curso", "creada": marca, "expira": marca + VIGENCIA_SEGUNDOS})
     try:
-        invocar({"id": id_consulta, "claims": claims, "pregunta": pregunta.strip(), "token": _token(event)})
+        invocar(_evento_del_agente(id_consulta, claims, pregunta.strip(), _token(event), traza()))
     except Exception:  # noqa: BLE001 — the start failed: the question ends as 'error', with no detail stored
         actualizar(id_consulta, "error", "arranque")
         return _respuesta(503, {"error": "no_disponible"})
@@ -111,10 +124,11 @@ def _vencida(item: dict, ahora_s: float, vencimiento_s: float | None) -> bool:
 
 def manejar(event: dict, *, guardar: Callable, obtener: Callable, invocar: Callable, actualizar: Callable,
             ahora: Callable = time.time, nuevo_id: Callable = lambda: str(uuid.uuid4()),
-            vencimiento_s: float | None = None) -> dict:
+            vencimiento_s: float | None = None, traza: Callable[[], str | None] = lambda: None) -> dict:
     ruta = event.get("routeKey")
     if ruta == "POST /consultas":
-        return crear(event, guardar=guardar, invocar=invocar, actualizar=actualizar, ahora=ahora, nuevo_id=nuevo_id)
+        return crear(event, guardar=guardar, invocar=invocar, actualizar=actualizar, ahora=ahora, nuevo_id=nuevo_id,
+                     traza=traza)
     if ruta == "GET /consultas/{id}":
         return leer(event, obtener=obtener, ahora=ahora, vencimiento_s=vencimiento_s)
     return _respuesta(404, {"error": "ruta_desconocida"})
@@ -141,4 +155,5 @@ def handler_lambda(event: dict, context: Any) -> dict:
                           ExpressionAttributeValues={":e": estado, ":m": motivo})
 
     return manejar(event, guardar=guardar, obtener=obtener, invocar=invocar, actualizar=actualizar,
-                   vencimiento_s=float(os.environ["VENCIMIENTO_EN_CURSO_S"]))
+                   vencimiento_s=float(os.environ["VENCIMIENTO_EN_CURSO_S"]),
+                   traza=lambda: os.environ.get("_X_AMZN_TRACE_ID"))
