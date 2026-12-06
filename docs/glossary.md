@@ -336,6 +336,9 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `root`, `padre`, `muestreada` | the trace context's fields: the trace id (32 hex digits), the parent span id (16 hex digits) and whether X-Ray sampled it |
 | `TRAZAS_OTLP` | the agent's switch for its spans' copy to X-Ray (`on` or `off`, the default); at synth time it also turns on active tracing for the questions, agent and tools functions |
 | `TrazasAXRay`, `trazar` | the Sid of the one statement with the X-Ray writes on each traced function's role, and the stack function that turns on active tracing and adds it (only with `TRAZAS_OTLP=on`) |
+| `proyeccion`, `cabe_otra` | activity 7's run cap: what the run would cost if one more question spent its whole limit (stack until torn down, model, Cost Explorer), and the check that refuses the question when any cap could be passed |
+| `saltos`, `raices`, `huerfanos` | a judged trace's hops (questions, agent, gateway, tools, Step Functions), its spans with no parent, and its spans whose parent is not in the trace |
+| `recuperar` | reading traces back from `aws/spans` with `StartTraceRetrieval` and `ListRetrievedTraces` (OTEL form); with Transaction Search on, `BatchGetTraces` does not find them |
 | `trazado`, `Trazado` | one question's tracing in the agent Lambda: its trace context, the `invoke_agent` span id and its start time |
 | `heredada` | inherited: the question's trace came valid in the event (false: the agent started a new one) |
 | `envio_trazas`, `EnvioOtlp` | the X-Ray sender: one signed OTLP/JSON request per question, or `None` when the switch is off |
