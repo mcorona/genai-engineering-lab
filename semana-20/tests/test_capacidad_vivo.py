@@ -226,7 +226,7 @@ def test_lo_escrito_al_repo_no_lleva_la_cuenta(tmp_path):
 
 def test_el_plan_sigue_el_orden_y_cabe_en_los_topes():
     p = V.plan()
-    assert [f["fase"] for f in p["fases"]] == ["rafaga", "timeout", "h2", "evidencia"]
+    assert [f["fase"] for f in p["fases"]] == ["rafaga", "timeout", "h2", "evidencia", "cifrado"]
     assert p["tope_modelo"] == {"usd": 0.30, "tokens": 200_000}
     assert p["fases"][0]["solicitudes"] == 3 * BURST and p["fases"][2]["tareas"] == ["r05-es", "s06-en"]
     assert p["fases"][2]["tope_por_tarea"]["usd"] * 2 <= p["tope_modelo"]["usd"]
@@ -385,3 +385,186 @@ def test_el_guardrail_de_la_evidencia_sale_de_las_salidas_de_ia_sin_descifrar_el
 def test_sin_la_salida_del_guardrail_la_evidencia_no_se_escribe():
     with pytest.raises(SystemExit, match="IdGuardrail"):
         V.guardrail_de([{"OutputKey": "VersionGuardrail", "OutputValue": "1"}])
+
+
+# ---------------------------------------------------------------- H10 and H14 in the deployed account (cifrado)
+
+BASE = "11111111-2222-3333-4444-555555555555"
+ARRANQUE = "99999999-8888-7777-6666-555555555555"
+CTA = "123456789012"
+
+
+def _llave(id_llave):
+    return f"arn:aws:kms:us-east-1:{CTA}:key/{id_llave}"
+
+
+def _cifrado(base=BASE, arranque=ARRANQUE):
+    """One deploy's creation events, as CloudTrail records them (requestParameters only, the fields the judge reads)."""
+    return [
+        {"eventName": "CreateAlias", "requestParameters": {"aliasName": "alias/semana19", "targetKeyId": _llave(BASE)}},
+        {"eventName": "CreateAlias", "requestParameters": {"aliasName": "alias/cdk-s19-assets-key", "targetKeyId": ARRANQUE}},
+        {"eventName": "CreateVectorBucket", "requestParameters": {
+            "vectorBucketName": f"semana19-kb-{CTA}-us-east-1",
+            "encryptionConfiguration": {"sseType": "aws:kms", "kmsKeyArn": _llave(base)}}},
+        {"eventName": "CreateStateMachine", "requestParameters": {
+            "name": "semana19-aprobacion", "encryptionConfiguration": {"type": "CUSTOMER_MANAGED_KMS_KEY", "kmsKeyId": _llave(base)}}},
+        {"eventName": "CreateDataSource", "requestParameters": {
+            "name": "***", "serverSideEncryptionConfiguration": {"kmsKeyArn": _llave(base)}}},
+        {"eventName": "CreateFunction20150331", "requestParameters": {
+            "functionName": "semana19-computo-FuncionAgente", "environment": {}, "kMSKeyArn": _llave(base),
+            "tags": {"aws:cloudformation:stack-id": "pila-computo", "aws:cloudformation:logical-id": "FuncionAgente1"}}},
+        {"eventName": "UpdateFunctionConfiguration20150331v2", "requestParameters": {
+            "functionName": "semana19-computo-FuncionAgente", "environment": {}, "kMSKeyArn": _llave(base)}},
+        {"eventName": "CreateFunction20150331", "requestParameters": {
+            "functionName": "semana19-datos-Cargador", "environment": {},
+            "tags": {"aws:cloudformation:stack-id": "pila-datos", "aws:cloudformation:logical-id": "Cargador1"}}},
+        {"eventName": "CreateLogGroup", "requestParameters": {"logGroupName": "/semana19/computo/agente", "kmsKeyId": _llave(base)}},
+        {"eventName": "CreateLogGroup", "errorCode": "AccessDenied", "requestParameters": None},
+        {"eventName": "PutBucketEncryption", "requestParameters": {
+            "bucketName": f"cdk-s19-assets-{CTA}-us-east-1", "ServerSideEncryptionConfiguration": {"Rule": {
+                "ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "aws:kms", "KMSMasterKeyID": _llave(arranque)}}}}},
+        {"eventName": "PutBucketEncryption", "requestParameters": {
+            "bucketName": "semana19-datos-docskb-x", "ServerSideEncryptionConfiguration": {"Rule": [{
+                "ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "aws:kms", "KMSMasterKeyID": _llave(base)}}]}}},
+    ]
+
+
+# What the deployed templates say (CloudTrail hides the variables: `environment` arrives as {}).
+VARIABLES = {"semana19-computo-FuncionAgente": True, "semana19-datos-Cargador": False}
+
+
+def _juzgar(eventos, variables=VARIABLES):
+    return V.juzgar_cifrado(eventos, variables)
+
+
+def test_cifrado_pasa_cuando_cada_recurso_esta_en_su_llave_y_no_guarda_las_llaves():
+    r = _juzgar(_cifrado())
+    assert r["ok"] and r["fallas"] == [] and r["fuera_de_su_llave"] == []
+    assert r["denegados"] == {"CreateLogGroup": 1}
+    por_tipo = {}
+    for x in r["recursos"]:
+        por_tipo.setdefault(x["tipo"], []).append((x["llave"], x["esperada"]))
+    assert por_tipo == {"vectores": [("base", "base")], "maquina_de_estados": [("base", "base")],
+                        "origen_de_datos": [("base", "base")], "funcion": [("base", "base"), ("base", "base"),
+                                                                           ("ninguna", "cualquiera")],
+                        "grupo_de_logs": [("base", "base")], "bucket": [("bootstrap", "bootstrap"), ("base", "base")]}
+    assert BASE not in json.dumps(r) and ARRANQUE not in json.dumps(r)
+
+
+def _sin(eventos, nombre):
+    return [e for e in eventos if e["eventName"] != nombre]
+
+
+def _cambia(eventos, nombre, **campos):
+    for e in eventos:
+        if e["eventName"] == nombre and not e.get("errorCode"):
+            e["requestParameters"].update(campos)
+            return eventos
+    raise AssertionError(nombre)
+
+
+OTRA = _llave("00000000-0000-0000-0000-000000000000")
+
+
+@pytest.mark.parametrize("eventos,falla", [
+    (_cambia(_cifrado(), "CreateVectorBucket", encryptionConfiguration={"sseType": "AES256"}), "fuera_de_su_llave"),
+    (_cambia(_cifrado(), "CreateStateMachine", encryptionConfiguration={"type": "AWS_OWNED_KEY"}), "fuera_de_su_llave"),
+    (_cambia(_cifrado(), "CreateDataSource", serverSideEncryptionConfiguration={}), "fuera_de_su_llave"),
+    (_cambia(_cifrado(), "CreateFunction20150331", kMSKeyArn=None), "fuera_de_su_llave"),
+    (_cambia(_cifrado(), "UpdateFunctionConfiguration20150331v2", kMSKeyArn=OTRA), "fuera_de_su_llave"),
+    (_cambia(_cifrado(), "CreateLogGroup", kmsKeyId=None), "fuera_de_su_llave"),
+    (_cifrado(arranque=BASE), "fuera_de_su_llave"),
+    (_cifrado(base=ARRANQUE), "fuera_de_su_llave"),
+    (_sin(_cifrado(), "CreateVectorBucket"), "falta_vectores"),
+    (_sin(_cifrado(), "CreateStateMachine"), "falta_maquina_de_estados"),
+    (_sin(_cifrado(), "CreateDataSource"), "falta_origen_de_datos"),
+    (_sin(_cifrado(), "CreateLogGroup"), "falta_grupo_de_logs"),
+    (_sin(_sin(_cifrado(), "CreateFunction20150331"), "UpdateFunctionConfiguration20150331v2"), "falta_funcion"),
+    (_cifrado()[:-2] + _cifrado()[-1:], "falta_bucket_de_assets"),
+    (_cifrado() + _cifrado()[:1], "alias_base"),
+    (_cifrado()[:1] + _cifrado()[2:], "alias_bootstrap"),
+])
+def test_cifrado_falla_y_dice_por_que(eventos, falla):
+    r = _juzgar(eventos)
+    assert not r["ok"] and falla in r["fallas"]
+
+
+def test_un_bucket_con_la_llave_administrada_de_s3_queda_fuera_aunque_sea_kms():
+    eventos = _cifrado()
+    eventos[-2]["requestParameters"]["ServerSideEncryptionConfiguration"]["Rule"]["ApplyServerSideEncryptionByDefault"] = {
+        "SSEAlgorithm": "aws:kms"}
+    r = _juzgar(eventos)
+    assert r["fuera_de_su_llave"] == [{"tipo": "bucket", "nombre": f"cdk-s19-assets-{CTA}-us-east-1",
+                                       "llave": "ninguna", "esperada": "bootstrap"}]
+
+
+def test_cifrado_ignora_lo_que_no_es_del_proyecto():
+    ajenos = [{"eventName": "CreateFunction20150331", "requestParameters": {
+                  "functionName": "otra-app", "environment": {"variables": {"A": "1"}}}},
+              {"eventName": "CreateLogGroup", "requestParameters": {"logGroupName": "/aws/otra-app"}},
+              {"eventName": "PutBucketEncryption", "requestParameters": {"bucketName": "otro-bucket",
+                  "ServerSideEncryptionConfiguration": {"Rule": {"ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}}}}]
+    assert _juzgar(_cifrado() + ajenos) == _juzgar(_cifrado())
+
+
+def test_un_grupo_de_logs_del_proyecto_fuera_de_semana19_tambien_se_juzga():
+    """H10: a log group the Lambda runtime creates (/aws/lambda/semana19-*) is not on the key."""
+    eventos = _cifrado() + [{"eventName": "CreateLogGroup", "requestParameters": {"logGroupName": "/aws/lambda/semana19-x"}}]
+    r = _juzgar(eventos)
+    assert r["fuera_de_su_llave"] == [{"tipo": "grupo_de_logs", "nombre": "/aws/lambda/semana19-x",
+                                       "llave": "ninguna", "esperada": "base"}]
+
+
+def test_el_plan_y_la_ventana_de_cifrado():
+    assert V.plan()["fases"][-1] == {"fase": "cifrado", "perfil": "semana19-lectura", "costo": "read-only",
+                                     "eventos": list(V.EVENTOS_CIFRADO)}
+    assert V.ventana_cifrado("2026-12-05T20:00:00+00:00", [{"fin": 1796507005.688}, {"fin": 1796506900.0}]) == (
+        V.datetime(2026, 12, 5, 20, 0, tzinfo=V.timezone.utc), V.datetime.fromtimestamp(1796507005.688 + 120, V.timezone.utc))
+    for desde in (None, "2026-12-05T20:00:00", "ayer", "2026-12-06T00:00:00+00:00"):
+        with pytest.raises(SystemExit):
+            V.ventana_cifrado(desde, [{"fin": 1796507005.688}])
+
+
+def test_un_evento_denegado_se_cuenta_aunque_traiga_parametros_y_no_se_juzga():
+    denegado = {"eventName": "PutBucketEncryption", "errorCode": "AccessDenied", "requestParameters": {
+        "bucketName": "semana19-otro", "ServerSideEncryptionConfiguration": {"Rule": {
+            "ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}}}}
+    r = _juzgar(_cifrado() + [denegado])
+    assert r["ok"] and r["denegados"] == {"CreateLogGroup": 1, "PutBucketEncryption": 1}
+
+
+def test_una_llave_que_no_es_texto_cuenta_como_ninguna():
+    r = _juzgar(_cambia(_cifrado(), "CreateLogGroup", kmsKeyId=12345))
+    assert r["fuera_de_su_llave"] == [{"tipo": "grupo_de_logs", "nombre": "/semana19/computo/agente",
+                                       "llave": "ninguna", "esperada": "base"}]
+
+
+def test_la_ventana_de_cifrado_en_su_frontera():
+    fin = V.datetime.fromtimestamp(1796507005.688 + 120, V.timezone.utc)
+    with pytest.raises(SystemExit):
+        V.ventana_cifrado(fin.isoformat(), [{"fin": 1796507005.688}])
+    assert V.ventana_cifrado((fin - V.timedelta(seconds=1)).isoformat(), [{"fin": 1796507005.688}])[1] == fin
+
+
+def test_una_funcion_que_las_plantillas_no_conocen_debe_llevar_la_llave():
+    r = _juzgar(_cifrado(), {"semana19-computo-FuncionAgente": True})
+    assert r["fuera_de_su_llave"] == [{"tipo": "funcion", "nombre": "semana19-datos-Cargador",
+                                       "llave": "ninguna", "esperada": "base"}]
+
+
+def test_una_funcion_sin_variables_puede_llevar_la_llave_igual():
+    r = _juzgar(_cifrado(), {"semana19-computo-FuncionAgente": False, "semana19-datos-Cargador": False})
+    assert r["ok"] and [x["esperada"] for x in r["recursos"] if x["tipo"] == "funcion"] == ["cualquiera"] * 3
+
+
+def test_las_variables_salen_de_la_plantilla_desplegada_de_cada_funcion():
+    plantillas = {"pila-computo": {"Resources": {"FuncionAgente1": {"Properties": {"Environment": {"Variables": {"A": "1"}}}}}},
+                  "pila-datos": {"Resources": {"Cargador1": {"Properties": {"Handler": "x"}}}}}
+    assert V.variables_por_funcion(_cifrado(), plantillas) == VARIABLES
+    assert V.variables_por_funcion(_cifrado(), {"pila-computo": plantillas["pila-computo"]}) == {
+        "semana19-computo-FuncionAgente": True}
+    assert V.pilas_de_funciones(_cifrado()) == ["pila-computo", "pila-datos"]
+    denegada = {"eventName": "CreateFunction20150331", "errorCode": "AccessDenied", "requestParameters": {
+        "functionName": "semana19-x", "tags": {"aws:cloudformation:stack-id": "pila-x", "aws:cloudformation:logical-id": "X"}}}
+    assert V.pilas_de_funciones(_cifrado() + [denegada]) == ["pila-computo", "pila-datos"]
+    assert V.variables_por_funcion(_cifrado() + [denegada], {"pila-x": {"Resources": {"X": {"Properties": {}}}}}) == {}

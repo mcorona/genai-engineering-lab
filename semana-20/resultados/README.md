@@ -67,6 +67,7 @@ Script paths are relative to `semana-20/`.
 | `capacidad/vivo/timeout.json` | Activity 6, step 7, live 2026-12-05 (H4): one question with the agent in forced `timeout` mode: `error` by `timeout` at 130.89 s, before the GET safety net's 210 s; 0 spans, 0 tokens | `capacidad/vivo.py timeout --si` |
 | `capacidad/vivo/h2.json` | Activity 6, step 7, live 2026-12-05 (H2): the access checks (401 without a token, 403 on another's approval) and the two tasks r05-es and s06-en through the normal agent with its Knowledge Base: per-task spans, tokens, USD and verification; 57,875 tokens, 0.08 USD under the 0.30 USD cap | `capacidad/vivo.py h2 --si` |
 | `capacidad/vivo/evidencia.json` | Activity 6, step 7, read-only after the h2 window: the deployed throttling against the profile, the guardrail's metric sums (this guardrail's and the account's per operation, no account), the KMS events as counts, and H2's verdict with the passages the guardrail checked (6) | `capacidad/vivo.py evidencia --si` with `semana19-lectura` |
+| `capacidad/vivo/cifrado.json` | Activity 6, H10 and H14, read-only on 2026-12-06 over the 2026-12-05 deploy (CloudTrail's creation events and the deployed templates): 33 project resources, each on its own key: the vector bucket, the state machine, the KB data source, the docs bucket, 15 log groups and the functions with variables on the base key; the assets bucket on the bootstrap's key; no key ID, no account | `capacidad/vivo.py cifrado --si --desde 2026-12-05T20:00:00+00:00` with `semana19-lectura` |
 
 ## Keys
 
