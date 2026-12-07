@@ -248,6 +248,15 @@ def test_the_simulation_makes_no_call_and_prints_the_plan(capsys):
     assert "Simulation" in salida and '"tope_total_usd": 0.5' in salida
 
 
+@pytest.mark.parametrize("fase", ["preguntas", "trazas", "costo"])
+def test_a_phase_without_yes_only_simulates(fase, monkeypatch, capsys):
+    """Naming a phase is not consent: without --si no live phase runs."""
+    llamadas = []
+    monkeypatch.setattr(V, f"correr_{fase}", lambda perfil: llamadas.append(perfil))
+    assert V.main([fase]) == 0
+    assert llamadas == [] and "Simulation" in capsys.readouterr().out
+
+
 # ---------------------------------------------------------------- retrieving the traces from aws/spans
 
 class _XRay:
