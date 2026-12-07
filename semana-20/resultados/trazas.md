@@ -172,8 +172,25 @@ Read on 2026-12-07 from the Price List with the read-only operator, us-east-1:
   CloudWatch pricing for the spans that Transaction Search ingests and stores",
   [Bedrock observability](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-observability.html),
   read 2026-12-07).
-- **Not yet done:** reading the same question in the console's generative AI observability view, and the
-  keep-or-drop decision. They wait for Manuel's look at the console (section 9).
+- **The same question in the console** (CloudWatch → GenAI Observability → Agent Observability, us-east-1, last day,
+  read 2026-12-07 through Manuel's console session, read only):
+  - **Agents tab: empty** (0/0 agents, 0 sessions, 0 traces, total token cost "-"). It lists AgentCore agents only;
+    the lab's agent is a Lambda function, so the trace shows `Agente: -`.
+  - **All traces tab: 20 traces.** The question's trace (26 spans, the 7 duplicates of section 2 included) and 19
+    traces of the questions function alone: 5 spans, 0 tokens, 226.67 to 300.89 ms each, at 04:28 and 04:29 UTC,
+    consistent with the client polling for the answer.
+  - **The question's trace:** 26 spans, latency 34,268.00 ms, 9,731 tokens, 0 system errors, 0 client errors,
+    0 throttles. Input and output are `-`: no content was captured (section 4).
+  - **What the console adds to the dashboard:**
+    - one tree that joins the lab's spans with the Lambda platform's own: `LambdaService`, `Dwell Time` (0.10 s on
+      the asynchronous queue), `Attempt #1` (34.27 s), `Init/LambdaExecutionEnvironment` (0.15, 0.10 and 0.69 s);
+    - a trajectory graph: the agent function, `invoke_agent`, `chat` ×3, then the tools function;
+    - input → output tokens on each `chat` (2,805 → 154, then 6,276 → 496 for the other two together);
+    - each span's attributes as JSON, the lab's `lab.*` ones included.
+  - **What it lacks:** cost. Total token cost is `-`; the cost lives in the lab's `lab.cost.usd` and
+    `lab.run.cost_usd` attributes and on the dashboard. The orphan tools span and Step Functions stay as in section 3.
+- **Decision: kept.** It adds the per-question view above at no charge of its own; the dashboard stays the place for
+  totals and cost.
 
 ## 8. Cost of the run
 
@@ -194,7 +211,7 @@ Each item of the plan's activity 7 ([Week 20 plan](../Fas5Sema20.md#7-traces-x-r
 | 1 | Decision (ADR): ADOT layer or OTLP with SigV4 to X-Ray with Transaction Search, by cold start, package size, price per trace and the effort to keep the schema | ✅ | [ADR 0019](../../semana-19/arquitectura/adr/0019-trazas-a-x-ray.md) (#429): the lab's OTLP/JSON exporter signed with SigV4, no layer (15,123,684 bytes avoided), no new dependency |
 | 2 | One trace per query: API Gateway, the asynchronous invocation, the agent loop, the gateway (b), the tools Lambda, Step Functions | ⚠️ 4 of 6 | Section 3. The questions Lambda, the asynchronous hop, the agent loop and the tools Lambda are in one trace. API Gateway is not applicable (HTTP API). The gateway carries the Root but publishes no span (orphan). Step Functions gets the header but sends no segment |
 | 3 | A test with a stubbed exporter checks parentage across the asynchronous hop | ✅ | `semana-19/tests/test_trazas_e2e.py` (#431); live, `invoke_agent` → `8ddea0…` |
-| 4 | CloudWatch generative AI observability: on for the lab, the same queries read there, what it shows that the dashboard does not, its cost, kept only if it adds something | ⏳ | Section 7: on (Transaction Search); AWS labels the spans `AGENT`, `LLM` and `TOOL`; no cost of its own. The console reading and the decision wait for Manuel |
+| 4 | CloudWatch generative AI observability: on for the lab, the same queries read there, what it shows that the dashboard does not, its cost, kept only if it adds something | ✅ | Section 7: on (Transaction Search); AWS labels the spans `AGENT`, `LLM` and `TOOL`; the question read in the console (26 spans, 9,731 tokens, platform segments and a trajectory the dashboard lacks; no cost column); no charge of its own; kept |
 | 5 | Content capture stays off, with a test | ✅ | Section 4: two offline tests; live `sin_contenido: true` |
 | 6 | Deliverable: `resultados/trazas.md`, one redacted example trace as an image and as JSON | ✅ | This report; [ejemplo_traza.svg](trazas/ejemplo_traza.svg), [ejemplo_traza.json](trazas/ejemplo_traza.json) |
 | 7 | AIP-C01: D5, D4 | ✅ | [aip_c01.md](../../semana-19/resultados/aip_c01.md): D5 +3 concepts, D4 +2 |
