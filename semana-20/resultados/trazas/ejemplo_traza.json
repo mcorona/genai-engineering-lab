@@ -1,0 +1,964 @@
+[
+  {
+    "attributes": {
+      "PlatformType": "Generic",
+      "aws.genai.span_kind": "LLM",
+      "aws.genai.token_count_total": 2959,
+      "aws.local.environment": "generic:default",
+      "aws.local.operation": "UnmappedOperation",
+      "aws.local.service": "legadobridge",
+      "aws.remote.operation": "UnknownRemoteOperation",
+      "aws.remote.resource.identifier": "claude-haiku-4-5-20251001",
+      "aws.remote.resource.type": "GenAI::Model",
+      "aws.remote.service": "UnknownRemoteService",
+      "aws.span.kind": "CLIENT",
+      "gen_ai.operation.name": "chat",
+      "gen_ai.request.model": "claude-haiku-4-5-20251001",
+      "gen_ai.usage.cache_creation.input_tokens": 0,
+      "gen_ai.usage.cache_read.input_tokens": 0,
+      "gen_ai.usage.input_tokens": 2805,
+      "gen_ai.usage.output_tokens": 154,
+      "lab.cost.usd": 0.0039325,
+      "lab.step": 1,
+      "telemetry.extended": "true"
+    },
+    "durationNano": 1601623834,
+    "endTimeUnixNano": 1796617736852600567,
+    "flags": 0,
+    "kind": "CLIENT",
+    "name": "chat claude-haiku-4-5-20251001",
+    "parentSpanId": "91ab999ca7827bd9",
+    "resource": {
+      "attributes": {
+        "service.name": "legadobridge"
+      }
+    },
+    "scope": {
+      "name": "legacybridge.agente",
+      "version": ""
+    },
+    "spanId": "ee43286f795f944d",
+    "startTimeUnixNano": 1796617735250976733,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "Overhead",
+        "type": "subsegment"
+      }
+    },
+    "attributes": {
+      "aws.lambda.name": "Overhead",
+      "aws.xray.origin": "AWS::Lambda::Function"
+    },
+    "durationNano": 19465984,
+    "endTimeUnixNano": 1796617722640465920,
+    "kind": "INTERNAL",
+    "name": "Overhead/LambdaExecutionEnvironment",
+    "parentSpanId": "8ddea09c6801184f",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "faas.name": "Overhead",
+        "service.name": "Overhead"
+      }
+    },
+    "spanId": "e987f6f5e3ab5804",
+    "startTimeUnixNano": 1796617722620999936,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "PlatformType": "AWS::Lambda",
+      "aws.lambda.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+      "aws.local.environment": "lambda:default",
+      "aws.local.operation": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP/LambdaService",
+      "aws.local.service": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+      "aws.request_id": "<id>",
+      "aws.span.kind": "SERVER",
+      "aws.xray.origin": "AWS::Lambda",
+      "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+      "faas.invocation_id": "<id>",
+      "faas.trigger": "http",
+      "http.response.status_code": 202,
+      "http.status_code": 202,
+      "telemetry.extended": "true"
+    },
+    "durationNano": 20000000,
+    "endTimeUnixNano": 1796617722592000000,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP/LambdaService",
+    "parentSpanId": "8ddea09c6801184f",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "faas.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "service.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP"
+      }
+    },
+    "spanId": "6df545dcdb3d7b98",
+    "startTimeUnixNano": 1796617722572000000,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "Init",
+        "type": "subsegment"
+      }
+    },
+    "attributes": {
+      "aws.lambda.name": "Init",
+      "aws.xray.origin": "AWS::Lambda::Function"
+    },
+    "durationNano": 688992000,
+    "endTimeUnixNano": 1796617739332376832,
+    "kind": "INTERNAL",
+    "name": "Init/LambdaExecutionEnvironment",
+    "parentSpanId": "7766eb54cb972d19",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "faas.name": "Init",
+        "service.name": "Init"
+      }
+    },
+    "spanId": "86555ea2ed476802",
+    "startTimeUnixNano": 1796617738643384832,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "PlatformType": "AWS::Lambda",
+      "aws.lambda.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+      "aws.local.environment": "lambda:default",
+      "aws.local.operation": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR/LambdaService",
+      "aws.local.service": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+      "aws.request_id": "<id>",
+      "aws.span.kind": "LOCAL_ROOT",
+      "aws.xray.origin": "AWS::Lambda",
+      "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+      "faas.invocation_id": "<id>",
+      "faas.trigger": "http",
+      "http.response.status_code": 200,
+      "http.status_code": 200,
+      "telemetry.extended": "true"
+    },
+    "durationNano": 7996999936,
+    "endTimeUnixNano": 1796617722621999872,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR/LambdaService",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "faas.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "service.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR"
+      }
+    },
+    "spanId": "0d8e9b14ecdad207",
+    "startTimeUnixNano": 1796617714624999936,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "attributes": {
+      "PlatformType": "Generic",
+      "aws.genai.span_kind": "TOOL",
+      "aws.local.environment": "generic:default",
+      "aws.local.operation": "UnmappedOperation",
+      "aws.local.service": "legadobridge",
+      "aws.remote.operation": "UnknownRemoteOperation",
+      "aws.remote.service": "UnknownRemoteService",
+      "aws.span.kind": "CLIENT",
+      "gen_ai.operation.name": "execute_tool",
+      "gen_ai.tool.name": "proponer_orden_compra",
+      "gen_ai.tool.type": "extension",
+      "lab.step": 1,
+      "lab.tool.args.chars": 118,
+      "lab.tool.args.hmac": "8378629dc3185cbc",
+      "lab.tool.known": true,
+      "lab.tool.result.chars": 207,
+      "lab.tool.status": "ok",
+      "telemetry.extended": "true"
+    },
+    "durationNano": 15042981799,
+    "endTimeUnixNano": 1796617751895638522,
+    "flags": 0,
+    "kind": "CLIENT",
+    "name": "execute_tool proponer_orden_compra",
+    "parentSpanId": "91ab999ca7827bd9",
+    "resource": {
+      "attributes": {
+        "service.name": "legadobridge"
+      }
+    },
+    "scope": {
+      "name": "legacybridge.agente",
+      "version": ""
+    },
+    "spanId": "527b087b69444819",
+    "startTimeUnixNano": 1796617736852656723,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "aws.lambda.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+      "aws.request_id": "<id>",
+      "aws.xray.inprogress": true,
+      "aws.xray.origin": "AWS::Lambda",
+      "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+      "faas.invocation_id": "<id>"
+    },
+    "endTimeUnixNano": null,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP/LambdaService",
+    "parentSpanId": "8ddea09c6801184f",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "faas.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "service.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP"
+      }
+    },
+    "spanId": "6df545dcdb3d7b98",
+    "startTimeUnixNano": 1796617722572000000,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "Attempt #1",
+        "type": "subsegment"
+      }
+    },
+    "attributes": {
+      "PlatformType": "Generic",
+      "aws.local.environment": "generic:default",
+      "aws.local.service": "UnknownService",
+      "http.response.status_code": 200,
+      "http.status_code": 200
+    },
+    "durationNano": 34268000000,
+    "endTimeUnixNano": 1796617756936999936,
+    "kind": "INTERNAL",
+    "name": "Attempt #1",
+    "parentSpanId": "6df545dcdb3d7b98",
+    "resource": {},
+    "spanId": "73be03782a6e3b2c",
+    "startTimeUnixNano": 1796617722668999936,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "Init",
+        "type": "subsegment"
+      }
+    },
+    "attributes": {
+      "aws.lambda.name": "Init",
+      "aws.xray.origin": "AWS::Lambda::Function"
+    },
+    "durationNano": 150091008,
+    "endTimeUnixNano": 1796617715255268096,
+    "kind": "INTERNAL",
+    "name": "Init/LambdaExecutionEnvironment",
+    "parentSpanId": "8ddea09c6801184f",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "faas.name": "Init",
+        "service.name": "Init"
+      }
+    },
+    "spanId": "4aebf4f646715cbe",
+    "startTimeUnixNano": 1796617715105177088,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "aws.function_arn": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+      "aws.lambda.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+      "aws.xray.annotation_keys": [
+        "runtimeOverhead",
+        "responseDuration",
+        "responseLatency"
+      ],
+      "aws.xray.origin": "AWS::Lambda::Function",
+      "responseDuration": 0.083,
+      "responseLatency": 7362.035,
+      "runtimeOverhead": 19.466
+    },
+    "durationNano": 7382230784,
+    "endTimeUnixNano": 1796617722642332928,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR/LambdaExecutionEnvironment",
+    "parentSpanId": "0d8e9b14ecdad207",
+    "resource": {
+      "attributes": {
+        "aws.log.group.names": [
+          "/semana19/computo/consultas"
+        ],
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "faas.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "service.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR"
+      }
+    },
+    "spanId": "8ddea09c6801184f",
+    "startTimeUnixNano": 1796617715260102144,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "aws.lambda.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+      "aws.request_id": "<id>",
+      "aws.xray.inprogress": true,
+      "aws.xray.origin": "AWS::Lambda",
+      "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+      "faas.invocation_id": "<id>"
+    },
+    "endTimeUnixNano": null,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9/LambdaService",
+    "parentSpanId": "ed3c49f36874c512",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "faas.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "service.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9"
+      }
+    },
+    "spanId": "1fe27512c58e3580",
+    "startTimeUnixNano": 1796617738176000000,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "aws.function_arn": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+      "aws.lambda.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+      "aws.xray.annotation_keys": [
+        "runtimeOverhead",
+        "responseDuration",
+        "responseLatency"
+      ],
+      "aws.xray.origin": "AWS::Lambda::Function",
+      "responseDuration": 0.113,
+      "responseLatency": 12260.531,
+      "runtimeOverhead": 18.135
+    },
+    "durationNano": 12279516928,
+    "endTimeUnixNano": 1796617751616395008,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9/LambdaExecutionEnvironment",
+    "parentSpanId": "1fe27512c58e3580",
+    "resource": {
+      "attributes": {
+        "aws.log.group.names": [
+          "/semana19/computo/herramientas"
+        ],
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "faas.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "service.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9"
+      }
+    },
+    "spanId": "7766eb54cb972d19",
+    "startTimeUnixNano": 1796617739336878080,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "aws.lambda.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+      "aws.request_id": "<id>",
+      "aws.xray.inprogress": true,
+      "aws.xray.origin": "AWS::Lambda",
+      "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+      "faas.invocation_id": "<id>"
+    },
+    "endTimeUnixNano": null,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR/LambdaService",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "faas.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "service.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR"
+      }
+    },
+    "spanId": "0d8e9b14ecdad207",
+    "startTimeUnixNano": 1796617714624999936,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "Dwell Time",
+        "type": "subsegment"
+      }
+    },
+    "attributes": {
+      "PlatformType": "Generic",
+      "aws.local.environment": "generic:default",
+      "aws.local.service": "UnknownService"
+    },
+    "durationNano": 96999936,
+    "endTimeUnixNano": 1796617722668999936,
+    "kind": "INTERNAL",
+    "name": "Dwell Time",
+    "parentSpanId": "6df545dcdb3d7b98",
+    "resource": {},
+    "spanId": "75c0d630e0db0f4e",
+    "startTimeUnixNano": 1796617722572000000,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "Overhead",
+        "type": "subsegment"
+      }
+    },
+    "attributes": {
+      "aws.lambda.name": "Overhead",
+      "aws.xray.origin": "AWS::Lambda::Function"
+    },
+    "durationNano": 579072,
+    "endTimeUnixNano": 1796617756909579008,
+    "kind": "INTERNAL",
+    "name": "Overhead/LambdaExecutionEnvironment",
+    "parentSpanId": "68ca284b66f500d3",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "faas.name": "Overhead",
+        "service.name": "Overhead"
+      }
+    },
+    "spanId": "1c4faa40e43ac3ee",
+    "startTimeUnixNano": 1796617756908999936,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "attributes": {
+      "PlatformType": "Generic",
+      "aws.genai.span_kind": "LLM",
+      "aws.genai.token_count_total": 3214,
+      "aws.local.environment": "generic:default",
+      "aws.local.operation": "UnmappedOperation",
+      "aws.local.service": "legadobridge",
+      "aws.remote.operation": "UnknownRemoteOperation",
+      "aws.remote.resource.identifier": "claude-haiku-4-5-20251001",
+      "aws.remote.resource.type": "GenAI::Model",
+      "aws.remote.service": "UnknownRemoteService",
+      "aws.span.kind": "CLIENT",
+      "gen_ai.operation.name": "chat",
+      "gen_ai.request.model": "claude-haiku-4-5-20251001",
+      "gen_ai.usage.cache_creation.input_tokens": 0,
+      "gen_ai.usage.cache_read.input_tokens": 0,
+      "gen_ai.usage.input_tokens": 3047,
+      "gen_ai.usage.output_tokens": 167,
+      "lab.cost.usd": 0.0042702,
+      "lab.step": 2,
+      "telemetry.extended": "true"
+    },
+    "durationNano": 2308870671,
+    "endTimeUnixNano": 1796617754204765585,
+    "flags": 0,
+    "kind": "CLIENT",
+    "name": "chat claude-haiku-4-5-20251001",
+    "parentSpanId": "91ab999ca7827bd9",
+    "resource": {
+      "attributes": {
+        "service.name": "legadobridge"
+      }
+    },
+    "scope": {
+      "name": "legacybridge.agente",
+      "version": ""
+    },
+    "spanId": "9bb9d19b2fd506c9",
+    "startTimeUnixNano": 1796617751895894914,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "Overhead",
+        "type": "subsegment"
+      }
+    },
+    "attributes": {
+      "aws.lambda.name": "Overhead",
+      "aws.xray.origin": "AWS::Lambda::Function"
+    },
+    "durationNano": 18135040,
+    "endTimeUnixNano": 1796617751614135040,
+    "kind": "INTERNAL",
+    "name": "Overhead/LambdaExecutionEnvironment",
+    "parentSpanId": "7766eb54cb972d19",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "faas.name": "Overhead",
+        "service.name": "Overhead"
+      }
+    },
+    "spanId": "ee21c698e47b3708",
+    "startTimeUnixNano": 1796617751596000000,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "attributes": {
+      "PlatformType": "Generic",
+      "aws.genai.span_kind": "AGENT",
+      "aws.local.environment": "generic:default",
+      "aws.local.service": "legadobridge",
+      "gen_ai.agent.name": "legadobridge",
+      "gen_ai.operation.name": "invoke_agent",
+      "gen_ai.request.model": "claude-haiku-4-5-20251001",
+      "lab.model.scripted": false,
+      "lab.outcome.reason": "responder",
+      "lab.outcome.status": "respondida",
+      "lab.run.cost_usd": 0.013564099999999999,
+      "lab.run.id": "960f8e39c4b2",
+      "lab.run.steps": 3,
+      "lab.run.tokens.cache_creation": 0,
+      "lab.run.tokens.cache_read": 0,
+      "lab.run.tokens.input": 9081,
+      "lab.run.tokens.output": 650,
+      "lab.run.tool_calls": 1,
+      "lab.run.tool_errors": 0,
+      "lab.schema.version": "1",
+      "lab.task.id": "consulta-960f8e39c4b2",
+      "lab.task.language": "es",
+      "lab.tenant.id": "legacybridge-lab",
+      "user.id": "8883c4b9dc251920"
+    },
+    "durationNano": 21788580076,
+    "endTimeUnixNano": 1796617756582293504,
+    "flags": 0,
+    "kind": "INTERNAL",
+    "name": "invoke_agent legadobridge",
+    "parentSpanId": "8ddea09c6801184f",
+    "resource": {
+      "attributes": {
+        "service.name": "legadobridge"
+      }
+    },
+    "scope": {
+      "name": "legacybridge.agente",
+      "version": ""
+    },
+    "spanId": "91ab999ca7827bd9",
+    "startTimeUnixNano": 1796617734793713428,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "Dwell Time",
+        "type": "subsegment"
+      }
+    },
+    "attributes": {
+      "aws.xray.inprogress": true
+    },
+    "endTimeUnixNano": null,
+    "kind": "INTERNAL",
+    "name": "Dwell Time",
+    "parentSpanId": "6df545dcdb3d7b98",
+    "resource": {},
+    "spanId": "75c0d630e0db0f4e",
+    "startTimeUnixNano": 1796617722572000000,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "aws.function_arn": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+      "aws.lambda.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+      "aws.xray.annotation_keys": [
+        "runtimeOverhead",
+        "responseDuration",
+        "responseLatency"
+      ],
+      "aws.xray.origin": "AWS::Lambda::Function",
+      "responseDuration": 0.072,
+      "responseLatency": 33661.446,
+      "runtimeOverhead": 0.579
+    },
+    "durationNano": 33662688000,
+    "endTimeUnixNano": 1796617756911441920,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP/LambdaExecutionEnvironment",
+    "parentSpanId": "73be03782a6e3b2c",
+    "resource": {
+      "attributes": {
+        "aws.log.group.names": [
+          "/semana19/computo/agente"
+        ],
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "faas.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "service.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP"
+      }
+    },
+    "spanId": "68ca284b66f500d3",
+    "startTimeUnixNano": 1796617723248753920,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "Init",
+        "type": "subsegment"
+      }
+    },
+    "attributes": {
+      "aws.lambda.name": "Init",
+      "aws.xray.origin": "AWS::Lambda::Function"
+    },
+    "durationNano": 97833984,
+    "endTimeUnixNano": 1796617723244327936,
+    "kind": "INTERNAL",
+    "name": "Init/LambdaExecutionEnvironment",
+    "parentSpanId": "68ca284b66f500d3",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "faas.name": "Init",
+        "service.name": "Init"
+      }
+    },
+    "spanId": "2c15cf27195ade96",
+    "startTimeUnixNano": 1796617723146493952,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "attributes": {
+      "PlatformType": "Generic",
+      "aws.genai.span_kind": "LLM",
+      "aws.genai.token_count_total": 3558,
+      "aws.local.environment": "generic:default",
+      "aws.local.operation": "UnmappedOperation",
+      "aws.local.service": "legadobridge",
+      "aws.remote.operation": "UnknownRemoteOperation",
+      "aws.remote.resource.identifier": "claude-haiku-4-5-20251001",
+      "aws.remote.resource.type": "GenAI::Model",
+      "aws.remote.service": "UnknownRemoteService",
+      "aws.span.kind": "CLIENT",
+      "gen_ai.operation.name": "chat",
+      "gen_ai.request.model": "claude-haiku-4-5-20251001",
+      "gen_ai.usage.cache_creation.input_tokens": 0,
+      "gen_ai.usage.cache_read.input_tokens": 0,
+      "gen_ai.usage.input_tokens": 3229,
+      "gen_ai.usage.output_tokens": 329,
+      "lab.cost.usd": 0.0053614000000000005,
+      "lab.step": 3,
+      "telemetry.extended": "true"
+    },
+    "durationNano": 2376041817,
+    "endTimeUnixNano": 1796617756581073847,
+    "flags": 0,
+    "kind": "CLIENT",
+    "name": "chat claude-haiku-4-5-20251001",
+    "parentSpanId": "91ab999ca7827bd9",
+    "resource": {
+      "attributes": {
+        "service.name": "legadobridge"
+      }
+    },
+    "scope": {
+      "name": "legacybridge.agente",
+      "version": ""
+    },
+    "spanId": "9f45985497dbe646",
+    "startTimeUnixNano": 1796617754205032030,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "PlatformType": "AWS::Lambda",
+      "aws.lambda.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+      "aws.local.environment": "lambda:default",
+      "aws.local.operation": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9/LambdaService",
+      "aws.local.service": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+      "aws.request_id": "<id>",
+      "aws.span.kind": "SERVER",
+      "aws.xray.origin": "AWS::Lambda",
+      "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+      "faas.invocation_id": "<id>",
+      "faas.trigger": "http",
+      "http.response.status_code": 200,
+      "http.status_code": 200,
+      "telemetry.extended": "true"
+    },
+    "durationNano": 13422000128,
+    "endTimeUnixNano": 1796617751598000128,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9/LambdaService",
+    "parentSpanId": "ed3c49f36874c512",
+    "resource": {
+      "attributes": {
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "faas.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "service.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9"
+      }
+    },
+    "spanId": "1fe27512c58e3580",
+    "startTimeUnixNano": 1796617738176000000,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "aws.function_arn": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+      "aws.lambda.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+      "aws.xray.inprogress": true,
+      "aws.xray.origin": "AWS::Lambda::Function"
+    },
+    "endTimeUnixNano": null,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9/LambdaExecutionEnvironment",
+    "parentSpanId": "1fe27512c58e3580",
+    "resource": {
+      "attributes": {
+        "aws.log.group.names": [
+          "/semana19/computo/herramientas"
+        ],
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "faas.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9",
+        "service.name": "semana19-computo-FuncionHerramientas10B13045-ws0i5bfwrdV9"
+      }
+    },
+    "spanId": "7766eb54cb972d19",
+    "startTimeUnixNano": 1796617739335926016,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "aws.function_arn": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+      "aws.lambda.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+      "aws.xray.inprogress": true,
+      "aws.xray.origin": "AWS::Lambda::Function"
+    },
+    "endTimeUnixNano": null,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR/LambdaExecutionEnvironment",
+    "parentSpanId": "0d8e9b14ecdad207",
+    "resource": {
+      "attributes": {
+        "aws.log.group.names": [
+          "/semana19/computo/consultas"
+        ],
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "faas.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR",
+        "service.name": "semana19-computo-FuncionConsultas473B0684-yOU7EN7tELiR"
+      }
+    },
+    "spanId": "8ddea09c6801184f",
+    "startTimeUnixNano": 1796617715259470848,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  },
+  {
+    "_aws": {
+      "xray": {
+        "name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "type": "segment"
+      }
+    },
+    "attributes": {
+      "aws.function_arn": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+      "aws.lambda.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+      "aws.xray.inprogress": true,
+      "aws.xray.origin": "AWS::Lambda::Function"
+    },
+    "endTimeUnixNano": null,
+    "kind": "SERVER",
+    "name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP/LambdaExecutionEnvironment",
+    "parentSpanId": "73be03782a6e3b2c",
+    "resource": {
+      "attributes": {
+        "aws.log.group.names": [
+          "/semana19/computo/agente"
+        ],
+        "cloud.platform": "aws_lambda",
+        "cloud.provider": "aws",
+        "cloud.resource_id": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "faas.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP",
+        "service.name": "semana19-computo-FuncionAgente1EADB7D9-SCWXnnCoBsDP"
+      }
+    },
+    "spanId": "68ca284b66f500d3",
+    "startTimeUnixNano": 1796617723248118016,
+    "status": {
+      "code": "UNSET"
+    },
+    "traceId": "6b1635f22f43b4de2966dee943ec4834"
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "fecha_utc": "2026-12-07",
+  "por_pregunta": {
+    "propuesta": [
+      {
+        "bytes_por_span": [
+          1156,
+          571,
+          1480,
+          552,
+          1479,
+          1017,
+          1104,
+          523,
+          552,
+          1260,
+          1146,
+          1286,
+          1091,
+          465,
+          569,
+          1156,
+          571,
+          1183,
+          349,
+          1237,
+          551,
+          1168,
+          1537,
+          1109,
+          1085,
+          1061
+        ],
+        "huerfanos": 2,
+        "inicios_ms": [],
+        "raices": 2,
+        "saltos": {
+          "agente": true,
+          "consultas": true,
+          "gateway": false,
+          "herramientas": true,
+          "step_functions": false
+        },
+        "sin_contenido": true,
+        "spans": 26,
+        "traza": "1-6b1635f2-2f43b4de2966dee943ec4834"
+      }
+    ]
+  },
+  "reglas_de_indexado": [
+    {
+      "ModifiedAt": "2026-12-06 21:57:28-07:00",
+      "Name": "Default",
+      "Rule": {
+        "Probabilistic": {
+          "DesiredSamplingPercentage": 1.0
+        }
+      }
+    }
+  ],
+  "resumenes_en_la_ventana": 20,
+  "ventana_utc": [
+    "2026-12-07T04:27:34.148000+00:00",
+    "2026-12-07T04:34:18.419000+00:00"
+  ]
+}
