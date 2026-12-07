@@ -5,6 +5,26 @@
       "AWS::Budgets::BudgetsAction"
     ],
     [
+      "AlarmaCostoPorConsulta",
+      "AWS::CloudWatch::Alarm"
+    ],
+    [
+      "AlarmaGastoPorHora",
+      "AWS::CloudWatch::Alarm"
+    ],
+    [
+      "AlarmaThrottling",
+      "AWS::CloudWatch::Alarm"
+    ],
+    [
+      "AlarmaTokensPorConsulta",
+      "AWS::CloudWatch::Alarm"
+    ],
+    [
+      "AlertaPorCorreo",
+      "AWS::SNS::Subscription"
+    ],
+    [
       "Congelar",
       "AWS::IAM::ManagedPolicy"
     ],
@@ -41,6 +61,14 @@
       "AWS::IAM::ManagedPolicy"
     ],
     [
+      "LlaveAlertas",
+      "AWS::KMS::Key"
+    ],
+    [
+      "LlaveAlertasAlias",
+      "AWS::KMS::Alias"
+    ],
+    [
       "Presupuesto",
       "AWS::Budgets::Budget"
     ],
@@ -51,6 +79,18 @@
     [
       "RolPresupuestoDefaultPolicy",
       "AWS::IAM::Policy"
+    ],
+    [
+      "Tablero",
+      "AWS::CloudWatch::Dashboard"
+    ],
+    [
+      "TemaAlertas",
+      "AWS::SNS::Topic"
+    ],
+    [
+      "TemaAlertasPolicy",
+      "AWS::SNS::TopicPolicy"
     ]
   ],
   "semana19-base": [

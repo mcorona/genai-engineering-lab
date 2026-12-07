@@ -15,6 +15,10 @@ import json
 import re
 import sys
 from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "cdk"))
+import tablero  # noqa: E402  week 20, activity 8: the alerts names live in one place (ADR 0020)
 
 PREFIJO = "semana19"
 ETIQUETA = ("proyecto", "semana19")
@@ -232,6 +236,21 @@ def categorias(sesion, region: str) -> dict:
         return [b["BudgetName"] for p in cli.get_paginator("describe_budgets").paginate(AccountId=cuenta)
                 for b in p["Budgets"] if b["BudgetName"].startswith(PREFIJO)]
 
+    def temas_sns():              # week 20, activity 8: the alerts topic of the control stack
+        cli = sesion.client("sns", region_name=region)
+        return [n for p in cli.get_paginator("list_topics").paginate() for t in p["Topics"]
+                if (n := t["TopicArn"].split(":")[-1]).startswith(PREFIJO)]
+
+    def alarmas_cloudwatch():     # week 20, activity 8: the four alarms of the control stack
+        cli = sesion.client("cloudwatch", region_name=region)
+        return [a["AlarmName"] for p in cli.get_paginator("describe_alarms").paginate(AlarmNamePrefix=PREFIJO)
+                for a in [*p["MetricAlarms"], *p["CompositeAlarms"]] if a["AlarmName"].startswith(PREFIJO)]
+
+    def tableros_cloudwatch():    # week 20, activity 8: the dashboard of the control stack
+        cli = sesion.client("cloudwatch", region_name=region)
+        return [d["DashboardName"] for p in cli.get_paginator("list_dashboards").paginate(DashboardNamePrefix=PREFIJO)
+                for d in p["DashboardEntries"] if d["DashboardName"].startswith(PREFIJO)]
+
     def acciones_presupuesto():
         cli = sesion.client("budgets", region_name="us-east-1")
         cuenta = sesion.client("sts").get_caller_identity()["Account"]
@@ -291,6 +310,7 @@ def categorias(sesion, region: str) -> dict:
         "presupuestos": presupuestos, "acciones_presupuesto": acciones_presupuesto,
         "politicas_iam_locales": politicas_iam, "flow_logs": flow_logs,
         "endpoints_por_vpc": endpoints_por_vpc, "llaves_pendientes_borrado": llaves_pendientes_borrado,
+        "temas_sns": temas_sns, "alarmas_cloudwatch": alarmas_cloudwatch, "tableros_cloudwatch": tableros_cloudwatch,
     }
 
 
@@ -335,6 +355,11 @@ def permitidos(con_control: bool, con_base: bool = False) -> dict:
             "roles_iam": {"semana19-lectura", "semana19-despliegue", "semana19-accion-presupuesto", "semana19-flow-logs"},
             # With the control kept, the tag search also finds the control's own resources: reported, not judged.
             "etiquetados_tagging_api": None,
+            # Week 20, activity 8 (ADR 0020): the alerts key, topic, alarms and dashboard belong to the control stack.
+            "llaves_kms_por_alias": {tablero.ALIAS_LLAVE},
+            "temas_sns": {tablero.TEMA},
+            "alarmas_cloudwatch": set(tablero.ALARMAS),
+            "tableros_cloudwatch": {tablero.TABLERO},
         })
     if con_base:
         # Before the teardown only: the base stack is up on purpose, so its resources are listed as expected.
@@ -440,6 +465,8 @@ def vigente_por_id(sesion, region: str, ec2=None):
 
 # Activity 7's disposable stacks: after destruir.sh --solo-actividad7 these categories must be empty.
 CATEGORIAS_ACTIVIDAD7 = ("gateways_agentcore", "motores_de_politicas_agentcore", "agentes_bedrock")
+# Activity 8's resources live in the control stack: with --con-control they are expected, after --todo none is left.
+CATEGORIAS_ACTIVIDAD8 = ("temas_sns", "alarmas_cloudwatch", "tableros_cloudwatch")
 
 
 def inventario(sesion, region: str, con_control: bool = False, con_base: bool = False,
