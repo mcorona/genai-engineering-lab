@@ -177,6 +177,16 @@ def test_cold_starts_are_measured_from_the_init_spans():
     assert V.juzgar_traza(TRAZA + [init], textos_prohibidos=[])["inicios_ms"] == [850.5]
 
 
+def test_transaction_search_init_spans_count_and_spans_without_an_end_are_skipped():
+    """Live OTEL retrievals name the cold start Init/LambdaExecutionEnvironment and leave some ends empty."""
+    init = {**_span("i", "a", "Init/LambdaExecutionEnvironment", "Init"),
+            "startTimeUnixNano": 1_000_000_000, "endTimeUnixNano": 1_689_000_000}
+    abierto = {**_span("j", "a", "Init/LambdaExecutionEnvironment", "Init"), "endTimeUnixNano": None}
+    otro = {**_span("k", "a", "Overhead/LambdaExecutionEnvironment", "Overhead"),
+            "startTimeUnixNano": 0, "endTimeUnixNano": 19_500_000}
+    assert V.juzgar_traza(TRAZA + [init, abierto, otro], textos_prohibidos=[])["inicios_ms"] == [689.0]
+
+
 def test_otlp_attribute_lists_are_read_like_maps():
     s = {"spanId": "a", "parentSpanId": "", "name": "n",
          "resource": {"attributes": [{"key": "service.name", "value": {"stringValue": "legadobridge"}}]},
@@ -238,6 +248,15 @@ def test_the_simulation_makes_no_call_and_prints_the_plan(capsys):
     assert "Simulation" in salida and '"tope_total_usd": 0.5' in salida
 
 
+@pytest.mark.parametrize("fase", ["preguntas", "trazas", "costo"])
+def test_a_phase_without_yes_only_simulates(fase, monkeypatch, capsys):
+    """Naming a phase is not consent: without --si no live phase runs."""
+    llamadas = []
+    monkeypatch.setattr(V, f"correr_{fase}", lambda perfil: llamadas.append(perfil))
+    assert V.main([fase]) == 0
+    assert llamadas == [] and "Simulation" in capsys.readouterr().out
+
+
 # ---------------------------------------------------------------- retrieving the traces from aws/spans
 
 class _XRay:
@@ -294,7 +313,7 @@ def test_a_retrieval_that_never_completes_stops_at_the_wait_limit():
 
 
 def test_each_question_is_judged_and_the_proposal_is_the_redacted_example():
-    docs = {"1-a": {"Id": "1-a", "Spans": [{"Id": s["spanId"], "Document": json.dumps(s)} for s in TRAZA]}}
+    docs = V.por_id([{"Id": "1-a", "Spans": [{"Id": s["spanId"], "Document": json.dumps(s)} for s in TRAZA]}])
     juicios, ejemplo = V.juzgar_preguntas({"propuesta": ["1-a"], "s06-en": ["1-x"]}, docs,
                                           textos_prohibidos=["Propón"], cuentas=[CUENTA])
     assert juicios["propuesta"][0]["traza"] == "1-a" and juicios["propuesta"][0]["raices"] == 1
@@ -304,7 +323,7 @@ def test_each_question_is_judged_and_the_proposal_is_the_redacted_example():
 
 
 def test_without_a_proposal_trace_there_is_no_example():
-    docs = {"1-a": {"Id": "1-a", "Spans": [{"Id": "a", "Document": json.dumps(TRAZA[0])}]}}
+    docs = V.por_id([{"Id": "1-a", "Spans": [{"Id": "a", "Document": json.dumps(TRAZA[0])}]}])
     assert V.juzgar_preguntas({"s06-en": ["1-a"]}, docs, textos_prohibidos=[], cuentas=[])[1] is None
 
 
@@ -312,3 +331,13 @@ def test_the_written_files_are_redacted(tmp_path, monkeypatch):
     monkeypatch.setattr(V, "SALIDA", tmp_path)
     archivo = V.escribir("x.json", {"arn": f"arn:aws:iam::{CUENTA}:role/r"}, [CUENTA])
     assert archivo == tmp_path / "x.json" and CUENTA not in archivo.read_text()
+
+
+def test_otel_retrievals_name_the_trace_in_w3c_form_and_still_match():
+    """Live, 2026-12-07: ListRetrievedTraces in OTEL form returns the Id without the X-Ray '1-' and dashes."""
+    docs = {"6b1635f22f43b4de2966dee943ec4834": {"Id": "6b1635f22f43b4de2966dee943ec4834",
+                                                 "Spans": [{"Id": "a", "Document": json.dumps(TRAZA[0])}]}}
+    juicios, _ = V.juzgar_preguntas({"propuesta": ["1-6b1635f2-2f43b4de2966dee943ec4834"]}, V.por_id(docs.values()),
+                                    textos_prohibidos=[], cuentas=[])
+    assert juicios["propuesta"][0]["spans"] == 1
+    assert set(V.por_id([{"Id": "1-6b1635f2-2f43b4de2966dee943ec4834"}])) == set(V.por_id(docs.values()))
