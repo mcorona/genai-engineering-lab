@@ -433,6 +433,8 @@ scripts have English wrappers as well (`deploy.sh` runs `desplegar.sh`), listed 
 | `semana19-costo-por-consulta`, `semana19-gasto-por-hora`, `semana19-throttling`, `semana19-tokens-por-consulta` | the four alarms of week 20, activity 8: cost per query, spend per hour, throttling, tokens per query (ADR 0020) |
 | `semana19-alertas` | the SNS topic of the alarms, with one email subscription (ADR 0020) |
 | `CorreoAlerta`, `UmbralGastoHoraUsd` | parameters of `semana19-control`: the alert email (never in the repo) and the spend-per-hour threshold in USD |
+| `disparo.py`, `disparar`, `historial` | week 20, activity 8's firing test of the alarms and its two phases: the synthetic writes (admin) and the read of the alarm history (read-only) |
+| `a_alarma`, `de_vuelta_a_ok`, `avisos_enviados`, `avisos_fallidos` | the firing test's verdict per alarm: went to ALARM, came back to OK, notifications executed, notifications that failed |
 | `semana19-despliegue`, `semana19-lectura` | AWS CLI profiles (not stacks): the deploy role for `cdk deploy` and `cdk destroy`; a read-only role for inventory, verification and Cost Explorer |
 | `semana19-operador` | the operator identity named in the plan (in week 19 it resolves to the same IAM user as the admin) |
 | `copilot_ro`, `copilot_nlq` | the database's read-only roles |
