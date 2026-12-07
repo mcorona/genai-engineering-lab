@@ -21,6 +21,7 @@ from agente import capa_determinista as C
 from agente import modelo
 from agente import ruteo as R
 from agente.perillas import CACHE_PROMPT, PERILLAS_DEL_STACK, PRESUPUESTO_TAREA, RUTEO  # noqa: F401 (re-exported)
+from agente.perillas import TOPES_TAREA, tope_de_la_tarea
 from agente.presupuesto import Precios
 from agente.sumidero_logs import SumideroCloudWatch
 from herramientas import contrato  # the internal call of the tools Lambda (one contract for its three callers)
@@ -43,14 +44,7 @@ GRUPO_SPANS = "GRUPO_SPANS"      # CloudWatch Logs group of the span lines (set 
 CAMINO_HERRAMIENTAS = "CAMINO_HERRAMIENTAS"   # activity 7: directo (lambda.invoke, default) | gateway (MCP)
 GATEWAY_URL = "GATEWAY_URL"      # the gateway's MCP endpoint, required when the path is gateway
 CAMINOS = ("directo", "gateway")
-PRESUPUESTOS = ("semana17", "techo_semana20")
-
-_PRESUPUESTO_TAREA_HAIKU55 = {"usd": 0.0063, "tokens": 46000}   # week 17 calibration (semana-17/presupuestos/politica_calibrada.json)
-_RAZON_PRECIO = 1.1 / 0.1     # Haiku 4.5 over Haiku 5.5 in week 7's table, input and output alike
-# Week 20, activity 1 (Manuel's OK of 2026-11-23): a per-task ceiling above every week 19 task (at most 0.063 USD and
-# 43,616 tokens), so the corrected run is not cut by the budget and its spend is Haiku 4.5's own distribution. The new
-# calibrated limit is set from that run; this ceiling is not a calibration.
-_TECHO_SEMANA20 = {"usd": 0.12, "tokens": 100_000}
+PRESUPUESTOS = tuple(TOPES_TAREA)   # the per-task limits live in perillas.py (week 20, activity 8)
 PRECIOS = Precios(entrada_1m=1.1, salida_1m=5.5)   # Haiku 4.5, USD per million tokens (week 7's table)
 # Week 20, activity 3: the cache prices of Haiku 4.5, regional (the us. profile), from the Price List
 # (semana-20/resultados/linea_base.md §4.1): read 0.11, write 1.375 with the 5-minute TTL and 2.20 with 1 hour.
@@ -178,10 +172,7 @@ def presupuesto(entorno) -> str:
 
 
 def politica_de_la_tarea(entorno=None) -> Politica:
-    if presupuesto(os.environ if entorno is None else entorno) == "techo_semana20":
-        return Politica(tarea=Limite(**_TECHO_SEMANA20))
-    tope = _PRESUPUESTO_TAREA_HAIKU55
-    return Politica(tarea=Limite(usd=round(tope["usd"] * _RAZON_PRECIO, 6), tokens=tope["tokens"]))
+    return Politica(tarea=Limite(**tope_de_la_tarea(presupuesto(os.environ if entorno is None else entorno))))
 
 
 def cache(entorno) -> tuple[str, str]:
