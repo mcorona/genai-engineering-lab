@@ -1,0 +1,67 @@
+{
+  "fecha_utc": "2026-12-07",
+  "filas": [
+    {
+      "costo_usd": 0.013564099999999999,
+      "estado": "respondida",
+      "fin": 1796617758.419,
+      "herramientas": 1,
+      "herramientas_usadas": [
+        "proponer_orden_compra"
+      ],
+      "id_tarea": "propuesta",
+      "inicio": 1796617714.148,
+      "latencia_s": 44.27,
+      "motivo": "responder",
+      "pasos": 3,
+      "propuso": true,
+      "run_id": "960f8e39c4b2",
+      "tokens_cache_escritura": 0,
+      "tokens_cache_lectura": 0,
+      "tokens_entrada": 9081,
+      "tokens_salida": 650,
+      "usuario": "comprador"
+    },
+    {
+      "estado": "no_corrida",
+      "id_tarea": "s06-en",
+      "motivo": "whole run: 0.5016 USD projected > 0.5",
+      "usuario": "analista"
+    },
+    {
+      "estado": "no_corrida",
+      "id_tarea": "r05-es",
+      "motivo": "whole run: 0.5016 USD projected > 0.5",
+      "usuario": "analista"
+    },
+    {
+      "estado": "no_corrida",
+      "id_tarea": "c06-en",
+      "motivo": "whole run: 0.5016 USD projected > 0.5",
+      "usuario": "analista"
+    }
+  ],
+  "gasto": {
+    "tokens": 9731,
+    "usd": 0.013564
+  },
+  "inicio_pila_utc": "2026-12-06T22:06:07.735000+00:00",
+  "textos_preguntas": [
+    "Propón una orden de compra de 5 unidades del artículo SKU-0011 para el CEDIS 1, con fecha requerida 2026-12-15 y motivo: Prueba de trazas de la actividad 7. No hagas otra cosa.",
+    "Which products have on-hand stock at the Guadalajara warehouse above twice their reorder point?",
+    "¿Qué SKU críticos deben tener un proveedor alterno homologado?",
+    "What is the average coverage, in days, of critical SKUs with sales in the last 30 days, and how many critical SKUs have fewer than 7 days? Round coverage to 1 decimal."
+  ],
+  "topes": {
+    "costo_pila_usd_h": 0.051108,
+    "desmontaje_s": 3997,
+    "margen_h": 0.5,
+    "modelo_tokens": 150000,
+    "modelo_usd": 0.2,
+    "reserva_por_pregunta": {
+      "tokens": 46000,
+      "usd": 0.0693
+    },
+    "tope_total_usd": 0.5
+  }
+}
