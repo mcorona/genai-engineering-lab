@@ -12,7 +12,7 @@
 | 4. Model routing | Closed | The in-house router (R1): 16/20 against 17/20, no regression, but 0.885288 USD against 0.505822 (+75%), so it is rejected and `RUTEO` stays `off`. R2 (Intelligent Prompt Routing) not built. R3 (free models on the Mac): 18/20 and 19/20 at $0, a reference only | [ruteo.md](resultados/ruteo.md) |
 | 5. Batch inference | Closed under plan B | On demand: 101 of 101, 0.210676 USD (−18.6% against the prediction), the same in Cost Explorer. Deterministic check 98/101; judge on 30: Correctness 1.00, Faithfulness 0.89. AWS refused batch inference for the account, so the batch line stays quoted. Manuel reviewed the data dictionary (6 corrected, 6 kept); it is not loaded into the KB | [batch.md](resultados/batch.md) |
 | 6. Capacity | Closed | Throttling per route from the binding quota; H1, H4, H2, H10 and H14 fixed and verified live: 12 at once gave 5 admitted and 7 × 429; a forced timeout ended `error` at 130.89 s; 2 of 2 tasks exact with 6 passages through the guardrail; 33 of 33 resources on their key. Provisioned throughput priced, nothing bought: on demand wins at 10 to 1,000 queries a day. Real cost 0.918169 USD in Cost Explorer against the 0.68 USD cap, over it (credits cover it) | [capacidad.md](resultados/capacidad.md) |
-| 7. Traces | Live run done; the console reading and Cost Explorer pending | One question traced end to end through the questions Lambda, the asynchronous hop, the agent loop and the tools Lambda; the gateway passes on the Root but publishes no span, and Step Functions gets the header but sends no segment. No content in any span; cold starts 150.1, 97.8 and 689.0 ms; 25,258 bytes of spans, under 0.0001 USD. The whole-run cap stopped 3 of 4 questions (0.5016 USD projected) | [trazas.md](resultados/trazas.md) |
+| 7. Traces | Live run done; console read (kept); Cost Explorer pending (from 18:00 GDL on 2026-12-07) | One question traced end to end through the questions Lambda, the asynchronous hop, the agent loop and the tools Lambda; the gateway passes on the Root but publishes no span, and Step Functions gets the header but sends no segment. No content in any span; cold starts 150.1, 97.8 and 689.0 ms; 25,258 bytes of spans, under 0.0001 USD. The whole-run cap stopped 3 of 4 questions (0.5016 USD projected) | [trazas.md](resultados/trazas.md) |
 | 8–10 | Not started | The dashboard and the alarm, the optimized run, CI and the README | [Activities](#activities) |
 
 Repo: `mcorona/genai-engineering-lab`. Folder: `semana-20/`. Each activity closes with a PR, green checks and a merge
@@ -636,5 +636,10 @@ README (last).
   - The gateway passes on the Root but publishes no span; Step Functions gets the header but sends no segment.
   - The indexing went back to 1%. The teardown stopped after `datos` when the admin session expired; rerun, it ended
     at 00:11 GDL, and the read-only inventory ends in `"quedan": "nada"`.
-  - Results: `resultados/trazas.md`, with the redacted trace as JSON and as an SVG (`trazas/svg.py`). Waiting for:
-    the console's generative AI observability view (Manuel) and the one Cost Explorer call (Manuel's OK).
+  - Results: `resultados/trazas.md`, with the redacted trace as JSON and as an SVG (`trazas/svg.py`).
+- 2026-12-07: activity 7, the console and the cost window.
+  - The console's generative AI observability view showed the question's trace (26 spans, 9,731 tokens, the Lambda
+    platform's segments and a trajectory) but no cost; its Agents tab lists AgentCore agents only. Kept, at no
+    charge of its own.
+  - #436: the one Cost Explorer call is refused until the run's last UTC day is complete. Manuel gave the OK; it
+    runs from 18:00 GDL on 2026-12-07.
