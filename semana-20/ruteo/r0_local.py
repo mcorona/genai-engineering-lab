@@ -43,8 +43,8 @@ S20 = Path(__file__).resolve().parents[1]
 RAIZ = S20.parent
 S17 = RAIZ / "semana-17"
 S19 = RAIZ / "semana-19"
-CONSTRUCCION = S19 / "agente" / "construccion.py"
 CONFIG_IA = S19 / "ia" / "config.py"
+PERILLAS = S19 / "agente" / "perillas.py"   # the per-task limits (week 20, activity 8)
 ADAPTADOR = S19 / "agente" / "converse_adaptador.py"
 PRECIOS = S20 / "resultados" / "precios.json"
 LINEA_BASE_S17 = S17 / "resultados" / "eval_ci_local.json"
@@ -137,7 +137,7 @@ def politica():
     if str(S17) not in sys.path:
         sys.path.insert(0, str(S17))
     from presupuestos.politica import Limite, Politica
-    return Politica(tarea=Limite(**_constante(CONSTRUCCION, "_TECHO_SEMANA20")))
+    return Politica(tarea=Limite(**_constante(PERILLAS, "_TECHO_SEMANA20")))
 
 
 def faltantes(entorno, si: bool) -> list[str]:

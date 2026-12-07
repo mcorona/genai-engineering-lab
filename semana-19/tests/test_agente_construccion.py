@@ -277,3 +277,15 @@ def test_con_trazado_cada_cliente_de_aws_lleva_la_traza_de_la_pregunta():
     K.construir(cliente_converse=converse, cliente_lambda=lam, entorno=ENTORNO, exportar=lambda _: None,
                 trazado=Trazado())
     assert propagados == [converse, lam]
+
+
+def test_los_topes_por_tarea_viven_en_perillas_sin_dependencias():
+    """Week 20, activity 8 (ADR 0020): the control stack's alarm reads the per-task USD from perillas, which the CDK
+    job can import (it installs no agent dependency). The agent's policy must be built from the same numbers."""
+    from agente import perillas
+    for valor in ("semana17", "techo_semana20"):
+        tope = perillas.tope_de_la_tarea(valor)
+        tarea = K.politica_de_la_tarea({K.PRESUPUESTO_TAREA: valor}).tarea
+        assert (tope["usd"], tope["tokens"]) == (tarea.usd, tarea.tokens)
+    with pytest.raises(RuntimeError):
+        perillas.tope_de_la_tarea("sin_tope")
