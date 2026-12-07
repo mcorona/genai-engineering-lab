@@ -294,7 +294,7 @@ def test_a_retrieval_that_never_completes_stops_at_the_wait_limit():
 
 
 def test_each_question_is_judged_and_the_proposal_is_the_redacted_example():
-    docs = {"1-a": {"Id": "1-a", "Spans": [{"Id": s["spanId"], "Document": json.dumps(s)} for s in TRAZA]}}
+    docs = V.por_id([{"Id": "1-a", "Spans": [{"Id": s["spanId"], "Document": json.dumps(s)} for s in TRAZA]}])
     juicios, ejemplo = V.juzgar_preguntas({"propuesta": ["1-a"], "s06-en": ["1-x"]}, docs,
                                           textos_prohibidos=["Propón"], cuentas=[CUENTA])
     assert juicios["propuesta"][0]["traza"] == "1-a" and juicios["propuesta"][0]["raices"] == 1
@@ -304,7 +304,7 @@ def test_each_question_is_judged_and_the_proposal_is_the_redacted_example():
 
 
 def test_without_a_proposal_trace_there_is_no_example():
-    docs = {"1-a": {"Id": "1-a", "Spans": [{"Id": "a", "Document": json.dumps(TRAZA[0])}]}}
+    docs = V.por_id([{"Id": "1-a", "Spans": [{"Id": "a", "Document": json.dumps(TRAZA[0])}]}])
     assert V.juzgar_preguntas({"s06-en": ["1-a"]}, docs, textos_prohibidos=[], cuentas=[])[1] is None
 
 
@@ -312,3 +312,13 @@ def test_the_written_files_are_redacted(tmp_path, monkeypatch):
     monkeypatch.setattr(V, "SALIDA", tmp_path)
     archivo = V.escribir("x.json", {"arn": f"arn:aws:iam::{CUENTA}:role/r"}, [CUENTA])
     assert archivo == tmp_path / "x.json" and CUENTA not in archivo.read_text()
+
+
+def test_otel_retrievals_name_the_trace_in_w3c_form_and_still_match():
+    """Live, 2026-12-07: ListRetrievedTraces in OTEL form returns the Id without the X-Ray '1-' and dashes."""
+    docs = {"6b1635f22f43b4de2966dee943ec4834": {"Id": "6b1635f22f43b4de2966dee943ec4834",
+                                                 "Spans": [{"Id": "a", "Document": json.dumps(TRAZA[0])}]}}
+    juicios, _ = V.juzgar_preguntas({"propuesta": ["1-6b1635f2-2f43b4de2966dee943ec4834"]}, V.por_id(docs.values()),
+                                    textos_prohibidos=[], cuentas=[])
+    assert juicios["propuesta"][0]["spans"] == 1
+    assert set(V.por_id([{"Id": "1-6b1635f2-2f43b4de2966dee943ec4834"}])) == set(V.por_id(docs.values()))

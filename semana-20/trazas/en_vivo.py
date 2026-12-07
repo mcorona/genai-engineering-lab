@@ -249,14 +249,25 @@ def recuperar(xray, ids: list[str], desde: datetime, hasta: datetime, *, reloj=t
     return [t for i in range(0, len(ids), 100) for t in _lote(xray, ids[i:i + 100], desde, hasta, reloj, dormir)]
 
 
+def _w3c(id_traza: str) -> str:
+    """The X-Ray ID 1-<8 hex>-<24 hex> as the 32 hex of W3C, the form OTEL retrievals return."""
+    return id_traza.removeprefix("1-").replace("-", "")
+
+
+def por_id(trazas) -> dict[str, dict]:
+    """Retrieved traces keyed by their W3C ID, whichever form they came in."""
+    return {_w3c(t["Id"]): t for t in trazas}
+
+
 def juzgar_preguntas(por_pregunta: dict[str, list[str]], recuperadas: dict[str, dict], *, textos_prohibidos: list[str],
                      cuentas) -> tuple[dict, list[dict] | None]:
-    """Each question's traces judged and measured; the proposal's first trace, redacted, is the example."""
+    """Each question's traces judged and measured; the proposal's first trace, redacted, is the example. `recuperadas`
+    is keyed by W3C ID (por_id)."""
     juicios, ejemplo = {}, None
     for pregunta, trazas in por_pregunta.items():
         juicios[pregunta] = []
         for i in trazas:
-            spans, bytes_ = spans_de(recuperadas.get(i, {}).get("Spans", []))
+            spans, bytes_ = spans_de(recuperadas.get(_w3c(i), {}).get("Spans", []))
             juicios[pregunta].append({"traza": i, **juzgar_traza(spans, textos_prohibidos=textos_prohibidos),
                                       "bytes_por_span": bytes_})
             if pregunta == "propuesta" and ejemplo is None:
@@ -383,10 +394,10 @@ def correr_trazas(perfil: str) -> Path:  # pragma: no cover
                  for t in p["TraceSummaries"]]
     por_pregunta = trazas_por_pregunta(filas, resumenes)
     ids = sorted({i for v in por_pregunta.values() for i in v})
-    recuperadas = {t["Id"]: t for t in recuperar(xray, ids, desde, hasta)} if ids else {}
+    recuperadas = por_id(recuperar(xray, ids, desde, hasta)) if ids else {}
     juicios, ejemplo = juzgar_preguntas(por_pregunta, recuperadas, textos_prohibidos=datos["textos_preguntas"],
                                         cuentas=[cuenta])
-    indexado = xray.get_indexing_rules().get("IndexingRules", [])
+    indexado = json.loads(json.dumps(xray.get_indexing_rules().get("IndexingRules", []), default=str))  # ModifiedAt
     if ejemplo is not None:
         escribir("ejemplo_traza.json", ejemplo, [cuenta])
     return escribir("trazas.json", {"fecha_utc": _hoy_utc(), "ventana_utc": [desde.isoformat(), hasta.isoformat()],
