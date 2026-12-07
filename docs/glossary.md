@@ -429,6 +429,10 @@ scripts have English wrappers as well (`deploy.sh` runs `desplegar.sh`), listed 
 | `semana19-cdktoolkit` | the CDK bootstrap stack of week 19 |
 | `semana19-aprobacion`, `semana19-usuarios`, `semana19-kb`, `semana19-flow-logs` | the approval state machine, the Cognito user pool, the knowledge base, the flow logs' role |
 | `semana19-prueba-accion-negar`, `semana19-prueba-accion-objetivo` | the budget-action test: a deny-all policy and the test role it is attached to |
+| `semana19-tablero` | the cost-per-query dashboard of week 20, activity 8, in `semana19-control` (ADR 0020) |
+| `semana19-costo-por-consulta`, `semana19-gasto-por-hora`, `semana19-throttling`, `semana19-tokens-por-consulta` | the four alarms of week 20, activity 8: cost per query, spend per hour, throttling, tokens per query (ADR 0020) |
+| `semana19-alertas` | the SNS topic of the alarms, with one email subscription (ADR 0020) |
+| `CorreoAlerta`, `UmbralGastoHoraUsd` | parameters of `semana19-control`: the alert email (never in the repo) and the spend-per-hour threshold in USD |
 | `semana19-despliegue`, `semana19-lectura` | AWS CLI profiles (not stacks): the deploy role for `cdk deploy` and `cdk destroy`; a read-only role for inventory, verification and Cost Explorer |
 | `semana19-operador` | the operator identity named in the plan (in week 19 it resolves to the same IAM user as the admin) |
 | `copilot_ro`, `copilot_nlq` | the database's read-only roles |
