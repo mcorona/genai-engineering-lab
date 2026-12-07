@@ -197,12 +197,10 @@ def metricas_nombradas(cuerpo: dict) -> list[tuple[str, str, dict]]:
 
 def metricas_del_tablero(cuerpo: dict) -> int:
     """Metrics the dashboard shows: each metric row, plus each SEARCH at its assumed number of series."""
-    n = len(metricas_nombradas(cuerpo))
-    for f in _filas(cuerpo):
-        expresion = f[-1].get("expression", "") if isinstance(f[-1], dict) else ""
-        n += sum(series for espacio, series in SERIES_POR_BUSQUEDA.items()
-                 if expresion.startswith("SEARCH(") and f"{{{espacio}," in expresion)
-    return n
+    expresiones = [f[0]["expression"] for f in _filas(cuerpo) if isinstance(f[0], dict)]
+    busquedas = sum(series for e in expresiones for espacio, series in SERIES_POR_BUSQUEDA.items()
+                    if f"SEARCH('{{{espacio}," in e)
+    return len(metricas_nombradas(cuerpo)) + busquedas
 
 
 # ---------------------------------------------------------------- the check the plan asks for

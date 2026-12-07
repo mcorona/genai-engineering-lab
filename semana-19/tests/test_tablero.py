@@ -128,6 +128,7 @@ def test_cada_alarma_devuelve_una_sola_serie_y_sus_ids_existen():
 
 def test_el_tablero_cabe_en_la_capa_gratuita_con_margen():
     n = T.metricas_del_tablero(_cuerpo())
+    assert n == 21 + 3 + 1   # 21 metric rows, the Bedrock SEARCH at 3 series and the HTTP API SEARCH at 1
     assert n <= T.TOPE_METRICAS_TABLERO <= T.METRICAS_GRATIS_POR_TABLERO == 50
 
 
@@ -156,3 +157,29 @@ def test_el_tablero_no_lleva_cuenta_ni_correo():
     texto = json.dumps(_cuerpo())
     assert not re.search(r"\b\d{12}\b", texto)
     assert "@" not in texto
+
+
+def test_las_series_que_solo_alimentan_una_expresion_no_se_dibujan():
+    """A row with an id feeds an expression (spend per hour, cache hit ratio): the chart shows the result, not the
+    raw sums under it."""
+    for w in _cuerpo()["widgets"]:
+        for f in w["properties"].get("metrics", []):
+            if isinstance(f[0], str) and "id" in f[-1]:
+                assert f[-1]["visible"] is False, w["properties"]["title"]
+
+
+def test_los_widgets_caben_en_24_columnas_sin_encimarse():
+    widgets = _cuerpo()["widgets"]
+    assert (widgets[0]["x"], widgets[0]["y"]) == (0, 0)
+    celdas = set()
+    for w in widgets:
+        assert 0 <= w["x"] and w["x"] + w["width"] <= 24, w["properties"]["title"]
+        propias = {(x, y) for x in range(w["x"], w["x"] + w["width"]) for y in range(w["y"], w["y"] + w["height"])}
+        assert not celdas & propias, w["properties"]["title"]
+        celdas |= propias
+    assert max(w["y"] + w["height"] for w in widgets) == 6 * 5 + 4   # five rows of two, then the alarms
+
+
+def test_una_expresion_que_no_es_busqueda_no_suma_series():
+    cuerpo = {"widgets": [{"properties": {"metrics": [[{"expression": "FILL(m_a, 0) + 1", "id": "e"}]]}}]}
+    assert T.metricas_del_tablero(cuerpo) == 0
