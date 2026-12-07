@@ -1,0 +1,158 @@
+"""Week 20, activity 8 (ADR 0020): the dashboard and the alarms of the control stack, read as plain data ($0, no CDK).
+
+The plan asks for one test that the widgets name metrics the code emits. A metric name or a dimension set the agent
+never writes is a widget that stays empty, or an alarm that never fires (`notBreaching`), with no error anywhere.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+S19 = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(S19 / "infra" / "cdk"))
+import tablero as T  # noqa: E402
+from agente import metricas, perillas  # noqa: E402
+
+TEMA = "arn:aws:sns:us-east-1:cuenta:semana19-alertas"   # a placeholder: the real ARN is a CloudFormation token
+UMBRAL_HORA = 1.0
+
+
+def _alarmas(presupuesto: str = "techo_semana20") -> list[dict]:
+    return T.alarmas(umbral_consulta_usd=perillas.tope_de_la_tarea(presupuesto)["usd"], umbral_hora_usd=UMBRAL_HORA,
+                     accion=TEMA)
+
+
+def _cuerpo() -> dict:
+    return T.cuerpo_del_tablero(region="us-east-1", arns_alarmas=[f"arn:alarm:{n}" for n in T.ALARMAS],
+                                presupuesto_usd=50.0)
+
+
+def _por_nombre() -> dict[str, dict]:
+    return {a["AlarmName"]: a for a in _alarmas()}
+
+
+# ---------------------------------------------------------------- the metrics are the code's own
+
+
+def test_el_tablero_y_las_alarmas_solo_nombran_metricas_que_el_codigo_emite():
+    nombradas = T.metricas_nombradas(_cuerpo()) + T.metricas_nombradas_en_alarmas(_alarmas())
+    propias = [m for m in nombradas if m[0] == metricas.ESPACIO]
+    assert propias, "no LegacyBridge metric found: the reader is broken"
+    assert T.fuera_del_codigo(nombradas) == []
+
+
+@pytest.mark.parametrize("malo", [
+    (metricas.ESPACIO, "TokensTotales", {}),                    # a name the agent never writes
+    (metricas.ESPACIO, "CostoUSD", {}),                         # CostoUSD goes by Ruta only
+    (metricas.ESPACIO, "TokensEntrada", {"Ruta": "fija"}),      # TokensEntrada has no dimension
+    (metricas.ESPACIO, "CostoUSD", {"Ruta": "r2"}),             # a route value the code cannot emit
+    (metricas.ESPACIO, "CostoUSD", {"Modelo": "haiku"}),        # a dimension gone since activity 4
+])
+def test_el_lector_rechaza_una_metrica_que_el_codigo_no_emite(malo):
+    assert T.fuera_del_codigo([malo]) == [malo]
+
+
+def test_cada_metrica_del_codigo_aparece_en_el_tablero_salvo_pasos():
+    """Every number the agent pays a custom metric for is on a widget. Pasos is not: the plan lists no widget for it."""
+    en_tablero = {m[1] for m in T.metricas_nombradas(_cuerpo()) if m[0] == metricas.ESPACIO}
+    assert set(metricas.METRICAS) - en_tablero == {"Pasos"}
+
+
+# ---------------------------------------------------------------- the alarms
+
+
+def test_son_cuatro_alarmas_con_los_nombres_del_adr():
+    assert set(_por_nombre()) == {"semana19-costo-por-consulta", "semana19-gasto-por-hora", "semana19-throttling",
+                                  "semana19-tokens-por-consulta"}
+    assert set(T.ALARMAS) == set(_por_nombre())
+
+
+def test_las_alarmas_suman_a_lo_mas_las_10_metricas_de_la_capa_gratuita():
+    """A metric math alarm is billed per metric in its expression (CloudWatch pricing, read 2026-12-07)."""
+    por_alarma = {a["AlarmName"]: T.metricas_de_alarma(a) for a in _alarmas()}
+    assert por_alarma == {"semana19-costo-por-consulta": 2, "semana19-gasto-por-hora": 2, "semana19-throttling": 2,
+                          "semana19-tokens-por-consulta": 4}
+    assert sum(por_alarma.values()) <= T.ALARMAS_GRATIS == 10
+
+
+@pytest.mark.parametrize("presupuesto", ["semana17", "techo_semana20"])
+def test_el_umbral_por_consulta_es_el_tope_por_tarea_del_agente(presupuesto):
+    from agente import construccion as K
+    (costo,) = [a for a in _alarmas(presupuesto) if a["AlarmName"] == "semana19-costo-por-consulta"]
+    assert costo["Threshold"] == K.politica_de_la_tarea({K.PRESUPUESTO_TAREA: presupuesto}).tarea.usd
+    assert costo["ComparisonOperator"] == "GreaterThanThreshold"
+
+
+def test_el_umbral_de_tokens_queda_entre_el_p95_medido_y_el_corte_del_techo():
+    p95_actividad_3 = 81_677.15   # semana-20/resultados/cache_detalle.jsonl, 20 main tasks (ADR 0020, Context)
+    a = _por_nombre()["semana19-tokens-por-consulta"]
+    assert p95_actividad_3 < a["Threshold"] == T.UMBRAL_TOKENS < perillas.tope_de_la_tarea("techo_semana20")["tokens"]
+
+
+def test_el_gasto_por_hora_suma_las_rutas_en_una_hora_contra_el_parametro():
+    a = _por_nombre()["semana19-gasto-por-hora"]
+    assert a["Threshold"] == UMBRAL_HORA
+    assert {m["MetricStat"]["Period"] for m in a["Metrics"] if "MetricStat" in m} == {3600}
+    assert {m["MetricStat"]["Stat"] for m in a["Metrics"] if "MetricStat" in m} == {"Sum"}
+
+
+def test_throttling_dispara_con_un_solo_evento():
+    a = _por_nombre()["semana19-throttling"]
+    assert (a["ComparisonOperator"], a["Threshold"]) == ("GreaterThanOrEqualToThreshold", 1)
+    espacios = {(m[0], m[1]) for m in T.metricas_nombradas_en_alarmas([a])}
+    assert espacios == {("AWS/Bedrock", "InvocationThrottles"), ("AWS/Lambda", "Throttles")}
+
+
+def test_cada_alarma_avisa_al_tema_al_entrar_y_al_salir_y_sin_datos_no_dispara():
+    for a in _alarmas():
+        assert a["AlarmActions"] == [TEMA] and a["OKActions"] == [TEMA], a["AlarmName"]
+        assert a["TreatMissingData"] == "notBreaching"
+        assert a["ActionsEnabled"] is True
+        assert (a["EvaluationPeriods"], a["DatapointsToAlarm"]) == (1, 1)
+
+
+def test_cada_alarma_devuelve_una_sola_serie_y_sus_ids_existen():
+    for a in _alarmas():
+        devueltas = [m for m in a["Metrics"] if m.get("ReturnData")]
+        assert len(devueltas) == 1 and "Expression" in devueltas[0], a["AlarmName"]
+        ids = {m["Id"] for m in a["Metrics"] if "MetricStat" in m}
+        assert set(re.findall(r"\bm_\w+", devueltas[0]["Expression"])) == ids, a["AlarmName"]
+
+
+# ---------------------------------------------------------------- the dashboard
+
+
+def test_el_tablero_cabe_en_la_capa_gratuita_con_margen():
+    n = T.metricas_del_tablero(_cuerpo())
+    assert n <= T.TOPE_METRICAS_TABLERO <= T.METRICAS_GRATIS_POR_TABLERO == 50
+
+
+def test_el_tablero_tiene_los_widgets_del_plan():
+    titulos = {w["properties"].get("title", "") for w in _cuerpo()["widgets"]}
+    for parte in ("Cost per query", "Spend per hour", "Tokens per query", "Cache hit ratio", "Queries by route",
+                  "Calls by model", "Success rate", "Latency", "Throttled requests", "Budget", "Alarms"):
+        assert any(parte in t for t in titulos), parte
+
+
+def test_las_expresiones_del_tablero_nombran_ids_de_su_propio_widget():
+    for w in _cuerpo()["widgets"]:
+        filas = w["properties"].get("metrics", [])
+        ids = {f[-1]["id"] for f in filas if isinstance(f[-1], dict) and "id" in f[-1] and "expression" not in f[-1]}
+        for f in filas:
+            if "expression" in f[-1]:
+                assert set(re.findall(r"\bm_\w+", f[-1]["expression"])) <= ids, w["properties"]["title"]
+
+
+def test_el_widget_de_alarmas_lista_las_cuatro():
+    (w,) = [w for w in _cuerpo()["widgets"] if w["type"] == "alarm"]
+    assert w["properties"]["alarms"] == [f"arn:alarm:{n}" for n in T.ALARMAS]
+
+
+def test_el_tablero_no_lleva_cuenta_ni_correo():
+    texto = json.dumps(_cuerpo())
+    assert not re.search(r"\b\d{12}\b", texto)
+    assert "@" not in texto
