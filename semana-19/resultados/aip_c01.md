@@ -81,8 +81,8 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D4: Operational efficiency and optimization (12%)
 
-27 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 4 from its activity 5, 3 from its
-activity 6).
+29 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 4 from its activity 5, 3 from its
+activity 6, 2 from its activity 7).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -108,6 +108,8 @@ activity 6).
 | Quota burndown: cache reads do not count against tokens per minute, output counts 5 times; which quota binds | week 20, 6 | `semana-20/capacidad/limites.py`, `resultados/capacidad/cuotas.json` | at the cache run's p95 (10.1 calls, 34,035.3 quota tokens per query) the 50 requests per minute bind: 4.9505 queries per minute against 146.9063 (`capacidad.md` §1, §2) | read 2026-12-02 |
 | Throttling per route derived from the binding quota, with a margin | week 20, 6 | ADR 0017, `spike/perfiles.json` (`capacidad`) | `POST /consultas` 0.066/s, burst 4; live: 12 at once, 5 admitted, 7 answered 429, 0 tokens (`capacidad.md` §2) | measured 2026-12-05 |
 | On demand, cross-region and the Reserved tier priced at three volumes, with the break-even | week 20, 6 | `semana-20/capacidad/aprovisionado.py` (prices by SKU) | on demand wins at 10, 100 and 1,000 queries a day; on an 8 h day no reservation pays back; over 24 h, 10,454 (3 months) or 12,284 (1 month) a day; no model units for Haiku 4.5 (`capacidad.md` §7) | priced 2026-12-02; nothing bought |
+| Tracing by the cheapest path that keeps the schema: the lab's OTLP exporter with SigV4 against the ADOT Lambda layer | week 20, 7 | ADR 0019, `agente/otlp.py` | no layer (15,123,684 bytes in us-east-1), no new dependency, the week 17 locked attributes only (`semana-20/resultados/trazas.md` §2) | decided 2026-12-06; measured 2026-12-07 |
+| What a trace costs with Transaction Search: spans per GB, indexing per span beyond the free 1% | week 20, 7 | `trazas/en_vivo.py` (`bytes_por_span`), Price List SKUs | one question: 26 span entries, 25,258 bytes → 0.0000088 USD ingested, at most 0.0000195 USD indexed at 100% (`trazas.md` §6) | priced 2026-12-07 |
 | Per-task token budget calibrated per model | 8 | `agente/construccion.py` (week 17's 46,000 tokens, Haiku 5.5) | 5 of 20 tasks stopped by it on Haiku 4.5 | fails |
 | Real cost per query from the bill, reconciled with the spans (other activities' runs on the same UTC day set apart) | 8 | `eval/costo_real.py` | `resultados/costo_real.md`: 0.030913 USD per task for the model alone, 0.038562 USD with every per-query line (upper bound), 57 tasks; the Haiku line minus activity 7's runs equals the spans to the cent | measured 2026-11-21 |
 | Quotation error and the model's correction, both versions kept | 8 | `costos/modelo.py --version v1/v2` | `cotizacion.md`: v1 −61.3% per query (model part), v2 −0.1%; per hour −10.3% (lab), prod n/a | measured 2026-11-21 |
@@ -116,7 +118,7 @@ activity 6).
 
 ## D5: Testing, validation and troubleshooting (11%)
 
-13 concepts.
+16 concepts (13 from week 19, 3 from week 20's activity 7).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -133,6 +135,9 @@ activity 6).
 | Offline IAM policy linting in CI, every finding classified with its reason | 10 | `seguridad/parliament_offline.py` (#318) | `resultados/seguridad/parliament.json`: 50 policies per profile, 150 findings, 0 unclassified | measured 2026-11-23 |
 | A test that the architecture diagram matches the synthesized resources, both ways | 10 | `tests/test_diagrama_vs_stack.py` (#318) | 22 nodes mapped, every component type drawn or listed with a reason; checked by mutation | measured 2026-11-23 |
 | Test coverage reported in CI | 10 | `sin-aws` with pytest-cov 7.1.0 | #318: total 53%, `costos/modelo.py` 82% | measured 2026-11-23 |
+| One trace per query across an asynchronous hop, its parentage tested offline with a stubbed exporter and judged live | week 20, 7 | `semana-19/tests/test_trazas_e2e.py`, `trazas/en_vivo.py` (`juzgar_traza`) | live: 1 root, the questions Lambda, the asynchronous hop, the agent loop and the tools Lambda in one trace; the gateway's hop an orphan; Step Functions got the header but sent no segment (`semana-20/resultados/trazas.md` §3) | measured 2026-12-07 |
+| Reading traces back when Transaction Search is on (`StartTraceRetrieval`, `ListRetrievedTraces`, W3C IDs) and drawing one | week 20, 7 | `trazas/en_vivo.py` (`recuperar`, `por_id`), `trazas/svg.py` | the proposal's trace retrieved, redacted and drawn (`trazas/ejemplo_traza.svg`) | measured 2026-12-07 |
+| Cold starts per function from the trace, and no content in any span | week 20, 7 | `juzgar_traza` (`inicios_ms`, `sin_contenido`) | Init 150.1, 97.8 and 689.0 ms (questions, agent, tools in the VPC); `sin_contenido: true` (`trazas.md` §4, §5) | measured 2026-12-07 |
 
 ## Gaps: what the exam guide asks and week 19 did not show
 

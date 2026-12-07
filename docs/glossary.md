@@ -344,6 +344,14 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `envio_trazas`, `EnvioOtlp` | the X-Ray sender: one signed OTLP/JSON request per question, or `None` when the switch is off |
 | `descartes` | drops: the spans not sent, counted by reason (`spans`, `bytes`, `span_invalido`, `sin_credenciales`, `sin_tiempo`, `http_<code>`, or the error's type) |
 | `cabeceras_traza` | the trace headers (X-Amzn-Trace-Id and W3C traceparent) the gateway's MCP session sends |
+| `preguntas`, `trazas`, `costo` | the three phases of activity 7's live tool (`trazas/en_vivo.py`): the questions under the caps, the read-only trace read, and the one Cost Explorer call |
+| `juzgar_traza`, `sin_contenido` | judging one retrieved trace (roots, orphans, hops, content, cold starts); `sin_contenido` is true when no span carries a content key or a question's text |
+| `inicios_ms`, `_es_inicio` | the cold starts of a trace in ms, from its `Init`, `Initialization` or `Init/LambdaExecutionEnvironment` spans (`Overhead/…` is not one) |
+| `bytes_por_span` | the size of each retrieved span document, in bytes |
+| `_w3c`, `por_id` | an X-Ray trace ID (`1-<8 hex>-<24 hex>`) as the 32 hex of W3C, the form OTEL retrievals return; and the retrieved traces keyed by it |
+| `ejemplo_traza` | the redacted example trace (the proposal's), as JSON and as an SVG |
+| `dibujar`, `[orphan]` | drawing a trace as an SVG waterfall (`trazas/svg.py`); a span whose parent is not in the trace is drawn as a root with that mark |
+| `reglas_de_indexado`, `resumenes_en_la_ventana` | Transaction Search's indexing rules as read back, and the number of trace summaries in the questions' window |
 
 ## Command-line flags
 
