@@ -173,7 +173,7 @@ Read on 2026-12-07 from the Price List with the read-only operator, us-east-1:
   [Bedrock observability](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-observability.html),
   read 2026-12-07).
 - **The same question in the console** (CloudWatch → GenAI Observability → Agent Observability, us-east-1, last day,
-  read 2026-12-07 through Manuel's console session, read only):
+  read 2026-12-07 through Manuel's console session, read-only):
   - **Agents tab: empty** (0/0 agents, 0 sessions, 0 traces, total token cost "-"). It lists AgentCore agents only;
     the lab's agent is a Lambda function, so the trace shows `Agente: -`.
   - **All traces tab: 20 traces.** The question's trace (26 spans, the 7 duplicates of section 2 included) and 19
