@@ -63,7 +63,7 @@ Week 20, activity 8. This ADR fixes the design before any code is written. The r
     (input + output + cache) of p50 23,498.5 and p95 81,677.15, with a maximum of 117,571. Its cost per task is
     p95 0.050441 USD and at most 0.06118 USD. These are inclusive quantiles, computed offline.
 
-## Threat note (sec-mode, stage 1)
+### Threat note (sec-mode, stage 1)
 
 - **Assets:**
   - the alert email address, which is a CloudFormation parameter and is never in the repo;
@@ -84,6 +84,17 @@ Week 20, activity 8. This ADR fixes the design before any code is written. The r
   3. An alarm is set to `OK` by hand to hide a breach. It flips back at its next evaluation.
 - **Data classification:** no PII and no secret. The notification body has metric names, thresholds and the account
   ID, and it goes only to Manuel's address.
+
+## Alternatives
+
+| # | Alternative | Why not |
+|---|---|---|
+| 1 | A stack of its own, deployed by CDK with the deploy role | It needs CloudWatch, SNS and KMS actions in a `semana19-cfn-exec*` policy. The control stack needs none, because the administrator deploys it. |
+| 2 | Anomaly detection on tokens per query | It costs 3 alarm metrics and would take the total past the free tier's 10. Its model trains on up to two weeks of data, and our metrics exist only while a session is up. |
+| 3 | An alarm on the HTTP API's 429s, through a Metrics Insights query | The free tier does not cover Metrics Insights alarms. A plain `4xx` alarm needs the `ApiId`, which the control stack does not know. |
+| 4 | The budget's forecast on the dashboard | No CloudWatch metric carries it (Context). |
+| 5 | The topic under the AWS managed key `alias/aws/sns` | CloudWatch cannot publish to it: that key's policy cannot grant CloudWatch. |
+| 6 | The topic with no encryption at rest, with a cdk-nag AwsSolutions-SNS2 suppression | Manuel chose a customer managed key on 2026-12-07 (option a in §4). |
 
 ## Decision
 
@@ -121,7 +132,7 @@ The dashboard, the alarms and the SNS topic go in `semana19-control`.
   - every `LegacyBridge` metric and dimension it names is in `metricas.METRICAS` and `metricas.DIMENSIONES`;
   - no widget names a metric the code does not emit (the plan's requirement).
 
-### (3) The alarms, four, with 6 alarm metrics
+### (3) The alarms, four, with 10 alarm metrics
 
 | Alarm | Metric and condition | Alarm metrics | Missing data |
 |---|---|---|---|
@@ -157,14 +168,15 @@ The dashboard, the alarms and the SNS topic go in `semana19-control`.
 - **Topic policy:**
   - `sns:Publish` only for `cloudwatch.amazonaws.com`, with `aws:SourceAccount` = this account;
   - deny of any request without TLS (`aws:SecureTransport` = false), which is cdk-nag AwsSolutions-SNS3.
-- **Encryption at rest, with two options (Manuel decides):**
-  - **(a) A customer managed KMS key in the control stack**, with a key policy that lets `cloudwatch.amazonaws.com`
-    use it. CloudWatch cannot publish to a topic encrypted with the AWS managed `alias/aws/sns` key, because that
+- **Encryption at rest. Manuel chose (a) on 2026-12-07:**
+  - **(a) A customer managed KMS key in the control stack**, `alias/semana19-alertas`, with a key policy that lets
+    `cloudwatch.amazonaws.com` use it for the project's alarms only (`aws:SourceAccount`, and `aws:SourceArn` on
+    `alarm:semana19-*`). The firing test proves that CloudWatch sends that context (**N** until then). CloudWatch cannot publish to a topic encrypted with the AWS managed `alias/aws/sns` key, because that
     key's policy cannot grant it. The price per key-hour is **N** until the Price List read (M1). The key is
     scheduled for deletion at teardown, like the others.
   - **(b) No SSE on the topic,** with a cdk-nag AwsSolutions-SNS2 suppression and its justification: the messages
     carry metric names, thresholds and the account ID, no data.
-  - **Recommended: (a).** Security wins, and the cost is one key for the hours the stack is up.
+  - **Chosen: (a).** Security wins, and the cost is one key for the hours the stack is up.
 
 ### (5) The firing test, with no real spend
 
@@ -182,7 +194,7 @@ The dashboard, the alarms and the SNS topic go in `semana19-control`.
   `resultados/tablero/`. It runs as the administrator (a 🔵 step), because the read-only operator cannot write
   metrics or alarm states.
 
-## Verifications still to run (read-only, $0)
+### Verifications still to run (read-only, $0)
 
 | # | What | Call | Affects |
 |---|---|---|---|
@@ -204,3 +216,17 @@ in the Billing console, or the widget keeps only the text and link.
   test that reads `politica_de_la_tarea` moves the alarm with it. The 90,000 tokens threshold is checked again
   against activity 9's p95.
 - Each deploy needs one email confirmation by Manuel.
+
+## Costs
+
+| Item | Price | Mark | While a session is up |
+|---|---|---|---|
+| Alarms | 0.10 USD per alarm metric-month (EVETVUGEN3MUTMXM); the first 10 alarm metrics are free | M | $0 with 10 alarm metrics, if the account has no other alarm (A1) |
+| Dashboard | 3 dashboards of up to 50 metrics free, then 3.00 USD per dashboard-month (ZXHCNVUBD6E8UPH8, 5P8PBB6MXV325TDC) | M | $0 with at most 30 metrics, if the account has fewer than 3 other dashboards (A1) |
+| Custom metrics | 0.30 USD per metric-month beyond the 10 free | M | $0: this activity adds none |
+| `PutMetricData`, `SetAlarmState` | the first 1,000,000 API requests a month are free | D | $0: the firing test makes a handful |
+| The alerts key | price per key | N until M1 | one key for the hours the control stack is up |
+| SNS email | price per notification | N until M1 | a few emails per session |
+
+At rest nothing is deployed, so the cost at rest is $0 (Context, Teardown). Step 3 of the activity turns the N rows
+into figures from the Price List, with their SKUs, before anything is deployed.
