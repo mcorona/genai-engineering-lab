@@ -321,6 +321,13 @@ def costo(cliente, dias: tuple[str, str], registro: Path = REGISTRO_CE) -> dict:
             "uso_usd": round(sum(por_servicio.values()), 6), "por_servicio": por_servicio, "estimacion": ESTIMACION}
 
 
+def dias_costo(datos: dict, hoy: str) -> tuple[str, str]:
+    """From the stack's first UTC day to today, exclusive: refused until the run's last day (fecha_utc) is complete."""
+    if hoy <= datos["fecha_utc"]:
+        raise SystemExit("costo runs at least a day after the run, so the run's last day is complete")
+    return datos["inicio_pila_utc"][:10], hoy
+
+
 def plan() -> dict:
     limite = K.politica_de_la_tarea({}).tarea
     return {"estimacion": ESTIMACION,
@@ -415,12 +422,9 @@ def correr_trazas(perfil: str) -> Path:  # pragma: no cover
 def correr_costo(perfil: str) -> Path:  # pragma: no cover
     import boto3
     datos = json.loads((SALIDA / "preguntas.json").read_text(encoding="utf-8"))
-    inicio = datos["inicio_pila_utc"][:10]
-    fin = _hoy_utc()                                  # End is exclusive: the complete days up to yesterday
-    if fin <= inicio:
-        raise SystemExit("costo runs at least a day after the run, so the run's last day is complete")
+    dias = dias_costo(datos, _hoy_utc())
     ce = boto3.Session(profile_name=perfil, region_name="us-east-1").client("ce")
-    return escribir("costo.json", costo(ce, (inicio, fin)))
+    return escribir("costo.json", costo(ce, dias))
 
 
 def main(argv=None) -> int:

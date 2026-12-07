@@ -347,6 +347,7 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `preguntas`, `trazas`, `costo` | the three phases of activity 7's live tool (`trazas/en_vivo.py`): the questions under the caps, the read-only trace read, and the one Cost Explorer call |
 | `juzgar_traza`, `sin_contenido` | judging one retrieved trace (roots, orphans, hops, content, cold starts); `sin_contenido` is true when no span carries a content key or a question's text |
 | `inicios_ms`, `_es_inicio` | the cold starts of a trace in ms, from its `Init`, `Initialization` or `Init/LambdaExecutionEnvironment` spans (`Overhead/…` is not one) |
+| `dias_costo` | the Cost Explorer window of activity 7: the stack's first UTC day to today, exclusive, refused until the run's last day (`fecha_utc`) is complete |
 | `bytes_por_span` | the size of each retrieved span document, in bytes |
 | `_w3c`, `por_id` | an X-Ray trace ID (`1-<8 hex>-<24 hex>`) as the 32 hex of W3C, the form OTEL retrievals return; and the retrieved traces keyed by it |
 | `ejemplo_traza` | the redacted example trace (the proposal's), as JSON and as an SVG |

@@ -242,6 +242,18 @@ def test_cost_explorer_is_called_once_and_the_ledger_is_written_first(tmp_path):
     assert ce.llamadas == 1
 
 
+@pytest.mark.parametrize("hoy", ["2026-12-06", "2026-12-07"])
+def test_the_cost_window_is_refused_until_the_run_s_last_day_is_complete(hoy):
+    datos = {"inicio_pila_utc": "2026-12-06T22:06:07+00:00", "fecha_utc": "2026-12-07"}
+    with pytest.raises(SystemExit, match="day after the run"):
+        V.dias_costo(datos, hoy)
+
+
+def test_the_cost_window_runs_from_the_stack_s_first_day_to_today_exclusive():
+    datos = {"inicio_pila_utc": "2026-12-06T22:06:07+00:00", "fecha_utc": "2026-12-07"}
+    assert V.dias_costo(datos, "2026-12-08") == ("2026-12-06", "2026-12-08")
+
+
 def test_the_simulation_makes_no_call_and_prints_the_plan(capsys):
     assert V.main([]) == 0
     salida = capsys.readouterr().out
