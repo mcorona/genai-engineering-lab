@@ -54,6 +54,11 @@ NODOS = {
            ("semana19-datos", "AWS::S3Vectors::VectorBucket", "VectoresKb")],
     "cw": [("semana19-base", "AWS::EC2::FlowLog", ""), ("semana19-computo", "AWS::Logs::LogGroup", "")],
     "kms": [("semana19-base", "AWS::KMS::Key", "Llave")],
+    # Week 20, activity 8 (ADR 0020): the control stack's alarms, dashboard and alerts topic with its own key.
+    "alertas": [("semana19-control", "AWS::CloudWatch::Alarm", "Alarma"),
+                ("semana19-control", "AWS::CloudWatch::Dashboard", "Tablero"),
+                ("semana19-control", "AWS::SNS::Topic", "TemaAlertas"),
+                ("semana19-control", "AWS::KMS::Key", "LlaveAlertas")],
 }
 SIN_RECURSO = {"cliente": "the user, outside AWS"}
 
@@ -94,7 +99,9 @@ TIPOS_IGNORADOS = {
     "AWS::Bedrock::AgentAlias": "part of activity 7's comparison agent, out of the diagram",
     "AWS::BedrockAgentCore::GatewayTarget": "the edge gw -> tools",
     "AWS::BedrockAgentCore::Policy": "the Cedar policies of the gateway node",
-    "AWS::KMS::Alias": "part of the KMS node",
+    "AWS::KMS::Alias": "part of the KMS node, and of the alerts node",
+    "AWS::SNS::TopicPolicy": "part of the alerts node: only the project's alarms publish, only over TLS",
+    "AWS::SNS::Subscription": "the alerts node's email to Manuel, outside the diagram's flows",
     "AWS::Budgets::Budget": "a control-plane spend control (F11 is a flow, not a box)",
     "AWS::Budgets::BudgetsAction": "the budget's action on the deploy role (F11)",
     "Custom::VpcRestrictDefaultSG": "CDK closes the default security group of the VPC",
