@@ -177,6 +177,16 @@ def test_cold_starts_are_measured_from_the_init_spans():
     assert V.juzgar_traza(TRAZA + [init], textos_prohibidos=[])["inicios_ms"] == [850.5]
 
 
+def test_transaction_search_init_spans_count_and_spans_without_an_end_are_skipped():
+    """Live OTEL retrievals name the cold start Init/LambdaExecutionEnvironment and leave some ends empty."""
+    init = {**_span("i", "a", "Init/LambdaExecutionEnvironment", "Init"),
+            "startTimeUnixNano": 1_000_000_000, "endTimeUnixNano": 1_689_000_000}
+    abierto = {**_span("j", "a", "Init/LambdaExecutionEnvironment", "Init"), "endTimeUnixNano": None}
+    otro = {**_span("k", "a", "Overhead/LambdaExecutionEnvironment", "Overhead"),
+            "startTimeUnixNano": 0, "endTimeUnixNano": 19_500_000}
+    assert V.juzgar_traza(TRAZA + [init, abierto, otro], textos_prohibidos=[])["inicios_ms"] == [689.0]
+
+
 def test_otlp_attribute_lists_are_read_like_maps():
     s = {"spanId": "a", "parentSpanId": "", "name": "n",
          "resource": {"attributes": [{"key": "service.name", "value": {"stringValue": "legadobridge"}}]},

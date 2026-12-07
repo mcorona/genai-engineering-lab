@@ -210,8 +210,15 @@ def juzgar_traza(spans: list[dict], *, textos_prohibidos: list[str]) -> dict:
         "saltos": {salto: any(m in _marca(s) for s in spans for m in marcas) for salto, marcas in SALTOS.items()},
         "sin_contenido": not any(_con_contenido(s, textos_prohibidos) for s in spans),
         "inicios_ms": [round((int(s["endTimeUnixNano"]) - int(s["startTimeUnixNano"])) / 1e6, 1) for s in spans
-                       if str(s.get("name", "")).lower() in ("init", "initialization")],
+                       if _es_inicio(s) and s.get("startTimeUnixNano") is not None
+                       and s.get("endTimeUnixNano") is not None],
     }
+
+
+def _es_inicio(span: dict) -> bool:
+    """A cold start span: Initialization in X-Ray segments, Init/LambdaExecutionEnvironment in OTEL retrievals."""
+    nombre = str(span.get("name", "")).lower()
+    return nombre in ("init", "initialization") or nombre.startswith("init/")
 
 
 def redactar_traza(spans: list[dict], cuentas) -> list[dict]:
