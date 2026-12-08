@@ -206,10 +206,11 @@
       "fecha": "2026-12-02"
     },
     "secretsmanager_secreto_mes": {
-      "valor": null,
+      "valor": 0.4,
       "unidad": "USD per secret-month",
-      "marca": "N",
-      "fuente": "Price List API, AWSSecretsManager, us-east-1: not read yet (the session had expired on 2026-12-08). ADR 0021, A1",
+      "marca": "M",
+      "sku": "BJ3PQ9BYGU6P632F",
+      "fuente": "Price List API, AWSSecretsManager usagetype USE1-AWSSecretsManager-Secrets ('$0.40 per Secret'), us-east-1, read by the read-only operator (ADR 0021, A1)",
       "fecha": "2026-12-08"
     }
   }

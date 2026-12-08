@@ -1,0 +1,210 @@
+{
+  "fecha": "2026-12-08",
+  "adr": "0021",
+  "presupuesto_tarea": "techo_semana20",
+  "fuente": "resultados/cache_prediccion.json, cache_comparacion.json, cache_detalle.jsonl; semana-19/costos/modelo.py v3 and v4, precios.json; infra/cdk/tablero.py; agente/perillas.py",
+  "por_consulta": {
+    "version": "v3",
+    "central": "optimista",
+    "escenarios": {
+      "optimista": {
+        "total": 0.510544,
+        "con_calentamiento_usd": 0.565418,
+        "mediana": 0.02174,
+        "p95": 0.046182
+      },
+      "pesimista": {
+        "total": 0.892078,
+        "con_calentamiento_usd": 0.971672,
+        "mediana": 0.033436,
+        "p95": 0.098515
+      },
+      "peor": {
+        "total": 1.082845,
+        "con_calentamiento_usd": 1.174799,
+        "mediana": 0.039846,
+        "p95": 0.128702
+      }
+    },
+    "aciertos_actividad_3": {
+      "posibles": 55,
+      "leyeron": 55
+    },
+    "real_actividad_3": {
+      "mediana": 0.02206,
+      "p95": 0.050441,
+      "total": 0.505822
+    }
+  },
+  "por_hora": {
+    "lab": {
+      "v3": 0.04189,
+      "v4": 0.053808,
+      "parcial": false,
+      "lineas_v4": [
+        {
+          "partida": "KMS, customer managed keys (prorated)",
+          "cantidad": 0.00410958904109589,
+          "marca": "M",
+          "usd": 0.00411
+        },
+        {
+          "partida": "RDS db.t4g.micro, instance",
+          "cantidad": 1.0,
+          "marca": "M",
+          "usd": 0.016
+        },
+        {
+          "partida": "RDS gp3, 20 GB (prorated)",
+          "cantidad": 0.0273972602739726,
+          "marca": "M",
+          "usd": 0.003151
+        },
+        {
+          "partida": "Public IPv4 in use",
+          "cantidad": 0.0,
+          "marca": "M",
+          "usd": 0.0
+        },
+        {
+          "partida": "VPC interface endpoints (endpoints x AZ-hour)",
+          "cantidad": 3.0,
+          "marca": "M",
+          "usd": 0.03
+        },
+        {
+          "partida": "Secrets Manager, secrets (prorated)",
+          "cantidad": 0.0013698630136986301,
+          "marca": "M",
+          "usd": 0.000548
+        }
+      ]
+    },
+    "prod": {
+      "v3": 0.09326,
+      "v4": 0.123808,
+      "parcial": true,
+      "lineas_v4": [
+        {
+          "partida": "KMS, customer managed keys (prorated)",
+          "cantidad": 0.00410958904109589,
+          "marca": "M",
+          "usd": 0.00411
+        },
+        {
+          "partida": "RDS db.t4g.micro, instance",
+          "cantidad": 1.0,
+          "marca": "M",
+          "usd": 0.016
+        },
+        {
+          "partida": "RDS gp3, 20 GB (prorated)",
+          "cantidad": 0.0273972602739726,
+          "marca": "M",
+          "usd": 0.003151
+        },
+        {
+          "partida": "RDS Multi-AZ, additional instance",
+          "cantidad": 1.0,
+          "marca": "N",
+          "usd": null
+        },
+        {
+          "partida": "Public IPv4 in use",
+          "cantidad": 2.0,
+          "marca": "M",
+          "usd": 0.01
+        },
+        {
+          "partida": "VPC interface endpoints (endpoints x AZ-hour)",
+          "cantidad": 9.0,
+          "marca": "M",
+          "usd": 0.09
+        },
+        {
+          "partida": "Secrets Manager, secrets (prorated)",
+          "cantidad": 0.0013698630136986301,
+          "marca": "M",
+          "usd": 0.000548
+        }
+      ]
+    }
+  },
+  "por_mes": {
+    "horas_dia": 8.0,
+    "lab": {
+      "100": {
+        "total_mes_usd": 89.7772,
+        "costo_fijo_mes_usd": 13.104,
+        "costo_por_consulta_usd": 0.02555773,
+        "parcial": true,
+        "partidas_no_medidas": [
+          "ApplyGuardrail, text units",
+          "ApplyGuardrail on retrieved passages, text units",
+          "KMS requests (Decrypt, GenerateDataKey)"
+        ]
+      }
+    },
+    "prod": {
+      "10": {
+        "total_mes_usd": 37.6913,
+        "costo_fijo_mes_usd": 30.024,
+        "costo_por_consulta_usd": 0.02555773,
+        "parcial": true,
+        "partidas_no_medidas": [
+          "RDS Multi-AZ, additional instance",
+          "ApplyGuardrail, text units",
+          "ApplyGuardrail on retrieved passages, text units",
+          "KMS requests (Decrypt, GenerateDataKey)"
+        ]
+      },
+      "100": {
+        "total_mes_usd": 106.6972,
+        "costo_fijo_mes_usd": 30.024,
+        "costo_por_consulta_usd": 0.02555773,
+        "parcial": true,
+        "partidas_no_medidas": [
+          "RDS Multi-AZ, additional instance",
+          "ApplyGuardrail, text units",
+          "ApplyGuardrail on retrieved passages, text units",
+          "KMS requests (Decrypt, GenerateDataKey)"
+        ]
+      },
+      "1000": {
+        "total_mes_usd": 796.756,
+        "costo_fijo_mes_usd": 30.024,
+        "costo_por_consulta_usd": 0.02555773,
+        "parcial": true,
+        "partidas_no_medidas": [
+          "RDS Multi-AZ, additional instance",
+          "ApplyGuardrail, text units",
+          "ApplyGuardrail on retrieved passages, text units",
+          "KMS requests (Decrypt, GenerateDataKey)"
+        ]
+      }
+    }
+  },
+  "alarmas": {
+    "tokens": {
+      "umbral": 90000,
+      "maximo_actividad_3": {
+        "id": "r05-en",
+        "tokens": 117571
+      },
+      "predice_disparo": true
+    },
+    "costo_por_consulta": {
+      "umbral_usd": 0.12,
+      "maximo_actividad_3": {
+        "id": "c02-en",
+        "usd": 0.06118
+      },
+      "predice_disparo": false
+    },
+    "gasto_por_hora": {
+      "umbral_usd": 1.0,
+      "corrida_optimista_usd": 0.565418,
+      "predice_disparo": false
+    }
+  }
+}

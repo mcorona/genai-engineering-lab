@@ -673,3 +673,7 @@ README (last).
 - 2026-12-08: activity 9, step 1: ADR 0021. The synthesized `lab` stack has 3 interface endpoints, 3 customer managed
   keys and a Secrets Manager secret, against the model's 2, 2 and none: v4 fixes the per-hour lines before the run.
   The Secrets Manager price waits for the next `aws login` (A1).
+- 2026-12-08: activity 9, step 2: v4 (#449); the prod synth follows ADR 0003 and ADR 0006 (#450); the Secrets Manager
+  price read (0.40 USD per secret-month, BJ3PQ9BYGU6P632F); the prediction versioned before the run
+  (`optimizado_prediccion.json`): 0.510544 USD for the 20 tasks (v3 optimistic), 0.053808 USD per hour for lab (v4).
+  Manuel chose option (c) for the budget's forecast: a CloudWatch custom widget backed by a Lambda.
