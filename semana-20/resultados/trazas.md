@@ -144,7 +144,8 @@ Read on 2026-12-07 from the Price List with the read-only operator, us-east-1:
     2026-12-07).
 - **Free tier:**
   - The pages do not say when the three months start. Transaction Search has been on since 2026-10-09.
-  - Whether these spans fell in the free tier is **N** until Cost Explorer shows it (section 8).
+  - Cost Explorer (section 8): AWS X-Ray 0.000000 USD on both days; CloudWatch, whose pricing page lists Transaction
+    Search, 0.000071 USD for all of 2026-12-07, every CloudWatch use included. The traces were within the free tier.
   - Either way, the traces cost under 0.0001 USD.
 
 ## 7. CloudWatch generative AI observability
@@ -200,7 +201,15 @@ Read on 2026-12-07 from the Price List with the read-only operator, us-east-1:
 | Model, from the spans | 0.013564 (9,731 tokens) | `gasto` in [preguntas.json](trazas/preguntas.json) |
 | Stack, upper bound | 0.414: 16:06 to 00:11 GDL, 8.1 h × 0.051108 per hour (the stacks were deleted one by one from 22:57) | `costo_pila_usd_h` in `topes` |
 | Traces | under 0.0001 | section 6 |
-| Real | **N**: one Cost Explorer call, with Manuel's OK | `en_vivo.py costo --si` |
+| Real, Cost Explorer (2026-12-06 and 2026-12-07 UTC, `Usage`) | 0.488353, all of it covered by credits (`Credit` −0.488353) | [costo.json](trazas/costo.json); the call is in [cost_explorer.json](trazas/cost_explorer.json) (2026-12-08 05:16 UTC, the only one) |
+| Real, without Cost Explorer's own line | **0.468353**: +33.8% over the 0.35 estimate, under the 0.50 cap | the 0.020000 of AWS Cost Explorer is dated 2026-12-06, when this run made no call; the ledgers hold two calls on 2026-12-05 (activity 6), the same 2 × 0.01 USD. The date offset is **N** |
+| Model, in Cost Explorer | 0.013564, the same as the spans | Claude Haiku 4.5 (Amazon Bedrock Edition), 2026-12-07 |
+
+Two limits of the real figure:
+- The window counts every use of the account on those two UTC days, not only this run's; no other stack was up
+  (read-only inventory before the run and `"quedan": "nada"` after it).
+- The call ran at 05:16 UTC, five hours after 2026-12-07 ended. Cost Explorer may still add to that day; the call is
+  not repeated (one call, Manuel's OK; Manuel asked for it right away on 2026-12-07).
 
 ## 9. Validation per bullet
 
@@ -216,7 +225,7 @@ Each item of the plan's activity 7 ([Week 20 plan](../Fas5Sema20.md#7-traces-x-r
 | 6 | Deliverable: `resultados/trazas.md`, one redacted example trace as an image and as JSON | ✅ | This report; [ejemplo_traza.svg](trazas/ejemplo_traza.svg), [ejemplo_traza.json](trazas/ejemplo_traza.json) |
 | 7 | AIP-C01: D5, D4 | ✅ | [aip_c01.md](../../semana-19/resultados/aip_c01.md): D5 +3 concepts, D4 +2 |
 | 8 | Time: ~2 h | ❌ | Step 1 and the code on 2026-12-06 (#429 to #433); the stack alone was up 8.1 h; results on 2026-12-07 |
-| 9 | Cost: cents (traces within the free tier, verified), estimated first | ⏳ | Estimated first (0.35 USD, cap 0.50, Manuel's OK); traces under 0.0001 USD (section 6). The real cost and the free tier wait for the Cost Explorer call (section 8) |
+| 9 | Cost: cents (traces within the free tier, verified), estimated first | ⚠️ | Estimated first (0.35 USD, cap 0.50, Manuel's OK). Real 0.468353 USD (section 8): under the cap but not cents, and +33.8% over the estimate, mostly the stack's 8.1 h (VPC 0.25, RDS 0.169113). Traces within the free tier, verified: X-Ray 0.000000 in Cost Explorer (section 6). The model matches the spans to the cent fraction (0.013564) |
 
 **Findings:**
 
