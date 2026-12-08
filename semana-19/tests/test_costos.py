@@ -137,7 +137,7 @@ def test_v1_se_conserva_y_v2_usa_los_tokens_del_agente_desplegado():
     assert haiku == pytest.approx(media, rel=1e-6)
     assert v2["costo_por_hora_usd"] == v1["costo_por_hora_usd"]   # the per-hour part did not change
     with pytest.raises(ValueError):
-        correr(version="v4")
+        correr(version="v5")   # v4 exists since week 20, activity 9
 
 
 def test_tokens_del_desplegado_por_estadistico(tmp_path):
@@ -163,3 +163,40 @@ def test_retrieve_suma_la_consulta_a_s3_vectors_con_su_sku_y_deja_el_guardrail_d
     p = precios["guardrail_politicas_pagadas_unidad_texto"]
     assert p["valor"] == pytest.approx(0.00015 + 0.00015 + 0.0001 + 0.0001)
     assert sorted(p["skus"]) == sorted(["8Z4D5YJ9KP2G3SFM", "V3DRG4UQ9AK3UEHC", "BWGV6PGXE535JNYG", "ZKCCTPJXTF33WCT5"])
+
+
+def test_v4_cobra_por_consulta_lo_que_v3_y_por_hora_las_partidas_contadas_del_stack():
+    """Week 20, activity 9 (ADR 0021): v4 is v3 per query; per hour it counts 3 interface endpoints, 3 customer managed
+    keys and the Secrets Manager secret, where v3 (week 19's lab profile) has 2, 2 and none."""
+    v3, v4 = correr(version="v3"), correr(version="v4")
+    assert v4["costo_por_consulta_usd"] == v3["costo_por_consulta_usd"]
+    h3 = {l["partida"]: l for l in v3["fijas_por_hora"]}
+    h4 = {l["partida"]: l for l in v4["fijas_por_hora"]}
+    endpoints = "VPC interface endpoints (endpoints x AZ-hour)"
+    assert (h3[endpoints]["cantidad"], h4[endpoints]["cantidad"]) == (2.0, 3.0)
+    kms = "KMS, customer managed keys (prorated)"
+    assert h4[kms]["cantidad"] == pytest.approx(3 / modelo.HORAS_MES)
+    secreto = h4["Secrets Manager, secrets (prorated)"]
+    assert secreto["cantidad"] == pytest.approx(1 / modelo.HORAS_MES) and secreto["precio_clave"] == "secretsmanager_secreto_mes"
+    assert "Secrets Manager, secrets (prorated)" not in h3
+    extra = sum(l["costo_usd"] or 0 for l in v4["fijas_por_hora"]) - sum(l["costo_usd"] or 0 for l in v3["fijas_por_hora"])
+    precio_secreto = PRECIOS["secretsmanager_secreto_mes"]["valor"] or 0
+    assert extra == pytest.approx(PRECIOS["endpoint_interfaz_hora_az"]["valor"] + (1 + precio_secreto) / modelo.HORAS_MES)
+
+
+def test_v4_no_cambia_v1_a_v3():
+    for v in ("v1", "v2", "v3"):
+        assert round(correr(version=v)["costo_por_hora_usd"], 6) == 0.04189
+
+
+def test_v4_prod_sigue_los_adr_0003_y_0006():
+    """Prod as decided: endpoints in 3 AZs (ADR 0006), the three of today; Multi-AZ database (ADR 0003, N)."""
+    h = {l["partida"]: l for l in correr(perfil="prod", version="v4")["fijas_por_hora"]}
+    assert h["VPC interface endpoints (endpoints x AZ-hour)"]["cantidad"] == 9.0
+    assert h["KMS, customer managed keys (prorated)"]["cantidad"] == pytest.approx(3 / modelo.HORAS_MES)
+    assert "RDS Multi-AZ, additional instance" in h and "Secrets Manager, secrets (prorated)" in h
+
+
+def test_cada_version_dice_como_cobra_una_consulta():
+    assert set(modelo.POR_CONSULTA) == set(modelo.VERSIONES)
+    assert set(modelo.POR_CONSULTA.values()) <= {"v1", "v2", "v3"}
