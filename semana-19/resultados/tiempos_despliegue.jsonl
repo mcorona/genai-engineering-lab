@@ -195,3 +195,7 @@
 {"fecha": "2026-12-06", "paso": "destruir-base-retenido", "segundos": 33, "modo": "destruir-si"}
 {"fecha": "2026-12-06", "paso": "destruir-bootstrap", "segundos": 32, "modo": "destruir-si"}
 {"fecha": "2026-12-06", "paso": "destruir-control", "segundos": 65, "modo": "destruir-si"}
+{"fecha": "2026-12-07", "paso": "control", "segundos": 69, "modo": "si"}
+{"fecha": "2026-12-07", "paso": "bootstrap", "segundos": 87, "modo": "si"}
+{"fecha": "2026-12-08", "paso": "destruir-bootstrap", "segundos": 33, "modo": "destruir-si"}
+{"fecha": "2026-12-08", "paso": "destruir-control", "segundos": 95, "modo": "destruir-si"}

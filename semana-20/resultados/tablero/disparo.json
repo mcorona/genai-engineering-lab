@@ -1,0 +1,36 @@
+{
+  "inicio": "2026-12-08T06:50:22.193660+00:00",
+  "umbrales": {
+    "semana19-costo-por-consulta": 0.0693,
+    "semana19-gasto-por-hora": 1.0,
+    "semana19-throttling": 1.0,
+    "semana19-tokens-por-consulta": 90000.0
+  },
+  "datos": [
+    {
+      "MetricName": "CostoUSD",
+      "Dimensions": [
+        {
+          "Name": "Ruta",
+          "Value": "fija"
+        }
+      ],
+      "Timestamp": "2026-12-08 06:50:22.193660+00:00",
+      "Value": 2.0,
+      "Unit": "None"
+    },
+    {
+      "MetricName": "TokensEntrada",
+      "Timestamp": "2026-12-08 06:50:22.193660+00:00",
+      "Value": 100000.0,
+      "Unit": "Count"
+    }
+  ],
+  "escrituras": 2,
+  "estado_previo": {
+    "semana19-costo-por-consulta": "OK",
+    "semana19-gasto-por-hora": "OK",
+    "semana19-throttling": "OK",
+    "semana19-tokens-por-consulta": "OK"
+  }
+}
