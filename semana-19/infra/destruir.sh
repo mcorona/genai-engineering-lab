@@ -19,6 +19,14 @@
 # Without --todo the control stack stays (it is $0/h) and the inventory allows it explicitly.
 # The bootstrap KMS key is scheduled for deletion by its stack (CloudFormation default window, 30 days; D,
 # pending-deletion keys are not billed per the KMS pricing page). The base key uses the 7-day window of lab.
+#
+# Environment:
+#   S19_PERFIL_ADMIN                 admin profile, aws login (default manuel-admin)
+#   S19_PERFIL_DESPLIEGUE            profile that assumes semana19-despliegue (default semana19-despliegue)
+#   S19_PERFIL_LECTURA               read-only profile for the inventory (default semana19-lectura)
+#   S19_PYTHON                       python with aws-cdk-lib 2.276.0 (default: .venv-cdk of the worktree)
+#   S19_PYTHON_BOTO                  python with boto3, for the inventory and the emptying scripts (default: .venv of
+#                                    the worktree); set it when the worktree has no .venv
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
