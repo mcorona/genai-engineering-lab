@@ -30,7 +30,8 @@ DIAS_MES = 30.0
 DETALLE_S13 = RAIZ / "semana-13" / "resultados" / "eval_sdk_low_detalle.jsonl"
 EVAL_AWS = COSTOS.parent / "resultados" / "eval_aws"
 VERSIONES = {"v1": "p95 of week 13's local runs", "v2": "the deployed agent's spans (activity 8, 57 tasks)",
-             "v3": "v2 with prompt caching (week 20, activity 3): the corrected run's steps, priced by cache_por_paso"}
+             "v3": "v2 with prompt caching (week 20, activity 3): the corrected run's steps, priced by cache_por_paso",
+             "v4": "v3 per query; per hour, the fixed lines counted from the synthesized stack (week 20, activity 9)"}
 PREDICCION_CACHE = RAIZ / "semana-20" / "resultados" / "cache_prediccion.json"
 MINIMO_CACHE_HAIKU45 = 4096   # tokens before each cache point, cumulative (prompt-caching docs, read 2026-11-25)
 PERFILES = {
@@ -38,6 +39,14 @@ PERFILES = {
     "lab": {"azs": 1, "rds_multi_az": False, "ipv4": 0, "endpoints": 2, "llaves_kms": 2, "log_gb": 1.0},
     # prod: 3 AZs for endpoints and Multi-AZ database (its price is N); 2 IPv4 and more retention.
     "prod": {"azs": 3, "rds_multi_az": True, "ipv4": 2, "endpoints": 2, "llaves_kms": 3, "log_gb": 5.0},
+}
+# v4 (week 20, activity 9, ADR 0021): new entries, so v1 to v3 keep week 19's counts and their pinned figures.
+# lab: as synthesized (tests/test_infra_cdk.py holds it): 3 interface endpoints in 1 AZ (logs, states, secretsmanager),
+# 3 customer managed keys (base, control, the CDK bootstrap's) and the database's Secrets Manager secret.
+# prod: as ADR 0003 and ADR 0006 decide (the 3 endpoints in 3 AZs, Multi-AZ database); its synth does not follow them yet.
+PERFILES_V4 = {
+    "lab": {**PERFILES["lab"], "endpoint_az": 3, "llaves_kms": 3, "secretos": 1},
+    "prod": {**PERFILES["prod"], "endpoint_az": 9, "llaves_kms": 3, "secretos": 1},
 }
 
 
@@ -119,8 +128,16 @@ def _linea(nombre: str, precios: dict, clave: str, cantidad: float | None, unida
             "cantidad": cantidad, "unidad": unidad_cantidad, "costo_usd": cantidad * valor, "nota": etiqueta}
 
 
-def lineas_fijas_hora(par: Parametros, precios: dict) -> list[dict]:
+def perfil_de(par: Parametros) -> dict:
+    """The fixed-resource counts of the profile, by version: v4 has its own (PERFILES_V4)."""
+    if par.version == "v4":
+        return PERFILES_V4[par.perfil]
     pf = PERFILES[par.perfil]
+    return {**pf, "endpoint_az": pf["endpoints"] * pf["azs"], "secretos": 0}
+
+
+def lineas_fijas_hora(par: Parametros, precios: dict) -> list[dict]:
+    pf = perfil_de(par)
     h = []
     h.append(_linea("KMS, customer managed keys (prorated)", precios, "kms_llave_mes",
                     pf["llaves_kms"] / HORAS_MES, "key-hour", "per hour"))
@@ -131,7 +148,10 @@ def lineas_fijas_hora(par: Parametros, precios: dict) -> list[dict]:
                         "prod profile: its price is not measured"))
     h.append(_linea("Public IPv4 in use", precios, "ipv4_hora", float(pf["ipv4"]), "address-hour", "per hour"))
     h.append(_linea("VPC interface endpoints (endpoints x AZ-hour)", precios, "endpoint_interfaz_hora_az",
-                    float(pf["endpoints"] * pf["azs"]), "endpoint-AZ-hour", "per hour"))
+                    float(pf["endpoint_az"]), "endpoint-AZ-hour", "per hour"))
+    if pf["secretos"]:
+        h.append(_linea("Secrets Manager, secrets (prorated)", precios, "secretsmanager_secreto_mes",
+                        pf["secretos"] / HORAS_MES, "secret-hour", "per hour"))
     return h
 
 
@@ -193,12 +213,17 @@ def tokens_v3(ruta: Path = PREDICCION_CACHE) -> dict:
     return json.loads(ruta.read_text(encoding="utf-8"))["v3_por_consulta"]
 
 
+# The per-query lines of each version: v4 changes only the per-hour lines, so it prices a query as v3 does.
+POR_CONSULTA = {"v1": "v1", "v2": "v2", "v3": "v3", "v4": "v3"}
+
+
 def lineas_consulta(par: Parametros, precios: dict, tokens_in: float, tokens_out: float) -> list[dict]:
+    version = POR_CONSULTA[par.version]
     fuente = {"v1": f"{par.percentil_tokens} of week 13",
               "v2": f"{par.percentil_tokens} of the deployed agent (activity 8)",
-              "v3": "week 20 caching prediction (activity 3), central scenario"}[par.version]
+              "v3": "week 20 caching prediction (activity 3), central scenario"}[version]
     c = []
-    if par.version == "v3":
+    if version == "v3":
         t = tokens_v3()
         ttl = t.get("ttl", "5m")
         c.append(_linea("Haiku 4.5 (us.), uncached input tokens", precios, "haiku45_entrada_1m",
@@ -222,7 +247,7 @@ def lineas_consulta(par: Parametros, precios: dict, tokens_in: float, tokens_out
                     par.log_kb_por_consulta / 1e6, "GB", "per query"))
     c.append(_linea("AgentCore Gateway, invocations", precios, "agentcore_gateway_invocacion",
                     par.llamadas_gateway_por_consulta, "invocations", "per query"))
-    if par.version in ("v2", "v3"):
+    if version in ("v2", "v3"):
         c.append(_linea("ApplyGuardrail, text units", precios, "guardrail_unidad_texto", None,
                         "text units", "per query", "runs on every model call; neither price nor units measured"))
         # Week 20, activity 6 (H2, ADR 0008): Retrieve is the query embedding above plus one S3 Vectors query (the Price
@@ -265,7 +290,7 @@ def modelo(par: Parametros) -> dict:
     precios = cargar_precios()
     if par.version == "v1":
         tin, tout = tokens_s13("tokens_in", par.percentil_tokens), tokens_s13("tokens_out", par.percentil_tokens)
-    elif par.version == "v3":
+    elif POR_CONSULTA[par.version] == "v3":
         t = tokens_v3()
         tin, tout = t["sin_cache"] + t["lectura"] + t["escritura"], t["salida"]
     else:

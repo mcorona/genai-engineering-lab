@@ -6,6 +6,7 @@ sin-aws ignores this file. Set S19_REGENERAR=1 to rewrite the snapshot after an 
 from __future__ import annotations
 
 import csv
+import importlib.util
 import json
 import os
 import re
@@ -1485,3 +1486,22 @@ def test_desplegar_sintetiza_y_despliega_con_computo_para_que_existan_sus_export
     texto = (SCRIPTS / "desplegar.sh").read_text(encoding="utf-8")
     assert texto.index("\nexport COMPUTO=1\n") < texto.index("\nsintetizar() {")
     assert "COMPUTO=0" not in texto and "unset COMPUTO" not in texto
+
+
+def test_el_perfil_lab_de_v4_cuenta_lo_que_sintetiza_el_stack():
+    """Week 20, activity 9 (ADR 0021): v4's lab per-hour counts are the synthesized stack's, so a stack change breaks
+    this test before it breaks the quotation. The CDK bootstrap's key is not in the templates: desplegar.sh creates it
+    with --bootstrap-customer-key (week 20, activity 6, H14)."""
+    spec = importlib.util.spec_from_file_location("modelo_v4_cdk", S19 / "costos" / "modelo.py")
+    M = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = M   # dataclass looks its module up there
+    spec.loader.exec_module(M)
+    recursos = [r for p in sintetizar("lab")["plantillas"].values() for r in p["Resources"].values()]
+    interfaz = [r for r in recursos if r["Type"] == "AWS::EC2::VPCEndpoint"
+                and r["Properties"].get("VpcEndpointType") == "Interface"]
+    endpoint_az = sum(len(r["Properties"]["SubnetIds"]) for r in interfaz)
+    llaves = sum(r["Type"] == "AWS::KMS::Key" for r in recursos)
+    secretos = sum(r["Type"] == "AWS::SecretsManager::Secret" for r in recursos)
+    assert "--bootstrap-customer-key" in (SCRIPTS / "desplegar.sh").read_text(encoding="utf-8")
+    v4 = M.PERFILES_V4["lab"]
+    assert (v4["endpoint_az"], v4["llaves_kms"], v4["secretos"]) == (endpoint_az, llaves + 1, secretos) == (3, 3, 1)

@@ -204,6 +204,13 @@
       "marca": "M",
       "fuente": "Price List API, AWSKMS us-east-1, usagetype us-east-1-KMS-Requests, SKU MFEBZPX8NHM5FY7Z ($0.03 per 10000 KMS requests), read with the read-only operator",
       "fecha": "2026-12-02"
+    },
+    "secretsmanager_secreto_mes": {
+      "valor": null,
+      "unidad": "USD per secret-month",
+      "marca": "N",
+      "fuente": "Price List API, AWSSecretsManager, us-east-1: not read yet (the session had expired on 2026-12-08). ADR 0021, A1",
+      "fecha": "2026-12-08"
     }
   }
 }
