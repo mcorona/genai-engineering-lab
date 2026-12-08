@@ -31,7 +31,9 @@
 - **How the image was made:** CloudWatch drew each metric widget of the deployed dashboard with
   `GetMetricWidgetImage` (read-only profile, 2026-12-08 07:45 UTC, `start` −3 h). The nine images were tiled into one
   PNG. The text widget (Budget) and the alarm widget cannot be drawn by that API; the alarms' states are in section 4.
-  The image does not show the account.
+  The console's view of the alarms at 07:40 UTC is [alarmas_overview.png](tablero/alarmas_overview.png), Manuel's
+  capture: `semana19-gasto-por-hora` still in ALARM, `semana19-costo-por-consulta` back to OK with its peak above the
+  threshold. Its metadata was removed before the commit. Neither image shows the account.
 - **Why not a console screenshot of the whole dashboard:** the capture did not save on Manuel's Mac; Manuel chose the
   API. The images hold the same data as the dashboard. Price: 0.02 USD per 1,000 metrics requested
   (EDDRQFQPARRD3RXJ); about 44 metrics, under 0.001 USD.

@@ -8,9 +8,13 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import struct
 import subprocess
 import sys
+import zlib
 from pathlib import Path
+
+import pytest
 
 RAIZ = Path(__file__).absolute().parents[2]
 S20 = RAIZ / "semana-20"
@@ -136,18 +140,106 @@ def test_linea_base_detecta_lineas_malas(tmp_path):
 
 # ---------- higiene ----------
 
+CORREO = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+RUTAS = re.compile(r"/Users/|/home/")
+_FIRMA_PNG = b"\x89PNG\r\n\x1a\n"
+_METADATOS_PNG = {b"tEXt", b"zTXt", b"iTXt", b"eXIf"}
+
+
+def _metadatos_png(datos: bytes) -> str | None:
+    """The text a PNG's metadata chunks carry (an email or a path can hide there); None if the file is not well
+    formed, so the caller reads it whole. The image data (IDAT) is compressed pixels: never read as text."""
+    textos, i = [], len(_FIRMA_PNG)
+    while i + 12 <= len(datos):
+        largo, tipo = struct.unpack(">I", datos[i:i + 4])[0], datos[i + 4:i + 8]
+        cuerpo = datos[i + 8:i + 8 + largo]
+        if len(cuerpo) != largo or struct.unpack(">I", datos[i + 8 + largo:i + 12 + largo])[0] != zlib.crc32(tipo + cuerpo):
+            return None
+        if tipo in _METADATOS_PNG:
+            textos.append(_texto_del_bloque(tipo, cuerpo))
+        i += 12 + largo
+    return "\n".join(textos) if i == len(datos) else None
+
+
+def _texto_del_bloque(tipo: bytes, cuerpo: bytes) -> str:
+    clave, _, resto = cuerpo.partition(b"\x00")
+    if tipo == b"zTXt":
+        resto = zlib.decompress(resto[1:])
+    elif tipo == b"iTXt" and resto[:1] == b"\x01":
+        resto = zlib.decompress(resto[2:].split(b"\x00", 2)[2])
+    elif tipo == b"eXIf":
+        resto = cuerpo
+    return (clave + b" " + resto).decode("utf-8", errors="ignore")
+
+
+def _texto_a_revisar(ruta: Path) -> str:
+    datos = ruta.read_bytes()
+    if datos.startswith(_FIRMA_PNG):
+        metadatos = _metadatos_png(datos)
+        if metadatos is not None:
+            return metadatos
+    return datos.decode("utf-8", errors="ignore")
+
+
+def _png(*bloques: tuple[bytes, bytes]) -> bytes:
+    """A PNG built by hand: the signature, then each (type, data) chunk with its CRC."""
+    salida = b"\x89PNG\r\n\x1a\n"
+    for tipo, datos in bloques:
+        salida += struct.pack(">I", len(datos)) + tipo + datos + struct.pack(">I", zlib.crc32(tipo + datos))
+    return salida
+
+
+_IHDR = (b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+
+
+def test_un_correo_en_los_pixeles_comprimidos_de_un_png_no_cuenta(tmp_path):
+    ruta = tmp_path / "a.png"
+    ruta.write_bytes(_png(_IHDR, (b"IDAT", b"Q@Jt..Kx W@M.0wu"), (b"IEND", b"")))
+    assert not CORREO.search(_texto_a_revisar(ruta))
+
+
+@pytest.mark.parametrize("bloque", [
+    (b"tEXt", b"Author\x00someone@example.com"),
+    (b"zTXt", b"Comment\x00\x00" + zlib.compress(b"someone@example.com")),
+    (b"iTXt", b"XML:com.adobe.xmp\x00\x01\x00\x00\x00" + zlib.compress(b"<x>someone@example.com</x>")),
+    (b"iTXt", b"Description\x00\x00\x00\x00\x00someone@example.com"),
+    (b"eXIf", b"MM\x00*someone@example.com"),
+])
+def test_un_correo_en_los_metadatos_de_un_png_si_cuenta(tmp_path, bloque):
+    ruta = tmp_path / "a.png"
+    ruta.write_bytes(_png(_IHDR, bloque, (b"IDAT", b"\x00"), (b"IEND", b"")))
+    assert CORREO.search(_texto_a_revisar(ruta))
+
+
+def test_un_png_roto_se_lee_entero(tmp_path):
+    ruta = tmp_path / "a.png"
+    ruta.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00\x00\xff\xffIDAT someone@example.com")
+    assert CORREO.search(_texto_a_revisar(ruta))
+
+
+def test_lo_que_sigue_al_ultimo_bloque_de_un_png_se_lee(tmp_path):
+    ruta = tmp_path / "a.png"
+    ruta.write_bytes(_png(_IHDR, (b"IDAT", b"\x00"), (b"IEND", b"")) + b"x@y.zz")   # under one chunk header
+    assert CORREO.search(_texto_a_revisar(ruta))
+
+
+def test_un_archivo_de_texto_se_lee_entero(tmp_path):
+    ruta = tmp_path / "a.md"
+    ruta.write_text("write to someone@example.com from /Users/someone", encoding="utf-8")
+    texto = _texto_a_revisar(ruta)
+    assert CORREO.search(texto) and RUTAS.search(texto)
+
+
 def test_semana20_sin_correos_ni_rutas_personales():
-    correo = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-    rutas = re.compile(r"/Users/|/home/")
     r = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "semana-20"],
                        cwd=RAIZ, capture_output=True, text=True, timeout=60)
     for f in r.stdout.split():
         ruta = RAIZ / f
         if not ruta.is_file() or "__pycache__" in ruta.parts or ruta.resolve() == Path(__file__).resolve():
             continue
-        texto = ruta.read_text(encoding="utf-8", errors="ignore")
-        assert not correo.search(texto), f"email in {f}"
-        assert not rutas.search(texto), f"personal path in {f}"
+        texto = _texto_a_revisar(ruta)
+        assert not CORREO.search(texto), f"email in {f}"
+        assert not RUTAS.search(texto), f"personal path in {f}"
 
 
 SIGUE_ENLACES = re.compile(r"Path\(__file__\)\.resolve\(\)\.parents")

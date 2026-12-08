@@ -80,6 +80,7 @@ Script paths are relative to `semana-20/`.
 | `tablero/disparo.json` | Activity 8, the firing test's ledger (2026-12-08 06:50:22 UTC, admin): the deployed thresholds, the 2 writes (`PutMetricData` `CostoUSD` 2.0 and `TokensEntrada` 100,000; `SetAlarmState` of throttling) and the alarms' state before | `tablero/disparo.py disparar --si` / [tablero.md](tablero.md) §4 |
 | `tablero/historial.json` | Activity 8, read-only: each alarm's history since the ledger's start (to ALARM, back to OK, notifications executed and failed), redacted; ends in `"todas": true` | `tablero/disparo.py historial --si` / [tablero.md](tablero.md) §4 |
 | `tablero/tablero.png` | Activity 8: the dashboard's nine metric widgets, the last 3 hours, drawn by CloudWatch (`GetMetricWidgetImage`, read-only) and tiled; no account shown | a one-off script, described in [tablero.md](tablero.md) §2 |
+| `tablero/alarmas_overview.png` | Activity 8: Manuel's console capture of CloudWatch's Overview during the firing test (one alarm still in ALARM), metadata removed; no account shown | by hand / [tablero.md](tablero.md) §2 |
 
 ## Keys
 
