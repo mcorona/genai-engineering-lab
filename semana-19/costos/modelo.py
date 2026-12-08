@@ -43,7 +43,7 @@ PERFILES = {
 # v4 (week 20, activity 9, ADR 0021): new entries, so v1 to v3 keep week 19's counts and their pinned figures.
 # lab: as synthesized (tests/test_infra_cdk.py holds it): 3 interface endpoints in 1 AZ (logs, states, secretsmanager),
 # 3 customer managed keys (base, control, the CDK bootstrap's) and the database's Secrets Manager secret.
-# prod: as ADR 0003 and ADR 0006 decide (the 3 endpoints in 3 AZs, Multi-AZ database); its synth does not follow them yet.
+# prod: as synthesized too, since its synth follows ADR 0003 and ADR 0006 (the 3 endpoints in 3 AZs, Multi-AZ database).
 PERFILES_V4 = {
     "lab": {**PERFILES["lab"], "endpoint_az": 3, "llaves_kms": 3, "secretos": 1},
     "prod": {**PERFILES["prod"], "endpoint_az": 9, "llaves_kms": 3, "secretos": 1},
