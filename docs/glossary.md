@@ -437,6 +437,7 @@ scripts have English wrappers as well (`deploy.sh` runs `desplegar.sh`), listed 
 | `a_alarma`, `de_vuelta_a_ok`, `avisos_enviados`, `avisos_fallidos` | the firing test's verdict per alarm: went to ALARM, came back to OK, notifications executed, notifications that failed |
 | `UMBRAL_GASTO_HORA_USD` | the environment variable of `desplegar.sh` that sets `UmbralGastoHoraUsd` (optional) |
 | `tablero.py`, `fuera_del_codigo` | the module that holds the dashboard and the alarms as data; its check for a `LegacyBridge` metric the agent does not emit |
+| `SERIES_POR_BUSQUEDA`, `series_de_la_busqueda` | the limit of series per dashboard `SEARCH` (3 for `ModelId`, 1 for `ApiId`), applied with `SORT(…, SUM, DESC, N)`; the count that refuses a `SEARCH` without it |
 | `TOPES_TAREA`, `tope_de_la_tarea` | the per-task limits in USD and tokens by `PRESUPUESTO_TAREA`, in `agente/perillas.py` |
 | `temas_sns`, `alarmas_cloudwatch`, `tableros_cloudwatch` | the inventory's categories for SNS topics, CloudWatch alarms and dashboards |
 | `semana19-despliegue`, `semana19-lectura` | AWS CLI profiles (not stacks): the deploy role for `cdk deploy` and `cdk destroy`; a read-only role for inventory, verification and Cost Explorer |

@@ -132,6 +132,33 @@ def test_el_tablero_cabe_en_la_capa_gratuita_con_margen():
     assert n <= T.TOPE_METRICAS_TABLERO <= T.METRICAS_GRATIS_POR_TABLERO == 50
 
 
+def _busquedas(cuerpo: dict) -> list[str]:
+    return [f[0]["expression"] for w in cuerpo["widgets"] for f in w["properties"].get("metrics", [])
+            if isinstance(f[0], dict) and "SEARCH(" in f[0]["expression"]]
+
+
+def test_cada_busqueda_del_tablero_muestra_a_lo_sumo_sus_series():
+    """Deployed on 2026-12-08, the bare SEARCHes returned 14 ModelId and 6 ApiId series: old deploys stay in the
+    metrics for two weeks. SORT(..., SUM, DESC, N) keeps the N with the largest sum in the window."""
+    busquedas = _busquedas(_cuerpo())
+    assert len(busquedas) == len(T.SERIES_POR_BUSQUEDA) == 2
+    for e in busquedas:
+        espacio = re.search(r"SEARCH\('\{([^,}]+)", e).group(1)
+        assert e.startswith("SORT(SEARCH(") and e.endswith(f", SUM, DESC, {T.SERIES_POR_BUSQUEDA[espacio]})"), e
+
+
+@pytest.mark.parametrize("expresion", [
+    "SEARCH('{AWS/Bedrock,ModelId} MetricName=\"Invocations\"', 'Sum', 300)",                   # no limit
+    "SORT(SEARCH('{AWS/Bedrock,ModelId} MetricName=\"Invocations\"', 'Sum', 300), SUM, DESC)",  # sorted, no limit
+    "SORT(SEARCH('{AWS/Bedrock,ModelId} MetricName=\"Invocations\"', 'Sum', 300), SUM, DESC, 9)",  # not the cap
+    "SORT(SEARCH('{AWS/EC2,InstanceId} MetricName=\"CPUUtilization\"', 'Sum', 300), SUM, DESC, 1)",  # unknown
+])
+def test_una_busqueda_sin_su_tope_no_se_cuenta_en_silencio(expresion):
+    cuerpo = {"widgets": [{"type": "metric", "properties": {"metrics": [[{"expression": expresion, "id": "e"}]]}}]}
+    with pytest.raises(ValueError):
+        T.metricas_del_tablero(cuerpo)
+
+
 def test_el_tablero_tiene_los_widgets_del_plan():
     titulos = {w["properties"].get("title", "") for w in _cuerpo()["widgets"]}
     for parte in ("Cost per query", "Spend per hour", "Tokens per query", "Cache hit ratio", "Queries by route",

@@ -127,7 +127,13 @@ The dashboard, the alarms and the SNS topic go in `semana19-control`.
   forecast stays where it already is: the budget's "FORECASTED 100%" email. This narrows the plan's "budget's actual
   and forecast spend" widget.
 - **Metric count:** at most 30 metrics, counted by a test against the 50 of the free tier. A `SEARCH` widget counts as
-  the metrics it returns; the test assumes 3 for `ModelId` and 1 for `ApiId`.
+  the metrics it returns.
+  - The first version assumed 3 series for `ModelId` and 1 for `ApiId`. Deployed on 2026-12-08, the bare `SEARCH`es
+    returned 14 and 6: every earlier deploy leaves its inference profile IDs and API IDs in the metrics for two weeks.
+  - Each `SEARCH` is now wrapped in `SORT(…, SUM, DESC, N)`, metric math's sort with a limit: the widget shows the 3
+    (`ModelId`) or 1 (`ApiId`) series with the largest sum in the window. Checked with `GetMetricData`: 3 and 1.
+  - The count reads N from the expression; a `SEARCH` without its limit raises instead of being counted.
+  - How CloudWatch counts a `SEARCH` toward the 50 for billing is **N**.
 - **A test checks the dashboard body:**
   - every `LegacyBridge` metric and dimension it names is in `metricas.METRICAS` and `metricas.DIMENSIONES`;
   - no widget names a metric the code does not emit (the plan's requirement).
