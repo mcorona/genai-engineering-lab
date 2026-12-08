@@ -6,6 +6,7 @@ agente/metricas.py, the module that writes them, so a widget cannot name a metri
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -31,8 +32,11 @@ UMBRAL_GASTO_HORA_USD = 1.0
 ALARMAS_GRATIS = 10
 METRICAS_GRATIS_POR_TABLERO = 50
 TOPE_METRICAS_TABLERO = 30
-# A SEARCH widget counts as the series it returns. Assumed, not read: three Bedrock ModelId values, one HTTP API.
+# A SEARCH returns every series with data in the past two weeks: deployed on 2026-12-08, 14 Bedrock ModelId values
+# and 6 HTTP APIs, left by earlier deploys. Each SEARCH is wrapped in SORT(..., SUM, DESC, N), so its widget shows
+# at most N series, the N with the largest sum in the window (CloudWatch metric math, SORT with a limit).
 SERIES_POR_BUSQUEDA = {"AWS/Bedrock": 3, "AWS/ApiGateway": 1}
+_BUSQUEDA = re.compile(r"SORT\(SEARCH\('\{(?P<espacio>[^,}]+)[^']*'[^)]*\), SUM, DESC, (?P<series>\d+)\)")
 
 CINCO_MIN = 300
 HORA = 3600
@@ -140,13 +144,13 @@ def _widgets(region: str, arns_alarmas: list, presupuesto_usd: float) -> list[di
                 [{"expression": f"100 * {lectura} / ({entrada} + {lectura} + {escritura})",
                   "label": "cache read / prompt (%)", "id": "e"}]]
     consultas = [_fila("CostoUSD", {"stat": "SampleCount", "label": r}, r) for r in RUTAS]
-    modelos = [[{"expression": "SEARCH('{AWS/Bedrock,ModelId} MetricName=\"Invocations\"', 'Sum', 300)",
+    modelos = [[{"expression": _busqueda("AWS/Bedrock", "ModelId", "Invocations"),
                  "label": "", "id": "e"}]]
     exito = [_fila("Respondida", {"label": r}, r) for r in RUTAS]
     latencia = [_fila("LatenciaMs", {"stat": p, "label": p}) for p in ("p50", "p95")]
     throttles = [["AWS/Bedrock", "InvocationThrottles", {"stat": "Sum", "label": "Bedrock"}],
                  ["AWS/Lambda", "Throttles", {"stat": "Sum", "label": "Lambda (account)"}],
-                 [{"expression": "SEARCH('{AWS/ApiGateway,ApiId,Stage} MetricName=\"4xx\"', 'Sum', 300)",
+                 [{"expression": _busqueda("AWS/ApiGateway", "ApiId,Stage", "4xx"),
                    "label": "HTTP API 4xx (429 included)", "id": "e"}]]
     texto = (f"## Budget\n\nAWS Budget `semana19`: USD {presupuesto_usd:g} per month (50% and 100% actual, 100% "
              f"forecast, by email; the deny action at 100%). Weekly cap: USD 10, checked by hand.\n\n"
@@ -195,11 +199,24 @@ def metricas_nombradas(cuerpo: dict) -> list[tuple[str, str, dict]]:
     return salida
 
 
+def _busqueda(espacio: str, dimensiones: str, metrica: str) -> str:
+    """A SEARCH over one namespace, limited to its SERIES_POR_BUSQUEDA series."""
+    consulta = f"SEARCH('{{{espacio},{dimensiones}}} MetricName=\"{metrica}\"', 'Sum', {CINCO_MIN})"
+    return f"SORT({consulta}, SUM, DESC, {SERIES_POR_BUSQUEDA[espacio]})"
+
+
+def series_de_la_busqueda(expresion: str) -> int:
+    """The series a SEARCH expression can show; ValueError unless it carries its namespace's limit."""
+    m = _BUSQUEDA.fullmatch(expresion)
+    if not m or SERIES_POR_BUSQUEDA.get(m["espacio"]) != int(m["series"]):
+        raise ValueError(f"a SEARCH without its limit cannot be counted: {expresion}")
+    return int(m["series"])
+
+
 def metricas_del_tablero(cuerpo: dict) -> int:
-    """Metrics the dashboard shows: each metric row, plus each SEARCH at its assumed number of series."""
+    """Metrics the dashboard shows: each metric row, plus each SEARCH at its limit."""
     expresiones = [f[0]["expression"] for f in _filas(cuerpo) if isinstance(f[0], dict)]
-    busquedas = sum(series for e in expresiones for espacio, series in SERIES_POR_BUSQUEDA.items()
-                    if f"SEARCH('{{{espacio}," in e)
+    busquedas = sum(series_de_la_busqueda(e) for e in expresiones if "SEARCH(" in e)
     return len(metricas_nombradas(cuerpo)) + busquedas
 
 
