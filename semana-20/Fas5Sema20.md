@@ -13,7 +13,7 @@
 | 5. Batch inference | Closed under plan B | On demand: 101 of 101, 0.210676 USD (−18.6% against the prediction), the same in Cost Explorer. Deterministic check 98/101; judge on 30: Correctness 1.00, Faithfulness 0.89. AWS refused batch inference for the account, so the batch line stays quoted. Manuel reviewed the data dictionary (6 corrected, 6 kept); it is not loaded into the KB | [batch.md](resultados/batch.md) |
 | 6. Capacity | Closed | Throttling per route from the binding quota; H1, H4, H2, H10 and H14 fixed and verified live: 12 at once gave 5 admitted and 7 × 429; a forced timeout ended `error` at 130.89 s; 2 of 2 tasks exact with 6 passages through the guardrail; 33 of 33 resources on their key. Provisioned throughput priced, nothing bought: on demand wins at 10 to 1,000 queries a day. Real cost 0.918169 USD in Cost Explorer against the 0.68 USD cap, over it (credits cover it) | [capacidad.md](resultados/capacidad.md) |
 | 7. Traces | Closed | One question traced end to end through the questions Lambda, the asynchronous hop, the agent loop and the tools Lambda; the gateway passes on the Root but publishes no span, and Step Functions gets the header but sends no segment. No content in any span; cold starts 150.1, 97.8 and 689.0 ms; 25,258 bytes of spans, under 0.0001 USD, within the free tier (X-Ray 0.000000 in Cost Explorer). The whole-run cap stopped 3 of 4 questions (0.5016 USD projected). Real cost 0.468353 USD against 0.35 estimated (+33.8%), cap 0.50 | [trazas.md](resultados/trazas.md) |
-| 8. The dashboard and the alarms | Design | ADR 0020: the dashboard, 4 alarms (10 alarm metrics, the free tier) and an SNS topic in `semana19-control`; the read-only checks A1–A3 and M1 are pending | [ADR 0020](../semana-19/arquitectura/adr/0020-tablero-y-alarmas.md) |
+| 8. The dashboard and the alarms | Live test done, torn down; closing PR pending (AIP-C01) | The dashboard (11 widgets) and 4 alarms (10 alarm metrics, the free tier) in `semana19-control`, on its own key and topic. Firing test: 4 of 4 to ALARM and back to OK, 8 notifications, 0 failed, 8 emails. A `SEARCH` returned 14 and 6 series, not 3 and 1: limited in #443. Cost ≤ 0.006 USD against 0.018 estimated, cap 0.10 | [tablero.md](resultados/tablero.md) |
 | 9–10 | Not started | The optimized run, CI and the README | [Activities](#activities) |
 
 Repo: `mcorona/genai-engineering-lab`. Folder: `semana-20/`. Each activity closes with a PR, green checks and a merge
@@ -655,3 +655,13 @@ README (last).
     budget's email; the API's 429s are a `4xx` with no `ApiId` in the control stack, so they stay on the dashboard.
   - The tokens alarm has a static threshold: anomaly detection would take the alarms past 10 alarm metrics and trains
     on up to two weeks of data.
+- 2026-12-07 to 2026-12-08: activity 8, code and the live test (Manuel's OK: 0.018 USD expected, cap 0.10).
+  - #439 to #441: the per-task limits in `perillas`, the dashboard and the alarms as data, the firing tool, and the
+    resources in `semana19-control`; ValidatePolicy covers the new key and topic policies (0 findings).
+  - Read-only checks: the account had no alarm, dashboard or anomaly detector; `AWS/Billing` has no metric.
+  - Deployed 06:38 UTC (`--solo-control`, template staged in a temporary bucket). The firing test at 06:50 UTC: the
+    four alarms went to ALARM and came back to OK (the hourly one at 07:51), 8 notifications, 0 failed, 8 emails.
+    CloudWatch does send `aws:SourceArn` and `aws:SourceAccount` to a topic on a customer managed key.
+  - Finding: the dashboard's `SEARCH`es returned 14 `ModelId` and 6 `ApiId` series; #443 limits them to 3 and 1.
+  - Torn down at 07:57 UTC to `"quedan": "nada"`. Cost ≤ 0.006 USD, computed from the Price List; no Cost Explorer
+    call. Results: `resultados/tablero.md`.

@@ -22,7 +22,7 @@ Script paths are relative to `semana-20/`.
 
 | File(s) | What it is | Written by / Read by |
 |---|---|---|
-| `*.md` | The English reports: [linea_base.md](linea_base.md) (activity 1: baseline, regression gate, prices and limits), [atribucion.md](atribucion.md) (activity 2: cost attribution), [cache.md](cache.md) (activity 3) and [ruteo.md](ruteo.md) (activity 4: model routing) and [batch.md](batch.md) (activity 5: batch inference) and [capacidad.md](capacidad.md) (activity 6: capacity) and [trazas.md](trazas.md) (activity 7: traces) | Written by hand from the raw files |
+| `*.md` | The English reports: [linea_base.md](linea_base.md) (activity 1: baseline, regression gate, prices and limits), [atribucion.md](atribucion.md) (activity 2: cost attribution), [cache.md](cache.md) (activity 3) and [ruteo.md](ruteo.md) (activity 4: model routing) and [batch.md](batch.md) (activity 5: batch inference) and [capacidad.md](capacidad.md) (activity 6: capacity) and [trazas.md](trazas.md) (activity 7: traces), [tablero.md](tablero.md) (activity 8: the dashboard, the alarms and their firing test) | Written by hand from the raw files |
 | `corrida_corregida/crudo_eval.json` | Activity 1: the raw corrected run of week 19's 20 gold-set tasks against the deployed endpoint, with the per-task budget raised to its ceiling | `linea_base/corrida.py --si` / `linea_base/verificar.py`, `cache/medir.py` |
 | `corrida_corregida_detalle.jsonl` | Activity 1: one row per task of the corrected run (20 tasks and 2 warm-up rows), in the same schema as week 19's `eval_aws_detalle.jsonl` | `linea_base/corrida.py` (`--informe` rewrites it from the raw file) / `tests/test_atribucion_corrida.py` |
 | `linea_base_verificacion.json` | Activity 1: the checks of the baseline, the regression gate and its decision, and the handoff items from week 19 | `linea_base/verificar.py` / `tests/test_linea_base.py` |
@@ -77,6 +77,9 @@ Script paths are relative to `semana-20/`.
 | `trazas/ejemplo_traza.svg` | Activity 7: the same trace drawn as a waterfall, one row per span in tree order, the orphan marked | `trazas/svg.py trazas/ejemplo_traza.json …` / [trazas.md](trazas.md) §2 |
 | `trazas/costo.json` | Activity 7, the one Cost Explorer call (2026-12-08 05:16 UTC, read-only profile): DAILY `UnblendedCost` by service and record type for 2026-12-06 and 2026-12-07, Usage 0.488353 USD covered by credits, per service, and the estimate (0.35, cap 0.50) | `trazas/en_vivo.py costo --si` / [trazas.md](trazas.md) §8 |
 | `trazas/cost_explorer.json` | Activity 7: the Cost Explorer ledger, the request written before the call (at most 1) | `trazas/en_vivo.py costo --si` / [trazas.md](trazas.md) §8 |
+| `tablero/disparo.json` | Activity 8, the firing test's ledger (2026-12-08 06:50:22 UTC, admin): the deployed thresholds, the 2 writes (`PutMetricData` `CostoUSD` 2.0 and `TokensEntrada` 100,000; `SetAlarmState` of throttling) and the alarms' state before | `tablero/disparo.py disparar --si` / [tablero.md](tablero.md) §4 |
+| `tablero/historial.json` | Activity 8, read-only: each alarm's history since the ledger's start (to ALARM, back to OK, notifications executed and failed), redacted; ends in `"todas": true` | `tablero/disparo.py historial --si` / [tablero.md](tablero.md) §4 |
+| `tablero/tablero.png` | Activity 8: the dashboard's nine metric widgets, the last 3 hours, drawn by CloudWatch (`GetMetricWidgetImage`, read-only) and tiled; no account shown | a one-off script, described in [tablero.md](tablero.md) §2 |
 
 ## Keys
 

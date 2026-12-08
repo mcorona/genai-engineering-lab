@@ -1,0 +1,120 @@
+{
+  "inicio": "2026-12-08T06:50:22.193660+00:00",
+  "por_alarma": {
+    "semana19-costo-por-consulta": {
+      "a_alarma": true,
+      "de_vuelta_a_ok": true,
+      "avisos_enviados": 2,
+      "avisos_fallidos": 0
+    },
+    "semana19-gasto-por-hora": {
+      "a_alarma": true,
+      "de_vuelta_a_ok": true,
+      "avisos_enviados": 2,
+      "avisos_fallidos": 0
+    },
+    "semana19-throttling": {
+      "a_alarma": true,
+      "de_vuelta_a_ok": true,
+      "avisos_enviados": 2,
+      "avisos_fallidos": 0
+    },
+    "semana19-tokens-por-consulta": {
+      "a_alarma": true,
+      "de_vuelta_a_ok": true,
+      "avisos_enviados": 2,
+      "avisos_fallidos": 0
+    }
+  },
+  "todas": true,
+  "items": {
+    "semana19-costo-por-consulta": [
+      {
+        "Timestamp": "2026-12-07 23:56:55.333000-07:00",
+        "HistoryItemType": "Action",
+        "HistorySummary": "Successfully executed action arn:aws:sns:us-east-1:<account>:semana19-alertas"
+      },
+      {
+        "Timestamp": "2026-12-07 23:56:55.298000-07:00",
+        "HistoryItemType": "StateUpdate",
+        "HistorySummary": "Alarm updated from ALARM to OK"
+      },
+      {
+        "Timestamp": "2026-12-07 23:51:55.345000-07:00",
+        "HistoryItemType": "Action",
+        "HistorySummary": "Successfully executed action arn:aws:sns:us-east-1:<account>:semana19-alertas"
+      },
+      {
+        "Timestamp": "2026-12-07 23:51:55.296000-07:00",
+        "HistoryItemType": "StateUpdate",
+        "HistorySummary": "Alarm updated from OK to ALARM"
+      }
+    ],
+    "semana19-gasto-por-hora": [
+      {
+        "Timestamp": "2026-12-08 00:51:47.377000-07:00",
+        "HistoryItemType": "Action",
+        "HistorySummary": "Successfully executed action arn:aws:sns:us-east-1:<account>:semana19-alertas"
+      },
+      {
+        "Timestamp": "2026-12-08 00:51:47.305000-07:00",
+        "HistoryItemType": "StateUpdate",
+        "HistorySummary": "Alarm updated from ALARM to OK"
+      },
+      {
+        "Timestamp": "2026-12-07 23:51:47.362000-07:00",
+        "HistoryItemType": "Action",
+        "HistorySummary": "Successfully executed action arn:aws:sns:us-east-1:<account>:semana19-alertas"
+      },
+      {
+        "Timestamp": "2026-12-07 23:51:47.307000-07:00",
+        "HistoryItemType": "StateUpdate",
+        "HistorySummary": "Alarm updated from OK to ALARM"
+      }
+    ],
+    "semana19-throttling": [
+      {
+        "Timestamp": "2026-12-07 23:51:16.049000-07:00",
+        "HistoryItemType": "Action",
+        "HistorySummary": "Successfully executed action arn:aws:sns:us-east-1:<account>:semana19-alertas"
+      },
+      {
+        "Timestamp": "2026-12-07 23:51:16.008000-07:00",
+        "HistoryItemType": "StateUpdate",
+        "HistorySummary": "Alarm updated from ALARM to OK"
+      },
+      {
+        "Timestamp": "2026-12-07 23:50:24.072000-07:00",
+        "HistoryItemType": "Action",
+        "HistorySummary": "Successfully executed action arn:aws:sns:us-east-1:<account>:semana19-alertas"
+      },
+      {
+        "Timestamp": "2026-12-07 23:50:24.011000-07:00",
+        "HistoryItemType": "StateUpdate",
+        "HistorySummary": "Alarm updated from OK to ALARM"
+      }
+    ],
+    "semana19-tokens-por-consulta": [
+      {
+        "Timestamp": "2026-12-07 23:56:49.173000-07:00",
+        "HistoryItemType": "Action",
+        "HistorySummary": "Successfully executed action arn:aws:sns:us-east-1:<account>:semana19-alertas"
+      },
+      {
+        "Timestamp": "2026-12-07 23:56:49.124000-07:00",
+        "HistoryItemType": "StateUpdate",
+        "HistorySummary": "Alarm updated from ALARM to OK"
+      },
+      {
+        "Timestamp": "2026-12-07 23:51:49.178000-07:00",
+        "HistoryItemType": "Action",
+        "HistorySummary": "Successfully executed action arn:aws:sns:us-east-1:<account>:semana19-alertas"
+      },
+      {
+        "Timestamp": "2026-12-07 23:51:49.125000-07:00",
+        "HistoryItemType": "StateUpdate",
+        "HistorySummary": "Alarm updated from OK to ALARM"
+      }
+    ]
+  }
+}
