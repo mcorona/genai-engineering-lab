@@ -168,7 +168,7 @@ Each item of the plan's activity 8 ([Week 20 plan](../Fas5Sema20.md#8-the-cost-p
 | 15 | The AWS Budget and its deny action stay as the last layer | ✅ | Unchanged in `semana19-control` |
 | 16 | Firing test: synthetic metric, the email arrives, the alarm returns to OK | ✅ | Section 4: 4 of 4 to ALARM and back to OK, 8 notifications, 0 failed, 8 emails in the inbox |
 | 17 | Deliverable: `tablero.md` with a screenshot during a run, the alarm list and the firing test | ⚠️ | This report. The image is drawn by CloudWatch (`GetMetricWidgetImage`) during the firing test, not a console screenshot during a run: no run in this activity. Activity 9's run adds one |
-| 18 | AIP-C01: D4, D5 | ⏳ | Added in the activity's closing PR |
+| 18 | AIP-C01: D4, D5 | ✅ | [aip_c01.md](../../semana-19/resultados/aip_c01.md): D4 +3 concepts, D5 +2 |
 | 19 | Time: ~2 h | ❌ | 2026-12-07 12:30 GDL to 2026-12-08 01:00 Los Mochis, across sessions; most of it waiting on the hourly alarm and the image |
 | 20 | Cost: cents, within the free tier if possible | ✅ | Section 6: under 0.006 USD; alarms, dashboard, SNS and API calls in the free tier |
 

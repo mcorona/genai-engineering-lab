@@ -81,8 +81,8 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D4: Operational efficiency and optimization (12%)
 
-29 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 4 from its activity 5, 3 from its
-activity 6, 2 from its activity 7).
+32 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 4 from its activity 5, 3 from its
+activity 6, 2 from its activity 7, 3 from its activity 8).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -115,10 +115,13 @@ activity 6, 2 from its activity 7).
 | Quotation error and the model's correction, both versions kept | 8 | `costos/modelo.py --version v1/v2` | `cotizacion.md`: v1 −61.3% per query (model part), v2 −0.1%; per hour −10.3% (lab), prod n/a | measured 2026-11-21 |
 | Fixed per hour against per query, from the bill | 8 | `costo_real.FIJOS`, `FUERA` | 0.037562 USD per hour over 26.004 h; VPC above the model (3 interface endpoints, not 2), RDS below (cause not verified) | measured 2026-11-21 |
 | Real cost per query from Cost Explorer by the `proyecto` tag, against activity 2's model | 8 | `eval/costo_real.py` | `costo_real.md` (the row above: 0.030913 USD per task for the model, 0.038562 USD upper bound) | measured 2026-11-21 |
+| A cost-per-query dashboard from the application's own metrics (EMF) and the services' metrics, in IaC | week 20, 8 | `semana-19/infra/cdk/tablero.py`, `semana19-control` (#439, #441) | 11 widgets: cost p50/p95 and per hour, tokens by kind, cache hit ratio, calls by model and route, success, latency, throttling, budget (`semana-20/resultados/tablero.md` §2) | measured 2026-12-08 |
+| Alarms on cost per query, spend per hour, throttling and tokens per query, notified by SNS on a customer managed key | week 20, 8 | `tablero.alarmas`, ADR 0020 | 4 alarms, 10 alarm metrics (the free tier); thresholds from the per-task budget and activity 3's p95 (`tablero.md` §3) | measured 2026-12-08 |
+| Monitoring inside the free tier: alarm metrics counted, a static threshold where anomaly detection would cost 3 alarm metrics, a dashboard `SEARCH` limited with `SORT(…, N)` | week 20, 8 | `tablero.metricas_de_alarma`, `series_de_la_busqueda` (#443) | ≤ 0.006 USD for the live test; the bare `SEARCH`es returned 14 and 6 series, limited to 3 and 1 (`tablero.md` §2, §6) | measured 2026-12-08 |
 
 ## D5: Testing, validation and troubleshooting (11%)
 
-16 concepts (13 from week 19, 3 from week 20's activity 7).
+18 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -138,6 +141,8 @@ activity 6, 2 from its activity 7).
 | One trace per query across an asynchronous hop, its parentage tested offline with a stubbed exporter and judged live | week 20, 7 | `semana-19/tests/test_trazas_e2e.py`, `trazas/en_vivo.py` (`juzgar_traza`) | live: 1 root, the questions Lambda, the asynchronous hop, the agent loop and the tools Lambda in one trace; the gateway's hop an orphan; Step Functions got the header but sent no segment (`semana-20/resultados/trazas.md` §3) | measured 2026-12-07 |
 | Reading traces back when Transaction Search is on (`StartTraceRetrieval`, `ListRetrievedTraces`, W3C IDs) and drawing one | week 20, 7 | `trazas/en_vivo.py` (`recuperar`, `por_id`), `trazas/svg.py` | the proposal's trace retrieved, redacted and drawn (`trazas/ejemplo_traza.svg`) | measured 2026-12-07 |
 | Cold starts per function from the trace, and no content in any span | week 20, 7 | `juzgar_traza` (`inicios_ms`, `sin_contenido`) | Init 150.1, 97.8 and 689.0 ms (questions, agent, tools in the VPC); `sin_contenido: true` (`trazas.md` §4, §5) | measured 2026-12-07 |
+| Firing test of every alarm with synthetic data: one `PutMetricData` and one `SetAlarmState`, then ALARM, the email and the return to OK read from the alarm history | week 20, 8 | `semana-20/tablero/disparo.py` (#440) | 4 of 4 to ALARM and back to OK, 8 notifications, 0 failed, 8 emails (`tablero.md` §4) | measured 2026-12-08 |
+| A test that the dashboard and the alarms name only metrics the code emits, and a count that refuses a `SEARCH` without its limit | week 20, 8 | `semana-19/tests/test_tablero.py` (`fuera_del_codigo`, `series_de_la_busqueda`) | 5 negative cases for the metrics, 4 for the `SEARCH`; checked by mutation | measured 2026-12-08 |
 
 ## Gaps: what the exam guide asks and week 19 did not show
 
