@@ -1090,8 +1090,10 @@ class Datos(Stack):
             instance_type=ec2.InstanceType("t4g.micro"),
             vpc=red,
             vpc_subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_ISOLATED),
-            availability_zone=red.isolated_subnets[0].availability_zone,
-            multi_az=False,
+            # Week 20, activity 9: the profile decides (spike/perfiles.json, ADR 0003): Single-AZ in one AZ in lab,
+            # Multi-AZ in prod, where RDS picks the AZs (AvailabilityZone and MultiAZ do not go together).
+            availability_zone=None if CFG["multi_az_bd"] else red.isolated_subnets[0].availability_zone,
+            multi_az=CFG["multi_az_bd"],
             publicly_accessible=False,
             allocated_storage=20,
             storage_type=rds.StorageType.GP3,
@@ -1101,20 +1103,22 @@ class Datos(Stack):
             credentials=rds.Credentials.from_generated_secret("admin_legado", encryption_key=llave),
             backup_retention=Duration.days(1),
             delete_automated_backups=True,
-            deletion_protection=False,
+            deletion_protection=CFG["proteccion_borrado_bd"],
             auto_minor_version_upgrade=True,
             security_groups=[sg_bd],
-            removal_policy=RemovalPolicy.DESTROY)
+            removal_policy=RemovalPolicy.DESTROY if CFG["politica_borrado"] == "DESTROY" else RemovalPolicy.RETAIN)
 
         self.bd = bd
         self.sg_cargador = sg_cargador
         self.sg_bd = sg_bd
         NagSuppressions.add_resource_suppressions(bd, [NagPackSuppression(
             id="AwsSolutions-RDS11", reason="PostgreSQL port 5432: the SG limits access to the loader Lambda.")])
-        NagSuppressions.add_resource_suppressions(bd, [NagPackSuppression(
-            id="AwsSolutions-RDS10", reason="Deletion protection is off in the lab only, so the teardown can delete the instance. Documented in the plan.")])
-        NagSuppressions.add_resource_suppressions(bd, [NagPackSuppression(
-            id="AwsSolutions-RDS3", reason="Single-AZ by lab design (plan, activity 4).")])
+        if not CFG["proteccion_borrado_bd"]:
+            NagSuppressions.add_resource_suppressions(bd, [NagPackSuppression(
+                id="AwsSolutions-RDS10", reason="Deletion protection is off in the lab only, so the teardown can delete the instance. Documented in the plan.")])
+        if not CFG["multi_az_bd"]:
+            NagSuppressions.add_resource_suppressions(bd, [NagPackSuppression(
+                id="AwsSolutions-RDS3", reason="Single-AZ by lab design (plan, activity 4).")])
         NagSuppressions.add_resource_suppressions_by_path(self, "/semana19-datos/PostgreSQL/Secret/Resource", [NagPackSuppression(
             id="AwsSolutions-SMG4", reason="No automatic rotation in the lab: the rotation Lambda is outside activity 4; the password never leaves the secret encrypted with the stack's key.")])
         # Secrets Manager endpoint: the loader reads the master password from inside the VPC (no internet).
@@ -1128,7 +1132,8 @@ class Datos(Stack):
             "Condition": {"StringEquals": {"aws:PrincipalAccount": Aws.ACCOUNT_ID}}}]}
         ec2.CfnVPCEndpoint(
             self, "EndpointSecretos", vpc_id=red.vpc_id, service_name=f"com.amazonaws.{self.region}.secretsmanager",
-            vpc_endpoint_type="Interface", subnet_ids=[red.isolated_subnets[0].subnet_id],
+            # ADR 0006: 1 AZ in lab, 3 in prod, like base's endpoints (week 20, activity 9: it was in 1 AZ in both).
+            vpc_endpoint_type="Interface", subnet_ids=[s.subnet_id for s in red.isolated_subnets[:CFG["azs"]]],
             security_group_ids=[sg_endpoint_secretos.security_group_id], private_dns_enabled=True,
             policy_document=politica_cuenta)
 

@@ -870,6 +870,39 @@ def test_solo_el_despliegue_o_un_rol_documentado_crea_roles_y_siempre_con_limite
 # ---------------------------------------------------------------- database (activity 4, first slice)
 
 @pytest.mark.parametrize("perfil", PERFILES)
+def test_la_base_de_datos_sigue_su_perfil(perfil):
+    """Week 20, activity 9: spike/perfiles.json and ADR 0003 decide a Multi-AZ, deletion-protected, retained database
+    for prod; the synth had Single-AZ, unprotected and deleted in both profiles. Lab does not change."""
+    cfg = json.loads((S19 / "spike" / "perfiles.json").read_text(encoding="utf-8"))[perfil]
+    r = next(iter(recursos(sintetizar(perfil)["plantillas"][DATOS], "AWS::RDS::DBInstance").values()))
+    p = r["Properties"]
+    assert p["MultiAZ"] is cfg["multi_az_bd"] and p["DeletionProtection"] is cfg["proteccion_borrado_bd"]
+    assert r["DeletionPolicy"] == {"DESTROY": "Delete", "RETAIN": "Retain"}[cfg["politica_borrado"]]
+    assert ("AvailabilityZone" in p) is (not cfg["multi_az_bd"])   # Multi-AZ picks the AZs itself
+
+
+@pytest.mark.parametrize("perfil, esperado", [("lab", "Suppressed"), ("prod", "Compliant")])
+def test_multi_az_y_proteccion_de_borrado_solo_se_suprimen_en_lab(perfil, esperado):
+    """In prod the database meets RDS3 (Multi-AZ) and RDS10 (deletion protection); a suppression there would hide it."""
+    filas = {f["Rule ID"]: f["Compliance"] for f in sintetizar(perfil)["nag"][DATOS]
+             if f["Resource ID"] == "semana19-datos/PostgreSQL/Resource"}
+    assert (filas["AwsSolutions-RDS3"], filas["AwsSolutions-RDS10"]) == (esperado, esperado)
+    # cdk-nag reports a resource that meets a rule as Compliant even when it is suppressed, so the template's metadata
+    # is checked too: a suppression left in prod would hide a later regression.
+    bd = next(iter(recursos(sintetizar(perfil)["plantillas"][DATOS], "AWS::RDS::DBInstance").values()))
+    suprimidas = {s["id"] for s in bd.get("Metadata", {}).get("cdk_nag", {}).get("rules_to_suppress", [])}
+    reglas = {"AwsSolutions-RDS3", "AwsSolutions-RDS10"}
+    assert suprimidas & reglas == (reglas if perfil == "lab" else set())
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_el_endpoint_de_secretos_esta_en_las_azs_del_perfil(perfil):
+    """ADR 0006: interface endpoints in 1 AZ in lab, 3 in prod; the Secrets Manager one was in 1 AZ in both."""
+    eps = [r["Properties"] for r in recursos(sintetizar(perfil)["plantillas"][DATOS], "AWS::EC2::VPCEndpoint").values()]
+    secretos = [p for p in eps if texto(p["ServiceName"]).endswith(".secretsmanager")]
+    assert len(secretos) == 1 and len(secretos[0]["SubnetIds"]) == {"lab": 1, "prod": 3}[perfil]
+
+@pytest.mark.parametrize("perfil", PERFILES)
 def test_base_de_datos_cifrada_privada_sin_acceso_publico_con_iam(perfil):
     bd = recursos(sintetizar(perfil)["plantillas"][DATOS], "AWS::RDS::DBInstance")
     assert len(bd) == 1
@@ -877,7 +910,6 @@ def test_base_de_datos_cifrada_privada_sin_acceso_publico_con_iam(perfil):
     assert p["StorageEncrypted"] is True and "KmsKeyId" in p
     assert p["PubliclyAccessible"] is False
     assert p["EnableIAMDatabaseAuthentication"] is True
-    assert p["MultiAZ"] is False
     assert p["Engine"] == "postgres" and p["DBInstanceClass"] == "db.t4g.micro"
     assert p["AllocatedStorage"] in ("20", 20) and p["StorageType"] == "gp3"
     assert p["BackupRetentionPeriod"] in (1, "1")
@@ -1488,7 +1520,8 @@ def test_desplegar_sintetiza_y_despliega_con_computo_para_que_existan_sus_export
     assert "COMPUTO=0" not in texto and "unset COMPUTO" not in texto
 
 
-def test_el_perfil_lab_de_v4_cuenta_lo_que_sintetiza_el_stack():
+@pytest.mark.parametrize("perfil, esperado", [("lab", (3, 3, 1)), ("prod", (9, 3, 1))])
+def test_el_perfil_de_v4_cuenta_lo_que_sintetiza_el_stack(perfil, esperado):
     """Week 20, activity 9 (ADR 0021): v4's lab per-hour counts are the synthesized stack's, so a stack change breaks
     this test before it breaks the quotation. The CDK bootstrap's key is not in the templates: desplegar.sh creates it
     with --bootstrap-customer-key (week 20, activity 6, H14)."""
@@ -1496,12 +1529,14 @@ def test_el_perfil_lab_de_v4_cuenta_lo_que_sintetiza_el_stack():
     M = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = M   # dataclass looks its module up there
     spec.loader.exec_module(M)
-    recursos = [r for p in sintetizar("lab")["plantillas"].values() for r in p["Resources"].values()]
+    recursos = [r for p in sintetizar(perfil)["plantillas"].values() for r in p["Resources"].values()]
     interfaz = [r for r in recursos if r["Type"] == "AWS::EC2::VPCEndpoint"
                 and r["Properties"].get("VpcEndpointType") == "Interface"]
     endpoint_az = sum(len(r["Properties"]["SubnetIds"]) for r in interfaz)
     llaves = sum(r["Type"] == "AWS::KMS::Key" for r in recursos)
     secretos = sum(r["Type"] == "AWS::SecretsManager::Secret" for r in recursos)
     assert "--bootstrap-customer-key" in (SCRIPTS / "desplegar.sh").read_text(encoding="utf-8")
-    v4 = M.PERFILES_V4["lab"]
-    assert (v4["endpoint_az"], v4["llaves_kms"], v4["secretos"]) == (endpoint_az, llaves + 1, secretos) == (3, 3, 1)
+    v4 = M.PERFILES_V4[perfil]
+    assert (v4["endpoint_az"], v4["llaves_kms"], v4["secretos"]) == (endpoint_az, llaves + 1, secretos) == esperado
+    rds = [r["Properties"] for r in recursos if r["Type"] == "AWS::RDS::DBInstance"]
+    assert [p["MultiAZ"] for p in rds] == [v4["rds_multi_az"]]
