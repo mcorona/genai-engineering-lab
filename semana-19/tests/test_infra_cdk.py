@@ -659,6 +659,35 @@ def test_sin_correo_y_sin_stack_de_control_se_detiene(tmp_path):
     assert "cloudformation deploy" not in (marcas.read_text() if marcas.exists() else "")
 
 
+@pytest.mark.parametrize("argumentos, esperado", [(["--solo-control"], "1"), ([], "")])
+def test_solo_control_sintetiza_sin_el_paquete_del_agente(tmp_path, argumentos, esperado):
+    """2026-12-08: --solo-control stopped at step 0 asking for the agent package, which only semana19-computo uses
+    and --solo-control never deploys. A full deploy still needs the real package (no S19_SIN_DEPENDENCIAS)."""
+    entorno, marcas = _entorno_falso(tmp_path)
+    entorno.pop("S19_SIN_DEPENDENCIAS", None)
+    sintesis = tmp_path / "sintesis"
+    python = tmp_path / "bin" / "python-cdk"
+    python.write_text(f'#!/usr/bin/env bash\necho "S19_SIN_DEPENDENCIAS=${{S19_SIN_DEPENDENCIAS:-}}" >> "{sintesis}"\n',
+                      encoding="utf-8")
+    python.chmod(0o755)
+    entorno["S19_PYTHON"] = str(python)
+    r = subprocess.run(["bash", str(SCRIPTS / "desplegar.sh"), *argumentos], env=entorno, capture_output=True,
+                       text=True)
+    assert r.returncode == 0, r.stderr[-800:]
+    lineas = sintesis.read_text().splitlines()   # one line per synth the script runs
+    assert lineas and set(lineas) == {f"S19_SIN_DEPENDENCIAS={esperado}"}
+    assert not marcas.exists()   # simulation: no AWS call
+
+
+def test_destruir_documenta_sus_variables_de_entorno():
+    """Every ${S19_…} the script reads is listed in its header, as desplegar.sh does (2026-12-08: S19_PYTHON_BOTO was
+    read but not listed, and a worktree without .venv stopped the teardown)."""
+    texto = (SCRIPTS / "destruir.sh").read_text(encoding="utf-8")
+    cabecera = texto[:texto.index("set -euo pipefail")]
+    leidas = set(re.findall(r"\$\{(S19_\w+):-", texto))
+    assert leidas and all(v in cabecera for v in leidas), sorted(v for v in leidas if v not in cabecera)
+
+
 def test_argumentos_desconocidos_salen_con_2(tmp_path):
     entorno, marcas = _entorno_falso(tmp_path)
     for script in ("desplegar.sh", "destruir.sh"):

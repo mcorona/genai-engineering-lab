@@ -64,6 +64,12 @@ fi
 # without it would try to remove exports in use. The foundation is synthesized and deployed the way destruir.sh destroys
 # it. The synth needs the agent package (python3 semana-19/infra/paquete_agente.py) and stops at step 0 without it.
 export COMPUTO=1
+# Week 20, activity 8, 2026-12-08: --solo-control deploys control and the bootstrap only, never computo, so its synth
+# does not need the agent package: S19_SIN_DEPENDENCIAS=1 skips only computo's package check (app.py), as destruir.sh
+# does. A full deploy still stops at step 0 without the real package.
+if [[ "$SOLO_CONTROL" == 1 ]]; then
+  export S19_SIN_DEPENDENCIAS=1
+fi
 # Week 20, activity 5 (ADR 0016): the batch job's synth. LOTE=1 leaves computo out (it wins over COMPUTO=1 in app.py)
 # and keeps eval; SIN_ENDPOINTS_DE_INTERFAZ=1 leaves base's two interface endpoints out for the wait.
 if [[ "$SOLO_LOTE" == 1 ]]; then
