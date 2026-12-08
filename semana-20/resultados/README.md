@@ -75,6 +75,8 @@ Script paths are relative to `semana-20/`.
 | `trazas/trazas.json` | Activity 7, read-only after the questions: the window, the trace summaries in it (20), each question's traces judged (`raices`, `huerfanos`, `saltos`, `sin_contenido`, `inicios_ms`, `bytes_por_span`) and the indexing rule read back (1%). `inicios_ms` is `[]` here, written before #434 taught the judge `Init/…` spans; [trazas.md](trazas.md) §5 recomputes it from the example | `trazas/en_vivo.py trazas --si` with `semana19-lectura` |
 | `trazas/ejemplo_traza.json` | Activity 7: the proposal's trace as retrieved from `aws/spans` in OTEL form, 26 entries (19 spans, 7 listed twice), redacted (the account, also inside each ARN, as `<account>`; tokens, emails, user IDs) | `trazas/en_vivo.py trazas --si` / `trazas/svg.py` |
 | `trazas/ejemplo_traza.svg` | Activity 7: the same trace drawn as a waterfall, one row per span in tree order, the orphan marked | `trazas/svg.py trazas/ejemplo_traza.json …` / [trazas.md](trazas.md) §2 |
+| `trazas/costo.json` | Activity 7, the one Cost Explorer call (2026-12-08 05:16 UTC, read-only profile): DAILY `UnblendedCost` by service and record type for 2026-12-06 and 2026-12-07, Usage 0.488353 USD covered by credits, per service, and the estimate (0.35, cap 0.50) | `trazas/en_vivo.py costo --si` / [trazas.md](trazas.md) §8 |
+| `trazas/cost_explorer.json` | Activity 7: the Cost Explorer ledger, the request written before the call (at most 1) | `trazas/en_vivo.py costo --si` / [trazas.md](trazas.md) §8 |
 
 ## Keys
 
