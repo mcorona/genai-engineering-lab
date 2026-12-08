@@ -7,10 +7,10 @@
   },
   "por_perfil": {
     "lab": {
-      "documentos": 54,
+      "documentos": 56,
       "por_tipo": {
         "IDENTITY_POLICY": 27,
-        "RESOURCE_POLICY": 27
+        "RESOURCE_POLICY": 29
       },
       "hallazgos": {
         "ERROR": 2,
@@ -19,10 +19,10 @@
       }
     },
     "prod": {
-      "documentos": 54,
+      "documentos": 56,
       "por_tipo": {
         "IDENTITY_POLICY": 27,
-        "RESOURCE_POLICY": 27
+        "RESOURCE_POLICY": 29
       },
       "hallazgos": {
         "ERROR": 2,
@@ -513,6 +513,26 @@
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
         "huella": "80a0620b099efdb7bb1ec42201a99419de704add040f01989c2b8803779d3ffa",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-control",
+        "recurso": "LlaveAlertasE57DA12B",
+        "tipo": "AWS::KMS::Key",
+        "campo": "KeyPolicy",
+        "policyType": "RESOURCE_POLICY",
+        "validatePolicyResourceType": null,
+        "huella": "6cca610685bd426c3511b569d8b5ba766531522d1f3337f493b88fad47838efe",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-control",
+        "recurso": "TemaAlertasPolicy6F5FCE95",
+        "tipo": "AWS::SNS::TopicPolicy",
+        "campo": "PolicyDocument",
+        "policyType": "RESOURCE_POLICY",
+        "validatePolicyResourceType": null,
+        "huella": "dd725bb5646a342f6d972361bf3840550a4615f1b9819506f0cfbb508b648964",
         "hallazgos": []
       },
       {
@@ -1149,6 +1169,26 @@
         "policyType": "IDENTITY_POLICY",
         "validatePolicyResourceType": null,
         "huella": "80a0620b099efdb7bb1ec42201a99419de704add040f01989c2b8803779d3ffa",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-control",
+        "recurso": "LlaveAlertasE57DA12B",
+        "tipo": "AWS::KMS::Key",
+        "campo": "KeyPolicy",
+        "policyType": "RESOURCE_POLICY",
+        "validatePolicyResourceType": null,
+        "huella": "6cca610685bd426c3511b569d8b5ba766531522d1f3337f493b88fad47838efe",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-control",
+        "recurso": "TemaAlertasPolicy6F5FCE95",
+        "tipo": "AWS::SNS::TopicPolicy",
+        "campo": "PolicyDocument",
+        "policyType": "RESOURCE_POLICY",
+        "validatePolicyResourceType": null,
+        "huella": "dd725bb5646a342f6d972361bf3840550a4615f1b9819506f0cfbb508b648964",
         "hallazgos": []
       },
       {

@@ -23,6 +23,7 @@ from aws_cdk import Aspects, Aws, CfnParameter, Duration, IAspect, RemovalPolicy
 from aws_cdk import aws_bedrock as bedrock
 from aws_cdk import aws_bedrockagentcore as agentcore
 from aws_cdk import aws_budgets as budgets
+from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk import aws_apigatewayv2 as apigwv2
 from aws_cdk import aws_apigatewayv2_authorizers as apigwv2_auth
 from aws_cdk import aws_apigatewayv2_integrations as apigwv2_int
@@ -36,6 +37,7 @@ from aws_cdk import aws_kms as kms
 from aws_cdk import aws_rds as rds
 from aws_cdk import aws_s3 as s3
 from aws_cdk import aws_s3vectors as s3v
+from aws_cdk import aws_sns as sns
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_lambda_destinations as destinos
 from aws_cdk import aws_logs as logs
@@ -43,6 +45,8 @@ from cdk_nag import AwsSolutionsChecks, NagPackSuppression, NagSuppressions
 from constructs import Construct
 
 from excepciones import EXCEPCIONES
+import tablero as T  # week 20, activity 8 (ADR 0020); it also puts semana-19 on sys.path
+from agente import perillas  # noqa: E402  (no imports of its own: the CDK-only CI job loads it)
 
 PERFILES = json.loads((Path(__file__).resolve().parents[2] / "spike" / "perfiles.json").read_text(encoding="utf-8"))
 PERFIL = os.environ.get("PERFIL", "lab")
@@ -890,6 +894,7 @@ class Control(Stack):
             subscribers=[budgets.CfnBudgetsAction.SubscriberProperty(address=correo.value_as_string,
                                                                      type="EMAIL")])
         presupuesto.add_dependency(rol_presupuesto.node.default_child)
+        alertas(self, correo)
 
         suprimir_iam5(limite, ["LogsDelLimite", "SinArnDelLimite", "CdkAssumeRoles",
                                "DocsDatosLeerYListar", "DocsDatosEscribir",
@@ -1761,6 +1766,54 @@ class Computo(Stack):
         self.herramientas, self.id_usuarios, self.id_cliente = herramientas, pool.ref, cliente.ref
 
 
+def alertas(pila: Stack, correo: CfnParameter) -> None:
+    """Week 20, activity 8 (ADR 0020): the alerts key, the topic and its email subscription, the four alarms and the
+    dashboard. Their shape lives in tablero.py; this function only turns it into resources."""
+    cuenta = Aws.ACCOUNT_ID
+    de_alarmas_del_proyecto = {
+        "StringEquals": {"aws:SourceAccount": cuenta},
+        "ArnLike": {"aws:SourceArn": f"arn:{Aws.PARTITION}:cloudwatch:{REGION}:{cuenta}:alarm:semana19-*"}}
+    cloudwatch_servicio = iam.ServicePrincipal("cloudwatch.amazonaws.com")
+    # CloudWatch cannot publish to a topic under alias/aws/sns: that key's policy cannot grant it (ADR 0020 §4, option a).
+    llave = kms.Key(
+        pila, "LlaveAlertas", alias=T.ALIAS_LLAVE, enable_key_rotation=True, removal_policy=BORRADO,
+        pending_window=Duration.days(CFG["ventana_borrado_llave_dias"]),
+        description="Week 19 customer managed key: the alerts topic semana19-alertas (week 20, activity 8).",
+        policy=iam.PolicyDocument(statements=[
+            _declaracion(sid="RaizDeLaCuenta", actions=["kms:*"], resources=["*"],
+                         principals=[iam.ArnPrincipal(f"arn:{Aws.PARTITION}:iam::{cuenta}:root")]),
+            _declaracion(sid="AlarmasDelProyectoCifranAlPublicar", actions=["kms:Decrypt", "kms:GenerateDataKey*"],
+                         resources=["*"], principals=[cloudwatch_servicio], conditions=de_alarmas_del_proyecto)]))
+    tema = sns.Topic(pila, "TemaAlertas", topic_name=T.TEMA, master_key=llave, enforce_ssl=True,
+                     display_name="semana19 alerts")
+    tema.add_to_resource_policy(_declaracion(
+        sid="SoloAlarmasDelProyectoPublican", actions=["sns:Publish"], resources=[tema.topic_arn],
+        principals=[cloudwatch_servicio], conditions=de_alarmas_del_proyecto))
+    sns.Subscription(pila, "AlertaPorCorreo", topic=tema, protocol=sns.SubscriptionProtocol.EMAIL,
+                     endpoint=correo.value_as_string)
+
+    umbral_hora = CfnParameter(
+        pila, "UmbralGastoHoraUsd", type="Number", default=T.UMBRAL_GASTO_HORA_USD, min_value=0.01,
+        description="Alarm semana19-gasto-por-hora: USD per hour, both routes (default 10% of the USD 10 weekly cap).")
+    especificaciones = T.alarmas(umbral_consulta_usd=perillas.tope_de_la_tarea(presupuesto_de_la_tarea())["usd"],
+                                 umbral_hora_usd=umbral_hora.value_as_number, accion=tema.topic_arn)
+    alarmas_cfn = []
+    for propiedades in especificaciones:
+        nombre = propiedades["AlarmName"]
+        alarma = cloudwatch.CfnAlarm(pila, "Alarma" + "".join(p.capitalize() for p in nombre.split("-")[1:]),
+                                     comparison_operator=propiedades["ComparisonOperator"], evaluation_periods=1)
+        for clave, valor in propiedades.items():
+            alarma.add_property_override(clave, valor)
+        alarmas_cfn.append(alarma)
+    arns = [f"arn:{Aws.PARTITION}:cloudwatch:{REGION}:{cuenta}:alarm:{n}" for n in T.ALARMAS]
+    tablero = cloudwatch.CfnDashboard(
+        pila, "Tablero", dashboard_name=T.TABLERO,
+        dashboard_body=pila.to_json_string(T.cuerpo_del_tablero(region=REGION, arns_alarmas=arns,
+                                                                presupuesto_usd=PRESUPUESTO_USD)))
+    for alarma in alarmas_cfn:
+        tablero.add_dependency(alarma)
+
+
 def entorno_del_camino() -> dict:
     """The agent's tools path (activity 7), chosen at synth time: CAMINO_HERRAMIENTAS=directo (default) | gateway.
     The gateway's URL comes from the deployed semana19-gateway stack (S19_GATEWAY_URL, its output UrlGateway): the
@@ -1779,10 +1832,17 @@ def entorno_del_camino() -> dict:
 def entorno_del_presupuesto() -> dict:
     """The agent's per-task budget (week 20, activity 1), chosen at synth time: PRESUPUESTO_TAREA=semana17 (default) |
     techo_semana20. The default adds no variable, so the week 19 templates do not change."""
-    valor = os.environ.get("PRESUPUESTO_TAREA") or "semana17"
-    if valor not in ("semana17", "techo_semana20"):
-        raise RuntimeError(f"unknown PRESUPUESTO_TAREA: {valor}")
+    valor = presupuesto_de_la_tarea()
     return {} if valor == "semana17" else {"PRESUPUESTO_TAREA": valor}
+
+
+def presupuesto_de_la_tarea() -> str:
+    """PRESUPUESTO_TAREA of this synth (default semana17): the agent's per-task budget and the per-query alarm's
+    threshold (week 20, activity 8) come from the same value. An unknown value stops the synth."""
+    valor = os.environ.get("PRESUPUESTO_TAREA") or "semana17"
+    if valor not in perillas.TOPES_TAREA:
+        raise RuntimeError(f"unknown PRESUPUESTO_TAREA: {valor}")
+    return valor
 
 
 def limitar_etapa(etapa: apigwv2.CfnStage, api: apigwv2.HttpApi) -> None:

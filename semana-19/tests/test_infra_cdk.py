@@ -377,7 +377,104 @@ def test_no_hay_cuenta_ni_correo_en_las_plantillas(perfil):
 @pytest.mark.parametrize("perfil", PERFILES)
 def test_control_sin_assets_ni_version_de_bootstrap(perfil):
     pl = de_control(perfil)
-    assert set(pl.get("Parameters", {})) == {"CorreoAlerta", "BootstrapCreado"}
+    assert set(pl.get("Parameters", {})) == {"CorreoAlerta", "BootstrapCreado", "UmbralGastoHoraUsd"}
+
+
+# ---------------------------------------------------------------- dashboard and alarms (week 20, activity 8; ADR 0020)
+
+import tablero as T  # noqa: E402  (infra/cdk is on sys.path above)
+
+
+def _uno(pl: dict, tipo: str) -> tuple[str, dict]:
+    (par,) = recursos(pl, tipo).items()
+    return par
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_control_tiene_una_llave_propia_para_las_alertas_con_rotacion(perfil):
+    pl = de_control(perfil)
+    _, llave = _uno(pl, "AWS::KMS::Key")
+    assert llave["Properties"]["EnableKeyRotation"] is True
+    assert llave["Properties"]["PendingWindowInDays"] == {"lab": 7, "prod": 30}[perfil]
+    assert llave["Properties"]["Description"].startswith("Week 19")   # inventario.py finds it once pending deletion
+    (alias,) = recursos(pl, "AWS::KMS::Alias").values()
+    assert alias["Properties"]["AliasName"] == T.ALIAS_LLAVE == "alias/semana19-alertas"
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_la_llave_de_alertas_solo_la_usa_cloudwatch_de_esta_cuenta(perfil):
+    """CloudWatch cannot publish to a topic under alias/aws/sns (ADR 0020 §4): the key policy grants it, narrowed."""
+    st = [s for _, tipo, s in declaraciones(de_control(perfil)) if tipo == "AWS::KMS::Key"]
+    assert all(s.get("Principal") not in ("*", {"AWS": "*"}) for s in st)
+    (cw,) = [s for s in st if s.get("Principal") == {"Service": "cloudwatch.amazonaws.com"}]
+    assert sorted(cw["Action"]) == ["kms:Decrypt", "kms:GenerateDataKey*"]
+    assert texto(cw["Condition"]["StringEquals"]["aws:SourceAccount"]) == "{AWS::AccountId}"
+    assert texto(cw["Condition"]["ArnLike"]["aws:SourceArn"]).endswith(":alarm:semana19-*")
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_el_tema_de_alertas_esta_cifrado_con_esa_llave_y_exige_tls(perfil):
+    pl = de_control(perfil)
+    lid_llave, _ = _uno(pl, "AWS::KMS::Key")
+    _, tema = _uno(pl, "AWS::SNS::Topic")
+    assert tema["Properties"]["TopicName"] == T.TEMA
+    assert tema["Properties"]["KmsMasterKeyId"] == {"Fn::GetAtt": [lid_llave, "Arn"]}
+    (politica,) = recursos(pl, "AWS::SNS::TopicPolicy").values()
+    st = politica["Properties"]["PolicyDocument"]["Statement"]
+    assert any(s["Effect"] == "Deny" and s["Condition"] == {"Bool": {"aws:SecureTransport": "false"}} for s in st)
+    (publica,) = [s for s in st if s["Effect"] == "Allow"]
+    assert publica["Principal"] == {"Service": "cloudwatch.amazonaws.com"} and publica["Action"] == "sns:Publish"
+    assert texto(publica["Condition"]["StringEquals"]["aws:SourceAccount"]) == "{AWS::AccountId}"
+    assert texto(publica["Condition"]["ArnLike"]["aws:SourceArn"]).endswith(":alarm:semana19-*")
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_la_suscripcion_va_al_correo_del_parametro(perfil):
+    _, sub = _uno(de_control(perfil), "AWS::SNS::Subscription")
+    assert sub["Properties"]["Protocol"] == "email"
+    assert sub["Properties"]["Endpoint"] == {"Ref": "CorreoAlerta"}
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_las_cuatro_alarmas_avisan_al_tema_y_suman_a_lo_mas_10_metricas(perfil):
+    pl = de_control(perfil)
+    lid_tema, _ = _uno(pl, "AWS::SNS::Topic")
+    alarmas = {r["Properties"]["AlarmName"]: r["Properties"] for r in recursos(pl, "AWS::CloudWatch::Alarm").values()}
+    assert set(alarmas) == set(T.ALARMAS)
+    for a in alarmas.values():
+        assert a["AlarmActions"] == a["OKActions"] == [{"Ref": lid_tema}]
+    assert sum(T.metricas_de_alarma(a) for a in alarmas.values()) <= T.ALARMAS_GRATIS
+    assert alarmas[T.ALARMA_GASTO_HORA]["Threshold"] == {"Ref": "UmbralGastoHoraUsd"}
+
+
+@pytest.mark.parametrize("presupuesto", ["semana17", "techo_semana20"])
+def test_el_umbral_por_consulta_sigue_al_presupuesto_del_despliegue(presupuesto):
+    salida = Path(tempfile.mkdtemp(prefix=f"s19-umbral-{presupuesto}-"))
+    entorno = {**os.environ, "PERFIL": "lab", "CDK_OUTDIR": str(salida), "PRESUPUESTO_TAREA": presupuesto}
+    r = subprocess.run([sys.executable, str(APP)], env=entorno, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    pl = json.loads((salida / f"{CONTROL}.template.json").read_text(encoding="utf-8"))
+    (costo,) = [x["Properties"] for x in recursos(pl, "AWS::CloudWatch::Alarm").values()
+                if x["Properties"]["AlarmName"] == T.ALARMA_COSTO]
+    from agente import perillas
+    assert costo["Threshold"] == perillas.tope_de_la_tarea(presupuesto)["usd"]
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_el_umbral_por_hora_es_un_parametro_positivo_de_1_usd(perfil):
+    p = de_control(perfil)["Parameters"]["UmbralGastoHoraUsd"]
+    assert (p["Type"], p["Default"], p["MinValue"]) == ("Number", T.UMBRAL_GASTO_HORA_USD, 0.01)
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_el_tablero_nombra_las_alarmas_y_metricas_del_codigo(perfil):
+    _, tablero = _uno(de_control(perfil), "AWS::CloudWatch::Dashboard")
+    assert tablero["Properties"]["DashboardName"] == T.TABLERO
+    cuerpo = texto(tablero["Properties"]["DashboardBody"])
+    for nombre in T.ALARMAS:
+        assert f":alarm:{nombre}" in cuerpo
+    for nombre in ("CostoUSD", "TokensCacheLectura", "LatenciaMs", "Respondida", "InvocationThrottles"):
+        assert f'"{nombre}"' in cuerpo
 
 
 # ---------------------------------------------------------------- profiles
@@ -485,6 +582,17 @@ def test_desplegar_si_con_correo_mal_formado_se_detiene_antes_de_aws(tmp_path, c
     assert not marcas.exists()
 
 
+@pytest.mark.parametrize("umbral", ["1; rm -rf /", "uno", "-1", "0"])
+def test_desplegar_rechaza_un_umbral_por_hora_que_no_es_un_numero_positivo(tmp_path, umbral):
+    """Week 20, activity 8: UMBRAL_GASTO_HORA_USD reaches --parameter-overrides; it is checked before any AWS call."""
+    entorno, marcas = _entorno_falso(tmp_path)
+    entorno["ALERTA_EMAIL"] = "alertas" + chr(64) + "ejemplo.invalid"
+    entorno["UMBRAL_GASTO_HORA_USD"] = umbral
+    r = subprocess.run(["bash", str(SCRIPTS / "desplegar.sh"), "--si"], env=entorno, capture_output=True, text=True)
+    assert r.returncode == 2 and "UMBRAL_GASTO_HORA_USD" in r.stderr
+    assert not marcas.exists()
+
+
 def test_solo_control_despliega_control_y_bootstrap_y_nada_mas(tmp_path):
     """--solo-control --si: semana19-control and the bootstrap only. The fakes answer OK and record every call."""
     entorno, marcas = _entorno_falso(tmp_path)
@@ -495,6 +603,7 @@ def test_solo_control_despliega_control_y_bootstrap_y_nada_mas(tmp_path):
         f'#!/usr/bin/env bash\necho "cdk $*" >> "{marcas}"\necho "Trusted: arn:aws:iam::falso:role/x"\nexit 0\n',
         encoding="utf-8")
     entorno["ALERTA_EMAIL"] = "alertas" + chr(64) + "ejemplo.invalid"  # built, so the repo holds no address
+    entorno["UMBRAL_GASTO_HORA_USD"] = "1.50"   # week 20, activity 8: reaches the control's parameters
     registro = S19 / "resultados" / "tiempos_despliegue.jsonl"
     antes = registro.read_bytes() if registro.exists() else None
     try:
@@ -511,6 +620,7 @@ def test_solo_control_despliega_control_y_bootstrap_y_nada_mas(tmp_path):
     assert any(l.startswith("cdk bootstrap") for l in llamadas)
     assert not any(l.startswith("cdk deploy") or "lambda invoke" in l or "start-ingestion-job" in l for l in llamadas)
     assert any("--s3-bucket falso" in l for l in llamadas if "cloudformation deploy" in l)  # the bootstrap's bucket
+    assert all("UmbralGastoHoraUsd=1.50" in l for l in llamadas if "cloudformation deploy" in l)
     assert "arn:aws:iam::<account>:role/x" in r.stdout and "iam::falso" not in r.stdout   # the account never prints
 
 
@@ -665,6 +775,12 @@ def _usa_la_llave_del_proyecto(valor) -> bool:
     return any(marca in texto_valor for marca in LLAVE_DEL_PROYECTO)
 
 
+def _usa_la_llave_de_alertas(pila: str, tipo: str, valor) -> bool:
+    """Week 20, activity 8 (ADR 0020 §4, option a): the control stack's alerts topic uses the control stack's own
+    customer managed key, because control is deployed before base exists. Only that topic, only that key."""
+    return (pila, tipo) == (CONTROL, "AWS::SNS::Topic") and json.dumps(valor).startswith('{"Fn::GetAtt": ["LlaveAlertas')
+
+
 @pytest.mark.parametrize("perfil", PERFILES)
 def test_cada_recurso_cifrable_apunta_a_la_llave_del_proyecto(perfil):
     """Stronger than checking that the property exists: the value must point at the project key, so a resource that
@@ -675,7 +791,9 @@ def test_cada_recurso_cifrable_apunta_a_la_llave_del_proyecto(perfil):
             for lid, r in recursos(pl, tipo).items():
                 vistos.add(tipo)
                 assert prop in r["Properties"], f"{n}/{lid} ({tipo}) sin {prop}"
-                assert _usa_la_llave_del_proyecto(r["Properties"][prop]), f"{n}/{lid} ({tipo}) does not use the project key"
+                valor = r["Properties"][prop]
+                assert _usa_la_llave_del_proyecto(valor) or _usa_la_llave_de_alertas(n, tipo, valor), \
+                    f"{n}/{lid} ({tipo}) does not use the project key"
         for lid, r in recursos(pl, "AWS::Lambda::Function").items():
             if r["Properties"].get("Environment"):
                 vistos.add("AWS::Lambda::Function")
@@ -1077,6 +1195,67 @@ def test_inventario_de_la_actividad7_solo_mira_sus_categorias():
     assert sucio["quedan"] == "revisar"
     assert sucio["inesperados"] == {"motores_de_politicas_agentcore": ["semana19_politicas"],
                                     "agentes_bedrock": ["semana19-agentes-comparacion"]}
+
+
+class _SesionAlertas:
+    """Week 20, activity 8: only SNS and CloudWatch answer; any other client fails the test. Each list also holds a
+    name outside the project, which the inventory must not report."""
+
+    def __init__(self, temas=(), alarmas=(), tableros=()):
+        self.datos = {"temas": [*temas, "otro-tema"], "alarmas": [*alarmas, "otra-alarma"],
+                      "tableros": [*tableros, "otro-tablero"]}
+
+    def client(self, servicio, region_name=None):
+        datos = self.datos
+
+        class Paginador:
+            def __init__(self, paginas):
+                self.paginas = paginas
+
+            def paginate(self, **kw):
+                return self.paginas
+
+        class Sns:
+            def get_paginator(self, op):
+                assert op == "list_topics"
+                return Paginador([{"Topics": [{"TopicArn": f"arn:aws:sns:us-east-1:cuenta:{n}"} for n in datos["temas"]]}])
+
+        class CloudWatch:
+            def get_paginator(self, op):
+                if op == "describe_alarms":
+                    return Paginador([{"MetricAlarms": [{"AlarmName": n} for n in datos["alarmas"]],
+                                       "CompositeAlarms": []}])
+                assert op == "list_dashboards"
+                return Paginador([{"DashboardEntries": [{"DashboardName": n} for n in datos["tableros"]]}])
+
+        if servicio == "sns":
+            return Sns()
+        if servicio == "cloudwatch":
+            return CloudWatch()
+        raise AssertionError(f"the activity 8 categories do not query {servicio}")
+
+
+def test_inventario_ve_el_tema_las_alarmas_y_el_tablero_de_la_actividad8():
+    inv = _inventario_modulo()
+    assert set(inv.CATEGORIAS_ACTIVIDAD8) == {"temas_sns", "alarmas_cloudwatch", "tableros_cloudwatch"}
+    propios = dict(temas=[T.TEMA], alarmas=list(T.ALARMAS), tableros=[T.TABLERO])
+    con_control = inv.inventario(_SesionAlertas(**propios), "us-east-1", con_control=True, solo=inv.CATEGORIAS_ACTIVIDAD8)
+    assert con_control["quedan"] == "nada" and con_control["no_medido"] == []
+    assert con_control["esperados"]["alarmas_cloudwatch"] == list(T.ALARMAS)
+    # After destruir.sh --todo nothing of the control stack may be left: the same names are now leftovers.
+    sin_control = inv.inventario(_SesionAlertas(**propios), "us-east-1", solo=inv.CATEGORIAS_ACTIVIDAD8)
+    assert sin_control["quedan"] == "revisar"
+    assert sin_control["inesperados"] == {"temas_sns": [T.TEMA], "alarmas_cloudwatch": list(T.ALARMAS),
+                                          "tableros_cloudwatch": [T.TABLERO]}
+    # With the control kept, an alarm that is not one of the four is still a leftover.
+    extra = inv.inventario(_SesionAlertas(temas=[T.TEMA], alarmas=[*T.ALARMAS, "semana19-vieja"], tableros=[T.TABLERO]),
+                           "us-east-1", con_control=True, solo=inv.CATEGORIAS_ACTIVIDAD8)
+    assert extra["inesperados"] == {"alarmas_cloudwatch": ["semana19-vieja"]}
+
+
+def test_con_control_se_permite_la_llave_de_alertas_y_nada_mas_por_alias():
+    assert _inventario_modulo().permitidos(True)["llaves_kms_por_alias"] == {T.ALIAS_LLAVE}
+    assert "llaves_kms_por_alias" not in _inventario_modulo().permitidos(False)
 
 
 def test_con_control_se_permite_la_quinta_politica_de_ejecucion():

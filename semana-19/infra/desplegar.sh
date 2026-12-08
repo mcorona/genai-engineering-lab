@@ -18,6 +18,9 @@
 #   ALERTA_EMAIL                     alert address, from the environment only; never written to the repo. With
 #                                    --solo-control and semana19-control deployed, it may be left unset: the stack
 #                                    keeps its CorreoAlerta (CloudFormation reuses a parameter that is not overridden)
+#   UMBRAL_GASTO_HORA_USD            optional: the hourly spend alarm's threshold, UmbralGastoHoraUsd (week 20,
+#                                    activity 8; default 1.00). A positive number with up to two decimals. When unset,
+#                                    CloudFormation keeps the stack's value (or the default on the first deploy)
 #   S19_BUCKET_PLANTILLAS            temporary S3 bucket to stage the control template (> 51,200 bytes); created and
 #                                    deleted by the operator, never written to the repo
 #
@@ -171,6 +174,12 @@ if [[ -n "${ALERTA_EMAIL:-}" && ! "$ALERTA_EMAIL" =~ ^[^@[:space:]]+@[^@[:space:
   echo "ALERTA_EMAIL is not shaped like an email address (one @ and a domain with a dot, no spaces); it is not printed." >&2
   exit 2
 fi
+# Week 20, activity 8: the value goes to --parameter-overrides, so only a positive number with up to two decimals.
+if [[ -n "${UMBRAL_GASTO_HORA_USD:-}" ]] && { [[ ! "$UMBRAL_GASTO_HORA_USD" =~ ^[0-9]+(\.[0-9]{1,2})?$ ]] ||
+                                               [[ "$UMBRAL_GASTO_HORA_USD" =~ ^0+(\.0+)?$ ]]; }; then
+  echo "UMBRAL_GASTO_HORA_USD must be a positive number of USD with up to two decimals (for example 1.50)." >&2
+  exit 2
+fi
 
 CUENTA="$(aws sts get-caller-identity --profile "$PERFIL_ADMIN" --query Account --output text)"
 echo "== Account: <account> (resolved at run time, not printed)"
@@ -188,6 +197,7 @@ desplegar_control() {
   local bucket=()
   local parametros=("BootstrapCreado=$bootstrap_creado")
   if [[ "$CORREO_PREVIO" == 0 ]]; then parametros=("CorreoAlerta=$ALERTA_EMAIL" "${parametros[@]}"); fi
+  if [[ -n "${UMBRAL_GASTO_HORA_USD:-}" ]]; then parametros+=("UmbralGastoHoraUsd=$UMBRAL_GASTO_HORA_USD"); fi
   if [ -n "${S19_BUCKET_PLANTILLAS:-}" ]; then
     bucket=(--s3-bucket "$S19_BUCKET_PLANTILLAS")
   elif [[ "$bootstrap_creado" == "true" ]]; then

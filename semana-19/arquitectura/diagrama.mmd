@@ -49,6 +49,7 @@ flowchart LR
 
   subgraph F8["F8 · Logs and traces"]
     cw[CloudWatch Logs, CMK<br/>spans, access logs, flow logs]
+    alertas[Alarms and dashboard<br/>SNS alerts topic, its own CMK]
   end
 
   kms{{KMS customer managed key}}
@@ -78,6 +79,7 @@ flowchart LR
   cargador --> rds
   cargador --> docs
   docs --> kb
+  cw -->|EMF metrics: cost, tokens, latency| alertas
   kb -->|"Retrieve in describir_esquema, each passage through ApplyGuardrail (H2)"| agente
   agente --> cw
   tools --> ep
