@@ -14,7 +14,8 @@
 | 6. Capacity | Closed | Throttling per route from the binding quota; H1, H4, H2, H10 and H14 fixed and verified live: 12 at once gave 5 admitted and 7 × 429; a forced timeout ended `error` at 130.89 s; 2 of 2 tasks exact with 6 passages through the guardrail; 33 of 33 resources on their key. Provisioned throughput priced, nothing bought: on demand wins at 10 to 1,000 queries a day. Real cost 0.918169 USD in Cost Explorer against the 0.68 USD cap, over it (credits cover it) | [capacidad.md](resultados/capacidad.md) |
 | 7. Traces | Closed | One question traced end to end through the questions Lambda, the asynchronous hop, the agent loop and the tools Lambda; the gateway passes on the Root but publishes no span, and Step Functions gets the header but sends no segment. No content in any span; cold starts 150.1, 97.8 and 689.0 ms; 25,258 bytes of spans, under 0.0001 USD, within the free tier (X-Ray 0.000000 in Cost Explorer). The whole-run cap stopped 3 of 4 questions (0.5016 USD projected). Real cost 0.468353 USD against 0.35 estimated (+33.8%), cap 0.50 | [trazas.md](resultados/trazas.md) |
 | 8. The dashboard and the alarms | Closed | The dashboard (11 widgets) and 4 alarms (10 alarm metrics, the free tier) in `semana19-control`, on its own key and topic. Firing test: 4 of 4 to ALARM and back to OK, 8 notifications, 0 failed, 8 emails. A `SEARCH` returned 14 and 6 series, not 3 and 1: limited in #443. Cost ≤ 0.006 USD against 0.018 estimated, cap 0.10 | [tablero.md](resultados/tablero.md) |
-| 9–10 | Not started | The optimized run, CI and the README | [Activities](#activities) |
+| 9. Optimized run and quotation v3 | In progress: ADR 0021 | The configuration, the v3/v4 prediction, the saving attribution | [ADR 0021](../semana-19/arquitectura/adr/0021-corrida-optimizada.md) |
+| 10 | Not started | CI, the README and criterion 20 | [Activities](#activities) |
 
 Repo: `mcorona/genai-engineering-lab`. Folder: `semana-20/`. Each activity closes with a PR, green checks and a merge
 before moving on to the next. Documentation goes in separate PRs.
@@ -669,3 +670,6 @@ README (last).
   reads a PNG's metadata, not its pixels (#445), and `--solo-control` synthesizes without the agent package (#446).
   Validation per bullet in `tablero.md` §7: 17 ✅, 2 ⚠️ (the budget's forecast; the image is not from a run), 1 ❌
   (time).
+- 2026-12-08: activity 9, step 1: ADR 0021. The synthesized `lab` stack has 3 interface endpoints, 3 customer managed
+  keys and a Secrets Manager secret, against the model's 2, 2 and none: v4 fixes the per-hour lines before the run.
+  The Secrets Manager price waits for the next `aws login` (A1).
