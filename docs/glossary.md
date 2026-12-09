@@ -436,6 +436,7 @@ scripts have English wrappers as well (`deploy.sh` runs `desplegar.sh`), listed 
 | quotation v4 | corrected v3, v3.1 | v3 per query with the per-hour lines counted from the synthesized stack (3 interface endpoints, 3 customer managed keys, the Secrets Manager secret); new `lab` and `prod` entries, so v1 to v3 do not change (ADR 0021) |
 | saving attribution | savings breakdown | the corrected run's model cost minus the optimized run's, split exactly into cache (the run's calls priced with no cache minus their real cost), routing and the rest (ADR 0021 §4) |
 | `modelos` | models per call | the model of each call of a task, from its chat spans: the routing part of the saving is 0 when every one is Haiku 4.5 (ADR 0021) |
+| `pronostico_presupuesto` | budget forecast | the Lambda behind the dashboard's custom widget: it reads the AWS Budget `semana19` (limit, actual, forecast) with DescribeBudget when the dashboard loads, and never shows the account (week 20, activity 9, option c) |
 | `CorreoAlerta`, `UmbralGastoHoraUsd` | parameters of `semana19-control`: the alert email (never in the repo) and the spend-per-hour threshold in USD |
 | `disparo.py`, `disparar`, `historial` | week 20, activity 8's firing test of the alarms and its two phases: the synthetic writes (admin) and the read of the alarm history (read-only) |
 | `a_alarma`, `de_vuelta_a_ok`, `avisos_enviados`, `avisos_fallidos` | the firing test's verdict per alarm: went to ALARM, came back to OK, notifications executed, notifications that failed |

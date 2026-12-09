@@ -1771,6 +1771,50 @@ class Computo(Stack):
         self.herramientas, self.id_usuarios, self.id_cliente = herramientas, pool.ref, cliente.ref
 
 
+GRUPO_PRONOSTICO = f"{PREFIJO_LOGS}control/pronostico"
+FUNCION_PRONOSTICO = "semana19-pronostico-presupuesto"
+
+
+def funcion_del_pronostico(pila: Stack, llave: kms.Key) -> lambda_.Function:
+    """Week 20, activity 9 (option c, Manuel's choice of 2026-12-08): the function behind the dashboard's budget
+    forecast widget. Inline code (the control stack has no assets), its own log group on the alerts key, and a role
+    that may only read the budget semana19 and write to that group."""
+    cuenta = Aws.ACCOUNT_ID
+    grupo_arn = f"arn:{Aws.PARTITION}:logs:{REGION}:{cuenta}:log-group:{GRUPO_PRONOSTICO}"
+    llave.add_to_resource_policy(_declaracion(
+        sid="LogsDelPronosticoConLaLlave", actions=[
+            "kms:Encrypt", "kms:Decrypt", "kms:ReEncryptFrom", "kms:ReEncryptTo", "kms:GenerateDataKey",
+            "kms:GenerateDataKeyWithoutPlaintext"],
+        principals=[iam.ServicePrincipal(f"logs.{REGION}.amazonaws.com")], resources=["*"],
+        # StringEquals on the exact group ARN: the group has a fixed name, and an ARN operator on this key is a
+        # ValidatePolicy TYPE_MISMATCH warning.
+        conditions={"StringEquals": {"kms:EncryptionContext:aws:logs:arn": grupo_arn}}))
+    grupo = logs.LogGroup(pila, "LogsPronostico", log_group_name=GRUPO_PRONOSTICO, encryption_key=llave,
+                          retention=logs.RetentionDays.ONE_WEEK, removal_policy=BORRADO)
+    rol = iam.Role(pila, "RolPronostico", assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"),
+                   description="Reads the budget semana19 for the dashboard widget (week 20, activity 9).",
+                   inline_policies={"Pronostico": iam.PolicyDocument(statements=[
+                       _declaracion(sid="LeerElPresupuesto", actions=["budgets:ViewBudget"],
+                                    resources=[f"arn:{Aws.PARTITION}:budgets::{cuenta}:budget/{PRESUPUESTO}"]),
+                       _declaracion(sid="EscribirSusLogs", actions=["logs:CreateLogStream", "logs:PutLogEvents"],
+                                    resources=[f"{grupo_arn}:*"])])})
+    codigo = (Path(__file__).resolve().parents[2] / "control" / "pronostico_presupuesto.py").read_text(encoding="utf-8")
+    funcion = lambda_.Function(
+        pila, "FuncionPronostico", function_name=FUNCION_PRONOSTICO, runtime=lambda_.Runtime.PYTHON_3_13,
+        architecture=lambda_.Architecture.ARM_64,
+        handler="index.handler", code=lambda_.Code.from_inline(codigo), timeout=Duration.seconds(10),
+        memory_size=128, role=rol, log_group=grupo, reserved_concurrent_executions=1,
+        description="CloudWatch custom widget: the budget semana19, actual and forecast (week 20, activity 9).")
+    funcion.node.add_dependency(grupo)
+    suprimir_iam5(rol, ["EscribirSusLogs"])
+    NagSuppressions.add_resource_suppressions(funcion, [NagPackSuppression(
+        id="AwsSolutions-L1", reason="Runtime Python 3.13, the latest approved for the lab (same as the rest of the stack's functions).")])
+    saltar_checkov(funcion, {
+        "CKV_AWS_117": "It only calls the public AWS Budgets endpoint; the control stack has no VPC (base, deployed after it, owns the VPC).",
+        "CKV_AWS_116": "The dashboard invokes it synchronously; a dead-letter queue only applies to asynchronous invocations."})
+    return funcion
+
+
 def alertas(pila: Stack, correo: CfnParameter) -> None:
     """Week 20, activity 8 (ADR 0020): the alerts key, the topic and its email subscription, the four alarms and the
     dashboard. Their shape lives in tablero.py; this function only turns it into resources."""
@@ -1796,6 +1840,7 @@ def alertas(pila: Stack, correo: CfnParameter) -> None:
         principals=[cloudwatch_servicio], conditions=de_alarmas_del_proyecto))
     sns.Subscription(pila, "AlertaPorCorreo", topic=tema, protocol=sns.SubscriptionProtocol.EMAIL,
                      endpoint=correo.value_as_string)
+    pronostico = funcion_del_pronostico(pila, llave)
 
     umbral_hora = CfnParameter(
         pila, "UmbralGastoHoraUsd", type="Number", default=T.UMBRAL_GASTO_HORA_USD, min_value=0.01,
@@ -1814,7 +1859,8 @@ def alertas(pila: Stack, correo: CfnParameter) -> None:
     tablero = cloudwatch.CfnDashboard(
         pila, "Tablero", dashboard_name=T.TABLERO,
         dashboard_body=pila.to_json_string(T.cuerpo_del_tablero(region=REGION, arns_alarmas=arns,
-                                                                presupuesto_usd=PRESUPUESTO_USD)))
+                                                                presupuesto_usd=PRESUPUESTO_USD,
+                                                                arn_pronostico=pronostico.function_arn)))
     for alarma in alarmas_cfn:
         tablero.add_dependency(alarma)
 

@@ -57,6 +57,10 @@
       "AWS::IAM::ManagedPolicy"
     ],
     [
+      "FuncionPronostico",
+      "AWS::Lambda::Function"
+    ],
+    [
       "Limite",
       "AWS::IAM::ManagedPolicy"
     ],
@@ -69,6 +73,10 @@
       "AWS::KMS::Alias"
     ],
     [
+      "LogsPronostico",
+      "AWS::Logs::LogGroup"
+    ],
+    [
       "Presupuesto",
       "AWS::Budgets::Budget"
     ],
@@ -79,6 +87,10 @@
     [
       "RolPresupuestoDefaultPolicy",
       "AWS::IAM::Policy"
+    ],
+    [
+      "RolPronostico",
+      "AWS::IAM::Role"
     ],
     [
       "Tablero",

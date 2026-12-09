@@ -132,7 +132,7 @@ def _grafica(titulo: str, filas: list, region: str, periodo: int = CINCO_MIN, **
                            "period": periodo, "metrics": filas, **extra}}
 
 
-def _widgets(region: str, arns_alarmas: list, presupuesto_usd: float) -> list[dict]:
+def _widgets(region: str, arns_alarmas: list, presupuesto_usd: float, arn_pronostico: str) -> list[dict]:
     costo = [_fila("CostoUSD", {"stat": p, "label": f"{r} {p}"}, r) for r in RUTAS for p in ("p50", "p95")]
     gasto = [*[_fila("CostoUSD", {"stat": "Sum", "id": f"m_{r}", "visible": False}, r) for r in RUTAS],
              [{"expression": " + ".join(_llenas([f"m_{r}" for r in RUTAS])), "label": "USD per hour", "id": "e"}]]
@@ -154,8 +154,8 @@ def _widgets(region: str, arns_alarmas: list, presupuesto_usd: float) -> list[di
                    "label": "HTTP API 4xx (429 included)", "id": "e"}]]
     texto = (f"## Budget\n\nAWS Budget `semana19`: USD {presupuesto_usd:g} per month (50% and 100% actual, 100% "
              f"forecast, by email; the deny action at 100%). Weekly cap: USD 10, checked by hand.\n\n"
-             f"No CloudWatch metric carries the forecast (ADR 0020): it stays in the budget's email. "
-             f"[Open the budgets page]({ENLACE_PRESUPUESTOS})")
+             f"No CloudWatch metric carries the forecast (ADR 0020): the widget beside this one reads it from AWS "
+             f"Budgets when the dashboard loads. [Open the budgets page]({ENLACE_PRESUPUESTOS})")
     return [
         _grafica("Cost per query (USD), p50 and p95 by route", costo, region),
         _grafica("Spend per hour (USD), both routes", gasto, region, HORA),
@@ -166,14 +166,19 @@ def _widgets(region: str, arns_alarmas: list, presupuesto_usd: float) -> list[di
         _grafica("Success rate by route (Respondida, average)", exito, region),
         _grafica("Latency per query (ms)", latencia, region),
         _grafica("Throttled requests", throttles, region, stat="Sum"),
-        {"type": "text", "width": 12, "height": 6, "properties": {"title": "Budget", "markdown": texto}},
+        {"type": "text", "width": 6, "height": 6, "properties": {"title": "Budget", "markdown": texto}},
+        # Week 20, activity 9: option (c), Manuel's choice of 2026-12-08. A custom widget calls the function on load
+        # and on refresh (DescribeBudget); it adds no metric.
+        {"type": "custom", "width": 6, "height": 6,
+         "properties": {"title": "Budget: actual and forecast", "endpoint": arn_pronostico,
+                        "updateOn": {"refresh": True, "resize": False, "timeRange": False}}},
         {"type": "alarm", "width": 24, "height": 4, "properties": {"title": "Alarms", "alarms": list(arns_alarmas)}},
     ]
 
 
-def cuerpo_del_tablero(*, region: str, arns_alarmas: list, presupuesto_usd: float) -> dict:
+def cuerpo_del_tablero(*, region: str, arns_alarmas: list, presupuesto_usd: float, arn_pronostico: str) -> dict:
     """The dashboard body (CloudWatch dashboard body structure), two widgets per row."""
-    widgets = _widgets(region, arns_alarmas, presupuesto_usd)
+    widgets = _widgets(region, arns_alarmas, presupuesto_usd, arn_pronostico)
     x = y = 0
     for w in widgets:
         if x + w["width"] > 24:
