@@ -142,6 +142,20 @@ def test_no_hay_rol_sin_limite_aunque_lo_genere_cdk(perfil):
 
 
 @pytest.mark.parametrize("perfil", PERFILES)
+def test_en_control_cada_rol_espera_a_que_exista_su_limite(perfil):
+    # Week 20, activity 9, 2026-12-09: the boundary goes in as a built ARN, not a Ref, so CloudFormation saw no
+    # dependency and created RolPronostico before the policy: 404 "semana19-limite does not exist", control rolled back.
+    control = de_control(perfil)
+    politica = [lid for lid, r in recursos(control, "AWS::IAM::ManagedPolicy").items()
+                if r["Properties"].get("ManagedPolicyName") == "semana19-limite"]
+    assert len(politica) == 1
+    roles = recursos(control, "AWS::IAM::Role")
+    assert roles
+    sin_esperar = [lid for lid, r in roles.items() if politica[0] not in r.get("DependsOn", [])]
+    assert not sin_esperar, f"roles created before semana19-limite exists: {sin_esperar}"
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
 def test_despliegue_crea_roles_solo_con_limite(perfil):
     pl = de_control(perfil)
     crear = [st for lid, _, st in declaraciones(pl) if "iam:CreateRole" in json.dumps(st.get("Action", []))]
