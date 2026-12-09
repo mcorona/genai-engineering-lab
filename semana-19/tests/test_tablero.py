@@ -28,7 +28,10 @@ def _alarmas(presupuesto: str = "techo_semana20") -> list[dict]:
 
 def _cuerpo() -> dict:
     return T.cuerpo_del_tablero(region="us-east-1", arns_alarmas=[f"arn:alarm:{n}" for n in T.ALARMAS],
-                                presupuesto_usd=50.0)
+                                presupuesto_usd=50.0, arn_pronostico=ARN_PRONOSTICO)
+
+
+ARN_PRONOSTICO = "arn:lambda:semana19-pronostico-presupuesto"
 
 
 def _por_nombre() -> dict[str, dict]:
@@ -210,3 +213,17 @@ def test_los_widgets_caben_en_24_columnas_sin_encimarse():
 def test_una_expresion_que_no_es_busqueda_no_suma_series():
     cuerpo = {"widgets": [{"properties": {"metrics": [[{"expression": "FILL(m_a, 0) + 1", "id": "e"}]]}}]}
     assert T.metricas_del_tablero(cuerpo) == 0
+
+
+def test_el_pronostico_del_presupuesto_es_un_widget_personalizado_de_su_funcion():
+    """Week 20, activity 9: option (c), Manuel's choice of 2026-12-08. The custom widget calls the function when the
+    dashboard loads or refreshes; it adds no metric, so the dashboard's metric count does not change."""
+    (w,) = [w for w in _cuerpo()["widgets"] if w["type"] == "custom"]
+    p = w["properties"]
+    assert p["endpoint"] == ARN_PRONOSTICO and "forecast" in p["title"].lower()
+    assert p["updateOn"] == {"refresh": True, "resize": False, "timeRange": False}
+    assert "metrics" not in p
+    (texto,) = [w for w in _cuerpo()["widgets"] if w["type"] == "text"]
+    assert "stays in the budget's email" not in texto["properties"]["markdown"]
+    assert texto["y"] == w["y"] and texto["width"] + w["width"] == 12
+

@@ -807,8 +807,10 @@ def _usa_la_llave_del_proyecto(valor) -> bool:
 
 def _usa_la_llave_de_alertas(pila: str, tipo: str, valor) -> bool:
     """Week 20, activity 8 (ADR 0020 §4, option a): the control stack's alerts topic uses the control stack's own
-    customer managed key, because control is deployed before base exists. Only that topic, only that key."""
-    return (pila, tipo) == (CONTROL, "AWS::SNS::Topic") and json.dumps(valor).startswith('{"Fn::GetAtt": ["LlaveAlertas')
+    customer managed key, because control is deployed before base exists. Week 20, activity 9: so does the log group
+    of the budget forecast function. Only those two types in control, only that key."""
+    return ((pila, tipo) in {(CONTROL, "AWS::SNS::Topic"), (CONTROL, "AWS::Logs::LogGroup")}
+            and json.dumps(valor).startswith('{"Fn::GetAtt": ["LlaveAlertas'))
 
 
 @pytest.mark.parametrize("perfil", PERFILES)
@@ -1540,3 +1542,21 @@ def test_el_perfil_de_v4_cuenta_lo_que_sintetiza_el_stack(perfil, esperado):
     assert (v4["endpoint_az"], v4["llaves_kms"], v4["secretos"]) == (endpoint_az, llaves + 1, secretos) == esperado
     rds = [r["Properties"] for r in recursos if r["Type"] == "AWS::RDS::DBInstance"]
     assert [p["MultiAZ"] for p in rds] == [v4["rds_multi_az"]]
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_la_funcion_del_pronostico_solo_lee_su_presupuesto(perfil):
+    """Week 20, activity 9 (option c): ARM (its price is the M one of precios.json), 128 MB, 10 s, one concurrent
+    execution, and a role that can only read the budget semana19 and write to its own log group."""
+    pl = sintetizar(perfil)["plantillas"][CONTROL]
+    (f,) = [r["Properties"] for k, r in recursos(pl, "AWS::Lambda::Function").items() if k.startswith("FuncionPronostico")]
+    assert (f["Architectures"], f["MemorySize"], f["Timeout"], f["ReservedConcurrentExecutions"]) == (["arm64"], 128, 10, 1)
+    assert "Environment" not in f
+    (rol,) = [r["Properties"] for k, r in recursos(pl, "AWS::IAM::Role").items() if k.startswith("RolPronostico")]
+    assert "ManagedPolicyArns" not in rol
+    (politica,) = rol["Policies"]
+    acciones = {s["Sid"]: s["Action"] for s in politica["PolicyDocument"]["Statement"]}
+    assert acciones == {"LeerElPresupuesto": "budgets:ViewBudget",
+                        "EscribirSusLogs": ["logs:CreateLogStream", "logs:PutLogEvents"]}
+    (leer,) = [s for s in politica["PolicyDocument"]["Statement"] if s["Sid"] == "LeerElPresupuesto"]
+    assert json.dumps(leer["Resource"]).endswith(':budget/semana19"]]}')

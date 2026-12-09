@@ -23,7 +23,7 @@ sys.path.insert(0, str(S19 / "infra" / "cdk"))
 from excepciones import CIFRADO_FUERA_DE_LA_LLAVE  # noqa: E402
 
 PERFILES = ["lab", "prod"]
-LLAVE = ("Llave", "semana19-base:ExportsOutputFnGetAttLlave")   # the key in base, or its export in other stacks
+BASE = "semana19-base"
 
 # Where each encryptable type names its key.
 CIFRABLES = {
@@ -57,9 +57,25 @@ def _valor(propiedades: dict, ruta: tuple[str, ...]):
     return propiedades
 
 
-def _en_la_llave(valor) -> bool:
-    texto = json.dumps(valor, sort_keys=True)
-    return any(marca in texto for marca in LLAVE)
+def llave_de_base(perfil: str) -> str:
+    """The logical id of the project key: the only KMS key of the base stack."""
+    (llave,) = [k for k, r in plantillas(perfil)[BASE]["Resources"].items() if r["Type"] == "AWS::KMS::Key"]
+    return llave
+
+
+def _en_la_llave(valor, llave: str) -> bool:
+    """True when the value references exactly the project key: Ref or Fn::GetAtt on its logical id in base, or the
+    import of base's export of that key. A plain string or any other key does not count."""
+    if isinstance(valor, list):
+        return any(_en_la_llave(v, llave) for v in valor)
+    if not isinstance(valor, dict):
+        return False
+    if valor.get("Ref") == llave or (valor.get("Fn::GetAtt") or [None])[0] == llave:
+        return True
+    importado = valor.get("Fn::ImportValue")
+    if isinstance(importado, str) and importado.startswith(f"{BASE}:ExportsOutputFnGetAtt{llave}"):
+        return True
+    return any(_en_la_llave(v, llave) for v in valor.values())
 
 
 def _exceptuado(pila: str, logico: str) -> bool:
@@ -68,13 +84,13 @@ def _exceptuado(pila: str, logico: str) -> bool:
 
 def fuera_de_la_llave(perfil: str) -> list[tuple[str, str, str]]:
     """(stack, logical id, type) of every encryptable resource not on the project key."""
-    fuera = []
+    fuera, llave = [], llave_de_base(perfil)
     for pila, pl in plantillas(perfil).items():
         for logico, r in pl.get("Resources", {}).items():
             tipo, props = r["Type"], r.get("Properties", {})
-            if tipo in CIFRABLES and not _en_la_llave(_valor(props, CIFRABLES[tipo])):
+            if tipo in CIFRABLES and not _en_la_llave(_valor(props, CIFRABLES[tipo]), llave):
                 fuera.append((pila, logico, tipo))
-            if tipo == "AWS::Lambda::Function" and props.get("Environment") and not _en_la_llave(props.get("KmsKeyArn")):
+            if tipo == "AWS::Lambda::Function" and props.get("Environment") and not _en_la_llave(props.get("KmsKeyArn"), llave):
                 fuera.append((pila, logico, tipo + " (environment)"))
     return fuera
 
@@ -157,3 +173,28 @@ def test_h14_el_bootstrap_crea_su_propia_llave_para_los_assets():
     comando = script[script.index("cdk bootstrap "):].split("2>&1", 1)[0]
     assert "--bootstrap-customer-key" in comando
     assert "--bootstrap-kms-key-id" not in comando
+
+
+@pytest.mark.parametrize("valor, esperado", [
+    ({"Fn::GetAtt": ["Llave0AEC6D4F", "Arn"]}, True),
+    ({"Fn::ImportValue": "semana19-base:ExportsOutputFnGetAttLlave0AEC6D4FArn4D8B99D4"}, True),
+    ({"Fn::GetAtt": ["LlaveAlertasE57DA12B", "Arn"]}, False),          # another key whose id starts with Llave
+    ({"Fn::GetAtt": ["LlaveOtra1234", "Arn"]}, False),
+    ("arn:aws:kms:us-east-1:111111111111:alias/aws/logs-Llave0AEC6D4F", False),   # the id inside a plain string
+    (None, False)])
+def test_solo_cuenta_la_llave_del_proyecto_no_cualquier_llave_que_empiece_con_llave(valor, esperado):
+    """Week 20, activity 9: the check matched the substring "Llave", so the control stack's alerts key passed as the
+    project key. It now requires a reference to the base key's logical id, or the export of exactly that key."""
+    assert _en_la_llave(valor, llave_de_base("lab")) is esperado
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_la_llave_de_alertas_solo_cifra_su_tema_y_el_grupo_del_pronostico(perfil):
+    """ADR 0020 §4 and week 20, activity 9: control is deployed before base, so two of its resources use its own
+    alerts key. Only those two."""
+    control = plantillas(perfil)["semana19-control"]["Resources"]
+    (llave,) = [k for k, r in control.items() if r["Type"] == "AWS::KMS::Key"]
+    en_alertas = {k for k, r in control.items()
+                  if json.dumps(r.get("Properties", {})).count(f'"Fn::GetAtt": ["{llave}", "Arn"]')
+                  and r["Type"] in ("AWS::Logs::LogGroup", "AWS::SNS::Topic")}
+    assert {k.rstrip("0123456789ABCDEF") for k in en_alertas} == {"LogsPronostico", "TemaAlertas"}

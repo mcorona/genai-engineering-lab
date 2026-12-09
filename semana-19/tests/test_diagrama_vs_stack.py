@@ -58,7 +58,9 @@ NODOS = {
     "alertas": [("semana19-control", "AWS::CloudWatch::Alarm", "Alarma"),
                 ("semana19-control", "AWS::CloudWatch::Dashboard", "Tablero"),
                 ("semana19-control", "AWS::SNS::Topic", "TemaAlertas"),
-                ("semana19-control", "AWS::KMS::Key", "LlaveAlertas")],
+                ("semana19-control", "AWS::KMS::Key", "LlaveAlertas"),
+                # Week 20, activity 9: the function behind the dashboard's budget forecast widget.
+                ("semana19-control", "AWS::Lambda::Function", "FuncionPronostico")],
 }
 SIN_RECURSO = {"cliente": "the user, outside AWS"}
 

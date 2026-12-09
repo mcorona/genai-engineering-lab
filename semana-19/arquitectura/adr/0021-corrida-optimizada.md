@@ -130,6 +130,20 @@ tier, per ADR 0020).
     (`semana-20/tablero/imagen.py`), with tests.
   - Price: 0.02 USD per 1,000 metrics, SKU EDDRQFQPARRD3RXJ (M, activity 8).
 - **The alarms:** `DescribeAlarmHistory` over the same window. Both calls are read-only (A2).
+- **The budget forecast (option c, Manuel's choice of 2026-12-08):** a custom widget beside the budget text. When the
+  dashboard loads or refreshes, it calls `semana19-pronostico-presupuesto`. That Lambda in the control stack reads the
+  budget `semana19` with `DescribeBudget` and shows its limit, actual and forecast. It never shows the account id that
+  CloudWatch passes it, or an error's details.
+  - Role: only `budgets:ViewBudget` on `budget/semana19`, and writes to its own log group (on the alerts key, like
+    the topic, because control is deployed before base).
+  - Cost per dashboard load, at most: 128 MB × 10 s (its timeout) = 1.25 GB-s × 1.06667e-5 USD (Lambda GB-s on ARM,
+    M, `precios.json`) + 2e-7 USD per request (SKU K7BX6567RJ67A2KE, M) = 1.3533e-5 USD.
+  - `DescribeBudget` has no row in the Price List for AWSBudgets (6 rows read 2026-12-08: reports 65GKVXQ58KMKSXD8,
+    action budgets H8ZKA3NDUDG5HWHM, budget-days T2UVJ9XYT52FBFAF and others), so reading the budget adds no charge.
+    It adds no custom metric either.
+  - AWS Budgets updates the figures up to three times a day
+    ([budgets-best-practices](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-best-practices.html),
+    read 2026-12-08): the widget is as fresh as the budget, not as the run.
 - **Predicted before the run (R):**
   - the tokens alarm (90,000) may fire, because activity 3's r05-en took 117,571 tokens;
   - the cost-per-query alarm (0.12 USD) should not fire, because activity 3's dearest task cost 0.061180 USD;

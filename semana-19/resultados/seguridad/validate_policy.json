@@ -7,10 +7,10 @@
   },
   "por_perfil": {
     "lab": {
-      "documentos": 56,
+      "documentos": 58,
       "por_tipo": {
-        "IDENTITY_POLICY": 27,
-        "RESOURCE_POLICY": 29
+        "IDENTITY_POLICY": 28,
+        "RESOURCE_POLICY": 30
       },
       "hallazgos": {
         "ERROR": 2,
@@ -19,10 +19,10 @@
       }
     },
     "prod": {
-      "documentos": 56,
+      "documentos": 58,
       "por_tipo": {
-        "IDENTITY_POLICY": 27,
-        "RESOURCE_POLICY": 29
+        "IDENTITY_POLICY": 28,
+        "RESOURCE_POLICY": 30
       },
       "hallazgos": {
         "ERROR": 2,
@@ -522,7 +522,7 @@
         "campo": "KeyPolicy",
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "6cca610685bd426c3511b569d8b5ba766531522d1f3337f493b88fad47838efe",
+        "huella": "fc08c88e8abf1dbbf0714932dee8d09df3f3b3c4fb5a633ce60d733aa52b20da",
         "hallazgos": []
       },
       {
@@ -533,6 +533,26 @@
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": null,
         "huella": "dd725bb5646a342f6d972361bf3840550a4615f1b9819506f0cfbb508b648964",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-control",
+        "recurso": "RolPronostico97EE4675",
+        "tipo": "AWS::IAM::Role",
+        "campo": "AssumeRolePolicyDocument",
+        "policyType": "RESOURCE_POLICY",
+        "validatePolicyResourceType": "AWS::IAM::AssumeRolePolicyDocument",
+        "huella": "f3502e8666443cacc9bec965f5cc2886f9ed0e884c87714821fdc6872835efd0",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-control",
+        "recurso": "RolPronostico97EE4675",
+        "tipo": "AWS::IAM::Role",
+        "campo": "Policies[0]",
+        "policyType": "IDENTITY_POLICY",
+        "validatePolicyResourceType": null,
+        "huella": "813cf8d183b897a48129a7122c6fef8ff73a151d03feb0dc103a03143c4e92e3",
         "hallazgos": []
       },
       {
@@ -1178,7 +1198,7 @@
         "campo": "KeyPolicy",
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "6cca610685bd426c3511b569d8b5ba766531522d1f3337f493b88fad47838efe",
+        "huella": "fc08c88e8abf1dbbf0714932dee8d09df3f3b3c4fb5a633ce60d733aa52b20da",
         "hallazgos": []
       },
       {
@@ -1189,6 +1209,26 @@
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": null,
         "huella": "dd725bb5646a342f6d972361bf3840550a4615f1b9819506f0cfbb508b648964",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-control",
+        "recurso": "RolPronostico97EE4675",
+        "tipo": "AWS::IAM::Role",
+        "campo": "AssumeRolePolicyDocument",
+        "policyType": "RESOURCE_POLICY",
+        "validatePolicyResourceType": "AWS::IAM::AssumeRolePolicyDocument",
+        "huella": "f3502e8666443cacc9bec965f5cc2886f9ed0e884c87714821fdc6872835efd0",
+        "hallazgos": []
+      },
+      {
+        "stack": "semana19-control",
+        "recurso": "RolPronostico97EE4675",
+        "tipo": "AWS::IAM::Role",
+        "campo": "Policies[0]",
+        "policyType": "IDENTITY_POLICY",
+        "validatePolicyResourceType": null,
+        "huella": "813cf8d183b897a48129a7122c6fef8ff73a151d03feb0dc103a03143c4e92e3",
         "hallazgos": []
       },
       {
