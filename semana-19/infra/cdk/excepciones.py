@@ -116,4 +116,9 @@ ROLES_QUE_PUEDEN_CREAR_ROLES = {
 # Week 20, activity 6 (H10): encryptable resources left off the project key, keyed by (stack, logical-ID prefix).
 # Each reason says why and links the AWS page that makes it so. tests/test_infra_cifrado.py fails on any resource off
 # the key that is not here, and on any entry here that the synth no longer has.
-CIFRADO_FUERA_DE_LA_LLAVE: dict[tuple[str, str], str] = {}
+CIFRADO_FUERA_DE_LA_LLAVE: dict[tuple[str, str], str] = {
+    ("semana19-control", "LogsPronostico"): (
+        "Week 20, activity 9: the budget forecast function's log group is on the control stack's alerts key, not the "
+        "project key: control is deployed before base exists (ADR 0020 §4). The key policy grants CloudWatch Logs only "
+        "with the encryption context of this group. https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/encrypt-log-data-kms.html"),
+}
