@@ -59,6 +59,7 @@ REGION = "us-east-1"
 
 # Names fixed in the repo. They are not secrets and they contain no account ID.
 LIMITE = "semana19-limite"
+ID_LIMITE = "Limite"  # construct id of the boundary policy in semana19-control; AplicarLimite looks it up by this id
 CONGELAR = "semana19-congelar"
 EJECUCION_CFN = "semana19-cfn-exec"
 EJECUCION_CFN_IA = "semana19-cfn-exec-ia"  # split from semana19-cfn-exec: over the 6,144-character managed policy limit
@@ -738,12 +739,18 @@ def saltar_checkov(constructo, omisiones: dict[str, str]) -> None:
 
 @jsii.implements(IAspect)
 class AplicarLimite:
-    """Every CfnRole in the stack gets the permission boundary (also the roles CDK generates for custom resources)."""
+    """Every CfnRole in the stack gets the permission boundary (also the roles CDK generates for custom resources).
+    In the stack that creates the boundary policy (semana19-control), each role also waits for that policy."""
 
     def visit(self, node):
         # CDK's own custom resource roles are generic CfnResource nodes, so match by type, not by class.
         if getattr(node, "cfn_resource_type", None) == "AWS::IAM::Role":
             node.add_property_override("PermissionsBoundary", ARN_LIMITE)
+            # The boundary is a built ARN, not a Ref, so CloudFormation infers no order. Week 20, activity 9,
+            # 2026-12-09: control from scratch created RolPronostico first, got a 404 on semana19-limite and rolled back.
+            politica = Stack.of(node).node.try_find_child(ID_LIMITE)
+            if isinstance(politica, iam.ManagedPolicy):
+                node.add_resource_dependency(politica.node.default_child)
 
 
 @jsii.implements(IAspect)
@@ -799,7 +806,7 @@ class Control(Stack):
             [DESPLIEGUE, f"cdk-s19-deploy-role-{Aws.ACCOUNT_ID}-{REGION}", f"cdk-s19-cfn-exec-role-{Aws.ACCOUNT_ID}-{REGION}"],
             [DESPLIEGUE]))
 
-        limite = iam.ManagedPolicy(self, "Limite", managed_policy_name=LIMITE, statements=politica_limite(),
+        limite = iam.ManagedPolicy(self, ID_LIMITE, managed_policy_name=LIMITE, statements=politica_limite(),
                                    description="Permission boundary of every role created by the week 19 stacks.")
         congelar = iam.ManagedPolicy(self, "Congelar", managed_policy_name=CONGELAR,
                                      statements=politica_congelar(),
