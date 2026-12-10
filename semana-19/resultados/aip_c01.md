@@ -81,8 +81,8 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D4: Operational efficiency and optimization (12%)
 
-32 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 4 from its activity 5, 3 from its
-activity 6, 2 from its activity 7, 3 from its activity 8).
+35 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 4 from its activity 5, 3 from its
+activity 6, 2 from its activity 7, 3 from its activity 8, 3 from its activity 9).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -118,10 +118,13 @@ activity 6, 2 from its activity 7, 3 from its activity 8).
 | A cost-per-query dashboard from the application's own metrics (EMF) and the services' metrics, in IaC | week 20, 8 | `semana-19/infra/cdk/tablero.py`, `semana19-control` (#439, #441) | 11 widgets: cost p50/p95 and per hour, tokens by kind, cache hit ratio, calls by model and route, success, latency, throttling, budget (`semana-20/resultados/tablero.md` §2) | measured 2026-12-08 |
 | Alarms on cost per query, spend per hour, throttling and tokens per query, notified by SNS on a customer managed key | week 20, 8 | `tablero.alarmas`, ADR 0020 | 4 alarms, 10 alarm metrics (the free tier); thresholds from the per-task budget and activity 3's p95 (`tablero.md` §3) | measured 2026-12-08 |
 | Monitoring inside the free tier: alarm metrics counted, a static threshold where anomaly detection would cost 3 alarm metrics, a dashboard `SEARCH` limited with `SORT(…, N)` | week 20, 8 | `tablero.metricas_de_alarma`, `series_de_la_busqueda` (#443) | ≤ 0.006 USD for the live test; the bare `SEARCH`es returned 14 and 6 series, limited to 3 and 1 (`tablero.md` §2, §6) | measured 2026-12-08 |
+| Every adopted optimization at once on the same tasks, the saving split exactly into its levers (cache, routing, the rest) | week 20, 9 | `semana-20/optimizado/corrida.py` (`comparar`), ADR 0021 §4 | 20 tasks: 0.927825 → 0.490253 USD (−47.2%): cache 0.321359, routing 0, the rest (run-to-run variance) 0.116213; 54 of 54 possible cache reads hit (`semana-20/resultados/optimizado.md` §4) | measured 2026-12-09 |
+| A quotation checked against the bill per query and per hour, with the fixed lines counted from the synthesized stack (v4) | week 20, 9 | `costos/modelo.py` v3 and v4, `optimizado/corrida.py --cost-explorer` | v3 −4.0% per query (20 tasks), v4 −3.0% per hour on the lines it counts; Cost Explorer 0.546109 USD for the agent, the spans' figure (`optimizado.md` §7, `cotizacion.md`) | measured 2026-12-10 |
+| Monthly quote with the optimizations at three client volumes, and a per-query line measured for free from CloudTrail (KMS requests) | week 20, 9 | `optimizado_prediccion.json` (`por_mes`), CloudTrail `LookupEvents` | prod 37.69, 106.70 and 796.76 USD a month at 10, 100 and 1,000 queries a day (partial: Multi-AZ and the Guardrail N); KMS at most 120 requests, 0.00036 USD per query, within the free tier (`optimizado.md` §6, §8) | measured 2026-12-10 |
 
 ## D5: Testing, validation and troubleshooting (11%)
 
-18 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8).
+20 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8, 2 from its activity 9).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -143,6 +146,8 @@ activity 6, 2 from its activity 7, 3 from its activity 8).
 | Cold starts per function from the trace, and no content in any span | week 20, 7 | `juzgar_traza` (`inicios_ms`, `sin_contenido`) | Init 150.1, 97.8 and 689.0 ms (questions, agent, tools in the VPC); `sin_contenido: true` (`trazas.md` §4, §5) | measured 2026-12-07 |
 | Firing test of every alarm with synthetic data: one `PutMetricData` and one `SetAlarmState`, then ALARM, the email and the return to OK read from the alarm history | week 20, 8 | `semana-20/tablero/disparo.py` (#440) | 4 of 4 to ALARM and back to OK, 8 notifications, 0 failed, 8 emails (`tablero.md` §4) | measured 2026-12-08 |
 | A test that the dashboard and the alarms name only metrics the code emits, and a count that refuses a `SEARCH` without its limit | week 20, 8 | `semana-19/tests/test_tablero.py` (`fuera_del_codigo`, `series_de_la_busqueda`) | 5 negative cases for the metrics, 4 for the `SEARCH`; checked by mutation | measured 2026-12-08 |
+| Predictions committed before a live run, the alarms included, and checked after it from the alarm history | week 20, 9 | ADR 0021 §3 and §6, `optimizado_prediccion.json` (#451) | the 20-task total −4.0% against the prediction; 3 of 3 alarm predictions held: only the tokens alarm fired (c02-en, 97,690 tokens), ALARM to OK in 8 minutes (`optimizado.md` §5) | measured 2026-12-09 |
+| Fail closed before a paid run: the deployed configuration and code checked against the repository; a deploy race diagnosed from the stack events and pinned by a test | week 20, 9 | `optimizado/corrida.py` (`exigir`, the zip check), #455 (`test_en_control_cada_rol_espera_a_que_exista_su_limite`) | the run sent nothing until the agent's variables and every `agente/*.py` matched; control's rollback (a role created before its boundary policy, 404) fixed with an explicit dependency (`optimizado.md` §1) | measured 2026-12-09 |
 
 ## Gaps: what the exam guide asks and week 19 did not show
 

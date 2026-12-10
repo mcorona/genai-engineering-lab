@@ -1,0 +1,19 @@
+{
+  "tablero": "semana19-tablero",
+  "momento": "mitad",
+  "desde": "2026-12-09T21:30:00Z",
+  "hasta": "2026-12-09T21:40:00Z",
+  "metricas": 25,
+  "usd": 0.0005,
+  "archivos": [
+    "mitad/01-cost-per-query-usd-p50-and-p95-by-route.png",
+    "mitad/02-spend-per-hour-usd-both-routes.png",
+    "mitad/03-tokens-per-query-average.png",
+    "mitad/04-cache-hit-ratio.png",
+    "mitad/05-queries-by-route.png",
+    "mitad/06-calls-by-model-bedrock-invocations-by-modelid.png",
+    "mitad/07-success-rate-by-route-respondida-average.png",
+    "mitad/08-latency-per-query-ms.png",
+    "mitad/09-throttled-requests.png"
+  ]
+}

@@ -262,3 +262,52 @@ on-demand run's tokens at the Price List price (`semana-20/resultados/lote/on_de
 - **The batch row stays quoted (S).** AWS refused batch inference for the account (`semana-20/resultados/batch.md`
   §4.3), so the 50% saving is the Price List's, not a measurement. The hours row erred by −98% because the prediction
   took the job's 24-hour window and the job never ran.
+
+## Week 20, activity 9: the optimized run, v3 per query and v4 per hour (predicted vs real)
+
+v4 is v3 per query, with the per-hour lines counted from the synthesized stack: 3 interface endpoints, 3 customer
+managed keys and the Secrets Manager secret (ADR 0021 §3, `PERFILES_V4` in `costos/modelo.py`). v1 to v3 keep their
+counts and their pinned figures. The prediction was committed before the run
+(`semana-20/resultados/optimizado_prediccion.json`, #451); the run is `semana-20/resultados/optimizado.md`, and Cost
+Explorer's one call (2026-12-10, `semana-20/resultados/optimizado/cost_explorer.json`) gives the agent's model cost to
+the cent fraction of the spans.
+
+**Per query (v3), the same 20 tasks with every adopted optimization (cache on, routing off):**
+
+| | v3 predicted (optimistic, central) | Real (2026-12-09) | Error |
+|---|---|---|---|
+| 20 tasks, USD | 0.510544 | 0.490253 | −4.0% |
+| With the 2 warm-ups | 0.565418 | 0.546109 (Cost Explorer: 0.546109) | −3.4% |
+| Median per task | 0.021740 | 0.021235 | −2.3% |
+| p95 per task | 0.046182 | 0.055494 | +20.2% |
+| Hit rate | 1 (scenario) | 1.0 (54 of 54 calls that could read) | — |
+
+**Per hour (v4, lab), against the bill.** The lines v4 counts, billed for 2.009 hours (the RDS instance's
+0.032147 USD at 0.016 per hour):
+
+| Line | v4 per hour | Over 2.009 h | Cost Explorer | Error |
+|---|---|---|---|---|
+| VPC interface endpoints (3) | 0.030000 | 0.060270 | 0.060000 | −0.4% |
+| RDS db.t4g.micro | 0.016000 | 0.032147 | 0.032147 | 0% (sets the hours) |
+| RDS gp3, 20 GB | 0.003151 | 0.006331 | 0.006211 | −1.9% |
+| KMS customer managed keys (3) | 0.004110 | 0.008257 | 0.005376 | −34.9%: the bootstrap's key has no `proyecto` tag, so 2 of the 3 appear |
+| Secrets Manager secret | 0.000548 | 0.001101 | 0.001127 | +2.4% |
+| **Sum** | **0.053808** | **0.108106** | **0.104861** | **−3.0%** |
+
+- **Within ±20%, both: v3 stands per query and v4 per hour.** v1 to v4 stay in `costos/modelo.py`.
+- v3 and v4 price a query alike, 0.02555773 USD (lab, 100 queries a day, 8 h a day). v4 raises the lab's fixed month
+  from 10.2437 to 13.1040 USD and the total from 86.9169 to 89.7772 USD.
+- The p95 per task missed by +20.2%: c02-en took 11 steps against 6 in the corrected run. Only the 20-task total is
+  held to ±20% (ADR 0021 §3).
+- **KMS requests per query, N until now:** 120 at most (CloudTrail's event history over the run, every key and
+  caller), 0.00036 USD per query at the Price List price (MFEBZPX8NHM5FY7Z). Billed 0: the account stays within the
+  free 20,000 a month. It is not added to the quotation's total yet (`optimizado.md` §6).
+- **The monthly quotation with the optimizations** (v4, 8 h a day; Multi-AZ's second instance and the Guardrail's text
+  units are N, so every row is partial):
+
+| Profile | Queries a day | Fixed per month (USD) | Per query (USD) | Total per month (USD) |
+|---|---|---|---|---|
+| lab | 100 | 13.104 | 0.02555773 | 89.7772 |
+| prod | 10 | 30.024 | 0.02555773 | 37.6913 |
+| prod | 100 | 30.024 | 0.02555773 | 106.6972 |
+| prod | 1,000 | 30.024 | 0.02555773 | 796.756 |

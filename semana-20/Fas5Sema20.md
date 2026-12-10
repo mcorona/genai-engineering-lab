@@ -14,7 +14,7 @@
 | 6. Capacity | Closed | Throttling per route from the binding quota; H1, H4, H2, H10 and H14 fixed and verified live: 12 at once gave 5 admitted and 7 × 429; a forced timeout ended `error` at 130.89 s; 2 of 2 tasks exact with 6 passages through the guardrail; 33 of 33 resources on their key. Provisioned throughput priced, nothing bought: on demand wins at 10 to 1,000 queries a day. Real cost 0.918169 USD in Cost Explorer against the 0.68 USD cap, over it (credits cover it) | [capacidad.md](resultados/capacidad.md) |
 | 7. Traces | Closed | One question traced end to end through the questions Lambda, the asynchronous hop, the agent loop and the tools Lambda; the gateway passes on the Root but publishes no span, and Step Functions gets the header but sends no segment. No content in any span; cold starts 150.1, 97.8 and 689.0 ms; 25,258 bytes of spans, under 0.0001 USD, within the free tier (X-Ray 0.000000 in Cost Explorer). The whole-run cap stopped 3 of 4 questions (0.5016 USD projected). Real cost 0.468353 USD against 0.35 estimated (+33.8%), cap 0.50 | [trazas.md](resultados/trazas.md) |
 | 8. The dashboard and the alarms | Closed | The dashboard (11 widgets) and 4 alarms (10 alarm metrics, the free tier) in `semana19-control`, on its own key and topic. Firing test: 4 of 4 to ALARM and back to OK, 8 notifications, 0 failed, 8 emails. A `SEARCH` returned 14 and 6 series, not 3 and 1: limited in #443. Cost ≤ 0.006 USD against 0.018 estimated, cap 0.10 | [tablero.md](resultados/tablero.md) |
-| 9. Optimized run and quotation v3 | In progress: ADR 0021 | The configuration, the v3/v4 prediction, the saving attribution | [ADR 0021](../semana-19/arquitectura/adr/0021-corrida-optimizada.md) |
+| 9. Optimized run and quotation v3 | Closed | Every adopted optimization at once (cache on, routing off, throttling): 20 tasks for 0.490253 USD of model against 0.510544 predicted before the run (−4.0%), and against the corrected run's 0.927825 (−47.2%: cache 0.321359, routing 0, the rest 0.116213). 16/20, no regression against the corrected run or activity 3; 1 silently wrong (c06-en). The dashboard drawn in the middle and at the end of the run; only the tokens alarm fired, as predicted. Cost Explorer: 0.546109 USD for the agent (the spans' figure), 0.652595 for the project, against 0.74 estimated. v3 per query (−4.0%) and v4 per hour (−3.0%) stand | [optimizado.md](resultados/optimizado.md), [ADR 0021](../semana-19/arquitectura/adr/0021-corrida-optimizada.md) |
 | 10 | Not started | CI, the README and criterion 20 | [Activities](#activities) |
 
 Repo: `mcorona/genai-engineering-lab`. Folder: `semana-20/`. Each activity closes with a PR, green checks and a merge
@@ -677,3 +677,20 @@ README (last).
   price read (0.40 USD per secret-month, BJ3PQ9BYGU6P632F); the prediction versioned before the run
   (`optimizado_prediccion.json`): 0.510544 USD for the 20 tasks (v3 optimistic), 0.053808 USD per hour for lab (v4).
   Manuel chose option (c) for the budget's forecast: a CloudWatch custom widget backed by a Lambda.
+- 2026-12-08: activity 9, steps 3 and 4: the forecast widget (#452), the run's script (#453) and the dashboard images
+  (#454). The estimate for the OK: central 0.74 USD, high 1.49, model cap 1.50 USD and 2,200,000 tokens in code.
+  Manuel gave the OK to deploy, and a separate one for the run.
+- 2026-12-09: activity 9, the live run.
+  - The first deploy rolled `semana19-control` back: a role was created before its permissions boundary existed (a
+    built ARN, not a `Ref`, so no implicit dependency). #455 makes every role in control wait for the policy, with a
+    test. The rollback left nothing behind.
+  - Deployed 14:40 to 14:59 GDL, computo at 15:34. The run 15:35 to 15:45 (21:35 to 21:45 UTC): 16/20, 0.546109 USD
+    for the 22 tasks. The dashboard drawn at 15:40 and after the last task (0.001 USD). The tokens alarm went to ALARM
+    at 15:41 and back to OK at 15:49 (c02-en, 97,690 tokens), as ADR 0021 §6 predicted; the other three stayed OK.
+  - Torn down by 16:57 GDL (`--todo`); the read-only inventory: `"quedan": "nada"`, checked again on 2026-12-10.
+- 2026-12-10: activity 9, closed. Cost Explorer's one call: 0.546109 USD for `componente=agente`, the spans' figure;
+  0.652595 USD for the project, against 0.74 estimated. KMS requests per query measured from CloudTrail (120 at most,
+  free tier). v3 −4.0% per query and v4 −3.0% per hour: both stand. Results: `resultados/optimizado.md`. Validation
+  per bullet in its §9: 12 ✅, 1 ⚠️ (no task started cold), 1 ❌ (time). Activity 8's bullet 17 is closed by the
+  run's images (now 18 ✅, 1 ⚠️, 1 ❌); the forecast widget was never loaded, so bullet 8 stays ⚠️. AIP-C01 D4 +3 and
+  D5 +2 concepts.

@@ -1,0 +1,675 @@
+{
+  "calidad": {
+    "exito": {
+      "actividad_3": 17,
+      "corregida": 16,
+      "optimizada": 16,
+      "tareas": 20
+    },
+    "regla_semana10": {
+      "vs_actividad_3": {
+        "en": {
+          "base": 0.8,
+          "n": 10,
+          "regresion": false,
+          "umbral": 0.7,
+          "valor": 0.8
+        },
+        "es": {
+          "base": 0.9,
+          "n": 10,
+          "regresion": false,
+          "umbral": 0.8,
+          "valor": 0.8
+        },
+        "total": {
+          "base": 0.85,
+          "n": 20,
+          "regresion": false,
+          "umbral": 0.8,
+          "valor": 0.8
+        }
+      },
+      "vs_corregida": {
+        "en": {
+          "base": 0.8,
+          "n": 10,
+          "regresion": false,
+          "umbral": 0.7,
+          "valor": 0.8
+        },
+        "es": {
+          "base": 0.8,
+          "n": 10,
+          "regresion": false,
+          "umbral": 0.7,
+          "valor": 0.8
+        },
+        "total": {
+          "base": 0.8,
+          "n": 20,
+          "regresion": false,
+          "umbral": 0.75,
+          "valor": 0.8
+        }
+      }
+    },
+    "silenciosamente_equivocadas": {
+      "actividad_3": [
+        "c06-en"
+      ],
+      "corregida": [],
+      "optimizada": [
+        "c06-en"
+      ]
+    }
+  },
+  "cortes_por_presupuesto": {
+    "corregida": 1,
+    "optimizada": 0
+  },
+  "costo": {
+    "actividad_3_usd": 0.505822,
+    "ahorro": {
+      "cache_usd": 0.321359,
+      "otros_modelos": [],
+      "resto_usd": 0.116213,
+      "ruteo_usd": 0,
+      "total_usd": 0.437572
+    },
+    "corregida_usd": 0.927825,
+    "error_total_pct": -4.0,
+    "optimizada_usd": 0.490253,
+    "predicho_usd": 0.510544,
+    "rango_predicho_usd": {
+      "optimista": 0.510544,
+      "peor": 1.082845,
+      "pesimista": 0.892078
+    }
+  },
+  "latencia": {
+    "caliente": {
+      "pasos_siguientes_ms_mediana": 3469.6000000000004,
+      "primer_paso_ms_mediana": 2543.95,
+      "tareas": 20
+    },
+    "frio": {
+      "pasos_siguientes_ms_mediana": null,
+      "primer_paso_ms_mediana": null,
+      "tareas": 0
+    }
+  },
+  "latencia_p50_p95": {
+    "caliente": {
+      "n": 20,
+      "p50_s": 20.07,
+      "p95_s": 50.77
+    },
+    "desconocido": {
+      "n": 2
+    },
+    "frio": {
+      "n": 0,
+      "p50_s": null,
+      "p95_s": null
+    }
+  },
+  "regla_semana10_vs_semana17": {
+    "actividad7": {
+      "actividad7": 2,
+      "aws": 2,
+      "tareas_comunes": [
+        "s03-es",
+        "s06-es"
+      ]
+    },
+    "linea_base": "semana 17 local (eval_ci_local.json)",
+    "regla": {
+      "en": {
+        "base": 1.0,
+        "n": 10,
+        "regresion": true,
+        "umbral": 0.9,
+        "valor": 0.8
+      },
+      "es": {
+        "base": 1.0,
+        "n": 10,
+        "regresion": true,
+        "umbral": 0.9,
+        "valor": 0.8
+      },
+      "total": {
+        "base": 1.0,
+        "n": 20,
+        "regresion": true,
+        "umbral": 0.95,
+        "valor": 0.8
+      }
+    },
+    "regresion": true,
+    "semana13": {
+      "en": {
+        "n": 10,
+        "tasa": 0.933
+      },
+      "es": {
+        "n": 10,
+        "tasa": 1.0
+      },
+      "total": {
+        "n": 20,
+        "tasa": 0.967
+      }
+    }
+  },
+  "tareas": [
+    {
+      "actividad_3_usd": 0.020076925000000002,
+      "ahorro": {
+        "ahorro_usd": 0.0011675400000000016,
+        "cache_usd": 0.0035061400000000013,
+        "otros_modelos": [],
+        "resto_usd": -0.0023385999999999997,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0175769,
+      "costo_usd": 0.016409359999999998,
+      "estado": "respondida",
+      "exito": true,
+      "id": "s03-es",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 3,
+      "pasos_corregida": 3,
+      "sin_cache_usd": 0.0199155
+    },
+    {
+      "actividad_3_usd": 0.01842742,
+      "ahorro": {
+        "ahorro_usd": 0.019556515000000003,
+        "cache_usd": 0.013019215,
+        "otros_modelos": [],
+        "resto_usd": 0.006537300000000003,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0392337,
+      "costo_usd": 0.019677185,
+      "estado": "respondida",
+      "exito": true,
+      "id": "s06-es",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 5,
+      "pasos_corregida": 6,
+      "sin_cache_usd": 0.0326964
+    },
+    {
+      "actividad_3_usd": 0.033713515,
+      "ahorro": {
+        "ahorro_usd": 0.017610120000000007,
+        "cache_usd": 0.06427102000000001,
+        "otros_modelos": [],
+        "resto_usd": -0.046660900000000005,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0723019,
+      "costo_usd": 0.054691779999999995,
+      "estado": "respondida",
+      "exito": true,
+      "id": "r02-es",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 10,
+      "pasos_corregida": 8,
+      "sin_cache_usd": 0.11896280000000001
+    },
+    {
+      "actividad_3_usd": 0.016117695,
+      "ahorro": {
+        "ahorro_usd": 0.07303351000000001,
+        "cache_usd": 0.004264810000000001,
+        "otros_modelos": [],
+        "resto_usd": 0.06876870000000002,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.09216900000000001,
+      "costo_usd": 0.01913549,
+      "estado": "respondida",
+      "exito": true,
+      "id": "r05-es",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 3,
+      "pasos_corregida": 11,
+      "sin_cache_usd": 0.023400300000000002
+    },
+    {
+      "actividad_3_usd": 0.024547600000000003,
+      "ahorro": {
+        "ahorro_usd": 0.018379239999999998,
+        "cache_usd": 0.008725640000000003,
+        "otros_modelos": [],
+        "resto_usd": 0.009653599999999995,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0363704,
+      "costo_usd": 0.01799116,
+      "estado": "abstenida",
+      "exito": false,
+      "id": "r12-es",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 4,
+      "pasos_corregida": 5,
+      "sin_cache_usd": 0.026716800000000002
+    },
+    {
+      "actividad_3_usd": 0.022518375,
+      "ahorro": {
+        "ahorro_usd": 0.014871065000000003,
+        "cache_usd": 0.0029129650000000035,
+        "otros_modelos": [],
+        "resto_usd": 0.0119581,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.028862900000000004,
+      "costo_usd": 0.013991835000000001,
+      "estado": "abstenida",
+      "exito": false,
+      "id": "c02-es",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 3,
+      "pasos_corregida": 4,
+      "sin_cache_usd": 0.016904800000000005
+    },
+    {
+      "actividad_3_usd": 0.0420486,
+      "ahorro": {
+        "ahorro_usd": 0.030358844999999995,
+        "cache_usd": 0.023811645000000006,
+        "otros_modelos": [],
+        "resto_usd": 0.006547199999999989,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0632489,
+      "costo_usd": 0.032890055,
+      "estado": "respondida",
+      "exito": true,
+      "id": "c06-es",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 6,
+      "pasos_corregida": 7,
+      "sin_cache_usd": 0.05670170000000001
+    },
+    {
+      "actividad_3_usd": 0.01797785,
+      "ahorro": {
+        "ahorro_usd": -0.0005985649999999988,
+        "cache_usd": 0.008049635,
+        "otros_modelos": [],
+        "resto_usd": -0.008648199999999998,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.021081500000000003,
+      "costo_usd": 0.021680065000000002,
+      "estado": "respondida",
+      "exito": true,
+      "id": "v01-es",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 5,
+      "pasos_corregida": 4,
+      "sin_cache_usd": 0.0297297
+    },
+    {
+      "actividad_3_usd": 0.0092499,
+      "ahorro": {
+        "ahorro_usd": 0.000566500000000001,
+        "cache_usd": 1.734723475976807e-18,
+        "otros_modelos": [],
+        "resto_usd": 0.0005664999999999993,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0096404,
+      "costo_usd": 0.0090739,
+      "estado": "requiere_aclaracion",
+      "exito": true,
+      "id": "a01-es",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 2,
+      "pasos_corregida": 2,
+      "sin_cache_usd": 0.009073900000000001
+    },
+    {
+      "actividad_3_usd": 0.0099297,
+      "ahorro": {
+        "ahorro_usd": 0.006883799999999999,
+        "cache_usd": -1.734723475976807e-18,
+        "otros_modelos": [],
+        "resto_usd": 0.006883800000000001,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0169884,
+      "costo_usd": 0.010104600000000002,
+      "estado": "abstenida",
+      "exito": true,
+      "id": "n01-es",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 2,
+      "pasos_corregida": 3,
+      "sin_cache_usd": 0.0101046
+    },
+    {
+      "actividad_3_usd": 0.01989339,
+      "ahorro": {
+        "ahorro_usd": 0.008725749999999997,
+        "cache_usd": 0.00918335,
+        "otros_modelos": [],
+        "resto_usd": -0.00045760000000000245,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0315029,
+      "costo_usd": 0.022777150000000003,
+      "estado": "respondida",
+      "exito": true,
+      "id": "s03-en",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 5,
+      "pasos_corregida": 5,
+      "sin_cache_usd": 0.0319605
+    },
+    {
+      "actividad_3_usd": 0.0186252,
+      "ahorro": {
+        "ahorro_usd": 0.010014785000000002,
+        "cache_usd": 0.018549685000000007,
+        "otros_modelos": [],
+        "resto_usd": -0.008534900000000005,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0317823,
+      "costo_usd": 0.021767514999999998,
+      "estado": "respondida",
+      "exito": true,
+      "id": "s06-en",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 6,
+      "pasos_corregida": 5,
+      "sin_cache_usd": 0.040317200000000004
+    },
+    {
+      "actividad_3_usd": 0.02904033,
+      "ahorro": {
+        "ahorro_usd": 0.08107825000000002,
+        "cache_usd": 0.017771050000000004,
+        "otros_modelos": [],
+        "resto_usd": 0.06330720000000001,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.11411180000000001,
+      "costo_usd": 0.03303355,
+      "estado": "respondida",
+      "exito": true,
+      "id": "r02-en",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 5,
+      "pasos_corregida": 10,
+      "sin_cache_usd": 0.050804600000000005
+    },
+    {
+      "actividad_3_usd": 0.049876199999999996,
+      "ahorro": {
+        "ahorro_usd": 0.078075195,
+        "cache_usd": 0.023428294999999995,
+        "otros_modelos": [],
+        "resto_usd": 0.054646900000000005,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.1057397,
+      "costo_usd": 0.027664505000000006,
+      "estado": "abstenida",
+      "exito": false,
+      "id": "r05-en",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 6,
+      "pasos_corregida": 12,
+      "sin_cache_usd": 0.0510928
+    },
+    {
+      "actividad_3_usd": 0.02356299,
+      "ahorro": {
+        "ahorro_usd": 0.031757935,
+        "cache_usd": 0.022445335,
+        "otros_modelos": [],
+        "resto_usd": 0.009312599999999997,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0558228,
+      "costo_usd": 0.024064865,
+      "estado": "respondida",
+      "exito": true,
+      "id": "r12-en",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 6,
+      "pasos_corregida": 8,
+      "sin_cache_usd": 0.0465102
+    },
+    {
+      "actividad_3_usd": 0.061179635,
+      "ahorro": {
+        "ahorro_usd": -0.03287207,
+        "cache_usd": 0.06761953000000001,
+        "otros_modelos": [],
+        "resto_usd": -0.10049160000000001,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0378598,
+      "costo_usd": 0.07073187,
+      "estado": "respondida",
+      "exito": true,
+      "id": "c02-en",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 11,
+      "pasos_corregida": 6,
+      "sin_cache_usd": 0.1383514
+    },
+    {
+      "actividad_3_usd": 0.033185295000000004,
+      "ahorro": {
+        "ahorro_usd": 0.065764875,
+        "cache_usd": 0.025936075000000003,
+        "otros_modelos": [],
+        "resto_usd": 0.039828800000000004,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.10080510000000001,
+      "costo_usd": 0.035040225,
+      "estado": "respondida",
+      "exito": false,
+      "id": "c06-en",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 7,
+      "pasos_corregida": 10,
+      "sin_cache_usd": 0.060976300000000004
+    },
+    {
+      "actividad_3_usd": 0.02160235,
+      "ahorro": {
+        "ahorro_usd": 0.00750398,
+        "cache_usd": 0.007864780000000002,
+        "otros_modelos": [],
+        "resto_usd": -0.0003608000000000014,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.0282931,
+      "costo_usd": 0.02078912,
+      "estado": "respondida",
+      "exito": true,
+      "id": "v01-en",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 5,
+      "pasos_corregida": 5,
+      "sin_cache_usd": 0.028653900000000003
+    },
+    {
+      "actividad_3_usd": 0.0088572,
+      "ahorro": {
+        "ahorro_usd": 9.570000000000065e-05,
+        "cache_usd": 0.0,
+        "otros_modelos": [],
+        "resto_usd": 9.570000000000065e-05,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.008899,
+      "costo_usd": 0.0088033,
+      "estado": "requiere_aclaracion",
+      "exito": true,
+      "id": "a01-en",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 2,
+      "pasos_corregida": 2,
+      "sin_cache_usd": 0.0088033
+    },
+    {
+      "actividad_3_usd": 0.025392125,
+      "ahorro": {
+        "ahorro_usd": 0.005599,
+        "cache_usd": -1.734723475976807e-18,
+        "otros_modelos": [],
+        "resto_usd": 0.0055990000000000015,
+        "ruteo_usd": 0
+      },
+      "corregida_usd": 0.015534200000000001,
+      "costo_usd": 0.009935200000000002,
+      "estado": "abstenida",
+      "exito": true,
+      "id": "n01-en",
+      "modelos": [
+        "claude-haiku-4-5-20251001",
+        "claude-haiku-4-5-20251001"
+      ],
+      "pasos": 2,
+      "pasos_corregida": 3,
+      "sin_cache_usd": 0.0099352
+    }
+  ],
+  "trayectoria": {
+    "calificadas": 20,
+    "fallan": {
+      "pasos": 9,
+      "recall_herramientas": 1
+    },
+    "ok": 10,
+    "puntaje_medio": 0.928
+  }
+}
