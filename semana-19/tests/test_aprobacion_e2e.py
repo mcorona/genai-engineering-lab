@@ -214,3 +214,10 @@ def test_topes_en_el_codigo_y_simulacion_sin_aws(monkeypatch, capsys):
     import boto3
     monkeypatch.setattr(boto3, "Session", lambda *a, **k: pytest.fail("the dry run does not touch AWS"))
     assert A.main([]) == 0 and "Simulation" in capsys.readouterr().out
+
+
+def test_the_live_check_reuses_the_eval_of_activity_8_from_its_file():
+    E = A._eval_aws()
+    assert Path(E.__file__) == S19 / "eval" / "eval_aws.py"
+    assert E.__name__ == "eval_aws_para_aprobacion"   # its own name: no other loader's module is replaced
+    assert isinstance(E.AwsEval, type)

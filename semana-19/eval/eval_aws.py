@@ -33,7 +33,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import importlib.util
 import json
 import re
 import sys
@@ -49,6 +48,7 @@ for ruta in (S19, RAIZ / "semana-17"):
         sys.path.insert(0, str(ruta))
 
 from agentes import comparar as C  # noqa: E402
+from comun.cargar import cargar  # noqa: E402
 from comun.redaccion import redactar  # noqa: E402
 from trayectorias import construir_referencias as CR  # noqa: E402
 from trayectorias.evaluadores import Llamada, Trayectoria, evaluar  # noqa: E402
@@ -89,14 +89,7 @@ TAREAS_CI = _constante(RAIZ / "semana-13" / "ci" / "eval_ci.py", "TAREAS_CI")
 umbral_de = _funcion(RAIZ / "semana-10" / "ci" / "eval_ci.py", "umbral_de", {"math": __import__("math")})
 
 
-def _modulo(ruta: Path, nombre: str):
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
-    return modulo
-
-
-wilson = _modulo(RAIZ / "semana-03" / "estadistica.py", "estadistica_semana03").wilson
+wilson = cargar("estadistica_semana03", RAIZ / "semana-03" / "estadistica.py").wilson
 
 
 # ---------------------------------------------------------------- the tasks and their expected rows
@@ -444,10 +437,7 @@ def validar_detalle(linea: dict) -> list[str]:
 def detalle(crudo: dict, juez: dict | None = None) -> list[dict]:
     """The detail lines from the raw run and, when it exists, the judge's output (juez_bedrock.json). The verdict
     uses comparar_jueces' thresholds, fixed before the run."""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("comparar_jueces_para_detalle", Path(__file__).with_name("comparar_jueces.py"))
-    cj = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(cj)
+    cj = cargar("comparar_jueces_para_detalle", Path(__file__).with_name("comparar_jueces.py"))
     por_tarea = (juez or {}).get("por_tarea") or {}
 
     def veredicto(id_):
