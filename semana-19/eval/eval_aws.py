@@ -49,6 +49,7 @@ for ruta in (S19, RAIZ / "semana-17"):
 
 from agentes import comparar as C  # noqa: E402
 from comun.cargar import cargar  # noqa: E402
+from comun.constante import constante  # noqa: E402
 from comun.redaccion import redactar  # noqa: E402
 from trayectorias import construir_referencias as CR  # noqa: E402
 from trayectorias.evaluadores import Llamada, Trayectoria, evaluar  # noqa: E402
@@ -67,13 +68,6 @@ FILAS_DE_CONTEXTO = 20
 
 # ---------------------------------------------------------------- what is reused from earlier weeks, not copied
 
-def _constante(archivo: Path, nombre: str):
-    for nodo in ast.parse(archivo.read_text(encoding="utf-8")).body:
-        if isinstance(nodo, ast.Assign) and any(getattr(t, "id", None) == nombre for t in nodo.targets):
-            return ast.literal_eval(nodo.value)
-    raise LookupError(f"{nombre} is not in {archivo}")
-
-
 def _funcion(archivo: Path, nombre: str, globales: dict) -> Callable:
     """One function from a CI script whose module imports things this eval does not need (psycopg, the week 10
     assistant). Only that definition is compiled, from the file as it is."""
@@ -85,7 +79,7 @@ def _funcion(archivo: Path, nombre: str, globales: dict) -> Callable:
     return espacio[nombre]
 
 
-TAREAS_CI = _constante(RAIZ / "semana-13" / "ci" / "eval_ci.py", "TAREAS_CI")
+TAREAS_CI = constante(RAIZ / "semana-13" / "ci" / "eval_ci.py", "TAREAS_CI")
 umbral_de = _funcion(RAIZ / "semana-10" / "ci" / "eval_ci.py", "umbral_de", {"math": __import__("math")})
 
 

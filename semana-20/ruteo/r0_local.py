@@ -30,7 +30,6 @@ The raw file (`resultados/ruteo/r0_local.json`) has ids and numbers only: no pro
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import os
 import sys
@@ -46,6 +45,7 @@ if str(S19) not in sys.path:
     sys.path.append(str(S19))   # last, for comun (shared): semana-13's `agente` stays ahead of week 19's
 
 from comun.cargar import cargar  # noqa: E402
+from comun.constante import constante  # noqa: E402
 
 CONFIG_IA = S19 / "ia" / "config.py"
 PERILLAS = S19 / "agente" / "perillas.py"   # the per-task limits (week 20, activity 8)
@@ -119,14 +119,7 @@ def api_bedrock(llamar: Callable[[dict], dict], tope: Tope) -> Callable[[dict], 
     return tope.envolver(adaptador.api_converse(llamar, modelo_id=MODELO_ID))
 
 
-def _constante(archivo: Path, nombre: str):
-    for nodo in ast.parse(archivo.read_text(encoding="utf-8")).body:
-        if isinstance(nodo, ast.Assign) and any(getattr(t, "id", None) == nombre for t in nodo.targets):
-            return ast.literal_eval(nodo.value)
-    raise LookupError(f"{nombre} is not in {archivo}")
-
-
-MODELO_ID = _constante(CONFIG_IA, "MODELO_ID")
+MODELO_ID = constante(CONFIG_IA, "MODELO_ID")
 
 
 def politica():
@@ -134,7 +127,7 @@ def politica():
     if str(S17) not in sys.path:
         sys.path.insert(0, str(S17))
     from presupuestos.politica import Limite, Politica
-    return Politica(tarea=Limite(**_constante(PERILLAS, "_TECHO_SEMANA20")))
+    return Politica(tarea=Limite(**constante(PERILLAS, "_TECHO_SEMANA20")))
 
 
 def faltantes(entorno, si: bool) -> list[str]:

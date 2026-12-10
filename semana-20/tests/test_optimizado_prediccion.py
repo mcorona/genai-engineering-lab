@@ -71,14 +71,6 @@ def test_las_alarmas_predichas_salen_de_la_actividad_3_y_los_umbrales(pred):
     assert a["gasto_por_hora"]["umbral_usd"] == 1.0 and a["gasto_por_hora"]["predice_disparo"] is False
 
 
-def test_umbral_lee_la_constante_sin_importar_cdk(tmp_path):
-    f = tmp_path / "t.py"
-    f.write_text("import aws_cdk\nUMBRAL_X = 1_234  # c\nOTRO = 'a'\n", encoding="utf-8")
-    assert P.constante(f, "UMBRAL_X") == 1234
-    with pytest.raises(KeyError):
-        P.constante(f, "NO_ESTA")
-
-
 def test_la_prediccion_versionada_no_cambia(pred):
     """Committed before the live run; the report compares against it and never rewrites it."""
     assert json.loads(VERSIONADA.read_text(encoding="utf-8")) == pred

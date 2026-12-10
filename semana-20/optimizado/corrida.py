@@ -46,6 +46,7 @@ CODIGO_AGENTE = tuple(sorted(p.relative_to(S19).as_posix() for p in (S19 / "agen
 sys.path.insert(0, str(S19))
 from costos import modelo as M  # noqa: E402
 from comun.cargar import cargar  # noqa: E402
+from comun.constante import constante  # noqa: E402
 
 _CACHE = cargar("cache_corrida_optimizado", S20 / "cache" / "corrida.py")   # activity 3's run module
 
@@ -56,8 +57,7 @@ def linea_base():
 
 _R0 = cargar("r0_local_optimizado", S20 / "ruteo" / "r0_local.py")
 # The model name the agent writes on its chat spans (handler.MODELO), read without importing the agent.
-HAIKU = cargar("prediccion_optimizado", S20 / "optimizado" / "prediccion.py").constante(
-    S19 / "agente" / "handler.py", "MODELO")
+HAIKU = constante(S19 / "agente" / "handler.py", "MODELO")
 
 
 # ---------------------------------------------------------------- the detail
