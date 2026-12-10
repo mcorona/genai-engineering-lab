@@ -200,7 +200,7 @@ Run each week's test suite separately: each suite has its own `conftest.py`. Eva
 | 2. Prompts, evals and NLQ | 5–7 | Complete |
 | 3. RAG and data | 8–12 | Complete, with all 11 exit criteria verified |
 | 4. Agents, MCP and orchestration | 13–18 | In progress: weeks 13 to 17 complete (exit criteria 13 to 17 verified). Week 18: the LegacyBridge v1 scope, bring-up script and command are merged |
-| 5. LLMOps and multicloud production | 19–24 | In progress: week 19 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction) and KMS at rest (partial: 17 of 29 resources on the project key). Week 20 in progress; weeks 21 to 24 pending |
+| 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 and 20 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Week 21 is next; weeks 22 to 24 pending |
 
 The exit criteria of every phase, each with the PR that verified it, are listed in [docs/exit-criteria.md](docs/exit-criteria.md).
 
@@ -210,9 +210,9 @@ LegacyBridge goes from demo to production in the client's cloud, with IaC, secur
 
 | Criterion | Week | Status |
 |---|---|---|
-| 19. LegacyBridge deployed on AWS from IaC: a reference architecture diagram, least-privilege IAM, KMS encryption at rest, private networking through VPC endpoints, a Bedrock Guardrail and versioned prompts, the golden mini eval passing against the deployed endpoint, measured cost per query, and a verified teardown | 19 | **Met except two parts:** the mini eval (regression, 9/20) and KMS at rest (partial). See the parts below and [semana-19/README.md](semana-19/README.md) |
-| 20. A cost-per-query dashboard and a budget alarm, with prompt caching, batch inference and model routing measured against the week 19 baseline | 20 | **In progress.** Merged: the corrected baseline, 16/20, accepted as the baseline although it does not pass ([linea_base.md](semana-20/resultados/linea_base.md)), the cost attribution by component: application inference profiles, cost tags and per-query metrics, matched by Cost Explorer ([atribucion.md](semana-20/resultados/atribucion.md)), and prompt caching: −45.5% of model cost on the 20 tasks, 17/20 ([cache.md](semana-20/resultados/cache.md)). Routing, batch, the dashboard and the alarm are next |
-| 21. A red-teaming report for the deployed API, with findings and mitigations (OWASP Top 10 for LLM Applications) | 21 | Pending |
+| 19. LegacyBridge deployed on AWS from IaC: a reference architecture diagram, least-privilege IAM, KMS encryption at rest, private networking through VPC endpoints, a Bedrock Guardrail and versioned prompts, the golden mini eval passing against the deployed endpoint, measured cost per query, and a verified teardown | 19 | **Met except the mini eval** (regression, 9/20; 16/20 after week 20's correction). KMS at rest, partial at week 19's close, was closed in week 20. See the parts below and [semana-19/README.md](semana-19/README.md) |
+| 20. A cost-per-query dashboard and a budget alarm, with prompt caching, batch inference and model routing measured against the week 19 baseline | 20 | **Met except the batch inference job**, which AWS refused for the account: batch was measured on demand (plan B). The budget's forecast widget is not verified. See the parts below and [semana-20/README.md](semana-20/README.md) |
+| 21. A red-teaming report for the deployed API, with findings and mitigations (OWASP Top 10 for LLM Applications) | 21 | Next |
 | 22. An AWS ↔ Azure ↔ GCP service matrix and a minimal deployment in a second cloud | 22 | Pending |
 
 Criterion 19, part by part:
@@ -222,7 +222,7 @@ Criterion 19, part by part:
   - a permissions boundary on every role the stacks create ([base.md](semana-19/resultados/base.md));
   - IAM Access Analyzer ValidatePolicy on 100 policy documents (50 per profile): a deployment disproved its 4 errors, and no security error or warning remains ([validate_policy.json](semana-19/resultados/seguridad/validate_policy.json));
   - Parliament in CI, with 0 unclassified findings ([parliament.json](semana-19/resultados/seguridad/parliament.json)).
-- [ ] **KMS encryption at rest, partial:** 17 of 29 resources are on the project key. The other 12 are encrypted, but with AWS-owned or AWS-managed keys, SSE-S3 or CloudWatch Logs' default encryption. They are findings H10 (11 resources) and H14 (the bootstrap's assets bucket), both open ([verificacion.json](semana-19/resultados/seguridad/verificacion.json), check `cifrado`).
+- [x] **KMS encryption at rest, closed in week 20.** At week 19's close it was partial: 17 of 29 resources on the project key, with H10 (11 resources) and H14 (the bootstrap's assets bucket) open ([verificacion.json](semana-19/resultados/seguridad/verificacion.json), check `cifrado`). Week 20 fixed both and read them live: 33 of 33 resources on their key ([capacidad.md §6](semana-20/resultados/capacidad.md#6-the-project-key-at-rest-h10-h14)).
 - [x] **Private networking through VPC endpoints:** the network and endpoints checks pass; RDS has no public IP ([verificacion.json](semana-19/resultados/seguridad/verificacion.json); [ADR 0005](semana-19/arquitectura/adr/0005-interface-endpoints.md)).
 - [x] **Bedrock Guardrail and versioned prompts:** the Guardrail ran live at its pinned version 3 on 24 inputs ([apply_guardrail.json](semana-19/resultados/apply_guardrail.json), compared with the deterministic guardrails in [comparacion_determinista.json](semana-19/resultados/comparacion_determinista.json)). The ES and EN prompts were deployed with their prompt versions (`AWS::Bedrock::PromptVersion` in [verificacion.json](semana-19/resultados/seguridad/verificacion.json)).
 - [ ] **Golden mini eval passing against the deployed endpoint: regression, 9/20.**
@@ -232,16 +232,28 @@ Criterion 19, part by part:
 - [x] **Measured cost per query:** 0.030913 USD for the model alone, and 0.037562 USD per hour of stack, from the bill ([costo_real.md](semana-19/resultados/costo_real.md)).
 - [x] **Verified teardown:** `"quedan": "nada"` (nothing remains). Still present: the read-only role and 3 KMS keys scheduled for deletion, with their dates ([inventario_final.json](semana-19/resultados/inventario_final.json)).
 
+Criterion 20, part by part (the details and every figure's source are in [semana-20/README.md](semana-20/README.md)):
+
+- [x] **A cost-per-query dashboard, tested:** 11 widgets in IaC; a test holds every widget to a metric the code emits; drawn by CloudWatch during the optimized run ([tablero.md](semana-20/resultados/tablero.md), [optimizado.md §5](semana-20/resultados/optimizado.md#5-the-dashboard-and-the-alarms-during-the-run)).
+- [x] **A budget alarm, tested:** the AWS Budget and its deny action stay as the last layer, and four CloudWatch alarms (cost per query, spend per hour, throttling, tokens per query) were fired with synthetic data: 4 of 4 to ALARM and back to OK, 8 emails ([tablero.md §4](semana-20/resultados/tablero.md#4-the-firing-test)). ⚠️ The budget's forecast on the dashboard is not verified: its widget was deployed and never loaded ([tablero.md §7](semana-20/resultados/tablero.md#7-validation-per-bullet), bullet 8).
+- [x] **Prompt caching, measured:** 0.927825 → 0.505822 USD of model on the 20 tasks (−45.5%), 17/20 against 16/20 ([cache.md](semana-20/resultados/cache.md)).
+- [ ] **Batch inference, measured on demand only:** 101 of 101 records, 0.210676 USD (−18.6% against the prediction). AWS refused the batch inference job for the account twice and declined to enable it, so the batch side is quoted, not measured; the activity closed under plan B ([batch.md §4.3](semana-20/resultados/batch.md#43-batch-refused-at-creation-by-the-account)).
+- [x] **Model routing, measured and rejected:** the in-house router cost 0.885288 USD against 0.505822 (+75%) for 16/20 against 17/20; the agent runs Haiku 4.5 alone ([ruteo.md §6](semana-20/resultados/ruteo.md#6-the-decision-step-8-haiku-45-alone-the-router-stays-off)).
+- [x] **Against the week 19 baseline, with week 10's rule on each:** the corrected baseline (16/20) is itself a regression against week 17's 20/20 and was accepted as such. The cache run was checked against week 17 only (regression, as the baseline); R1 against the cache run, no regression; all adopted at once against the corrected run and activity 3, no regression, for 0.490253 USD on the 20 tasks, 4.0% under the prediction ([semana-20/README.md](semana-20/README.md#the-baseline-an-engineering-story), [optimizado.md](semana-20/resultados/optimizado.md)).
+
 Two cross-cutting criteria apply to every week:
 
 - **Cost:** the error of the monthly quotation against the real cost is measured and must stay within ±20%.
   - Week 19: within ±20% on the model cost (−0.1%) and the hourly cost (−10.3%).
   - Outside the range on the upper bound (+24.6%). That bound also includes the Bedrock judge's job, which Cost Explorer cannot split by query ([cotizacion.md](semana-19/resultados/cotizacion.md), [costo_real.md](semana-19/resultados/costo_real.md)).
   - The week cost 8.928936 USD gross, 0.00 USD net with credits ([costo_semana.json](semana-19/resultados/costo_semana.json)).
+  - Week 20: within ±20% at every check. Quotation v3 per query: −0.9% (activity 3) and −4.0% (activity 9); v4 per hour: −3.0% ([cotizacion.md](semana-19/resultados/cotizacion.md)).
+  - Week 20 cost 6.015572 USD of usage gross from 2026-11-24 to 2026-12-10, plus 1.008147 USD of model for activity 1 on 2026-11-23 (in week 19's call). A paid AWS Support plan added 27.389282 USD; credits covered all of it, 0.00 USD net ([costo_semana.md](semana-20/resultados/costo_semana.md)).
 - **Security:** no unsuppressed scanner finding, and no public resource except the API.
   - Week 19: **met, with open findings.**
   - gitleaks: 0 unclassified findings. checkov: 0 failed (38 skipped with a reason). cdk-nag: 0 unsuppressed (55 suppressed with a reason). Only the API is public, and every route has the JWT authorizer ([seguridad.md](semana-19/resultados/seguridad.md), [verificacion.json](semana-19/resultados/seguridad/verificacion.json)).
-  - Open: H1, H2, H4 and H10 for week 20; H3, H5, H8, the H13 residual case, and H7, H12 and H14 for week 21. H6 and H11 are accepted for the lab ([threat_model.md](semana-19/seguridad/threat_model.md)).
+  - Open after week 19: H1, H2, H4 and H10 for week 20; H3, H5, H8, the H13 residual case, and H7, H12 and H14 for week 21. H6 and H11 are accepted for the lab ([threat_model.md](semana-19/seguridad/threat_model.md)).
+  - Week 20: **met, with open findings.** Fixed and verified live: H1, H2, H4, H10 and H14. Open for week 21: H3, H5, H7, H8, H12 and H13's residual. Accepted for the lab: H6 and H11. cdk-nag: 0 non-compliant on every stack in lab and prod, each suppressed rule with its reason, checked on every PR by `eval-semana-20` ([semana-20/README.md](semana-20/README.md#hand-off-to-week-21-security-and-red-teaming)).
 
 **AIP-C01:** the target is the week of May 3, 2027. The exam is booked only after 3 practice exams score at least 85%. The concepts the lab shows, by exam domain, and the gaps are in [semana-19/resultados/aip_c01.md](semana-19/resultados/aip_c01.md).
 
