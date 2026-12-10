@@ -71,7 +71,14 @@ against the deployed zip, before it sends anything. Every model call of the 20 t
 | Start unknown | 2 (the warm-ups) | | |
 
 The first model call of a task took a median 2,543.95 ms, the calls after it 3,469.6 ms. No task of the 20 started
-cold: the two warm-ups took the cold starts, and the Lambda REPORT lines do not say which of them did.
+cold: the two warm-ups took the cold starts.
+
+**Why the warm-ups are "unknown", and the fix (activity 10).** The raw file shows the questions function's REPORT
+lines for both warm-ups, with an INIT of 126.02 ms, but none of the agent's. The run read them as soon as the two
+parallel warm-ups ended, before CloudWatch Logs had made the agent's line searchable. Activity 3's run shows the same
+(INIT 116.97 ms, agent lines missing); the corrected run read them in time and classified both warm-ups cold.
+`eval_aws.arranque_con_espera` now reads a task's window again, up to 6 times 10 s apart, while the questions
+function's lines are there and the agent's are not, so the next live run reports its cold tasks.
 
 ## 4. Cost per task and where the saving comes from
 
@@ -204,7 +211,7 @@ Each item of the plan's activity 9 ([Week 20 plan](../Fas5Sema20.md#9-optimized-
 | 4 | Trajectory, from the week 17 graders | ✅ | §2: 10 of 20 OK, mean 0.928 |
 | 5 | Silently-wrong rate | ✅ | §2: 1 of 20 (c06-en) |
 | 6 | Cost per task, each saving attributed: cache, routing, the rest | ✅ | §4: 0.321359 + 0 + 0.116213 = 0.437572 USD |
-| 7 | Latency p50 and p95, cold and warm | ⚠️ | §3: warm p50 20.07 s, p95 50.77 s. No task of the 20 started cold, so the cold row is empty |
+| 7 | Latency p50 and p95, cold and warm | ⚠️ | §3: warm p50 20.07 s, p95 50.77 s. No task of the 20 started cold, and the two cold warm-ups came out unknown: their agent REPORT lines were read before CloudWatch Logs indexed them. Fixed for the next live run in activity 10 (`arranque_con_espera`); this run's cold latency stays unmeasured |
 | 8 | The dashboard during the run | ✅ | §5: the images in the middle and at the end, the alarm history (3 of 3 predictions held). The budget forecast widget was not seen |
 | 9 | Real cost: Cost Explorer by `proyecto` and `componente`, the v3 rows with the error in % | ✅ | §7: 0.546109 for the agent, 0.652595 in all; v3 −4.0%, v4 −3.0%; `cotizacion.md` |
 | 10 | The prod quotation updated: lab and prod monthly at activity 6's three volumes | ✅ | §8 |

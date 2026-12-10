@@ -176,6 +176,62 @@ def test_caliente_sin_init_y_desconocido_sin_linea_report():
     assert a["clase"] == "desconocido" and a["agente"] is None
 
 
+class Lecturas:
+    """reportes(inicio, fin) that answers each read with the next response (the last one repeats), and counts them."""
+
+    def __init__(self, *respuestas):
+        self.respuestas, self.n = list(respuestas), 0
+
+    def __call__(self, inicio, fin):
+        r = self.respuestas[min(self.n, len(self.respuestas) - 1)]
+        self.n += 1
+        return r
+
+
+SIN_AGENTE = {"agente": [], "consultas": [REPORTE_FRIO]}
+
+
+def test_el_agente_que_llega_tarde_a_los_logs_se_vuelve_a_leer_hasta_verlo():
+    # Week 20, activity 10: the warm-ups of activities 3 and 9 read their REPORT lines right after they ended; the
+    # questions function's lines were there and the agent's not yet, so both runs had no cold task to report.
+    esperas, leer = [], Lecturas(SIN_AGENTE, SIN_AGENTE, {"agente": [REPORTE_FRIO], "consultas": [REPORTE_FRIO]})
+    a = E.arranque_con_espera(leer, 0.0, 1.0, esperar=esperas.append)
+    assert a["clase"] == "frio" and a["agente"]["init_ms"] == 1873.42
+    assert leer.n == 3 and esperas == [E.ESPERA_REPORT_S] * 2
+
+
+def test_si_el_agente_nunca_llega_queda_desconocido_tras_los_intentos():
+    esperas, leer = [], Lecturas({"agente": [], "consultas": [REPORTE_CALIENTE]})
+    a = E.arranque_con_espera(leer, 0.0, 1.0, esperar=esperas.append)
+    assert a["clase"] == "desconocido"
+    assert leer.n == E.INTENTOS_REPORT and esperas == [E.ESPERA_REPORT_S] * (E.INTENTOS_REPORT - 1)
+
+
+@pytest.mark.parametrize("sin_lineas", [{}, {"agente": [], "consultas": []}])
+def test_sin_ninguna_linea_report_no_espera(sin_lineas):
+    esperas, leer = [], Lecturas(sin_lineas)
+    a = E.arranque_con_espera(leer, 0.0, 1.0, esperar=esperas.append)
+    assert a["clase"] == "desconocido" and leer.n == 1 and esperas == []
+
+
+def test_con_el_agente_a_la_primera_no_espera():
+    esperas, leer = [], Lecturas({"agente": [REPORTE_CALIENTE], "consultas": []})
+    a = E.arranque_con_espera(leer, 0.0, 1.0, esperar=esperas.append)
+    assert a["clase"] == "caliente" and leer.n == 1 and esperas == []
+
+
+def test_la_espera_total_es_acotada():
+    assert E.INTENTOS_REPORT > 1 and 0 < (E.INTENTOS_REPORT - 1) * E.ESPERA_REPORT_S <= 60
+
+
+def test_la_corrida_vuelve_a_leer_el_arranque_del_agente_que_llega_tarde():
+    esperas = []
+    (f,) = E.correr([tarea()], medir=medir_con(), ejecutar_sql=ejecutar_ok,
+                    reportes=Lecturas(SIN_AGENTE, {"agente": [REPORTE_FRIO], "consultas": [REPORTE_FRIO]}),
+                    tope=C.Tope(usd=E.TOPE_USD, tokens=E.TOPE_TOKENS), esperar=esperas.append)
+    assert f["arranque"]["clase"] == "frio" and esperas == [E.ESPERA_REPORT_S]
+
+
 def test_la_latencia_se_resume_aparte_en_frio_y_en_caliente():
     filas = [{"latencia_s": 30.0, "arranque": {"clase": "frio"}}, {"latencia_s": 20.0, "arranque": {"clase": "frio"}},
              *({"latencia_s": float(s), "arranque": {"clase": "caliente"}} for s in range(10, 30)),
