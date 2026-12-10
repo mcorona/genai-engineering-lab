@@ -158,7 +158,7 @@ Each item of the plan's activity 8 ([Week 20 plan](../Fas5Sema20.md#8-the-cost-p
 | 5 | Share of calls per model and route | ✅ | Section 2, row 3; per model through a `SEARCH`, limited to 3 series by #443 |
 | 6 | Success rate; latency p50 and p95 | ✅ | Section 2, row 4 |
 | 7 | Throttled requests | ✅ | Section 2, row 5: Bedrock, Lambda and the HTTP API's `4xx` |
-| 8 | The budget's actual and forecast spend | ⚠️ | A text widget with the budget and a link. No CloudWatch metric carries the forecast and `AWS/Billing` has none in this account (A2); the forecast stays in the budget's email |
+| 8 | The budget's actual and forecast spend | ⚠️ | A text widget with the budget and a link. No CloudWatch metric carries the forecast and `AWS/Billing` has none in this account (A2); the forecast stays in the budget's email. Activity 9 added a custom widget backed by a Lambda that reads the budget (#452, Manuel's option c); it was deployed for the run of 2026-12-09 but never loaded (0 invocations), so it is not verified ([`optimizado.md`](optimizado.md) §5) |
 | 9 | A test checks that the widgets name metrics the code emits | ✅ | `test_tablero.py`, `tablero.fuera_del_codigo` (#439), 5 negative cases |
 | 10 | Alarm: cost per query above the week 17 per-query budget | ✅ | Section 3: > 0.0693 USD from `perillas.tope_de_la_tarea` |
 | 11 | Alarm: hourly spend above the authorized rate | ✅ | Section 3: > 1.00 USD, `UmbralGastoHoraUsd` |
@@ -167,7 +167,7 @@ Each item of the plan's activity 8 ([Week 20 plan](../Fas5Sema20.md#8-the-cost-p
 | 14 | SNS email from the environment | ✅ | `CorreoAlerta` from `ALERTA_EMAIL`, never in the repo; topic on its own key, publish only from these alarms |
 | 15 | The AWS Budget and its deny action stay as the last layer | ✅ | Unchanged in `semana19-control` |
 | 16 | Firing test: synthetic metric, the email arrives, the alarm returns to OK | ✅ | Section 4: 4 of 4 to ALARM and back to OK, 8 notifications, 0 failed, 8 emails in the inbox |
-| 17 | Deliverable: `tablero.md` with a screenshot during a run, the alarm list and the firing test | ⚠️ | This report. The image is drawn by CloudWatch (`GetMetricWidgetImage`) during the firing test, not a console screenshot during a run: no run in this activity. Activity 9's run adds one |
+| 17 | Deliverable: `tablero.md` with a screenshot during a run, the alarm list and the firing test | ✅ | This report, and activity 9's run (2026-12-09): the dashboard's 9 metric widgets drawn by CloudWatch (`GetMetricWidgetImage`) in the middle of the run and at its end, [`tablero/mitad/`](tablero/mitad/) and [`tablero/final/`](tablero/final/), with the alarm history over the run ([`optimizado.md`](optimizado.md) §5). Closed by activity 9; before it, ⚠️ (the image was from the firing test, not a run) |
 | 18 | AIP-C01: D4, D5 | ✅ | [aip_c01.md](../../semana-19/resultados/aip_c01.md): D4 +3 concepts, D5 +2 |
 | 19 | Time: ~2 h | ❌ | 2026-12-07 12:30 GDL to 2026-12-08 01:00 Los Mochis, across sessions; most of it waiting on the hourly alarm and the image |
 | 20 | Cost: cents, within the free tier if possible | ✅ | Section 6: under 0.006 USD; alarms, dashboard, SNS and API calls in the free tier |
@@ -176,7 +176,7 @@ Each item of the plan's activity 8 ([Week 20 plan](../Fas5Sema20.md#8-the-cost-p
 
 | Finding | Status |
 |---|---|
-| A dashboard `SEARCH` returns every series of the past two weeks: 14 `ModelId` and 6 `ApiId`, not the assumed 3 and 1 | fixed in #443 (`SORT` with a limit, a count that refuses a bare `SEARCH`); not yet redeployed |
+| A dashboard `SEARCH` returns every series of the past two weeks: 14 `ModelId` and 6 `ApiId`, not the assumed 3 and 1 | fixed in #443 (`SORT` with a limit, a count that refuses a bare `SEARCH`); deployed for activity 9's run, where `imagen.py` read the deployed body and counted 25 metrics |
 | CloudWatch sends `aws:SourceArn` and `aws:SourceAccount` to KMS and SNS when an alarm publishes to a topic on a customer managed key | measured: 8 of 8 notifications executed (ADR 0020's N) |
 | `desplegar.sh` always synthesizes with `COMPUTO=1`, so `--solo-control` asks for the agent package it does not deploy | worked around with `S19_SIN_DEPENDENCIAS=1`; worth a fix so `--solo-control` does not need it |
 | `destruir.sh` looks for `.venv` in the worktree | worked around with `S19_PYTHON_BOTO`, which is read on line 29 but not listed in the script's header; worth adding there |

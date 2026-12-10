@@ -1,0 +1,347 @@
+{
+  "consulta": {
+    "Filter": {
+      "Tags": {
+        "Key": "proyecto",
+        "Values": [
+          "semana19"
+        ]
+      }
+    },
+    "Granularity": "DAILY",
+    "GroupBy": [
+      {
+        "Key": "componente",
+        "Type": "TAG"
+      },
+      {
+        "Key": "USAGE_TYPE",
+        "Type": "DIMENSION"
+      }
+    ],
+    "Metrics": [
+      "UnblendedCost"
+    ],
+    "TimePeriod": {
+      "End": "2026-12-10",
+      "Start": "2026-12-09"
+    }
+  },
+  "grupos": [
+    {
+      "claves": [
+        "componente$agente",
+        "USE1-MP:USE1_CacheReadInputTokenCount-Units"
+      ],
+      "usd": 0.04196588
+    },
+    {
+      "claves": [
+        "componente$agente",
+        "USE1-MP:USE1_CacheWriteInputTokenCount-Units"
+      ],
+      "usd": 0.172569375
+    },
+    {
+      "claves": [
+        "componente$agente",
+        "USE1-MP:USE1_InputTokenCount-Units"
+      ],
+      "usd": 0.1037916
+    },
+    {
+      "claves": [
+        "componente$agente",
+        "USE1-MP:USE1_OutputTokenCount-Units"
+      ],
+      "usd": 0.2277825
+    },
+    {
+      "claves": [
+        "componente$base",
+        "Lambda-GB-Second"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$base",
+        "Request"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$base",
+        "USE1-VendedLog-Bytes"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$base",
+        "USE1-VpcEndpoint-Hours"
+      ],
+      "usd": 0.04
+    },
+    {
+      "claves": [
+        "componente$base",
+        "us-east-1-KMS-Keys"
+      ],
+      "usd": 0.002688172
+    },
+    {
+      "claves": [
+        "componente$base",
+        "us-east-1-KMS-Requests"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$computo",
+        "DataTransfer-Out-Bytes"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$computo",
+        "Lambda-GB-Second"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$computo",
+        "ReadRequestUnits"
+      ],
+      "usd": 2.05e-05
+    },
+    {
+      "claves": [
+        "componente$computo",
+        "Request"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$computo",
+        "USE1-ApiGatewayHttpRequest"
+      ],
+      "usd": 0.00034
+    },
+    {
+      "claves": [
+        "componente$computo",
+        "USE1-CognitoEssentialsMAU"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$computo",
+        "USE1-VendedLog-Bytes"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$computo",
+        "WriteRequestUnits"
+      ],
+      "usd": 7.1875e-05
+    },
+    {
+      "claves": [
+        "componente$control",
+        "DashboardsUsageHour-Basic"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$control",
+        "DataTransfer-In-Bytes"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$control",
+        "DataTransfer-Out-Bytes"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$control",
+        "DeliveryAttempts-SMTP"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$control",
+        "Requests-Tier1"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$control",
+        "us-east-1-KMS-Keys"
+      ],
+      "usd": 0.002688172
+    },
+    {
+      "claves": [
+        "componente$control",
+        "us-east-1-KMS-Requests"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "DataTransfer-Out-Bytes"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "InstanceUsage:db.t4g.micro"
+      ],
+      "usd": 0.032146656
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "Lambda-GB-Second"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "RDS:GP3-Storage"
+      ],
+      "usd": 0.0062111335
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "Request"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "Requests-Tier1"
+      ],
+      "usd": 7e-05
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "Requests-Tier2"
+      ],
+      "usd": 2.16e-05
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "USE1-AWSSecretsManager-Secrets"
+      ],
+      "usd": 0.0011270665
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "USE1-AWSSecretsManagerAPIRequest"
+      ],
+      "usd": 0.000185
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "USE1-VendedLog-Bytes"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "USE1-VpcEndpoint-Bytes"
+      ],
+      "usd": 1.91e-07
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "USE1-VpcEndpoint-Hours"
+      ],
+      "usd": 0.02
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "Vectors-Put-Bytes"
+      ],
+      "usd": 0.0001430511
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "Vectors-Query-ProcessedBytes-Tier1"
+      ],
+      "usd": 2.3e-09
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "Vectors-Request-Tier1"
+      ],
+      "usd": 0.00011
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "Vectors-Request-Tier2"
+      ],
+      "usd": 0.000605
+    },
+    {
+      "claves": [
+        "componente$datos",
+        "Vectors-Request-Tier3"
+      ],
+      "usd": 5.75e-05
+    },
+    {
+      "claves": [
+        "componente$ia",
+        "Lambda-GB-Second"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$ia",
+        "Request"
+      ],
+      "usd": 0.0
+    },
+    {
+      "claves": [
+        "componente$ia",
+        "USE1-VendedLog-Bytes"
+      ],
+      "usd": 0.0
+    }
+  ]
+}
