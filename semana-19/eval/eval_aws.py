@@ -158,6 +158,26 @@ def arranque(lineas_report: dict[str, list[str]]) -> dict:
     return {"clase": clase, "agente": agente, "consultas": consultas}
 
 
+# CloudWatch Logs takes seconds to make a REPORT line searchable. Week 20, activity 10: the warm-ups of activities 3
+# and 9 were read right after they ended, the questions function's lines were there and the agent's not yet, so the
+# two cold tasks of each run came out unknown. Wait only in that case: lines from the window but none of the agent's.
+INTENTOS_REPORT = 6
+ESPERA_REPORT_S = 10.0
+
+
+def arranque_con_espera(reportes: Callable[[float, float], dict], inicio: float, fin: float, *,
+                        esperar: Callable[[float], Any] = time.sleep) -> dict:
+    """arranque() of the task's window, read again while the agent's REPORT line is late (at most INTENTOS_REPORT reads,
+    ESPERA_REPORT_S apart). With no line at all there is nothing to wait for: unknown, as before."""
+    a = arranque(reportes(inicio, fin))
+    for _ in range(INTENTOS_REPORT - 1):
+        if a["clase"] != "desconocido" or a["consultas"] is None:
+            break
+        esperar(ESPERA_REPORT_S)
+        a = arranque(reportes(inicio, fin))
+    return a
+
+
 # ---------------------------------------------------------------- week 17's trajectory graders on the spans
 
 def trayectoria_de_spans(spans_herramientas: list[dict], pasos: int | None) -> Trayectoria:
@@ -196,7 +216,8 @@ def registrar_contexto(ejecutar_sql: Callable[[str], dict], destino: list) -> Ca
 # ---------------------------------------------------------------- one run
 
 def correr(tareas: list[dict], *, medir: Callable[[dict], dict], ejecutar_sql: Callable, reportes: Callable,
-           tope: C.Tope, verificador=None, referencias=None, en_paralelo: bool = False) -> list[dict]:
+           tope: C.Tope, verificador=None, referencias=None, en_paralelo: bool = False,
+           esperar: Callable[[float], Any] = time.sleep) -> list[dict]:
     """medir(tarea) -> comparar.medir_api's row; reportes(inicio, fin) -> {"agente": [...], "consultas": [...]}."""
     def una(t):
         if not tope.cabe_otra():
@@ -218,7 +239,8 @@ def correr(tareas: list[dict], *, medir: Callable[[dict], dict], ejecutar_sql: C
             f["verificacion"] = C.verificar(t, f["estado"], f.get("resultados") or [],
                                             registrar_contexto(ejecutar_sql, contexto), verificador)
             f["contexto"] = contexto
-            f["arranque"] = arranque(reportes(f["inicio"], f["fin"])) if f.get("inicio") is not None else None
+            f["arranque"] = (arranque_con_espera(reportes, f["inicio"], f["fin"], esperar=esperar)
+                             if f.get("inicio") is not None else None)
             f["trayectoria"] = calificar_trayectoria(t["id"], f, referencias)
         filas.append(f)
     return filas
