@@ -23,7 +23,6 @@ verifier, the week 17 graders and the week 10 rule. What changes:
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import statistics
@@ -34,6 +33,7 @@ from pathlib import Path
 S20 = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(S20.parent / "semana-19"))
 from agente import construccion as K  # noqa: E402
+from comun.cargar import cargar  # noqa: E402
 
 CARPETA = S20 / "resultados" / "ruteo"
 SALIDA = CARPETA / "r1"
@@ -56,15 +56,8 @@ CODIGO_RUTEO = ("agente/ruteo.py", "agente/converse_adaptador.py", "agente/model
                 "../semana-17/instrumentacion/esquema.py")
 
 
-def _cargar(nombre: str, ruta: Path):
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
-
-
 def linea_base():
-    return _cargar("corrida_linea_base_r1", S20 / "linea_base" / "corrida.py")
+    return cargar("corrida_linea_base_r1", S20 / "linea_base" / "corrida.py")
 
 
 # ---------------------------------------------------------------- pure parts (tested)

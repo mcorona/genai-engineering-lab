@@ -15,27 +15,24 @@ holds a 12-digit number (an account ID must not reach the repository).
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import re
+import sys
 from typing import NamedTuple
 from pathlib import Path
 
 S20 = Path(__file__).resolve().parents[1]
+if str(S20.parent / "semana-19") not in sys.path:
+    sys.path.append(str(S20.parent / "semana-19"))   # last, for comun (shared): never ahead of what is already there
+
+from comun.cargar import cargar  # noqa: E402
+
 MAX_LLAMADAS = 1
 SIN_ETIQUETA = "(sin etiqueta)"
 CUENTA = re.compile(r"(?<!\d)\d{12}(?!\d)")
 
-
-def _cargar_costo_semana():
-    spec = importlib.util.spec_from_file_location("costo_semana", S20.parent / "semana-19" / "costos" / "costo_semana.py")
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
-
-
-_COSTO_SEMANA = _cargar_costo_semana()   # the shared one-call ledger
+_COSTO_SEMANA = cargar("costo_semana", S20.parent / "semana-19" / "costos" / "costo_semana.py")   # the one-call ledger
 
 
 class Ventana(NamedTuple):

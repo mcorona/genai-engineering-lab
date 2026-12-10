@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import importlib.util
 import json
 import os
 import statistics
@@ -47,6 +46,11 @@ from typing import Callable, NamedTuple
 S20 = Path(__file__).resolve().parents[1]
 RAIZ = S20.parent
 S17 = RAIZ / "semana-17"
+if str(RAIZ / "semana-19") not in sys.path:
+    sys.path.append(str(RAIZ / "semana-19"))   # last, for comun (shared): semana-13's `agente` stays ahead of week 19's
+
+from comun.cargar import cargar  # noqa: E402
+
 SALIDA = S20 / "resultados" / "ruteo"
 CRUDO_R0 = SALIDA / "r0_local.json"
 REGISTRO = Path.home() / ".omniroute" / "call_logs"
@@ -107,14 +111,7 @@ class Detenida(RuntimeError):
     """The $0 guard stopped the run."""
 
 
-def _cargar(nombre: str, ruta: Path):
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
-
-
-R0 = _cargar("ruteo_r0_local_para_r3", S20 / "ruteo" / "r0_local.py")   # its budget, week 10's rule, week 17's rows
+R0 = cargar("ruteo_r0_local_para_r3", S20 / "ruteo" / "r0_local.py")   # its budget, week 10's rule, week 17's rows
 
 
 class Tope:
@@ -292,7 +289,7 @@ def crudo(sub: dict, *, tope: Tope, bitacora: Bitacora, modo: str, segundos: flo
 
 
 def correr(si: bool, tope: Tope, combo: Combo = FREE_MIX, entorno=os.environ) -> dict:
-    ec = _cargar("eval_ci_s17_r3", S17 / "ci" / "eval_ci.py")      # puts semana-17 on sys.path
+    ec = cargar("eval_ci_s17_r3", S17 / "ci" / "eval_ci.py")      # puts semana-17 on sys.path
     from guardrails.agente import AgenteGuardado
     bitacora = Bitacora()
     api = None

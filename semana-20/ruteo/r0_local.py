@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import importlib.util
 import json
 import os
 import sys
@@ -43,6 +42,11 @@ S20 = Path(__file__).resolve().parents[1]
 RAIZ = S20.parent
 S17 = RAIZ / "semana-17"
 S19 = RAIZ / "semana-19"
+if str(S19) not in sys.path:
+    sys.path.append(str(S19))   # last, for comun (shared): semana-13's `agente` stays ahead of week 19's
+
+from comun.cargar import cargar  # noqa: E402
+
 CONFIG_IA = S19 / "ia" / "config.py"
 PERILLAS = S19 / "agente" / "perillas.py"   # the per-task limits (week 20, activity 8)
 ADAPTADOR = S19 / "agente" / "converse_adaptador.py"
@@ -108,17 +112,10 @@ def tope_de_haiku45(usd: float, tokens: int) -> Tope:
     return Tope(usd=usd, tokens=tokens, entrada_1m=_precio_1m(SKUS["entrada"]), salida_1m=_precio_1m(SKUS["salida"]))
 
 
-def _cargar(nombre: str, ruta: Path):
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
-
-
 def api_bedrock(llamar: Callable[[dict], dict], tope: Tope) -> Callable[[dict], dict]:
     """The loop's `api=`: week 19's Converse adapter (no guardrail, no cache point) behind the run's cap. `llamar` is
     `cliente.converse(**req)` or a fake in tests."""
-    adaptador = _cargar("converse_adaptador_s19_r0", ADAPTADOR)   # by path: semana-13's `agente` is on sys.path
+    adaptador = cargar("converse_adaptador_s19_r0", ADAPTADOR)   # by path: semana-13's `agente` is on sys.path
     return tope.envolver(adaptador.api_converse(llamar, modelo_id=MODELO_ID))
 
 
@@ -170,7 +167,7 @@ def _regla():
     for ruta in (S19, S17):
         if str(ruta) not in sys.path:
             sys.path.insert(0, str(ruta))
-    return _cargar("eval_aws_s19_r0", S19 / "eval" / "eval_aws.py").regla_semana10
+    return cargar("eval_aws_s19_r0", S19 / "eval" / "eval_aws.py").regla_semana10
 
 
 def silenciosamente_equivocadas(filas: dict[str, dict]) -> list[str]:
@@ -216,7 +213,7 @@ def comparar(filas: list[dict], *, s17: dict[str, bool], desplegada: dict[str, d
 # ---------------------------------------------------------------- the run
 
 def correr(si: bool, tope: Tope) -> dict:
-    ec = _cargar("eval_ci_s17_r0", S17 / "ci" / "eval_ci.py")
+    ec = cargar("eval_ci_s17_r0", S17 / "ci" / "eval_ci.py")
     api = None
     if si:
         import boto3

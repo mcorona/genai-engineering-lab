@@ -19,7 +19,6 @@ The three figures per run:
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import sys
@@ -28,6 +27,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 S20 = Path(__file__).resolve().parents[1]
+if str(S20.parent / "semana-19") not in sys.path:
+    sys.path.append(str(S20.parent / "semana-19"))   # last, for comun (shared): never ahead of what is already there
+
+from comun.cargar import cargar  # noqa: E402
+
 SALIDA = S20 / "resultados" / "atribucion"
 PRECIOS = S20 / "resultados" / "precios.json"
 # Four tasks that passed in activity 1's corrected run, two per language, from 3 to 6 steps: 0.117 USD there.
@@ -43,10 +47,7 @@ MARGEN_EMF_S = 120         # EMF timestamps are the agent's; the window is widen
 
 
 def _linea_base():
-    spec = importlib.util.spec_from_file_location("corrida_linea_base", S20 / "linea_base" / "corrida.py")
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
+    return cargar("corrida_linea_base", S20 / "linea_base" / "corrida.py")
 
 
 # ---------------------------------------------------------------- pure parts (tested)

@@ -22,7 +22,6 @@ changes (ADR 0021 §1, §2):
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import sys
@@ -46,22 +45,18 @@ CODIGO_AGENTE = tuple(sorted(p.relative_to(S19).as_posix() for p in (S19 / "agen
 
 sys.path.insert(0, str(S19))
 from costos import modelo as M  # noqa: E402
+from comun.cargar import cargar  # noqa: E402
 
-
-# Activity 3's run module, loaded from its file; its loader then loads the rest.
-_spec = importlib.util.spec_from_file_location("cache_corrida_optimizado", S20 / "cache" / "corrida.py")
-_CACHE = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_CACHE)
-_cargar = _CACHE._cargar
+_CACHE = cargar("cache_corrida_optimizado", S20 / "cache" / "corrida.py")   # activity 3's run module
 
 
 def linea_base():
-    return _cargar("corrida_linea_base_optimizado", S20 / "linea_base" / "corrida.py")
+    return cargar("corrida_linea_base_optimizado", S20 / "linea_base" / "corrida.py")
 
 
-_R0 = _cargar("r0_local_optimizado", S20 / "ruteo" / "r0_local.py")
+_R0 = cargar("r0_local_optimizado", S20 / "ruteo" / "r0_local.py")
 # The model name the agent writes on its chat spans (handler.MODELO), read without importing the agent.
-HAIKU = _cargar("prediccion_optimizado", S20 / "optimizado" / "prediccion.py").constante(
+HAIKU = cargar("prediccion_optimizado", S20 / "optimizado" / "prediccion.py").constante(
     S19 / "agente" / "handler.py", "MODELO")
 
 
@@ -178,7 +173,7 @@ def _jsonl(ruta: Path) -> list[dict]:
     return [json.loads(x) for x in ruta.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested functions
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--si", "--yes", action="store_true", help="act (by default it only simulates)")
     ap.add_argument("--informe", "--report", action="store_true", help="the detail and the comparison, without AWS")
@@ -186,7 +181,7 @@ def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested func
     a = ap.parse_args(argv)
     LB = linea_base()
     if a.cost_explorer:
-        A = _cargar("atribucion_para_optimizado", S20 / "atribucion" / "corrida.py")
+        A = cargar("atribucion_para_optimizado", S20 / "atribucion" / "corrida.py")
         E = LB._eval_aws()
         consulta = A.consulta_cost_explorer(json.loads((SALIDA / "crudo_eval.json").read_text())["fecha"])
         if not a.si:

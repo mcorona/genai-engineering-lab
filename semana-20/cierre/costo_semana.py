@@ -18,22 +18,20 @@ number (an account ID must not reach the repository).
 """
 from __future__ import annotations
 
-import importlib.util
+import sys
 from pathlib import Path
 
 S20 = Path(__file__).resolve().parents[1]
+if str(S20.parent / "semana-19") not in sys.path:
+    sys.path.append(str(S20.parent / "semana-19"))   # last, for comun (shared): never ahead of what is already there
+
+from comun.cargar import cargar  # noqa: E402
+
 SALIDA = S20 / "resultados" / "costo_semana.json"
 REGISTRO = S20 / "resultados" / "costo_semana_llamadas.json"
 
-
-def _cargar_semana_19():
-    spec = importlib.util.spec_from_file_location("costo_semana_19", S20.parent / "semana-19" / "costos" / "costo_semana.py")
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
-
-
-S19 = _cargar_semana_19()   # the call, the summary, the one-call ledger and the account-ID guard
+# The call, the summary, the one-call ledger and the account-ID guard.
+S19 = cargar("costo_semana_19", S20.parent / "semana-19" / "costos" / "costo_semana.py")
 INICIO, FIN = S19.FIN, "2026-12-11"   # [2026-11-24, 2026-12-11): through 2026-12-10 UTC
 
 
