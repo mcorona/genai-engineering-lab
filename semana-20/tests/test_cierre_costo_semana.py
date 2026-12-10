@@ -34,8 +34,17 @@ class Falso:
         return self.respuesta
 
 
-def test_the_call_covers_week_20_by_service_and_record_type_with_no_tag_filter():
-    s = C.solicitud()
+def _corre(tmp_path, cliente):
+    """The live path, with the ledger and the output in a temporary folder."""
+    salida = tmp_path / "costo_semana.json"
+    assert C.main(["--si"], cliente, registro=tmp_path / "llamadas.json", salida=salida) == 0
+    return json.loads(salida.read_text())
+
+
+def test_the_call_covers_week_20_by_service_and_record_type_with_no_tag_filter(tmp_path):
+    f = Falso()
+    _corre(tmp_path, f)
+    [s] = f.pedidos
     assert s["TimePeriod"] == {"Start": "2026-11-24", "End": "2026-12-11"}
     assert s["Granularity"] == "MONTHLY" and "Filter" not in s
     assert [g["Key"] for g in s["GroupBy"]] == ["SERVICE", "RECORD_TYPE"]
@@ -46,9 +55,7 @@ def test_the_window_starts_where_week_19s_ended_so_no_day_is_counted_twice():
 
 
 def test_gross_credits_and_net_over_both_months(tmp_path):
-    f = Falso()
-    r = C.correr(f, tmp_path / "llamadas.json")
-    assert f.pedidos == [C.solicitud()]
+    r = _corre(tmp_path, Falso())
     assert r["periodo"] == {"inicio": "2026-11-24", "fin_exclusivo": "2026-12-11"}
     assert r["bruto_usd"] == pytest.approx(4.0) and r["neto_usd"] == pytest.approx(0.0)
     assert r["otros_tipos_usd"] == {"Credit": pytest.approx(-4.0)}
@@ -56,25 +63,33 @@ def test_gross_credits_and_net_over_both_months(tmp_path):
 
 
 def test_one_call_recorded_before_it_is_made_and_no_second(tmp_path):
-    registro = tmp_path / "llamadas.json"
     f = Falso()
-    C.correr(f, registro)
-    assert len(f.pedidos) == 1 and len(json.loads(registro.read_text())) == 1
+    _corre(tmp_path, f)
+    assert len(f.pedidos) == 1 and len(json.loads((tmp_path / "llamadas.json").read_text())) == 1
     otro = Falso()
     with pytest.raises(SystemExit):
-        C.correr(otro, registro)
+        _corre(tmp_path, otro)
     assert otro.pedidos == []
 
 
 def test_a_result_holding_an_account_id_is_not_written(tmp_path):
-    salida = tmp_path / "costo_semana.json"
+    con_cuenta = {"ResultsByTime": [{"Estimated": False, "Groups": [
+        {"Keys": ["arn:aws:iam::123456789012:role/x", "Usage"], "Metrics": {"UnblendedCost": {"Amount": "1"}}}]}]}
     with pytest.raises(ValueError):
-        C.escribir({"bruto_usd": 1.0, "nota": "arn:aws:iam::123456789012:role/x"}, salida)
-    assert not salida.exists()
-    C.escribir({"bruto_usd": 1.0}, salida)
-    assert json.loads(salida.read_text()) == {"bruto_usd": 1.0}
+        _corre(tmp_path, Falso(respuesta=con_cuenta))
+    assert not (tmp_path / "costo_semana.json").exists()
 
 
-def test_the_simulation_makes_no_call(capsys):
-    assert C.main([], cliente=Falso(respuesta=None)) == 0
-    assert "Simulation" in capsys.readouterr().out
+def test_the_help_describes_week_20_not_week_19(capsys):
+    with pytest.raises(SystemExit):
+        C.main(["--help"])
+    ayuda = capsys.readouterr().out
+    assert "Week 20, activity 10, step 4" in ayuda and "Week 19" not in ayuda
+
+
+def test_the_simulation_prints_week_20s_request_and_makes_no_call(capsys):
+    f = Falso(respuesta=None)
+    assert C.main([], cliente=f) == 0
+    impreso, aviso = capsys.readouterr().out.split("Simulation")
+    assert json.loads(impreso)["TimePeriod"] == {"Start": "2026-11-24", "End": "2026-12-11"}
+    assert "no AWS calls" in aviso and f.pedidos == []
