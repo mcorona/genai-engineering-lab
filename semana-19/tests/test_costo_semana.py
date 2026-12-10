@@ -41,6 +41,17 @@ def test_bruto_creditos_y_neto():
     assert r["neto_usd"] == pytest.approx(0.0)
     assert list(r["uso_por_servicio_usd"])[0] == "Amazon Bedrock"
     assert r["estimado"] == [True]
+    assert r["periodo"] == {"inicio": "2026-11-13", "fin_exclusivo": "2026-11-24"}
+
+
+def test_otra_semana_lleva_su_propia_ventana():
+    # Week 20, activity 10 reuses this summary for its own window; week 19's stays the default.
+    s = C.solicitud("2026-11-24", "2026-12-11")
+    assert s["TimePeriod"] == {"Start": "2026-11-24", "End": "2026-12-11"}
+    assert [g["Key"] for g in s["GroupBy"]] == ["SERVICE", "RECORD_TYPE"] and "Filter" not in s
+    r = C.resumen(RESP, "2026-11-24", "2026-12-11")
+    assert r["periodo"] == {"inicio": "2026-11-24", "fin_exclusivo": "2026-12-11"}
+    assert r["bruto_usd"] == pytest.approx(4.75) and r["neto_usd"] == pytest.approx(0.0)
 
 
 def test_una_sola_llamada_registrada_antes(tmp_path):

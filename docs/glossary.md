@@ -50,6 +50,7 @@ without the plugin, on Haiku. Terms whose meaning is not the sum of their words 
 | `atribucion/` | cost attribution |
 | `auditoria/` | audit output (the plugin's deliverables) |
 | `capturas/` | screenshots |
+| `cierre/` | close: the week's closing scripts (week 20, activity 10: the week's Cost Explorer total) |
 | `cliente/` | client |
 | `comparacion/` | comparison |
 | `computo/` | compute (the Lambda functions' stack) |
