@@ -43,6 +43,7 @@ if str(S19) not in sys.path:
     sys.path.insert(0, str(S19))
 
 from agentes import comparar as C  # noqa: E402
+from comun.cargar import cargar  # noqa: E402
 from comun.redaccion import redactar  # noqa: E402
 from ia.config import MODELO_JUEZ_ID as MODELO_JUEZ  # noqa: E402
 
@@ -257,11 +258,7 @@ class AwsJuez:  # pragma: no cover - live only
 
 
 def _cargar_eval():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("eval_aws_para_juez", S19 / "eval" / "eval_aws.py")
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
+    return cargar("eval_aws_para_juez", S19 / "eval" / "eval_aws.py")
 
 
 def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested functions

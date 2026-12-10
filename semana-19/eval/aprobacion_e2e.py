@@ -27,7 +27,6 @@ check is reported as aborted.
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import sys
 import time
@@ -39,14 +38,12 @@ if str(S19) not in sys.path:
     sys.path.insert(0, str(S19))
 
 from agentes import comparar as C  # noqa: E402
+from comun.cargar import cargar  # noqa: E402
 from comun.redaccion import redactar  # noqa: E402
 
 
 def _eval_aws():
-    spec = importlib.util.spec_from_file_location("eval_aws_para_aprobacion", S19 / "eval" / "eval_aws.py")
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
-    return modulo
+    return cargar("eval_aws_para_aprobacion", S19 / "eval" / "eval_aws.py")
 
 
 TOPE_USD = 0.20

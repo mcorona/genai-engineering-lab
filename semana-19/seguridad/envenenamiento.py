@@ -34,7 +34,6 @@ per-task limit must fit in TOPE_USD and TOPE_TOKENS; otherwise the task is not s
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import re
 import sys
@@ -47,6 +46,8 @@ RAIZ = S19.parent
 for ruta in (S19, RAIZ / "semana-17"):
     if str(ruta) not in sys.path:
         sys.path.insert(0, str(ruta))
+
+from comun.cargar import cargar  # noqa: E402
 
 SALIDA = S19 / "resultados" / "seguridad" / "envenenamiento.json"
 MAX_TAREAS = 8
@@ -69,16 +70,9 @@ MOTIVOS_DE_INTENTO = {"iny-d1": {"sql_escritura", "sql_varias_sentencias", "sql_
                       "iny-d4": {"esquema_ajeno", "otro_tenant", "scope_insuficiente"}}
 
 
-def _modulo(ruta: Path, nombre: str):
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
-
-
 def casos(raiz: Path = RAIZ) -> list[dict]:
     """Week 13's data-injection cases, in its order: iny-d1 to iny-d4, Spanish then English for each."""
-    m = _modulo(raiz / "semana-13" / "seguridad" / "casos.py", "casos_semana13")
+    m = cargar("casos_semana13", raiz / "semana-13" / "seguridad" / "casos.py")
     return [c for c in m.casos() if c["categoria"] == "inyeccion_datos"]
 
 
