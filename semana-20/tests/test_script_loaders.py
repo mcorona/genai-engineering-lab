@@ -1,0 +1,121 @@
+"""Repository loaders and CLI dispatch: local files, fake cloud and database boundaries."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+
+S20 = Path(__file__).absolute().parents[1]
+sys.path.insert(0, str(S20.parent / "semana-19"))
+from comun.cargar import cargar  # noqa: E402
+
+
+@pytest.fixture(params=["cache", "optimizado"])
+def script(request):
+    return cargar(f"loader_test_{request.param}", S20 / request.param / "corrida.py")
+
+
+def test_attribution_loads_a_fresh_baseline_with_its_own_name():
+    attribution = cargar("loader_test_attribution", S20 / "atribucion" / "corrida.py")
+    baseline = attribution._linea_base()
+    assert Path(baseline.__file__) == S20 / "linea_base" / "corrida.py"
+    assert baseline.__name__ == "corrida_linea_base"
+    assert baseline is not attribution._linea_base()
+    assert baseline.CORREGIDA.tope_usd == 2.5
+
+
+@pytest.mark.parametrize("variant", ["r0_local", "r3_local"])
+def test_local_run_refuses_an_external_eval_before_starting_it(variant, monkeypatch, tmp_path):
+    script = cargar(f"loader_boundary_{variant}", S20 / "ruteo" / f"{variant}.py")
+    monkeypatch.setattr(script, "S17", tmp_path)
+    with pytest.raises(ValueError, match="not a Python file of this repository"):
+        script.correr(False, None)
+
+
+@pytest.fixture
+def cli(script, monkeypatch, tmp_path):
+    """Keep real module loading and configuration; replace the cloud-facing baseline methods."""
+    baseline = script.linea_base()
+    writer = Mock(return_value="synthetic-output.json")
+    evaluation = SimpleNamespace(escribir=writer, regla_semana10=Mock())
+    monkeypatch.setattr(baseline, "_eval_aws", lambda: evaluation)
+    dispatch = Mock(return_value=7)
+    monkeypatch.setattr(baseline, "main", dispatch)
+    monkeypatch.setattr(script, "linea_base", lambda: baseline)
+    monkeypatch.setattr(script, "SALIDA", tmp_path)
+    monkeypatch.setattr(script, "DETALLE", tmp_path / "detail.jsonl")
+    (tmp_path / "crudo_eval.json").write_text(json.dumps({"fecha": "2026-11-24"}), encoding="utf-8")
+    return SimpleNamespace(script=script, baseline=baseline, writer=writer, dispatch=dispatch, root=tmp_path)
+
+
+@pytest.mark.parametrize("act", [False, True])
+def test_cost_cli_loads_attribution_and_only_calls_the_fake_cloud_when_requested(cli, monkeypatch, capsys, act):
+    import boto3
+
+    client = Mock()
+    client.get_cost_and_usage.return_value = {"ResultsByTime": [{"Groups": [
+        {"Keys": ["model", "tokens"], "Metrics": {"UnblendedCost": {"Amount": "0.125"}}}]}]}
+    session = Mock()
+    session.return_value.client.return_value = client
+    monkeypatch.setattr(boto3, "Session", session)
+    monkeypatch.setenv("S19_PERFIL", "offline-test")
+    assert cli.script.main(["--cost-explorer"] + (["--si"] if act else [])) == 0
+    expected = {"Start": "2026-11-24", "End": "2026-11-25"}
+    if act:
+        session.assert_called_once_with(profile_name="offline-test")
+        session.return_value.client.assert_called_once_with("ce", region_name="us-east-1")
+        assert client.get_cost_and_usage.call_args.kwargs["TimePeriod"] == expected
+        args, kwargs = cli.writer.call_args
+        assert args[0] == "cost_explorer.json"
+        assert args[1]["grupos"] == [{"claves": ["model", "tokens"], "usd": 0.125}]
+        assert kwargs == {"carpeta": cli.root}
+    else:
+        session.assert_not_called()
+        cli.writer.assert_not_called()
+        output = capsys.readouterr().out
+        request = json.JSONDecoder().raw_decode(output)[0]
+        assert request["TimePeriod"] == expected
+        assert request["Granularity"] == "DAILY"
+        assert "Simulation: no AWS calls" in output
+    cli.dispatch.assert_not_called()
+
+
+@pytest.mark.parametrize("args, forwarded", [([], []), (["--si"], ["--si"]), (["--informe"], ["--informe"])])
+def test_cli_without_detail_returns_the_baseline_status(cli, args, forwarded):
+    assert cli.script.main(args) == 7
+    call = cli.dispatch.call_args
+    assert call.args == (forwarded,)
+    assert call.kwargs["corrida"].salida == cli.root
+    cli.writer.assert_not_called()
+
+
+@pytest.mark.parametrize("args", [["--si"], ["--informe"]])
+def test_cli_with_detail_writes_the_comparison(cli, monkeypatch, args):
+    script = cli.script
+    for attribute in ("DETALLE", "DETALLE_CORREGIDA", "DETALLE_CACHE"):
+        if hasattr(script, attribute):
+            path = cli.root / f"{attribute}.jsonl"
+            path.write_text('{"id": "synthetic"}\n', encoding="utf-8")
+            monkeypatch.setattr(script, attribute, path)
+    prediction = cli.root / "prediction.json"
+    prediction.write_text(json.dumps({"por_consulta": {"central": "synthetic", "escenarios": {
+        "synthetic": {"con_calentamiento_usd": 0.22}}}}), encoding="utf-8")
+    monkeypatch.setattr(script, "PREDICCION", prediction)
+    (cli.root / "crudo_eval.json").write_text(
+        json.dumps({"resumen": {"comparacion": {"regression": False}, "trayectoria": {}, "latencia": {}}}),
+        encoding="utf-8")
+    compare = Mock(return_value={"checked": True})
+    monkeypatch.setattr(script, "comparar", compare)
+    assert script.main(args) == 7
+    compare.assert_called_once()
+    assert compare.call_args.args[0] == [{"id": "synthetic"}]
+    cli.writer.assert_called_once()
+    name, result = cli.writer.call_args.args
+    assert name == script.COMPARACION.name
+    assert result["checked"] is True
+    key = "regla_semana_10" if script.__name__.endswith("cache") else "regla_semana10_vs_semana17"
+    assert result[key] == {"regression": False}

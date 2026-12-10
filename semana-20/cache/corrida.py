@@ -27,7 +27,6 @@ and read nothing was served elsewhere.
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import statistics
@@ -35,6 +34,11 @@ import sys
 from pathlib import Path
 
 S20 = Path(__file__).resolve().parents[1]
+if str(S20.parent / "semana-19") not in sys.path:
+    sys.path.append(str(S20.parent / "semana-19"))   # last, for comun (shared): never ahead of what is already there
+
+from comun.cargar import cargar  # noqa: E402
+
 SALIDA = S20 / "resultados" / "cache"
 DETALLE = S20 / "resultados" / "cache_detalle.jsonl"
 DETALLE_CORREGIDA = S20 / "resultados" / "corrida_corregida_detalle.jsonl"
@@ -50,15 +54,8 @@ CODIGO_CACHE = ("agente/converse_adaptador.py", "agente/modelo.py", "agente/pres
                 "agente/exportador.py", "agente/construccion.py")
 
 
-def _cargar(nombre: str, ruta: Path):
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
-
-
 def linea_base():
-    return _cargar("corrida_linea_base_cache", S20 / "linea_base" / "corrida.py")
+    return cargar("corrida_linea_base_cache", S20 / "linea_base" / "corrida.py")
 
 
 # ---------------------------------------------------------------- pure parts (tested)
@@ -178,7 +175,7 @@ def corrida(LB):
 
 # ---------------------------------------------------------------- CLI
 
-def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested functions
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--si", "--yes", action="store_true", help="act (by default it only simulates)")
     ap.add_argument("--informe", "--report", action="store_true", help="the detail and the comparison, without AWS")
@@ -187,7 +184,7 @@ def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested func
     LB = linea_base()
     c = corrida(LB)
     if a.cost_explorer:
-        A = _cargar("atribucion_para_cache", S20 / "atribucion" / "corrida.py")
+        A = cargar("atribucion_para_cache", S20 / "atribucion" / "corrida.py")
         E = LB._eval_aws()
         consulta = A.consulta_cost_explorer(json.loads((SALIDA / "crudo_eval.json").read_text())["fecha"])
         if not a.si:
