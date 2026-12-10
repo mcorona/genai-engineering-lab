@@ -4,12 +4,13 @@ name: eval-semana-19
 # (week 13 data, installed pins, CI paths) and the tests of semana-19/tests. No job calls AWS or a model; deployments
 # are made from the Mac, with the admin profile. No skipped tests. The spike-iac job synthesizes CDK, scans it with
 # checkov and validates Terraform (a binary checked by sha256); it applies nothing.
+# When: any change under semana-19/, results and Markdown included. The tests read the ADRs, the threat model, the
+# results and the READMEs; with them excluded, ADR 0020 alone broke two architecture tests on main and no check ran
+# (#439). semana-20/tests/test_ci.py checks this rule.
 on:
   pull_request:
     paths:
       - "semana-19/**"
-      - "!semana-19/**/*.md"          # documentation and results do not run the CI
-      - "!semana-19/resultados/**"
       - "semana-13/golden/**"         # the data check reads the golden files and their hash
       - "semana-07/ci/**"
       - "semana-10/legado/**"
@@ -17,7 +18,6 @@ on:
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/eval-semana-19.yml"
-      - "!**/README.md"               # no check reads a README (the English notes next to the data)
 
 permissions:
   contents: read

@@ -1,25 +1,31 @@
 name: eval-semana-20
 
-# Week 20 (costs and performance), preparation. No AWS ($0): the readiness check in CI mode (the semana20 pins, the
-# week 19 baseline file, the hand-off, the CI paths) and the tests of semana-20/tests. No job calls AWS or a model;
-# paid runs are made from the Mac, estimated and authorized first. No skipped tests. The synth and cdk-nag of the new
-# constructs join when the first one exists (activity 2); the week 19 stacks, tags included, stay in eval-semana-19.
+# Week 20 (costs and performance). No AWS ($0): no job calls AWS or a model; paid runs are made from the Mac, estimated
+# and authorized first. No skipped tests.
+# - sin-aws: the readiness check, the baseline checks, the tests of semana-20/tests, and the tests of week 20's
+#   optimizations that live in week 19's code (router rules, cache points, EMF, dashboard and alarms, terminal states,
+#   Retrieve, traces, the quotation model).
+# - iac: the synth of every stack (COMPUTO=1, lab and prod) with cdk-nag at 0 non-compliant, and the stack tests of the
+#   constructs weeks 19 and 20 added (control with the dashboard and the alarms, the batch stacks, the application
+#   inference profiles, caching, routing, throttling, encryption, traces).
+# The list of what must run, and the rule below, are checked by semana-20/tests/test_ci.py.
+#
+# When: any change under semana-20/ or semana-19/, results and Markdown included, because the tests read them
+# (#439: ADR 0020 alone broke two tests on main and no check ran), plus the other weeks' files week 20's code reads.
 on:
   pull_request:
     paths:
       - "semana-20/**"
-      - "!semana-20/**/*.md"          # documentation and results do not run the CI
-      - "!semana-20/resultados/**"
-      - "semana-19/resultados/eval_aws_detalle.jsonl"   # the baseline the readiness check parses
-      - "semana-19/agente/**"
-      - "semana-19/costos/**"
-      - "semana-19/ia/**"
-      - "semana-19/infra/cdk/app.py"
+      - "semana-19/**"
+      - "semana-13/golden/**"
+      - "semana-13/seguridad/**"
+      - "semana-13/herramientas/**"
+      - "semana-16/verdad/**"
+      - "semana-17/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/eval-semana-20.yml"
       - ".github/workflows/evals-semana-06.yml"
-      - "!**/README.md"               # no check reads a README (the English notes next to the data)
 
 permissions:
   contents: read
@@ -52,3 +58,50 @@ jobs:
           set -o pipefail
           python -m pytest -q semana-20/tests -p no:cacheprovider -rs --cov=semana-20 --cov-report=term:skip-covered | tee "$RUNNER_TEMP/pytest.txt"
           if grep -q "SKIPPED" "$RUNNER_TEMP/pytest.txt"; then echo "::error::skipped tests"; exit 1; fi
+      - name: Week 20's optimizations in week 19's code (no AWS)
+        run: |
+          set -o pipefail
+          python -m pytest -q semana-19/tests/test_agente_ruteo.py semana-19/tests/test_agente_ruteo_config.py semana-19/tests/test_agente_construccion_ruteo.py semana-19/tests/test_agente_presupuesto_ruteo.py semana-19/tests/test_agente_telemetria_ruteo.py semana-19/tests/test_agente_cache.py semana-19/tests/test_tablero.py semana-19/tests/test_consultas_terminales.py semana-19/tests/test_agente_plazo.py semana-19/tests/test_agente_significados.py semana-19/tests/test_trazas_e2e.py semana-19/tests/test_agente_otlp.py semana-19/tests/test_costos.py semana-19/tests/test_pronostico_presupuesto.py -p no:cacheprovider -rs --cov=semana-19 --cov-report=term:skip-covered | tee "$RUNNER_TEMP/pytest_s19.txt"
+          if grep -q "SKIPPED" "$RUNNER_TEMP/pytest_s19.txt"; then echo "::error::skipped tests"; exit 1; fi
+
+  iac:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: CDK dependencies (the pins of semana-19/spike/cdk/requirements.txt)
+        run: |
+          pip install -r semana-19/spike/cdk/requirements.txt "pytest==9.2.0"
+      - name: Stack tests of the constructs weeks 19 and 20 added (lab and prod, no AWS)
+        run: |
+          set -o pipefail
+          python -m pytest -q semana-19/tests/test_infra_cdk.py semana-19/tests/test_infra_lote.py semana-19/tests/test_infra_etiquetas.py semana-19/tests/test_infra_cache.py semana-19/tests/test_infra_ruteo.py semana-19/tests/test_infra_capacidad.py semana-19/tests/test_infra_cifrado.py semana-19/tests/test_infra_trazas.py -p no:cacheprovider -rs | tee "$RUNNER_TEMP/pytest_iac.txt"
+          if grep -q "SKIPPED" "$RUNNER_TEMP/pytest_iac.txt"; then echo "::error::skipped tests"; exit 1; fi
+      - name: Every stack (COMPUTO=1, lab and prod) with cdk-nag at 0 non-compliant; the suppressed rules are counted
+        run: |
+          python semana-19/infra/paquete_agente.py --sin-dependencias
+          for perfil in lab prod; do
+            rm -rf "$RUNNER_TEMP/todo-$perfil"
+            S19_SIN_DEPENDENCIAS=1 COMPUTO=1 PERFIL="$perfil" CDK_OUTDIR="$RUNNER_TEMP/todo-$perfil" python semana-19/infra/cdk/app.py > /dev/null
+          done
+          python - "$RUNNER_TEMP/todo-lab" "$RUNNER_TEMP/todo-prod" <<'PY'
+          import collections, csv, glob, sys
+          malas = 0
+          for carpeta in sys.argv[1:]:
+              informes = sorted(glob.glob(carpeta + "/*NagReport.csv"))
+              assert len(informes) >= 6, f"{carpeta}: {len(informes)} cdk-nag reports, one per stack expected"
+              filas = [r for f in informes for r in csv.DictReader(open(f, encoding="utf-8"))]
+              cuenta = collections.Counter(r["Compliance"] for r in filas)
+              for r in filas:
+                  if r["Compliance"] == "Non-Compliant":
+                      print("::error::", r["Rule ID"], r["Resource ID"], r["Rule Info"])
+                  if r["Compliance"] == "Suppressed" and not r["Exception Reason"].strip():
+                      print("::error:: suppressed without a reason:", r["Rule ID"], r["Resource ID"])
+                      malas += 1
+              malas += cuenta["Non-Compliant"]
+              print(carpeta.rsplit("-", 1)[1], "stacks:", len(informes), dict(cuenta))
+          sys.exit(1 if malas else 0)
+          PY
