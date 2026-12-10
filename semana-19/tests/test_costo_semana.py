@@ -66,3 +66,50 @@ def test_una_sola_llamada_registrada_antes(tmp_path):
 def test_simulacion_no_llama(capsys):
     assert C.main([]) == 0
     assert "Simulation" in capsys.readouterr().out
+
+
+class Grabador:
+    """A fake client that records each request and answers with `respuesta`."""
+
+    def __init__(self, respuesta=RESP):
+        self.pedidos, self.respuesta = [], respuesta
+
+    def get_cost_and_usage(self, **kw):
+        self.pedidos.append(kw)
+        return self.respuesta
+
+
+def test_main_corre_otra_semana_con_su_ventana_su_registro_y_su_salida(tmp_path):
+    # Week 20, activity 10 runs this main over its own window and its own files.
+    reg, salida = tmp_path / "llamadas.json", tmp_path / "costo_semana.json"
+    semana_20 = {"inicio": "2026-11-24", "fin": "2026-12-11", "registro": reg, "salida": salida}
+    f = Grabador()
+    assert C.main(["--si"], f, **semana_20) == 0
+    assert [p["TimePeriod"] for p in f.pedidos] == [{"Start": "2026-11-24", "End": "2026-12-11"}]
+    r = json.loads(salida.read_text())
+    assert r["periodo"] == {"inicio": "2026-11-24", "fin_exclusivo": "2026-12-11"}
+    assert r["bruto_usd"] == pytest.approx(4.75) and r["neto_usd"] == pytest.approx(0.0)
+    assert len(json.loads(reg.read_text())) == 1
+    otro = Grabador()
+    with pytest.raises(SystemExit):
+        C.main(["--si"], otro, **semana_20)
+    assert otro.pedidos == []
+
+
+def test_main_no_escribe_un_resultado_con_un_id_de_cuenta(tmp_path):
+    # An account ID must not reach the repository, whatever Cost Explorer answers.
+    con_cuenta = {"ResultsByTime": [{"Estimated": False, "Groups": [
+        {"Keys": ["arn:aws:iam::123456789012:root", "Usage"], "Metrics": {"UnblendedCost": {"Amount": "1"}}}]}]}
+    salida = tmp_path / "costo_semana.json"
+    with pytest.raises(ValueError):
+        C.main(["--si"], Grabador(con_cuenta), registro=tmp_path / "llamadas.json", salida=salida)
+    assert not salida.exists()
+
+
+def test_main_escribe_tal_cual_un_nombre_de_servicio_no_ascii(tmp_path):
+    # A Marketplace product name can carry non-ASCII text; the file keeps it readable, not as \u escapes.
+    con_marca = {"ResultsByTime": [{"Estimated": False, "Groups": [
+        {"Keys": ["Example Product™ (AWS Marketplace)", "Usage"], "Metrics": {"UnblendedCost": {"Amount": "1"}}}]}]}
+    salida = tmp_path / "costo_semana.json"
+    assert C.main(["--si"], Grabador(con_marca), registro=tmp_path / "llamadas.json", salida=salida) == 0
+    assert "Example Product™ (AWS Marketplace)" in salida.read_text(encoding="utf-8")

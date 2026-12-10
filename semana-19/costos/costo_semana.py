@@ -11,13 +11,16 @@ The account is not filtered by the `proyecto` tag: model tokens are not a tagged
 the largest line. The tagged split is in each activity's report (costo_real.md, seguridad.md).
 
 `resultados/costo_semana_llamadas.json` is the ledger: the call is recorded before it is made, and the script
-refuses to run once one is recorded. The result goes to `resultados/costo_semana.json`.
+refuses to run once one is recorded. The result goes to `resultados/costo_semana.json`, and is refused if it holds a
+12-digit number (an account ID must not reach the repository). Another week's script passes its own window, ledger and
+output to `main` (week 20's `cierre/costo_semana.py`).
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -25,6 +28,8 @@ S19 = Path(__file__).resolve().parents[1]
 SALIDA = S19 / "resultados" / "costo_semana.json"
 REGISTRO = S19 / "resultados" / "costo_semana_llamadas.json"
 INICIO, FIN = "2026-11-13", "2026-11-24"      # End is exclusive: through 2026-11-23 UTC
+DESCRIPCION = __doc__.split("\n\n")[0]
+CUENTA = re.compile(r"(?<!\d)\d{12}(?!\d)")   # an AWS account ID
 MAX_LLAMADAS = 1
 FIJOS = ("Amazon Virtual Private Cloud", "Amazon Relational Database Service", "AWS Key Management Service",
          "AWS Secrets Manager")   # by the hour while the stack is up (eval/costo_real.py's split)
@@ -107,25 +112,35 @@ def llamada_registrada(cliente, ruta_registro: Path, pedido: dict, maximo: int =
     return cliente.get_cost_and_usage(**pedido)
 
 
-def correr(cliente, ruta_registro: Path = REGISTRO) -> dict:
-    return resumen(llamada_registrada(cliente, ruta_registro, solicitud()))
+def correr(cliente, ruta_registro: Path = REGISTRO, inicio: str = INICIO, fin: str = FIN) -> dict:
+    return resumen(llamada_registrada(cliente, ruta_registro, solicitud(inicio, fin)), inicio, fin)
 
 
-def main(argv=None, cliente=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+def escribir(resultado: dict, salida: Path = SALIDA) -> None:
+    """Writes the result, or refuses it whole if it holds a 12-digit number."""
+    texto = json.dumps(resultado, ensure_ascii=False, indent=2) + "\n"
+    if CUENTA.search(texto):
+        raise ValueError("the result holds a 12-digit number: not written")
+    salida.write_text(texto, encoding="utf-8")
+
+
+def main(argv=None, cliente=None, *, inicio: str = INICIO, fin: str = FIN, registro: Path = REGISTRO,
+         salida: Path = SALIDA, descripcion: str = DESCRIPCION) -> int:
+    """Week 19's call by default; another week passes its window (end exclusive), ledger, output and description."""
+    ap = argparse.ArgumentParser(description=descripcion)
     ap.add_argument("--si", "--yes", action="store_true", help="make the one call (by default only prints it)")
     a = ap.parse_args(argv)
     if not a.si:
-        print(json.dumps(solicitud(), ensure_ascii=False, indent=2))
+        print(json.dumps(solicitud(inicio, fin), indent=2))
         print("Simulation: no AWS calls were made.")
         return 0
     if cliente is None:
         import boto3
         cliente = boto3.Session(profile_name=os.environ.get("S19_PERFIL", "semana19-lectura"),
                                 region_name="us-east-1").client("ce")
-    r = correr(cliente)
-    SALIDA.write_text(json.dumps(r, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: r[k] for k in ("bruto_usd", "otros_tipos_usd", "neto_usd", "estimado")}, ensure_ascii=False))
+    r = correr(cliente, registro, inicio, fin)
+    escribir(r, salida)
+    print(json.dumps({k: r[k] for k in ("bruto_usd", "otros_tipos_usd", "neto_usd", "estimado")}))
     return 0
 
 
