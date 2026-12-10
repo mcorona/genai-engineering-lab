@@ -2,7 +2,7 @@
 
 > Spanish names (folders, files, JSON keys, flags, stack names, status values) are explained in the [glossary](../docs/glossary.md). The documentation is in English. Spanish data and recorded results stay as they are: the README in each data or results folder describes them in English.
 
-## Status (2026-12-08)
+## Status (2026-12-10): week 20 closed
 
 | Activity | Status | Result | Evidence |
 |---|---|---|---|
@@ -15,7 +15,7 @@
 | 7. Traces | Closed | One question traced end to end through the questions Lambda, the asynchronous hop, the agent loop and the tools Lambda; the gateway passes on the Root but publishes no span, and Step Functions gets the header but sends no segment. No content in any span; cold starts 150.1, 97.8 and 689.0 ms; 25,258 bytes of spans, under 0.0001 USD, within the free tier (X-Ray 0.000000 in Cost Explorer). The whole-run cap stopped 3 of 4 questions (0.5016 USD projected). Real cost 0.468353 USD against 0.35 estimated (+33.8%), cap 0.50 | [trazas.md](resultados/trazas.md) |
 | 8. The dashboard and the alarms | Closed | The dashboard (11 widgets) and 4 alarms (10 alarm metrics, the free tier) in `semana19-control`, on its own key and topic. Firing test: 4 of 4 to ALARM and back to OK, 8 notifications, 0 failed, 8 emails. A `SEARCH` returned 14 and 6 series, not 3 and 1: limited in #443. Cost ≤ 0.006 USD against 0.018 estimated, cap 0.10 | [tablero.md](resultados/tablero.md) |
 | 9. Optimized run and quotation v3 | Closed | Every adopted optimization at once (cache on, routing off, throttling): 20 tasks for 0.490253 USD of model against 0.510544 predicted before the run (−4.0%), and against the corrected run's 0.927825 (−47.2%: cache 0.321359, routing 0, the rest 0.116213). 16/20, no regression against the corrected run or activity 3; 1 silently wrong (c06-en). The dashboard drawn in the middle and at the end of the run; only the tokens alarm fired, as predicted. Cost Explorer: 0.546109 USD for the agent (the spans' figure), 0.652595 for the project, against 0.74 estimated. v3 per query (−4.0%) and v4 per hour (−3.0%) stand | [optimizado.md](resultados/optimizado.md), [ADR 0021](../semana-19/arquitectura/adr/0021-corrida-optimizada.md) |
-| 10 | Not started | CI, the README and criterion 20 | [Activities](#activities) |
+| 10. CI, README and criterion 20 | Closed | `eval-semana-20` runs a test for each optimization the plan lists and the synth and cdk-nag of every stack, on any change to a file its tests read (#457). The week's README, AIP-C01 by concept, the week's cost from one Cost Explorer call (6.015572 USD of usage, plus a paid Support plan of 27.389282, 0 net), the final inventory (`"quedan": "nada"`), and criterion 20: met except the batch inference job | [README.md](README.md), [costo_semana.md](resultados/costo_semana.md) |
 
 Repo: `mcorona/genai-engineering-lab`. Folder: `semana-20/`. Each activity closes with a PR, green checks and a merge
 before moving on to the next. Documentation goes in separate PRs.
@@ -694,3 +694,29 @@ README (last).
   per bullet in its §9: 12 ✅, 1 ⚠️ (no task started cold), 1 ❌ (time). Activity 8's bullet 17 is closed by the
   run's images (now 18 ✅, 1 ⚠️, 1 ❌); the forecast widget was never loaded, so bullet 8 stays ⚠️. AIP-C01 D4 +3 and
   D5 +2 concepts.
+- 2026-12-10: activity 10, CI (#457). Every test the plan lists already existed; most are week 19's, so
+  `eval-semana-20` now runs 14 of week 19's test files, and a new `iac` job runs 8 stack test files and synthesizes
+  every stack in lab and prod with cdk-nag at 0 non-compliant (lab 128 and prod 126 suppressed rules, each with its
+  reason; the constructs week 20 added carry 3, all approved before). Both week workflows now run on any change to a
+  file their tests read: ADR 0020 alone had skipped the tests that read it (#439), and #456's results had skipped
+  `eval-semana-20`. `semana-20/tests/test_ci.py` holds the plan's list and the rule.
+- 2026-12-10: activity 10, activity 9's bullet 7 (#458). The two cold warm-ups of activities 3 and 9 came out
+  "unknown" because their agent REPORT lines were read before CloudWatch Logs indexed them; `arranque_con_espera`
+  reads again while the questions function's lines are there and the agent's are not. For the next live run.
+- 2026-12-10: activity 10, the week's README (#459), AIP-C01 by concept with the gaps after week 20 (#460), and the
+  week's cost with the final inventory (#461). One Cost Explorer call (Manuel's OK): 6.015572 USD of usage from
+  2026-11-24 to 2026-12-10, a paid AWS Support plan of 27.389282 USD (a finding for Manuel: it bills monthly), credits
+  −33.404854, net 0; activity 1's 1.008147 USD of model ran on 2026-11-23, inside week 19's call. Inventory:
+  `"quedan": "nada"`. The threat model lists H1 to H14; there is no H15, and the router has no row yet.
+- 2026-12-10: **week 20 closed.**
+  - **Criterion 20: met except the batch inference job** (AWS refused it; batch measured on demand, plan B). The
+    dashboard and the budget alarm are tested; the budget's forecast widget is not verified. Caching measured
+    (−45.5%), routing measured and rejected (+75%), week 10's rule applied to each.
+  - **Criterion 19:** KMS at rest closed in week 20 (H10, H14); the mini eval stays a regression (16/20).
+  - **Cross-cutting cost:** within ±20% at every check (v3 −0.9% and −4.0% per query, v4 −3.0% per hour).
+  - **Cross-cutting security:** met, with open findings: H1, H2, H4, H10 and H14 fixed; H3, H5, H7, H8, H12 and
+    H13's residual go to week 21; H6 and H11 accepted for the lab.
+  - **The week's cost:** 7.023719 USD of usage gross (6.015572 in week 20's call and 1.008147 of model for activity 1;
+    that day's stack hours are in week 19's call), plus
+    27.389282 USD of Support, 0 net with credits.
+  - Week 21 (security and red teaming) is next.

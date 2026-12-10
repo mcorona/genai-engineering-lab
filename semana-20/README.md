@@ -207,9 +207,30 @@ The state is the threat model's ([threat_model.md](../semana-19/seguridad/threat
 | 7. Traces | closed: 6 ✅, 2 ⚠️, 1 ❌ | [trazas.md §9](resultados/trazas.md#9-validation-per-bullet) |
 | 8. The dashboard and the alarms | closed: 18 ✅, 1 ⚠️, 1 ❌ | [tablero.md §7](resultados/tablero.md#7-validation-per-bullet) |
 | 9. Optimized run and quotation | closed: 12 ✅, 1 ⚠️, 1 ❌ | [optimizado.md §9](resultados/optimizado.md#9-validation-per-bullet) |
-| 10. CI, README and criterion 20 | in progress | [Fas5Sema20.md](Fas5Sema20.md) |
+| 10. CI, README and criterion 20 | closed: 11 ✅ | [below](#activity-10-validation-per-bullet) |
 
 Activities 1 to 5 closed before the per-bullet tables began (activity 6); their link is the section that records the
 close. Each ❌ in activities 6 to 9 includes the time bullet: the live activities took longer than the plan's 2 to 2.5
 hours, because a deploy and a teardown alone take about an hour and a half
 ([tiempos_despliegue.jsonl](../semana-19/resultados/tiempos_despliegue.jsonl)).
+
+### Activity 10: validation per bullet
+
+Each item of the plan's activity 10 ([Week 20 plan](Fas5Sema20.md#10-ci-readme-and-criterion-20)):
+
+| # | Bullet of the plan | Status | Evidence |
+|---|---|---|---|
+| 1 | `eval-semana-20` with no AWS: router rules, cache points, EMF schema, dashboard widgets against emitted metrics, alarm definitions, batch input schema, throttling values | ✅ | #457: `sin-aws` runs `semana-20/tests` and 14 of week 19's test files; `semana-20/tests/test_ci.py` names one test per property and fails if the workflow stops running it. The findings' tests (H2, H4, H10, H14, the traces) run too |
+| 2 | Synth and nag of the new constructs | ✅ | #457: the `iac` job runs 8 stack test files and synthesizes every stack in lab and prod; cdk-nag 0 non-compliant, every suppressed rule with its reason |
+| 3 | The quotation model's tests (v3) | ✅ | `test_cache_prediccion.py` (v3) and `test_costos.py` (v4), in `eval-semana-20` |
+| 4 | No skipped tests | ✅ | Both jobs fail on any `SKIPPED`; a change to any file a test reads now runs the workflow (the #439 case) |
+| 5 | `semana-20/README.md`: the baseline, each optimization with its saving and effect on success, routing, batch, capacity, the dashboard and alarms, traces, the quotation, what is lab-only | ✅ | #459: this page, every figure linked to its results file |
+| 6 | Root README: criterion 20 with its evidence, the cost criterion with the quotation's error, the Phase 5 table | ✅ | [README.md](../README.md#phase-5-llmops-and-multicloud-production): criterion 20 part by part, met except the batch inference job; v3 and v4 errors; week 21 next |
+| 7 | `aip_c01.md`: D4 by concept, each with its lab evidence | ✅ | #460: [aip_c01.md](../semana-19/resultados/aip_c01.md), "Week 20 by concept" with files, PRs and figures |
+| 8 | Hand-off to week 21 with the findings' real state | ✅ | [Hand-off](#hand-off-to-week-21-security-and-red-teaming), from the threat model, not the plan |
+| 9 | Teardown evidence: the final inventory and the week's Cost Explorer total | ✅ | #461: [inventario_final.json](resultados/inventario_final.json) (`"quedan": "nada"`), [costo_semana.md](resultados/costo_semana.md) |
+| 10 | AIP-C01: D4, D5 | ✅ | #460: D4 36 concepts (routing added), D5 +3 concepts of this activity, the gaps after week 20 |
+| 11 | Time ~1.5 h, cost $0 | ✅ | About an hour on 2026-12-10; nothing deployed. The one Cost Explorer call (0.01 USD) is the week's total that bullet 9 asks for, with Manuel's OK |
+
+Activity 10 also fixed activity 9's bullet 7 forward (#458): the cold warm-ups came out "unknown" because their agent
+REPORT lines were read before CloudWatch Logs indexed them; the next live run reads again until they appear.

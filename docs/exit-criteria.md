@@ -62,18 +62,25 @@ Phase 4 covers weeks 13 to 18: agents, MCP and orchestration over legacy systems
 
 Phase 5 covers weeks 19 to 24: LLMOps and multicloud production. The criteria (19 to 22, plus the cost and security cross-cutting criteria) and their full evidence are in the [root README](../README.md#phase-5-llmops-and-multicloud-production).
 
-- [ ] **19.** LegacyBridge deployed on AWS from IaC. **Met except two parts**, the week closed on 2026-11-23 ([semana-19/README.md](../semana-19/README.md)).
+- [ ] **19.** LegacyBridge deployed on AWS from IaC. **Met except the mini eval**; the week closed on 2026-11-23 with two parts open, and week 20 closed KMS at rest ([semana-19/README.md](../semana-19/README.md)).
   - [x] The diagram, checked against the synth in CI (#318).
   - [x] Least-privilege IAM: the boundary on every role; ValidatePolicy with no security error or warning left; parliament with 0 unclassified findings.
-  - [ ] KMS at rest, **partial**: 17 of 29 resources on the project key; the other 12 are encrypted with AWS keys (H10 and H14, open).
+  - [x] KMS at rest, **closed in week 20**: partial at week 19's close (17 of 29 resources on the project key, H10 and H14 open); week 20 fixed both and read 33 of 33 resources on their key live (`semana-20/resultados/capacidad.md` §6).
   - [x] Private networking through VPC endpoints (`verificacion.json`, ADR 0005).
   - [x] The Guardrail and the prompts, at pinned versions.
   - [ ] The golden mini eval against the deployed endpoint: **regression, 9/20**. The diagnosis is in `eval_aws.md`, and the fixes go to week 20. Week 20's corrected run reached 16/20, still a regression (`semana-20/resultados/linea_base.md`).
   - [x] Measured cost per query: 0.030913 USD (model), and 0.037562 USD per hour.
   - [x] Verified teardown (`inventario_final.json`).
-- [ ] **20.** In progress: the corrected baseline (#325–#332) and the cost attribution by component (#333) are merged. **21.** Pending. **22.** Pending.
-- **Cross-cutting cost:** within ±20% on the model figure (−0.1%) and per hour (−10.3%); outside on the upper bound (+24.6%), which holds the judge's job.
-- **Cross-cutting security:** met, with open findings (which week each one goes to is in the root README).
+- [ ] **20.** A cost-per-query dashboard and a budget alarm, with prompt caching, batch inference and model routing measured against the week 19 baseline. **Met except the batch inference job**, which AWS refused for the account; the week closed on 2026-12-10 ([semana-20/README.md](../semana-20/README.md)).
+  - [x] The dashboard, tested against the code's metrics and drawn during the optimized run (#439–#444, #454).
+  - [x] The budget alarm: the AWS Budget with its deny action, and four CloudWatch alarms fired with synthetic data, 4 of 4 to ALARM and back to OK (#440, #444). ⚠️ The budget's forecast widget is not verified (#452: deployed, never loaded).
+  - [x] Prompt caching, measured: −45.5% of model cost on the 20 tasks, 17/20 (#356–#368).
+  - [ ] Batch inference, **on demand only**: 101 of 101 records, 0.210676 USD; the batch inference job was refused by AWS, plan B (#391, #399, #420).
+  - [x] Model routing, measured and rejected: +75% of cost for one task less (#375–#386).
+  - [x] Week 10's rule applied to each against its baseline; all adopted at once, 0.490253 USD, 4.0% under the prediction, no regression against the corrected run (#451, #456).
+- [ ] **21.** Next. **22.** Pending.
+- **Cross-cutting cost:** week 19 within ±20% on the model figure (−0.1%) and per hour (−10.3%), outside on the upper bound (+24.6%), which holds the judge's job. Week 20 within ±20% at every check: v3 −0.9% and −4.0% per query, v4 −3.0% per hour (`semana-19/resultados/cotizacion.md`).
+- **Cross-cutting security:** met, with open findings. After week 20: H1, H2, H4, H10 and H14 fixed and verified live; H3, H5, H7, H8, H12 and H13's residual open for week 21; H6 and H11 accepted for the lab (the root README).
 
 ## Status
 
@@ -81,4 +88,4 @@ Phase 5 covers weeks 19 to 24: LLMOps and multicloud production. The criteria (1
 - **Phase 2 (weeks 5 to 7): complete.** Versioned prompts, regression evals in CI with branch protection, bilingual NLQ measured by execution.
 - **Phase 3 (weeks 8 to 12): closed.** All 11 criteria verified with evidence. The real cost of week 12 according to the invoices: AWS $1.50 (covered by credits), Google Cloud MXN 16.64 and Anthropic $4.94 at most (`semana-12/resultados/costo_real.md`).
 - **Phase 4 (weeks 13 to 18): in progress.** Week 13 complete (the agent with its hand-written loop 0.921 and with the Claude Agent SDK 0.889 vs. 0.504 for the workflow; security 140/140). Week 14 complete: a remote MCP server with OAuth and least privilege, 13/13 threats covered, tool poisoning 38/38 with defenses, and the agent eval in CI with Keycloak (criterion 14). Week 15 complete: the same agent in LangGraph and Strands (0.900 and 0.900), spikes in OpenAI Agents SDK and Google ADK, multi-agent over A2A, deployment on Bedrock AgentCore and a decision matrix for clients (criterion 15). Week 16 complete: the `legacy-schema-audit` client plugin with its own eval, security 14/14, browser and computer-use spikes, a marketplace and CI with calibrated thresholds (criterion 16). Week 17 complete: production reliability with OpenTelemetry GenAI traces and Langfuse, budgets (0 caps crossed), guardrails (0 obeyed in 38 attacks), human approval with Keycloak levels (0 orders without approval), a trajectory eval (91.7%) and a dashboard, with a CI mini eval (criterion 17). Week 18 in progress: the LegacyBridge v1 scope (PR #142), its bring-up and command (PR #143) and the whiteboard kit (PR #141) are merged.
-- **Phase 5 (weeks 19 to 24): in progress.** Week 19 complete on 2026-11-23. Criterion 19 is met except the mini eval (regression, 9/20) and KMS at rest (partial). The week cost 8.93 USD gross, 0 net with credits.
+- **Phase 5 (weeks 19 to 24): in progress.** Week 19 complete on 2026-11-23. Criterion 19 is met except the mini eval (regression, 9/20); KMS at rest, partial then, was closed in week 20. The week cost 8.93 USD gross, 0 net with credits. Week 20 complete on 2026-12-10: criterion 20 is met except the batch inference job (refused by AWS); 6.02 USD of usage gross plus 27.39 USD of a paid Support plan, 0 net with credits. Week 21 is next.
