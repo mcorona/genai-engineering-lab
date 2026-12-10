@@ -81,8 +81,24 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D4: Operational efficiency and optimization (12%)
 
-35 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 4 from its activity 5, 3 from its
-activity 6, 2 from its activity 7, 3 from its activity 8, 3 from its activity 9).
+36 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 1 from its activity 4, 4 from its
+activity 5, 3 from its activity 6, 2 from its activity 7, 3 from its activity 8, 3 from its activity 9).
+
+**Week 20 by concept** (activity 10): the plan's list, each with the file, the PRs and the measured figure. It is an
+index over the rows below and adds no concept of its own.
+
+| Concept | Where the lab shows it | PRs | Measured | Status |
+|---|---|---|---|---|
+| Prompt caching | `agente/converse_adaptador.py` behind `CACHE_PROMPT`, ADR 0014, `semana-20/cache/` | #353, #356, #357, #368 | 20 tasks: 0.927825 → 0.505822 USD (−45.5%), 55 of 55 possible reads hit, success 17/20 against 16/20 (`semana-20/resultados/cache.md`) | measured 2026-11-26 |
+| Model routing | `agente/ruteo.py` behind `RUTEO`, ADR 0015, `semana-20/ruteo/` | #374, #375, #380, #386 | R1: 0.885288 USD against 0.505822 (+75%), 16/20 against 17/20, rejected; R2 documented, not built; R3 18/20 and 19/20 at $0, a reference (`ruteo.md` §6) | measured 2026-11-28 |
+| Batch inference | ADR 0016, `semana-20/lote/`, the batch role in `semana19-eval` | #388, #389, #391, #399, #420 | On demand: 101 of 101, 0.210676 USD (−18.6% against the prediction); the batch inference job was refused by the account, so its half price is quoted, not measured (`batch.md` §4.3) | partial |
+| Provisioned throughput and the break-even | `semana-20/capacidad/aprovisionado.py` | #415 | On demand wins at 10, 100 and 1,000 queries a day; a reservation breaks even only with the load over 24 h, at 10,454 (3 months) or 12,284 (1 month) queries a day; nothing bought (`capacidad.md` §7) | priced 2026-12-02 |
+| Throttling from the binding quota | ADR 0017, `semana-20/capacidad/limites.py`, `spike/perfiles.json` | #411, #413, #424 | 4.9505 queries per minute from the requests quota, times 0.8: `POST /consultas` 0.066/s, burst 4; live, 12 at once gave 5 admitted and 7 × 429 (`capacidad.md` §2) | measured 2026-12-05 |
+| Application inference profiles and cost attribution | `ia/config.py` `PERFILES_DE_APLICACION`, `semana19-ia`, the `componente` tag | #333, #335, #339, #348 | Spans, EMF and Cost Explorer by `componente` agree at 0.0985182 USD for 4 tasks (`atribucion.md` §4) | measured 2026-11-24 |
+| EMF metrics and their cost | `agente/metricas.py` | #333, #375 | 8 custom metrics, then 10 with the route dimension, inside CloudWatch's 10 free; a test holds the count (`test_emf_holds_ten_custom_metrics`) | measured 2026-11-24 |
+| The dashboard and the alarms | `infra/cdk/tablero.py`, `semana19-control` | #439, #441, #443, #444, #452 | 11 widgets and 4 alarms in 10 alarm metrics; firing test 4 of 4 with 8 emails, ≤ 0.006 USD; in the optimized run only the tokens alarm fired, as predicted (`tablero.md` §4, `optimizado.md` §5) | measured 2026-12-09 |
+| What the traces cost | `agente/otlp.py`, `semana-20/trazas/en_vivo.py` | #430, #433, #435, #442 | One question: 25,258 bytes of spans, under 0.0001 USD; X-Ray 0.000000 in Cost Explorer (`trazas.md` §6, §8) | measured 2026-12-07 |
+| The quotation, with its measured error | `costos/modelo.py` v1 to v4 | #357, #368, #449, #451, #456 | v3 −0.9% (activity 3) and −4.0% (activity 9) per query; v4 −3.0% per hour (`cotizacion.md`) | measured 2026-12-10 |
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -101,6 +117,7 @@ activity 6, 2 from its activity 7, 3 from its activity 8, 3 from its activity 9)
 | Caching saving measured on the same tasks | week 20, 3 | `semana-20/cache/corrida.py` | 20 tasks: 0.927825 → 0.505822 USD (−45.5%), p95 −52.5%, 55 of 55 possible reads hit, success 17/20 against 16/20 (`semana-20/resultados/cache.md`) | measured 2026-11-26 |
 | Cache tokens in the task budget, the span cost and EMF, at their prices | week 20, 3 | `agente/presupuesto.py`, `agente/handler.py` | read 0.1× and write 1.25× input; the test's hand case is 0.007744 USD and 6,240 equivalent tokens (`tests/test_agente_cache.py`) | tested |
 | Latency effect of caching | week 20, 3 | the chat spans' durations (`cache_detalle.jsonl`) | no gain at 3,000 to 12,000-token prefixes: task latency over its calls 4.08 s against 4.11 s without the cache | measured 2026-11-26 |
+| Model routing measured against one model with the cache, and rejected on cost: a cheap model first, escalation on a signal, never on a Guardrail intervention | week 20, 4 | ADR 0015, `agente/ruteo.py` (#375), `semana-20/ruteo/` | R1: 49% of the calls on Nova Lite, 29% on Haiku 4.5, 22% on Sonnet 4.6; 0.885288 USD against 0.505822 (+75%) for 16/20 against 17/20; `RUTEO` stays `off` (`semana-20/resultados/ruteo.md` §6) | measured 2026-11-28 |
 | Batch inference at half the on-demand price: minimum 100 records, a 24 to 168-hour window, no tools, no prompt cache | week 20, 5 | ADR 0016, `semana-20/lote/costo.py` (prices by SKU) | 0.55 / 2.75 against 1.10 / 5.50 USD per 1M tokens (Haiku 4.5); the job was refused by the account, so its turnaround and real price are not measured | partial (price read; job not run) |
 | Cost per record on demand, and batch projected from it | week 20, 5 | `lote/on_demand.py` | 101 of 101, 0 failures, 0 retries, median latency 1.75 s; 0.002086 USD per record measured; batch 0.001043 (S) (`semana-19/resultados/cotizacion.md`) | measured 2026-11-29 (on demand) |
 | Prediction before the run and its error; the bound used for the caps | week 20, 5 | `lote/prediccion.py`; caps in `correr.py`, `on_demand.py`, `juez.py` | on demand −18.6%, within ±20%; the input was 3.64 characters per token against activity 3's 2.70 to 3.57, and the cap's bound (2.0) held | measured 2026-11-29 |
@@ -124,7 +141,8 @@ activity 6, 2 from its activity 7, 3 from its activity 8, 3 from its activity 9)
 
 ## D5: Testing, validation and troubleshooting (11%)
 
-20 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8, 2 from its activity 9).
+23 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8, 2 from its activity 9, 3 from its
+activity 10).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -148,15 +166,35 @@ activity 6, 2 from its activity 7, 3 from its activity 8, 3 from its activity 9)
 | A test that the dashboard and the alarms name only metrics the code emits, and a count that refuses a `SEARCH` without its limit | week 20, 8 | `semana-19/tests/test_tablero.py` (`fuera_del_codigo`, `series_de_la_busqueda`) | 5 negative cases for the metrics, 4 for the `SEARCH`; checked by mutation | measured 2026-12-08 |
 | Predictions committed before a live run, the alarms included, and checked after it from the alarm history | week 20, 9 | ADR 0021 §3 and §6, `optimizado_prediccion.json` (#451) | the 20-task total −4.0% against the prediction; 3 of 3 alarm predictions held: only the tokens alarm fired (c02-en, 97,690 tokens), ALARM to OK in 8 minutes (`optimizado.md` §5) | measured 2026-12-09 |
 | Fail closed before a paid run: the deployed configuration and code checked against the repository; a deploy race diagnosed from the stack events and pinned by a test | week 20, 9 | `optimizado/corrida.py` (`exigir`, the zip check), #455 (`test_en_control_cada_rol_espera_a_que_exista_su_limite`) | the run sent nothing until the agent's variables and every `agente/*.py` matched; control's rollback (a role created before its boundary policy, 404) fixed with an explicit dependency (`optimizado.md` §1) | measured 2026-12-09 |
+| CI for the optimizations: each property the plan lists is tested on every PR with no AWS, and a change to any file a test reads runs it | week 20, 10 | `.github/workflows/eval-semana-20.yml`, `semana-20/tests/test_ci.py` (#457) | 630 tests in `semana-20/tests` (95% coverage), 323 of week 20's tests in week 19's code, 291 stack tests; every stack synthesized in lab and prod with cdk-nag at 0 non-compliant; `test_ci.py` failed 24 times on the old workflows, including the #439 case (an ADR alone skipped the tests that read it) | measured 2026-12-10 |
+| Tests of cost properties: the dashboard and the alarms against the metrics the code emits, and the alarms fired with synthetic data | week 20, 8 and 10 | `semana-19/tests/test_tablero.py` (#439), `semana-20/tablero/disparo.py` (#440) | a dashboard or alarm naming a metric the code does not emit fails (5 negative cases); 4 of 4 alarms to ALARM and back to OK, 8 notifications, 0 failed (`tablero.md` §4) | measured 2026-12-08 |
+| The regression rule applied to each optimization, against the baseline it must not lose to | week 20, 1 to 9 | week 10's rule (`eval_aws.regla_semana10`) in each run's comparison file | caching: against week 17, regression as before; R1 against the cache run: no regression (rejected on cost); the optimized run against the corrected run and activity 3: no regression (`semana-20/README.md`, "Week 10's rule against each baseline") | measured 2026-12-09 |
 
-## Gaps: what the exam guide asks and week 19 did not show
+## Gaps: what the exam guide asks and weeks 19 and 20 did not show
 
-Read against the exam guide's task statements (domain pages linked above) on 2026-11-23. This is the seed of weeks 23
-and 24; the weeks that already plan an item are named.
+Read against the exam guide's task statements (domain pages linked above) on 2026-11-23, and updated at the close of
+week 20 (2026-12-10). This is the seed of weeks 23 and 24; the weeks that already plan an item are named.
+
+**D4 and D5 after week 20.** Shown: caching, routing (measured and rejected), batch (on demand), provisioned
+throughput (priced), throttling, cost attribution, the dashboard and the alarms, tracing, and the quotation with its
+error. Still not shown:
+
+| Task | What weeks 19 and 20 did not show | Why | Where it may come |
+|---|---|---|---|
+| 4.1.4 | Semantic caching (reuse of answers to similar questions) | Only prompt caching was built; a semantic cache needs its own design for tenant isolation (T3.7) | weeks 23–24 |
+| 1.2.2, 2.4.4 | Bedrock Intelligent Prompt Routing, running | Documented and not built: a router takes exactly two models of one family and none holds Haiku 4.5 or a newer Claude, so it would be a model swap, not a router (`ruteo.md` §4) | weeks 23–24 (study) |
+| 2.2.1, 4.1.3 | A batch inference job, run and measured | AWS refused it for the account (`batch.md` §4.3) | not reachable in this account |
+| 4.2.3 | Provisioned throughput or a Reserved tier, bought and measured | Priced only: on demand wins at every volume of the lab and the client (`capacidad.md` §7) | not planned (cost) |
+| 4.3.2 | Bedrock model invocation logging | The spans and EMF carry the tokens and the cost; invocation logging was not turned on | weeks 23–24 |
+| 4.3.1 | The budget's forecast on the dashboard, seen working | The widget was deployed but never loaded (`tablero.md` §7, bullet 8) | the next deploy |
+| 5.1.2, 5.1.3 | A/B and canary tests of configurations; user feedback | Each optimization was compared run against run on the same 20 tasks, not live traffic | weeks 23–24 |
+| 2.4.3, 5.2.5 | A trace through the gateway and Step Functions | The gateway publishes no span and Step Functions sends no segment (`trazas.md` §3) | week 21 or weeks 23–24 |
+
+**The earlier list**, with week 20's progress:
 
 | Task | What week 19 did not show | Where it may come |
 |---|---|---|
-| 1.2.2, 2.4.4, 2.2.3 | Switching models without code changes, model routing and cascading: the model is one constant (`ia/config.py`) | week 20 (routing and cascading) |
+| 1.2.2, 2.4.4, 2.2.3 | Switching models without code changes, model routing and cascading: the model is one constant (`ia/config.py`). Week 20 added `RUTEO` and measured the in-house router (rejected); partly closed | week 20 (done: routing measured), weeks 23–24 (Intelligent Prompt Routing) |
 | 1.2.4 | Custom models: fine-tuning, adapters, a model registry, rollback | weeks 23–24 (study) |
 | 1.3.1, 1.3.2 | Data quality pipelines (Glue Data Quality) and multimodal inputs | weeks 23–24 |
 | 1.4.3, 1.4.5, 1.5.4, 1.5.5 | Vector index tuning, keeping the KB current, hybrid search with reranking, query expansion. The KB is on the request path since week 20 (H2, D2 above); the rest is not shown | weeks 23–24 |
@@ -164,11 +202,11 @@ and 24; the weeks that already plan an item are named.
 | 2.2.1, 4.1.3, 4.2.3 | Batch inference was built and its on-demand side measured in week 20's activity 5; the job itself was refused by the account. Capacity and provisioned throughput are priced and planned in activity 6 (D4 above); nothing bought | not reachable in this account (the batch job) |
 | 2.3.5 | CI/CD with CodePipeline and CodeBuild: the lab's CI is GitHub Actions | weeks 23–24 |
 | 2.4.2, 2.5.1 | Streaming responses: the API is asynchronous with polling (ADR 0007) | weeks 23–24 |
-| 2.4.3, 2.5.6, 5.2.5 | X-Ray tracing: spans go to CloudWatch Logs only | week 20 |
+| 2.4.3, 2.5.6, 5.2.5 | X-Ray tracing: spans go to CloudWatch Logs only. Week 20 sent them to X-Ray: one question is one trace across four hops (`trazas.md`); partly closed (the gateway and Step Functions hops) | week 20 (done, partly) |
 | 3.2.2, 3.2.3 | PII detection and masking (Comprehend, Macie, Guardrail sensitive information filters) | week 21 (red teaming) or weeks 23–24 |
 | 3.3.1, 3.4.2 | Model cards, lineage, fairness metrics | weeks 23–24 |
 | 4.1.4 | Semantic caching. Prompt caching is shown since week 20, activity 3 (D4 above); partly closed | weeks 23–24 |
-| 4.3.1, 4.3.2 | Dashboards and GenAI KPIs, Bedrock model invocation logging | week 20 |
+| 4.3.1, 4.3.2 | Dashboards and GenAI KPIs, Bedrock model invocation logging. Week 20 built the cost-per-query dashboard and its alarms (`tablero.md`); invocation logging is still not shown | week 20 (done: the dashboard), weeks 23–24 (invocation logging) |
 | 5.1.2, 5.1.3 | A/B and canary tests of configurations; user feedback | weeks 23–24 |
 | 5.1.7 | Bedrock Agents evaluation: Bedrock Agents refused new agents in this account (activity 7) | not reachable in this account |
 
