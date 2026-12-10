@@ -44,12 +44,13 @@ ESTIMACIONES = [
 ]
 
 
-def solicitud() -> dict:
-    return {"TimePeriod": {"Start": INICIO, "End": FIN}, "Granularity": "MONTHLY", "Metrics": ["UnblendedCost"],
+def solicitud(inicio: str = INICIO, fin: str = FIN) -> dict:
+    """The week's call; another week passes its own UTC window (end exclusive), as week 20's activity 10 does."""
+    return {"TimePeriod": {"Start": inicio, "End": fin}, "Granularity": "MONTHLY", "Metrics": ["UnblendedCost"],
             "GroupBy": [{"Type": "DIMENSION", "Key": "SERVICE"}, {"Type": "DIMENSION", "Key": "RECORD_TYPE"}]}
 
 
-def resumen(respuesta: dict) -> dict:
+def resumen(respuesta: dict, inicio: str = INICIO, fin: str = FIN) -> dict:
     uso: dict[str, float] = {}
     otros: dict[str, float] = {}
     for periodo in respuesta["ResultsByTime"]:
@@ -61,7 +62,7 @@ def resumen(respuesta: dict) -> dict:
             else:
                 otros[tipo] = round(otros.get(tipo, 0.0) + usd, 6)
     bruto = round(sum(uso.values()), 6)
-    return {"periodo": {"inicio": INICIO, "fin_exclusivo": FIN}, "granularidad": "MONTHLY",
+    return {"periodo": {"inicio": inicio, "fin_exclusivo": fin}, "granularidad": "MONTHLY",
             "bruto_usd": bruto, "otros_tipos_usd": dict(sorted(otros.items())),
             "neto_usd": round(bruto + sum(otros.values()), 6),
             "uso_por_servicio_usd": dict(sorted(uso.items(), key=lambda kv: -kv[1])),
