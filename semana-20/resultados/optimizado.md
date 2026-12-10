@@ -48,7 +48,7 @@ against the deployed zip, before it sends anything. Every model call of the 20 t
 | | Corrected run (activity 1) | Cache run (activity 3) | Optimized run |
 |---|---|---|---|
 | Success, 20 tasks | 16 | 17 | **16** (es 8/10, en 8/10; 95% CI 0.584 to 0.919) |
-| Week 10 rule against the corrected run | — | no regression | **no regression** (es 0.8, threshold 0.7; en 0.8, 0.7; total 0.8, 0.75) |
+| Week 10 rule against the corrected run | — | not computed (activity 3 applied it against week 17 only) | **no regression** (es 0.8, threshold 0.7; en 0.8, 0.7; total 0.8, 0.75) |
 | Week 10 rule against activity 3 | — | — | **no regression** (es 0.8, threshold 0.8; en 0.8, 0.7; total 0.8, 0.8) |
 | Week 10 rule against week 17 local (20/20) | regression | regression | regression, as before |
 | Answered but wrong (silently wrong) | none | c06-en | c06-en |
