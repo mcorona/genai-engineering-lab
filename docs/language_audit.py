@@ -13,6 +13,8 @@ and assigns each file one of five classes (see docs/language-audit.md):
 
 Spanish is measured with two word lists: a line counts as Spanish when it has at least two Spanish function
 words and more Spanish than English function words. Code spans, URLs, paths and identifiers are removed first.
+The audit's own output is not measured: the generated inventory of a Markdown file quotes the Spanish found elsewhere,
+and the TSV lists Spanish flags.
 
     python3 docs/language_audit.py                 # summary per class and week
     python3 docs/language_audit.py --json out.json # one record per file
@@ -140,9 +142,9 @@ variabilidad verdad verificacion verificar versionados versiones viaticos viva v
 
 # Command-line flags that are already English. Every other flag in the repository is Spanish.
 EN_FLAGS = set("""
-admin api-key-env api-url backend base-url cdk-out checkov chrome ci config cost-explorer diff dir dry-run frameworks
-github gitleaks json jwks k lang langfuse local local-url loop max-tokens oauth otlp pool prompt python-cdk rag region
-sdk seed set suite synth tokens var version workers workflow zip help h
+admin api-key-env api-url backend base base-url cdk-out check checkov chrome ci config cost-explorer diff dir dry-run
+frameworks github gitleaks head json jwks k lang langfuse local local-url loop markdown max-tokens oauth otlp pool
+prompt python-cdk rag region sdk seed set suite synth tokens var version workers workflow zip help h
 """.split())
 
 
@@ -286,6 +288,8 @@ C_FILES = re.compile(r"^semana-0[12]/[^/]+\.(csv|png)$|^semana-01/perdidas")
 EVAL_CASES = re.compile(r"legacy-schema-audit/evals/")
 # Prompts that a model reads (Claude Code skills and subagents): editing them changes measured behavior, so they are B.
 PROMPT_FILES = re.compile(r"/(skills/[^/]+/SKILL\.md|agents/[^/]+\.md)$")
+# A README describes its folder and docs/ holds the English guides: class A, even inside a data or evidence folder.
+DOCUMENTATION = re.compile(r"(^|/)README[^/]*\.md$|^docs/.+\.md$")
 # Docstrings that a framework sends to the model as tool descriptions: behavior, not documentation.
 BEHAVIOR_DOCSTRINGS = {"semana-17/comparacion/agente_langgraph.py": "LangChain @tool docstrings are tool descriptions"}
 
@@ -302,78 +306,127 @@ def generated_md(path: str, scripts: dict) -> list:
                   if s.startswith(week) and base in src and "/tests/" not in s and not Path(s).name.startswith("test_"))
 
 
-def classify(path: str, text: str | None, scripts: dict) -> dict:
-    p = "/" + path
-    ext = Path(path).suffix
-    name = Path(path).name
-    rec = {"path": path, "week": week_of(path), "es_lines": 0, "en_lines": 0, "es_messages": 0,
-           "es_idents": [], "es_keys": [], "flags": [], "generated_by": [], "examples": []}
-    if text is None or ext in NO_TEXT_EXT or name in NO_TEXT_NAMES:
-        rec["cls"] = "B" if B_DIRS.search(p) else ("C" if (C_DIRS.search(p) or C_FILES.search(path)) else "-")
-        if name in ("icon.png",) or ext in (".pem", ".lock", ".hcl") or name in NO_TEXT_NAMES:
-            rec["cls"] = "-"
-        if ext == ".pdf":
-            rec["cls"] = "B" if B_DIRS.search(p) else "C"
-        return rec
+def no_text_class(path: str) -> str:
+    """Files with no text to measure: images and PDFs take their folder's class; keys and lock files have none."""
+    p, ext, name = "/" + path, Path(path).suffix, Path(path).name
+    if ext in (".pem", ".lock", ".hcl") or name in NO_TEXT_NAMES:
+        return "-"
+    if B_DIRS.search(p):
+        return "B"
+    if ext == ".pdf" or C_DIRS.search(p) or C_FILES.search(path):
+        return "C"
+    return "-"
 
-    if ext == ".py":
-        parts = python_parts(text)
-        prose = parts["prose"]
-        rec["es_idents"] = sorted(parts["idents"])
-        rec["flags"] = parts["flags"]
-        msg = prose_stats(parts["messages"])
-        rec["es_messages"] = msg["es"]
-    elif ext == ".ipynb":
-        try:
-            nb = json.loads(text)
-            prose = "\n".join("".join(c.get("source", [])) for c in nb.get("cells", []) if c.get("cell_type") == "markdown")
-        except ValueError:
-            prose = text
-    elif ext == ".sh":
-        prose = hash_comments(text)
+
+def code_prose(path: str, text: str, rec: dict) -> tuple[str, bool]:
+    """The comments and docstrings of a Python or shell file, and whether it is a command an operator runs."""
+    if Path(path).suffix == ".sh":
         echoes = "\n".join(re.findall(r"""(?:echo|printf|die|log)\s+["']([^"'\n]+)""", text))
         rec["es_messages"] = prose_stats(echoes)["es"]
         rec["flags"] = SH_FLAG.findall(text)
-    elif ext in (".yml", ".yaml", ".toml", ".tf", ".hcl") or name in ("Dockerfile", ".gitignore"):
-        prose = hash_comments(text)
-        if ext in (".yml", ".yaml"):
-            prose += "\n" + "\n".join(re.findall(r"(?:description|name):\s*\"?([^\"\n]+)", text))
-    elif ext == ".sql":
-        prose = hash_comments(text, ("--",)) + "\n" + "\n".join(re.findall(r"COMMENT ON .*? IS '([^']*)'", text, re.S))
-    elif ext == ".cedar":
-        prose = hash_comments(text, ("//",))
-    elif ext == ".mmd":
-        prose = "\n".join(re.findall(r"[\[\(\{\"|]([^\]\)\}\"|]{3,})", text)) + "\n" + hash_comments(text, ("%%",))
-    elif ext == ".svg":
-        prose = " ".join(re.findall(r">([^<>]{2,})<", text))
-    elif ext in DATA_EXT:
-        parts = data_parts(path, text)
-        prose = parts["prose"]
-        rec["es_keys"] = sorted(parts["keys"])
-    else:  # .md, .html, LICENSE and the rest: prose
-        prose = re.sub(r"<[^>]+>", " ", text) if ext == ".html" else text
+        return hash_comments(text), True
+    parts = python_parts(text)
+    rec["es_idents"], rec["flags"] = sorted(parts["idents"]), parts["flags"]
+    rec["es_messages"] = prose_stats(parts["messages"])["es"]
+    return parts["prose"], parts["cli"]
 
+
+def code_class(path: str, cli: bool) -> str:
+    """Python and shell are code wherever they live: D when they are a command an operator runs, A otherwise."""
+    is_test = "/tests/" in "/" + path or Path(path).name.startswith(("test_", "conftest"))
+    return "D" if cli and not is_test else "A"
+
+
+def _notebook_prose(path: str, text: str, rec: dict) -> str:
+    try:
+        nb = json.loads(text)
+        return "\n".join("".join(c.get("source", [])) for c in nb.get("cells", []) if c.get("cell_type") == "markdown")
+    except ValueError:
+        return text
+
+
+def _config_prose(path: str, text: str, rec: dict) -> str:
+    prose = hash_comments(text)
+    if Path(path).suffix in (".yml", ".yaml"):
+        prose += "\n" + "\n".join(re.findall(r"(?:description|name):\s*\"?([^\"\n]+)", text))
+    return prose
+
+
+def _sql_prose(path: str, text: str, rec: dict) -> str:
+    return hash_comments(text, ("--",)) + "\n" + "\n".join(re.findall(r"COMMENT ON .*? IS '([^']*)'", text, re.S))
+
+
+def _cedar_prose(path: str, text: str, rec: dict) -> str:
+    return hash_comments(text, ("//",))
+
+
+def _mermaid_prose(path: str, text: str, rec: dict) -> str:
+    return "\n".join(re.findall(r"[\[\(\{\"|]([^\]\)\}\"|]{3,})", text)) + "\n" + hash_comments(text, ("%%",))
+
+
+def _svg_prose(path: str, text: str, rec: dict) -> str:
+    return " ".join(re.findall(r">([^<>]{2,})<", text))
+
+
+def _data_prose(path: str, text: str, rec: dict) -> str:
+    parts = data_parts(path, text)
+    rec["es_keys"] = sorted(parts["keys"])
+    return parts["prose"]
+
+
+def _document_prose(path: str, text: str, rec: dict) -> str:
+    """Markdown, HTML, LICENSE and the rest: all of it is prose."""
+    return re.sub(r"<[^>]+>", " ", text) if Path(path).suffix == ".html" else text
+
+
+# What a file says to a reader, by extension (Python and shell are code: code_prose). Unknown extensions are documents.
+PROSE = {".ipynb": _notebook_prose, ".sql": _sql_prose, ".cedar": _cedar_prose, ".mmd": _mermaid_prose,
+         ".svg": _svg_prose, **dict.fromkeys((".yml", ".yaml", ".toml", ".tf", ".hcl"), _config_prose),
+         **dict.fromkeys(DATA_EXT, _data_prose)}
+CONFIG_NAMES = ("Dockerfile", ".gitignore")
+
+
+def is_spanish_data(path: str) -> bool:
+    """Intentional Spanish evaluation data: corpora, sources, gold sets, attack cases and the prompts a model reads."""
+    p = "/" + path
+    return bool(B_DIRS.search(p) or path in B_FILES or EVAL_CASES.search(path) or PROMPT_FILES.search(p))
+
+
+def evidence_class(path: str, rec: dict, scripts: dict) -> str:
+    """Recorded evidence stays as recorded, but an explanatory results document is A, even when a script writes it."""
+    if re.search(r"/resultados/[^/]+\.md$", path):
+        rec["generated_by"] = generated_md(path, scripts)
+        return "A"
+    return "C"
+
+
+def role_class(path: str, rec: dict, scripts: dict) -> str:
+    """Class by role, not by language: a Spanish gold set is B even if it is short, an English README is still A."""
+    if DOCUMENTATION.search(path):
+        return "A"
+    if is_spanish_data(path):
+        return "B"
+    if C_DIRS.search("/" + path) or C_FILES.search(path):
+        return evidence_class(path, rec, scripts)
+    # Configuration data: its Spanish keys are identifiers.
+    return "E" if Path(path).suffix in DATA_EXT and path.startswith("semana-") and rec["es_keys"] else "A"
+
+
+def classify(path: str, text: str | None, scripts: dict) -> dict:
+    ext, name = Path(path).suffix, Path(path).name
+    rec = {"path": path, "week": week_of(path), "es_lines": 0, "en_lines": 0, "es_messages": 0,
+           "es_idents": [], "es_keys": [], "flags": [], "generated_by": [], "examples": []}
+    if text is None or ext in NO_TEXT_EXT or name in NO_TEXT_NAMES:
+        rec["cls"] = no_text_class(path)
+        return rec
+    if ext in (".py", ".sh"):
+        prose, cli = code_prose(path, text, rec)
+        cls = code_class(path, cli)
+    else:
+        prose = (_config_prose if name in CONFIG_NAMES else PROSE.get(ext, _document_prose))(path, text, rec)
+        cls = role_class(path, rec, scripts)
     st = prose_stats(prose)
     rec["es_lines"], rec["en_lines"], rec["examples"] = st["es"], st["en"], st["examples"]
-
-    # Class by role, not by language: a Spanish gold set is B even if it is short, an English README is still A.
-    # Python and shell are code wherever they live: D when they are a command an operator runs, A otherwise.
-    if ext in (".py", ".sh"):
-        is_test = "/tests/" in p or name.startswith(("test_", "conftest"))
-        cli = True if ext == ".sh" else parts["cli"]
-        cls = "D" if cli and not is_test else "A"
-    elif B_DIRS.search(p) or path in B_FILES or EVAL_CASES.search(path) or PROMPT_FILES.search(p):
-        cls = "B"
-    elif C_DIRS.search(p) or C_FILES.search(path):
-        cls = "C"
-        if ext == ".md" and re.search(r"/resultados/[^/]+\.md$", path):
-            gen = generated_md(path, scripts)
-            rec["generated_by"] = gen
-            cls = "A"  # explanatory results documents are A, even when a script writes them (see generated_by)
-    elif ext in DATA_EXT and path.startswith("semana-"):
-        cls = "E" if rec["es_keys"] else "A"   # configuration: its Spanish keys are identifiers
-    else:
-        cls = "A"
     rec["cls"] = cls
     return rec
 
@@ -383,18 +436,20 @@ def tracked() -> list:
     return [p for p in out.splitlines() if not re.search(r"(^|/)(vendor|node_modules)/", p)]
 
 
-def audit() -> list:
-    files = tracked()
+def read_texts(files: list) -> dict:
+    """Each file's text without the audit's own output, or None when it is not UTF-8 text."""
     texts = {}
     for f in files:
         try:
-            texts[f] = (ROOT / f).read_text(encoding="utf-8")
+            texts[f] = without_own_output(f, (ROOT / f).read_text(encoding="utf-8"))
         except (UnicodeDecodeError, FileNotFoundError, IsADirectoryError):
             texts[f] = None
-    scripts = {f: t for f, t in texts.items() if t and f.endswith((".py", ".sh", ".yml"))}
-    recs = [classify(f, texts[f], scripts) for f in files]
-    # Frozen files: their SHA-256 is stored in another tracked file (a manifest or a test). Any byte change, even a
-    # translated comment, breaks the freeze, so they are exceptions to the translation.
+    return texts
+
+
+def frozen_files(files: list, texts: dict) -> dict:
+    """Frozen files: their SHA-256 is stored in another tracked file (a manifest or a test). Any byte change, even a
+    translated comment, breaks the freeze, so they are exceptions to the translation. File → the files that store it."""
     digest = {hashlib.sha256((ROOT / f).read_bytes()).hexdigest(): f for f in files if (ROOT / f).is_file()}
     frozen = defaultdict(set)
     for f, t in texts.items():
@@ -402,6 +457,15 @@ def audit() -> list:
             for h in re.findall(r"\b[0-9a-f]{64}\b", t):
                 if h in digest and digest[h] != f:
                     frozen[digest[h]].add(f)
+    return frozen
+
+
+def audit() -> list:
+    files = tracked()
+    texts = read_texts(files)
+    scripts = {f: t for f, t in texts.items() if t and f.endswith((".py", ".sh", ".yml"))}
+    recs = [classify(f, texts[f], scripts) for f in files]
+    frozen = frozen_files(files, texts)
     for r in recs:
         r["frozen_by"] = sorted(frozen.get(r["path"], ()))
         r["behavior_docstrings"] = BEHAVIOR_DOCSTRINGS.get(r["path"], "")
@@ -412,6 +476,18 @@ def audit() -> list:
 CLASS_NAMES = {"A": "documentation and prose", "B": "Spanish evaluation data", "C": "recorded evidence",
                "D": "operator interface", "E": "names and identifiers", "-": "no human-readable text"}
 BEGIN, END = "<!-- BEGIN GENERATED INVENTORY -->", "<!-- END GENERATED INVENTORY -->"
+GENERATED = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.S)
+OWN_TSV = "language-audit-files.tsv"
+
+
+def without_own_output(path: str, text: str) -> str:
+    """A tracked file's text minus what this script wrote: the TSV, and a Markdown file's generated inventory.
+
+    Both quote the Spanish found elsewhere. Code that names the markers keeps its text: only Markdown holds an inventory.
+    """
+    if Path(path).name == OWN_TSV:
+        return ""
+    return GENERATED.sub(" ", text) if path.endswith(".md") else text
 
 
 def weeks_of(recs) -> list:
@@ -528,7 +604,7 @@ def main() -> int:
         doc = Path(target)
         text = doc.read_text(encoding="utf-8")
         new = text[:text.index(BEGIN)] + render(recs) + text[text.index(END) + len(END):]
-        tsv_path = doc.with_name("language-audit-files.tsv")
+        tsv_path = doc.with_name(OWN_TSV)
         if args.check:
             stale = new != text or not tsv_path.exists() or tsv_path.read_text(encoding="utf-8") != tsv(recs)
             if stale:
