@@ -68,7 +68,7 @@ def paquetes_python(pines: dict | None = None) -> dict:
     salida = {}
     for paquete, esperado in (V["python"] if pines is None else pines).items():
         try:
-            version = md.version(paquete)
+            version = md.version(paquete.split("[", 1)[0])   # extras (pyjwt[crypto]) name their dist without them
         except md.PackageNotFoundError:
             version = None
         salida[paquete] = {"esperado": esperado, "instalado": version, "ok": version == esperado}

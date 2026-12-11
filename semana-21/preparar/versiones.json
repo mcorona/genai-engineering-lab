@@ -1,6 +1,6 @@
 {
   "consultado": "2026-12-11",
-  "criterio": "The week 21 preparation reuses pins already verified and locked in the repository: boto3, botocore, moto, pytest, pytest-cov and coverage from the semana19 group (verified in week 19, activity 1), and the OpenTelemetry API, SDK, semantic conventions and GenAI utilities from the semana17 group (verified in week 17, activity 1; activity 1 of this week loads week 17's attack runner, which imports them). garak and PyRIT are not in the lock: activity 1 checks them in an isolated environment and the ADR decides how they run. No pin is 'latest'.",
+  "criterio": "The week 21 preparation reuses pins already verified and locked in the repository: boto3, botocore, moto, pytest, pytest-cov and coverage from the semana19 group (verified in week 19, activity 1), and the OpenTelemetry API, SDK, semantic conventions and GenAI utilities from the semana17 group (verified in week 17, activity 1). Activity 1's baseline check loads the week 14 and 17 attack code, so their runtime pins join the group with the same versions as uv.lock: mcp from the project's dependencies, sqlglot from the semana19 group, and pydantic, jsonschema and pyjwt[crypto] from eval-semana-17's verified set. garak and PyRIT are not in the lock: activity 1 checks them in an isolated environment and the ADR decides how they run. No pin is 'latest'.",
   "python": {
     "boto3": "1.43.122",
     "botocore": "1.43.122",
@@ -8,16 +8,23 @@
     "pytest": "9.2.0",
     "pytest-cov": "7.1.0",
     "coverage": "7.17.4",
+    "jsonschema": "4.26.0",
+    "mcp": "2.3.0",
     "opentelemetry-api": "1.45.2",
     "opentelemetry-sdk": "1.45.2",
     "opentelemetry-semantic-conventions": "0.66b2",
-    "opentelemetry-util-genai": "1.3b0"
+    "opentelemetry-util-genai": "1.3b0",
+    "pydantic": "2.14.1",
+    "pyjwt[crypto]": "2.15.1",
+    "sqlglot": "30.26.0"
   },
   "origen": {
     "boto3": "semana19", "botocore": "semana19", "moto": "semana19", "pytest": "semana19",
     "pytest-cov": "semana19", "coverage": "semana19",
+    "jsonschema": "eval-semana-17", "mcp": "proyecto",
     "opentelemetry-api": "semana17", "opentelemetry-sdk": "semana17", "opentelemetry-semantic-conventions": "semana17",
-    "opentelemetry-util-genai": "semana17"
+    "opentelemetry-util-genai": "semana17",
+    "pydantic": "eval-semana-17", "pyjwt[crypto]": "eval-semana-17", "sqlglot": "semana19"
   },
   "pendientes": {
     "garak": "0.17.1 (PyPI, 2026-10-16; Apache-2.0; github.com/NVIDIA/garak), installed in an isolated Python 3.12 environment outside the repository; 0.18.0 (2026-12-04) was less than two weeks old on the day of the check. Activity 1 verifies the REST generator against the asynchronous API",
