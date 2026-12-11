@@ -13,18 +13,19 @@ The bucket name contains the account ID, so it is never printed. Output shows co
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import sys
 from pathlib import Path
 
+S19 = Path(__file__).resolve().parents[1]
+if str(S19) not in sys.path:
+    sys.path.append(str(S19))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar  # noqa: E402
+
 STACK = "semana19-datos"
 PREFIJO_LOGICO = "DocsKb"   # the logical id CDK derives from the construct id "DocsKb"
 
-_spec = importlib.util.spec_from_file_location("vaciar_bootstrap", Path(__file__).resolve().parent / "vaciar_bootstrap.py")
-_bootstrap = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_bootstrap)
-vaciar = _bootstrap.vaciar
+vaciar = cargar("vaciar_bootstrap", Path(__file__).resolve().parent / "vaciar_bootstrap.py").vaciar
 
 
 def bucket_de_documentos(cfn) -> str | None:

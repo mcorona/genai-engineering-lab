@@ -5,6 +5,7 @@ Offline and $0: the shape is checked against the botocore service model (no AWS 
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -87,3 +88,17 @@ def test_tiers_y_perfil_entre_regiones_del_nivel_guardrailchecks():
     assert D["contentPolicyConfig"]["tierConfig"] == {"tierName": "STANDARD"}
     assert D["topicPolicyConfig"]["tierConfig"] == {"tierName": "STANDARD"}
     assert D["contextualGroundingPolicyConfig"]["tierConfig"] == {"tierName": "CLASSIC"}
+
+
+def test_the_deterministic_comparison_loads_week_17s_core_registered_by_name():
+    # A fresh process, as the script runs: week 17's core imports its own packages by name (guardrails, herramientas),
+    # which would collide with week 19's in this one.
+    codigo = (
+        "import sys; from pathlib import Path; s19 = Path(sys.argv[1]); sys.path.append(str(s19)); "
+        "from comun.cargar import cargar; "
+        "c = cargar('comparar_prueba', s19 / 'guardrail' / 'comparar_determinista.py'); m = c._cargar_nucleo(); "
+        "print(m.__name__, m.__file__, sys.modules['guardrails17'] is m, callable(m.revisar_peticion))")
+    salida = subprocess.run([sys.executable, "-I", "-B", "-c", codigo, str(S19)], capture_output=True, text=True,
+                            check=True)
+    nucleo = S19.parent / "semana-17" / "guardrails" / "nucleo.py"
+    assert salida.stdout.split() == ["guardrails17", str(nucleo), "True", "True"]

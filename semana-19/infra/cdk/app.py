@@ -47,6 +47,7 @@ from constructs import Construct
 from excepciones import EXCEPCIONES
 import tablero as T  # week 20, activity 8 (ADR 0020); it also puts semana-19 on sys.path
 from agente import perillas  # noqa: E402  (no imports of its own: the CDK-only CI job loads it)
+from comun.cargar import cargar  # noqa: E402  (standard library only, like perillas)
 
 PERFILES = json.loads((Path(__file__).resolve().parents[2] / "spike" / "perfiles.json").read_text(encoding="utf-8"))
 PERFIL = os.environ.get("PERFIL", "lab")
@@ -1269,22 +1270,14 @@ class OmitirCheckovEnProveedorCdk:
 
 def _definicion_guardrail() -> dict:
     """The Guardrail definition (semana-19/guardrail/definicion.py), loaded from its file."""
-    import importlib.util
     ruta = Path(__file__).resolve().parents[2] / "guardrail" / "definicion.py"
-    spec = importlib.util.spec_from_file_location("definicion_guardrail", ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
-    return modulo.definicion_guardrail("semana19-legacybridge")
+    return cargar("definicion_guardrail", ruta).definicion_guardrail("semana19-legacybridge")
 
 
 def _cargar_hoja(nombre: str):
     """A module under semana-19/ia (config and prompt texts), loaded by path like the definition of the guardrail."""
-    import importlib.util
     ruta = Path(__file__).resolve().parents[2] / "ia" / nombre
-    spec = importlib.util.spec_from_file_location(f"ia_{ruta.stem}", ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
-    return modulo
+    return cargar(f"ia_{ruta.stem}", ruta)
 
 
 class Ia(Stack):

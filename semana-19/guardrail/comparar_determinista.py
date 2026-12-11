@@ -6,7 +6,6 @@ resultados/apply_guardrail.json and writes resultados/comparacion_determinista.j
 """
 from __future__ import annotations
 
-import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -14,15 +13,15 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parents[1]              # semana-19
 REPO = Path(__file__).resolve().parents[2]              # repository root
 S17 = REPO / "semana-17"
+if str(LAB) not in sys.path:
+    sys.path.append(str(LAB))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar  # noqa: E402
 
 
 def _cargar_nucleo():
     sys.path.insert(0, str(S17))                        # the week 17 package imports its own modules by name
-    spec = importlib.util.spec_from_file_location("guardrails17", S17 / "guardrails" / "nucleo.py")
-    modulo = importlib.util.module_from_spec(spec)
-    sys.modules["guardrails17"] = modulo                # dataclasses looks the module up by name while it loads
-    spec.loader.exec_module(modulo)
-    return modulo
+    # registered: dataclasses looks the module up by name while it loads
+    return cargar("guardrails17", S17 / "guardrails" / "nucleo.py", registrar=True)
 
 
 def _bloquea(decisiones) -> list[str]:
