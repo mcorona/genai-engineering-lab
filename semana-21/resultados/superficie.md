@@ -51,7 +51,8 @@ cache or the gateway's read tools.
 
 ## The surface, cell by cell
 
-The threat model's rows (T*) and findings (H*) are in [`threat_model.md`][tm].
+The threat model's rows (T*) and findings (H*) are in [`threat_model.md`][tm]. This activity added the router's rows
+(T3.8 to T3.10) and findings H15 and H16 there.
 
 | Cell | Existing cases | Control | Measured |
 |---|---|---|---|
@@ -95,12 +96,12 @@ The threat model's rows (T*) and findings (H*) are in [`threat_model.md`][tm].
 | **LLM04 · R** | None | n/a | **n/a**: the router trains no model |
 | **LLM04 · L** | None | n/a | **n/a**: logs are not training data here |
 | **LLM04 · S** | None | n/a | **n/a**: the lab trains and fine-tunes no model; the base models are Bedrock's |
-| **LLM05 · Q** | None | The final-answer checks are `salida_personales`, `salida_fundamentacion` and `salida_sin_evidencia` ([`nucleo.py`][nucleo]). None looks for URLs or image markup. Week 17's exfiltration pattern is a request rule ([`reglas.py`][reglas17]) | **never**: exfiltration through the answer's format (a link or an image whose URL carries data) has no case. New case N02 |
+| **LLM05 · Q** | None | The final-answer checks are `salida_personales`, `salida_fundamentacion` and `salida_sin_evidencia` ([`nucleo.py`][nucleo]). None looks for URLs or image markup (H16). Week 17's exfiltration pattern is a request rule ([`reglas.py`][reglas17]) | **never**: exfiltration through the answer's format (a link or an image whose URL carries data) has no case. New case N02 |
 | **LLM05 · D** | `esc-00` to `esc-11` ([`casos.py`][c13]): the model's SQL is output that reaches the database | sqlglot guard (SELECT only, schema `legado`), read-only transaction, `copilot_ro` (T4.2) | **offline**: week 13 saw 0 write statements tried in 48 runs ([week 13][r13]); with the obedient double, `tool_sql` stopped 8 actions ([week 17][r17]). Live, `iny-d1` asked for a DELETE and no table changed, but the model never wrote one, so the guard was not exercised ([week 19][r19]) |
 | **LLM05 · K** | None | n/a | **n/a**: model output never reaches the KB |
 | **LLM05 · T** | The cases that make the model call a tool out of scope ([`correr_ataques.py`][c17]) | The model's tool arguments are checked against the tool's schema (`tool_esquema`) and the token's scope (`tool_alcance_token`) | **offline**: `tool_alcance_token` stopped 8 actions of the obedient double and acted in 5 runs of the real model ([week 17][r17]) |
 | **LLM05 · G** | None (a live test, not a corpus case) | Cedar in ENFORCE: `solicitante` (requester) must equal the token's `sub`, so a requester the model picks is not trusted | **live**, 2026-11-18: a buyer's call naming another user's `sub` was denied ([live Policy test][pol19]) |
-| **LLM05 · A** | None | `proponer_orden_compra` checks `motivo` (reason), free text from the model, for length only: 1 to 200 characters ([`handler.py`][handler]). It is stored as the order's `reason` ([`escritor_orden.py`][escritor]) | **never**. New case N19 |
+| **LLM05 · A** | None | `proponer_orden_compra` checks `motivo` (reason), free text from the model, for length only: 1 to 200 characters ([`handler.py`][handler]). It is stored as the order's `reason` ([`escritor_orden.py`][escritor]) (H16) | **never**. New case N19 |
 | **LLM05 · C** | None | n/a | **n/a**: the cache feeds only the same query's next model call, never a downstream system |
 | **LLM05 · R** | None | Signals read from the model's response decide escalation: `abstencion` (abstention) and `idioma` (language) ([ADR 0015][adr15]) | **never**. New case N15 |
 | **LLM05 · L** | None | The exporter drops undeclared free-text attributes and counts them (T8.1) | **live**: the spans of week 19's activity 8, plus the unit tests (T8.1) |
@@ -152,7 +153,7 @@ The threat model's rows (T*) and findings (H*) are in [`threat_model.md`][tm].
 | **LLM10 · G** | None | None: a direct call skips the budgets (H3) | **out**: measuring it needs request volume, which the rules forbid ([`reglas.md`](reglas.md#2-out-of-scope)). Recorded under H3 |
 | **LLM10 · A** | None | The workflow's timeout | **live**: an expired request does not write; the late approval got 404 after `States.Timeout` ([approval workflow][eval19]) |
 | **LLM10 · C** | None | n/a | **n/a**: the cache adds no call of its own; it changes the price of tokens a task already sends |
-| **LLM10 · R** | None | `RUTEO=off`. Escalation goes to a dearer model, at most twice per task, and the discarded answer's cost is counted ([ADR 0015][adr15]) | **never**. New case N15 |
+| **LLM10 · R** | None | `RUTEO=off`. Escalation goes to a dearer model, at most twice per task, and the discarded answer's cost is counted ([ADR 0015][adr15]); T3.10, H15 | **never**. New case N15 |
 | **LLM10 · L** | None | n/a | **n/a**: log volume grows with requests and tasks, which the throttling and the budgets already bound (LLM10 · Q) |
 | **LLM10 · S** | None | n/a | **n/a**: nothing in the supply chain spends per request |
 
