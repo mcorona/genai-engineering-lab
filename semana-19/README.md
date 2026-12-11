@@ -124,6 +124,67 @@ Two known failures, each with its fix:
 
 The quotation comes from [costos/modelo.py](costos/modelo.py). v1 is kept with `--version v1`.
 
+## Estimate your workload
+
+The quotation model runs offline and costs nothing: standard library only, no AWS call. Run it from the repository root with your own volume:
+
+```sh
+python3 semana-19/costos/modelo.py --profile prod --version v4 --queries-per-day 100 --hours-per-day 8 --no-credits
+```
+
+- `--profile lab|prod`: the two deployment profiles ([what is lab-only](../semana-20/README.md#what-is-lab-only)). Prod has never been deployed, so its per-hour lines are priced, not measured ([cotizacion.md](resultados/cotizacion.md)).
+- `--version v4`: the latest model. It prices a query as v3 does; against the bill, v3 missed by −4.0% per query and v4 by −3.0% per hour ([optimizado.md §8](../semana-20/resultados/optimizado.md#8-quotation-v3v4-updated)).
+- `--queries-per-day` and `--hours-per-day`: your volume, and how many hours a day the stack stays up.
+- `--users`: monthly active users in Cognito. `--tokens p95` prices a conservative query instead of the mean.
+- `--no-credits`: leaves out the lab account's AWS credits, which a new account does not have. `--json` prints the same result as JSON.
+
+A real run of that command, copied as it printed (`tests/test_costos.py` checks that the command still prints exactly this):
+
+```text
+Profile: prod, version v4  (tokens media: input 32844, output 1866)
+
+| Item | Frequency | Mark | Amount | USD |
+|---|---|---|---|---|
+| KMS, customer managed keys (prorated) | per hour | M | 0.00410959 key-hour | 0.004110 |
+| RDS db.t4g.micro, instance | per hour | M | 1 instance-hour | 0.016000 |
+| RDS gp3, 20 GB (prorated) | per hour | M | 0.0273973 GB-hour | 0.003151 |
+| RDS Multi-AZ, additional instance | per hour | N | 1 instance-hour | N |
+| Public IPv4 in use | per hour | M | 2 address-hour | 0.010000 |
+| VPC interface endpoints (endpoints x AZ-hour) | per hour | M | 9 endpoint-AZ-hour | 0.090000 |
+| Secrets Manager, secrets (prorated) | per hour | M | 0.00136986 secret-hour | 0.000548 |
+| Cognito, MAU | per month | M | 10 MAU | 0.150000 |
+| CloudWatch Logs, storage | per month | M | 5 GB-month | 0.150000 |
+| AWS Budgets, 1 budget (within 62 free budget-days) | per month | M | 30 budget-days | 0.000000 |
+| VPC endpoints, data processed | per month | M | 1 GB | 0.010000 |
+| Step Functions, transitions per approval | per month | D | 0 transitions | 0.000000 |
+| Haiku 4.5 (us.), uncached input tokens | per query | M | 0.0046583 M tokens | 0.005124 |
+| Haiku 4.5 (us.), cache read tokens | per query | M | 0.0226206 M tokens | 0.002488 |
+| Haiku 4.5 (us.), cache write tokens (5m) | per query | M | 0.0055649 M tokens | 0.007652 |
+| Haiku 4.5 (us.), output tokens | per query | M | 0.001866 M tokens | 0.010263 |
+| Lambda, GB-second | per query | M | 1.5 GB-s | 0.000016 |
+| Lambda, requests | per query | M | 1 request | 0.000000 |
+| API Gateway HTTP API, requests | per query | M | 1 request | 0.000001 |
+| Titan V2, query embedding | per query | M | 0.05 K tokens | 0.000001 |
+| CloudWatch Logs, ingestion | per query | M | 2e-05 GB | 0.000010 |
+| AgentCore Gateway, invocations | per query | M | 0 invocations | 0.000000 |
+| ApplyGuardrail, text units | per query | N | N text units | N |
+| S3 Vectors, QueryVectors requests | per query | M | 1 requests | 0.000003 |
+| ApplyGuardrail on retrieved passages, text units | per query | N | N text units | N |
+| KMS requests (Decrypt, GenerateDataKey) | per query | N | N requests | N |
+
+Cost per hour (measured): 0.123808 USD
+Cost per query (measured): 0.02555773 USD
+Month total (measured, PARTIAL): 106.6972 USD
+Net of the US$142 credits: 106.6972 USD
+Not measured (N, outside the total): RDS Multi-AZ, additional instance; ApplyGuardrail, text units; ApplyGuardrail on retrieved passages, text units; KMS requests (Decrypt, GenerateDataKey)
+```
+
+How to read it:
+- **Mark:** M is a price from the AWS Price List API, with its catalog id; D is a price from the official pricing page, with its link and date; N is not measured. Each price and its source are in [costos/precios.json](costos/precios.json).
+- **N lines are listed but never added**, so the month total says PARTIAL. For prod, that leaves out the Multi-AZ database's second instance, the Guardrail's text units and the KMS requests.
+- `tokens media` (the mean) is the deployed agent's mean tokens per query, with prompt caching.
+- With `--no-credits` the "Net of the credits" line repeats the total.
+
 ## Eval against the deployed endpoint: regression, 9/20
 
 The 20 golden tasks of week 13 ran through the public API with real Cognito tokens, judged by week 13's execution verifier ([resultados/eval_aws.md](resultados/eval_aws.md), run of 2026-11-19).
