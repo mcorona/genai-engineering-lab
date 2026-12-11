@@ -21,7 +21,6 @@ the deterministic verdicts (calidad.py) and the judge's scores on its sample (ju
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import re
 import sys
@@ -45,21 +44,15 @@ FUENTE = "on-demand run of 2026-11-29, Claude Haiku 4.5 through semana19-enrique
 CAMPOS = ("descripcion", "unidad_formato", "reglas", "pii", "confianza", "nota_confianza")
 
 
-def _cargar(nombre: str, ruta: Path):
-    if nombre in sys.modules:
-        return sys.modules[nombre]
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    sys.modules[nombre] = modulo
-    spec.loader.exec_module(modulo)
-    return modulo
+if str(RAIZ / "semana-19") not in sys.path:
+    sys.path.append(str(RAIZ / "semana-19"))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar_una_vez  # noqa: E402
 
-
-C = _cargar("lote_construir", LOTE / "construir.py")
-S = _cargar("lote_salida", LOTE / "salida.py")
-Q = _cargar("lote_calidad", LOTE / "calidad.py")
-OD = _cargar("lote_on_demand", LOTE / "on_demand.py")
-costo = _cargar("lote_costo", LOTE / "costo.py")
+C = cargar_una_vez("lote_construir", LOTE / "construir.py")
+S = cargar_una_vez("lote_salida", LOTE / "salida.py")
+Q = cargar_una_vez("lote_calidad", LOTE / "calidad.py")
+OD = cargar_una_vez("lote_on_demand", LOTE / "on_demand.py")
+costo = cargar_una_vez("lote_costo", LOTE / "costo.py")
 
 
 def datos() -> dict:

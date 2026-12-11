@@ -147,3 +147,57 @@ def test_traces_load_a_fresh_approval_module_for_the_live_questions():
     assert Path(approval.__file__) == S20.parent / "semana-19" / "eval" / "aprobacion_e2e.py"
     assert approval.__name__ == "aprobacion_e2e_trazas" and callable(approval.elegir_skus)
     assert approval is not traces._aprobacion()
+
+
+BATCH_HELPERS = ("lote_construir", "lote_salida", "lote_costo", "lote_calidad", "lote_on_demand")
+
+
+@pytest.fixture
+def batch_helpers():
+    """The batch helpers' sys.modules entries: cleared for the test, put back as they were after it."""
+    before = {name: sys.modules.pop(name, None) for name in BATCH_HELPERS}
+    yield
+    for name, module in before.items():
+        if module is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = module
+
+
+@pytest.mark.parametrize("script, aliases", [
+    ("correr.py", {"C": "lote_construir", "S": "lote_salida", "costo": "lote_costo"}),
+    ("on_demand.py", {"S": "lote_salida"}),
+])
+def test_batch_runs_register_a_fresh_copy_of_their_helpers_on_every_load(batch_helpers, script, aliases):
+    first = cargar("loader_test_batch_first", S20 / "lote" / script)
+    second = cargar("loader_test_batch_second", S20 / "lote" / script)
+    for alias, name in aliases.items():
+        assert getattr(first, alias) is not getattr(second, alias)
+        assert sys.modules[name] is getattr(second, alias)
+        assert Path(sys.modules[name].__file__) == S20 / "lote" / f"{name.removeprefix('lote_')}.py"
+
+
+@pytest.mark.parametrize("script, aliases", [
+    ("publicar.py", {"C": "lote_construir", "S": "lote_salida", "Q": "lote_calidad", "OD": "lote_on_demand",
+                     "costo": "lote_costo"}),
+    ("juez.py", {"C": "lote_construir", "S": "lote_salida", "Q": "lote_calidad", "OD": "lote_on_demand"}),
+])
+def test_publishing_and_the_judge_reuse_the_batch_helpers_already_loaded(batch_helpers, script, aliases):
+    for name in BATCH_HELPERS:
+        cargar(name, S20 / "lote" / f"{name.removeprefix('lote_')}.py", registrar=True)
+    held = {name: sys.modules[name] for name in BATCH_HELPERS}
+    module = cargar("loader_test_batch_reuse", S20 / "lote" / script)
+    for alias, name in aliases.items():
+        assert getattr(module, alias) is held[name]
+
+
+def test_on_demand_cli_without_yes_only_simulates_with_fresh_helpers(batch_helpers, monkeypatch, capsys):
+    on_demand = cargar("loader_test_on_demand_cli", S20 / "lote" / "on_demand.py")
+    monkeypatch.setitem(sys.modules, "boto3", None)   # an AWS import would now raise ImportError
+    assert on_demand.main([]) == 0
+    out = capsys.readouterr().out
+    plan = json.loads(out.split("\nSimulation:")[0])
+    assert "\nSimulation: no AWS calls were made." in out
+    assert plan["registros"] == len(sys.modules["lote_construir"].cargar()) and plan["tope_usd"] == on_demand.TOPE_USD
+    for name in ("lote_construir", "lote_costo"):
+        assert Path(sys.modules[name].__file__) == S20 / "lote" / f"{name.removeprefix('lote_')}.py"

@@ -20,7 +20,6 @@ What it does with --si, under Manuel's admin profile:
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import sys
@@ -42,17 +41,13 @@ TERMINALES = {"Completed", "PartiallyCompleted", "Failed", "Stopped", "Expired"}
 ETIQUETAS = [{"key": "proyecto", "value": "semana19"}, {"key": "componente", "value": "enriquecimiento"}]
 
 
-def _cargar(nombre: str, ruta: Path):
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    m = importlib.util.module_from_spec(spec)
-    sys.modules[nombre] = m
-    spec.loader.exec_module(m)
-    return m
+if str(RAIZ / "semana-19") not in sys.path:
+    sys.path.append(str(RAIZ / "semana-19"))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar  # noqa: E402
 
-
-C = _cargar("lote_construir", S20 / "lote" / "construir.py")
-S = _cargar("lote_salida", S20 / "lote" / "salida.py")
-costo = _cargar("lote_costo", S20 / "lote" / "costo.py")
+C = cargar("lote_construir", S20 / "lote" / "construir.py", registrar=True)
+S = cargar("lote_salida", S20 / "lote" / "salida.py", registrar=True)
+costo = cargar("lote_costo", S20 / "lote" / "costo.py", registrar=True)
 
 
 # ---------------------------------------------------------------- the caps
