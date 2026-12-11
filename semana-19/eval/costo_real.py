@@ -48,6 +48,10 @@ import sys
 from pathlib import Path
 
 S19 = Path(__file__).resolve().parents[1]
+if str(S19) not in sys.path:
+    sys.path.append(str(S19))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar  # noqa: E402
+
 CARPETA = S19 / "resultados" / "eval_aws"
 REGISTRO = CARPETA / "cost_explorer.json"
 SALIDA = CARPETA / "costo_real.json"
@@ -177,11 +181,7 @@ def comparar(desglose: dict, horas: float, prediccion: dict[str, dict], desplega
 def prediccion_del_modelo(version: str = "v1") -> dict[str, dict]:
     """The cost model with the parameters of cotizacion.md (its defaults), lab and prod, in one version: v1 is
     activity 2's, v2 the corrected one (costos/modelo.py)."""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("modelo_costos_s19", S19 / "costos" / "modelo.py")
-    m = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = m
-    spec.loader.exec_module(m)
+    m = cargar("modelo_costos_s19", S19 / "costos" / "modelo.py", registrar=True)
     return {p: {k: m.modelo(m.Parametros(perfil=p, version=version))[k]
                 for k in ("costo_por_hora_usd", "costo_por_consulta_usd")} for p in ("lab", "prod")}
 
@@ -268,52 +268,84 @@ def _pct(x):
 def informe_md(r: dict) -> str:
     """resultados/costo_real.md, rendered from costo_real.json only: no figure is typed by hand."""
     d, c = r["desglose"], r["comparacion"]
-    desde, hasta = r["ventana_utc"]
     horas = c["v1"]["horas_de_pila"]
-    l = ["# Week 19, activity 8: real cost from Cost Explorer", "",
-         "Rendered by `eval/costo_real.py --informe` from `resultados/eval_aws/costo_real.json`. "
-         "Do not edit by hand.", "",
-         "## Period and calls", "",
-         f"- Period: [{desde}, {hasta}) UTC, DAILY. The base stack was up {horas} h inside it "
-         "(CloudFormation's stack history).",
-         "- Two GetCostAndUsage calls (calls 2 and 3 of 3 in `cost_explorer.json`): A filtered by the tag "
-         "`proyecto=semana19` and grouped by service; B unfiltered, grouped by service and record type.",
-         f"- Every day still Estimated: {'yes' if r['por_servicio_y_tipo']['estimado'] else 'no'}. "
-         f"Credits covered {_usd(-d['creditos_usd'], 4)} USD; net {_usd(d['neto_usd'] + 0.0, 4)} USD.",
-         f"- Agent tasks billed in the period: {r['tareas']['total']} "
-         f"({', '.join(f'{k} {v}' for k, v in r['tareas']['por_archivo'].items())}).", "",
-         "## By service (call B, usage)", "", "| Service | Usage (USD) | Split |", "|---|---|---|"]
+    fuera = ["", "## What stayed out or could not be attributed", "",
+             "- The \"Amazon Bedrock\" line cannot be split between the judge, ApplyGuardrail and Titan; it only enters "
+             "the upper bound.",
+             "- DAILY granularity: anything else that ran on those UTC days is in the lines. The other activities' runs "
+             "that are known are set apart above.",
+             "- The days were still Estimated when read: the final bill may move by cents."]
+    return "\n".join(_md_periodo(r, horas) + _md_por_servicio(d) + _md_por_etiqueta(r) + _md_reparto(d, horas)
+                     + _md_prediccion(d, c) + fuera + _md_semana())
+
+
+def _md_periodo(r: dict, horas) -> list[str]:
+    """The title and the period: the window, the calls, the credits and the tasks billed."""
+    d = r["desglose"]
+    desde, hasta = r["ventana_utc"]
+    return ["# Week 19, activity 8: real cost from Cost Explorer", "",
+            "Rendered by `eval/costo_real.py --informe` from `resultados/eval_aws/costo_real.json`. "
+            "Do not edit by hand.", "",
+            "## Period and calls", "",
+            f"- Period: [{desde}, {hasta}) UTC, DAILY. The base stack was up {horas} h inside it "
+            "(CloudFormation's stack history).",
+            "- Two GetCostAndUsage calls (calls 2 and 3 of 3 in `cost_explorer.json`): A filtered by the tag "
+            "`proyecto=semana19` and grouped by service; B unfiltered, grouped by service and record type.",
+            f"- Every day still Estimated: {'yes' if r['por_servicio_y_tipo']['estimado'] else 'no'}. "
+            f"Credits covered {_usd(-d['creditos_usd'], 4)} USD; net {_usd(d['neto_usd'] + 0.0, 4)} USD.",
+            f"- Agent tasks billed in the period: {r['tareas']['total']} "
+            f"({', '.join(f'{k} {v}' for k, v in r['tareas']['por_archivo'].items())}).", ""]
+
+
+def _md_por_servicio(d: dict) -> list[str]:
+    """Call B's usage by service, each line with the part of the cost it goes to."""
+    l = ["## By service (call B, usage)", "", "| Service | Usage (USD) | Split |", "|---|---|---|"]
     for servicio, usd in d["por_servicio_usd"].items():
         parte = ("no charge" if not usd else "fixed per hour" if es_fijo(servicio)
                  else "outside the queries" if servicio in FUERA else "per query")
         l.append(f"| {servicio} | {_usd(usd)} | {parte} |")
-    l += ["", "## By the tag proyecto=semana19 (call A)", "",
-          "Only tagged resources: inference calls are not resources, so the model lines are missing here.", "",
-          "| Day | Service | USD |", "|---|---|---|"]
+    return l
+
+
+def _md_por_etiqueta(r: dict) -> list[str]:
+    """Call A: only the tagged resources, by day and service."""
+    l = ["", "## By the tag proyecto=semana19 (call A)", "",
+         "Only tagged resources: inference calls are not resources, so the model lines are missing here.", "",
+         "| Day | Service | USD |", "|---|---|---|"]
     for dia, servicios in r["por_etiqueta"]["dias"].items():
         for servicio, tipos in servicios.items():
             l.append(f"| {dia} | {servicio} | {_usd(sum(tipos.values()))} |")
-    l += ["", "## Split", "",
-          f"- Fixed per hour (VPC, RDS, KMS, Secrets Manager): {_usd(d['uso_fijo_usd'])} USD, "
-          f"{_usd(d['uso_fijo_usd'] / horas if horas else None)} USD per hour of stack.",
-          f"- Per query: {_usd(d['uso_por_consulta_usd'])} USD after setting apart the other activities' runs.",
-          "- Outside the queries: " + "; ".join(f"{k} {_usd(v)} USD ({FUERA[k]})" for k, v in d["fuera_usd"].items())
-          + ".",
-          "- Other activities' model spend in the period, from their spans: "
-          + "; ".join(f"`{k}` {_usd(v)} USD" for k, v in d["otras_corridas_modelo_usd"].items())
-          + " (activity 7's paths (a) and (b), the evening of 2026-11-18 CST).", ""]
+    return l
+
+
+def _md_reparto(d: dict, horas) -> list[str]:
+    """The split into fixed per hour, per query and outside the queries, and the reconciliation with the spans."""
+    l = ["", "## Split", "",
+         f"- Fixed per hour (VPC, RDS, KMS, Secrets Manager): {_usd(d['uso_fijo_usd'])} USD, "
+         f"{_usd(d['uso_fijo_usd'] / horas if horas else None)} USD per hour of stack.",
+         f"- Per query: {_usd(d['uso_por_consulta_usd'])} USD after setting apart the other activities' runs.",
+         "- Outside the queries: " + "; ".join(f"{k} {_usd(v)} USD ({FUERA[k]})" for k, v in d["fuera_usd"].items())
+         + ".",
+         "- Other activities' model spend in the period, from their spans: "
+         + "; ".join(f"`{k}` {_usd(v)} USD" for k, v in d["otras_corridas_modelo_usd"].items())
+         + " (activity 7's paths (a) and (b), the evening of 2026-11-18 CST).", ""]
     if "conciliacion" in d:
         k = d["conciliacion"]
         l += [f"**Reconciliation:** the Haiku line minus those runs is {_usd(k['cost_explorer_usd'])} USD; the spans of "
               f"the {d['tareas']} tasks add up to {_usd(k['spans_usd'])} USD (difference {_usd(k['diferencia_usd'])}).", ""]
-    l += ["## Cost per query", "",
-          f"- Model alone (exact): {_usd(d['costo_por_consulta_modelo_usd'])} USD per task.",
-          f"- Every per-query line (upper bound): {_usd(d['costo_por_consulta_usd_cota'])} USD per task. "
-          "Cost Explorer's \"Amazon Bedrock\" line joins the Bedrock judge's job (an eval cost, not a query's), "
-          "ApplyGuardrail and Titan; grouping by service cannot split them.", "",
-          "## Predicted against real", "",
-          "| Version | Row | Predicted (USD) | Real (USD) | Error | Real, model alone (USD) | Error | Beyond ±20% |",
-          "|---|---|---|---|---|---|---|---|"]
+    return l
+
+
+def _md_prediccion(d: dict, c: dict) -> list[str]:
+    """The cost per query and the predicted-against-real table of every model version."""
+    l = ["## Cost per query", "",
+         f"- Model alone (exact): {_usd(d['costo_por_consulta_modelo_usd'])} USD per task.",
+         f"- Every per-query line (upper bound): {_usd(d['costo_por_consulta_usd_cota'])} USD per task. "
+         "Cost Explorer's \"Amazon Bedrock\" line joins the Bedrock judge's job (an eval cost, not a query's), "
+         "ApplyGuardrail and Titan; grouping by service cannot split them.", "",
+         "## Predicted against real", "",
+         "| Version | Row | Predicted (USD) | Real (USD) | Error | Real, model alone (USD) | Error | Beyond ±20% |",
+         "|---|---|---|---|---|---|---|---|"]
     for v, comp in c.items():
         for fila, f in comp["filas"].items():
             if f.get("no_aplica"):
@@ -322,20 +354,16 @@ def informe_md(r: dict) -> str:
             l.append(f"| {v} | {fila} | {_usd(f['predicho_usd'], 8)} | {_usd(f['real_usd'])} | {_pct(f['error'])} | "
                      f"{_usd(f.get('real_modelo_usd'))} | {_pct(f.get('error_modelo'))} | "
                      f"{'yes' if f['fuera_de_umbral'] else 'no'} |")
-    l += ["", "## What stayed out or could not be attributed", "",
-          "- The \"Amazon Bedrock\" line cannot be split between the judge, ApplyGuardrail and Titan; it only enters "
-          "the upper bound.",
-          "- DAILY granularity: anything else that ran on those UTC days is in the lines. The other activities' runs "
-          "that are known are set apart above.",
-          "- The days were still Estimated when read: the final bill may move by cents."]
+    return l
+
+
+def _md_semana() -> list[str]:
+    """Activity 10: the week's total, rendered from its own file (nothing while that file does not exist)."""
     semana = S19 / "resultados" / "costo_semana.json"
-    if semana.exists():   # activity 10: the week's total, rendered from its own file
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("costo_semana", S19 / "costos" / "costo_semana.py")
-        cs = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(cs)
-        l += [""] + cs.informe_md(json.loads(semana.read_text(encoding="utf-8")))
-    return "\n".join(l)
+    if not semana.exists():
+        return []
+    cs = cargar("costo_semana", S19 / "costos" / "costo_semana.py")
+    return [""] + cs.informe_md(json.loads(semana.read_text(encoding="utf-8")))
 
 
 def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested functions

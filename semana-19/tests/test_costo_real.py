@@ -165,3 +165,11 @@ def test_el_informe_se_genera_solo_desde_el_json():
     md = K.informe_md(r)
     assert md.rstrip("\n") == (S19 / "resultados" / "costo_real.md").read_text(encoding="utf-8").rstrip("\n")
     assert "Reconciliation" in md and "| v2 | lab.por_consulta |" in md and "n/a" in md
+
+
+def test_without_the_weeks_total_the_report_ends_at_what_stayed_out(monkeypatch, tmp_path):
+    r = json.loads(K.SALIDA.read_text(encoding="utf-8"))
+    monkeypatch.setattr(K, "S19", tmp_path)   # a week 19 without resultados/costo_semana.json (before activity 10)
+    md = K.informe_md(r)
+    assert md.endswith("- The days were still Estimated when read: the final bill may move by cents.")
+    assert (S19 / "resultados" / "costo_real.md").read_text(encoding="utf-8").startswith(md + "\n\n")
