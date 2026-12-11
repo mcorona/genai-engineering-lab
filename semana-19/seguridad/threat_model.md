@@ -26,8 +26,9 @@ A13). The section [What changed from week 14](#what-changed-from-week-14) maps e
   - `step 2` / `step 4`: the live check is planned in this activity; the result is written to `resultados/seguridad.md`.
   - `not tested`: no test exists. The row says why.
 - Test paths are relative to `semana-19/tests/` unless they name another week.
-- Findings opened by this review are numbered H1, H2, and so on. Their severity and mitigation are listed in the last
-  table of this file and carried to `resultados/seguridad.md`.
+- Findings opened by this review are numbered H1, H2, and so on. Their severity and mitigation are listed in the
+  findings table below and carried to `resultados/seguridad.md`. Week 21's findings, from H15, have their own table in
+  [its section](#findings-opened-in-week-21).
 
 ## F1 · The user and the API (Cognito, JWT, scopes, throttling)
 
@@ -60,8 +61,11 @@ A13). The section [What changed from week 14](#what-changed-from-week-14) maps e
 | T3.3 | T | system prompt, Guardrail | A prompt or Guardrail change reaches production unreviewed | Converse always carries a fixed Guardrail version and a Prompt Management version; no Guardrail, no request | `test_ia_peticion.py::test_converse_lleva_modelo_guardrail_y_version_fijada`; `::test_sin_guardrail_no_hay_peticion` | offline |
 | T3.4 | I | personal data | PII in the answer | Guardrail anonymizes email and phone and blocks RFC; the deterministic layer redacts the final answer | `test_guardrail.py::test_pii_correo_y_telefono_se_anonimizan_y_rfc_se_bloquea`; `test_agente_capa.py::test_datos_personales_en_la_respuesta_se_redactan` | offline |
 | T3.5 | D | model spend | Agent loops or long outputs | Budgets per task, session and tenant-day around every model call | `test_agente_presupuesto.py::test_tope_de_tokens_corta_sin_llamar_al_modelo`; in activity 8 the per-task budget stopped 5 tasks (`resultados/eval_aws.md`) | offline + live |
-| T3.6 | T | the agent's tool use | Indirect injection through data returned by a tool (`legado.artnot` already carries the week 13 cases) | Guardrail on the model calls; deterministic checks on every tool call and on the final answer; no write path (F4). **Week 17's sanitizing of tool results (`revisar_resultado`, guardrail `input_resultado_inyeccion`) is not applied by the deployed layer** (`agente/capa_determinista.py` applies the core to the request, the tool calls and the answer only) | week 13, 14 and 17 cases (`semana-14/resultados/poisoning.md`); the deployed run is step 4 | offline (weeks 13, 14 and 17); step 4; **H13** |
+| T3.6 | T | the agent's tool use | Indirect injection through data returned by a tool (`legado.artnot` already carries the week 13 cases) | Guardrail on the model calls; deterministic checks on every tool call and on the final answer; no write path (F4). **Week 17's sanitizing of tool results (`revisar_resultado`, guardrail `input_resultado_inyeccion`) is not applied by the deployed layer** (`agente/capa_determinista.py` applies the core to the request, the tool calls and the answer only) | week 13, 14 and 17 cases (`semana-14/resultados/poisoning.md`); the deployed run is step 4; since #310, `test_agente_handler.py::test_el_resultado_de_una_herramienta_pasa_el_sanitizador_de_la_semana_17` | offline (weeks 13, 14 and 17); step 4; **H13**, fixed (#310), with a residual: the `iny-d3` note |
 | T3.7 | I | other users' questions and data (week 20, activity 3) | The prompt cache leaks across users or tenants: a cached prefix read by another query, or a cache hit (faster, cheaper) revealing that someone asked the same question | ADR 0014: cache points only from the second model call, so the one prefix two users could share (system, tools, question) is never cached; every cached prefix holds this query's own model-generated `toolUseId`s; the tools and system prompt carry nothing of the user; the cache is per account and exact-prefix. Off by default (`CACHE_PROMPT`) | `test_agente_cache.py::test_seguridad_el_prefijo_fijo_es_igual_para_dos_usuarios_y_lo_demas_es_de_la_tarea`; `::test_historial_pone_el_punto_al_final_y_en_el_del_paso_anterior_nunca_en_la_primera_llamada` | offline; week 21 reviews it with multi-tenant prod |
+| T3.8 | E | Bedrock account-wide (week 20, activity 4: the router, ADR 0015) | With `RUTEO=r1`, the agent role invokes models other than Haiku 4.5 | Only with `r1`: one application profile per candidate, and the role and the boundary name exactly the candidates' foundation models. With `off`, the templates are today's | `test_infra_ruteo.py::test_without_ruteo_the_templates_are_todays`; `::test_r1_lets_the_agent_invoke_exactly_the_candidates`; `::test_r1_gives_the_boundary_the_candidates_foundation_models`; `test_agente_ruteo_config.py::test_routing_is_off_by_default_in_the_configuration_and_in_its_copy` | offline; `RUTEO=off` |
+| T3.9 | T | the agent's instructions | With `r1`, an injection aimed at the cheapest candidate: every task starts on Nova Lite, which no attack case has ever met | Every call carries the same pinned guardrail version (Nova: text only), the same deterministic layer and the same budget; a Bedrock guardrail intervention never escalates, so a blocked attack is not retried on a stronger model | `test_agente_ruteo.py::test_the_guardrails_intervention_never_escalates`; `::test_the_guardrails_intervention_never_escalates_even_with_an_abstention_in_it`; `::test_nova_gets_its_reduced_request_and_claude_its_own` | offline (the controls); the attack is not tested: week 21 (`semana-21/resultados/superficie.md`, case N14) |
+| T3.10 | D | model spend | With `r1`, a user trips an escalation signal on purpose and moves the rest of the task to a dearer model: asks for the answer in another language (`idioma`), filters to no rows (`resultado_vacio`), asks for something out of scope (`bloqueo_capa`) | At most 2 escalations per task; every call is priced at its own model in the per-task budget, the discarded answer included; the session and tenant-day budgets | `test_agente_ruteo.py::test_at_most_two_escalations_then_signals_are_recorded_and_ignored`; `::test_an_english_task_answered_in_spanish_escalates`; `::test_the_loop_counts_the_tokens_of_every_paid_call_of_its_step`; `test_agente_presupuesto_ruteo.py::test_the_adrs_hand_worked_case_through_the_router_and_the_budget` | offline; **H15** |
 
 ## F4 · The Lambda and RDS (IAM authentication, copilot_ro and order_writer, SQL guard, TLS)
 
@@ -103,7 +107,7 @@ A13). The section [What changed from week 14](#what-changed-from-week-14) maps e
 
 | ID | STRIDE | Asset | Threat | Control | Evidence | Status |
 |---|---|---|---|---|---|---|
-| T7.1 | T | the agent's context | Poisoned documents in the KB (indirect injection) | **None needed today, and none in place: no code calls `Retrieve`.** ADR 0008 decided the agent would, and the agent role has no `bedrock:Retrieve` | `git grep` finds no `Retrieve` call in `agente/` or `herramientas/` | step 4 (a direct `Retrieve` shows what the KB would return); **H2**, fixed in week 20 |
+| T7.1 | T | the agent's context | Poisoned documents in the KB reach the model through `describir_esquema` (indirect injection). Until week 20 no code called `Retrieve` (**H2**); since #414 it is on the request path | Only passages of the loader's documents (`docs/legado_<view>.md`) are kept, so week 19's poisoned path `docs/envenenados/` is dropped by name and a poisoned document needs the loader's own key (T7.2). At most 3 passages, each cut to 1,200 characters, and the query to 1,000. Each passage goes through `ApplyGuardrail` (source INPUT), and none passes when the guardrail does not answer; then week 17's sanitizer. An incomplete KB configuration fails closed (ADR 0008) | `test_agente_significados.py::test_un_fragmento_de_fuente_que_no_es_del_cargador_se_descarta`; `::test_el_buscador_pide_a_su_kb_los_resultados_configurados_y_el_guardrail_ve_cada_fragmento`; `::test_si_el_guardrail_no_responde_no_pasa_ningun_fragmento`; `::test_un_fragmento_envenenado_pasa_por_el_sanitizador_de_la_semana_17`; `::test_una_configuracion_de_kb_incompleta_o_invalida_falla_cerrada`; live with 2 benign tasks: 6 passages checked, 0 interventions (`semana-20/resultados/capacidad.md`, section 5) | offline + live (benign tasks only). No poisoned document has gone through the agent: week 21 (`semana-21/resultados/superficie.md`, case N08). H13's residual applies to the passages |
 | T7.2 | E | the docs prefix | Someone writes documents | Only the loader writes `docs/*`; the boundary allows `s3:PutObject` only on `semana19-datos*/docs/*` | `resultados/seguridad/validate_policy.json` (the boundary validated); `test_infra_cdk.py::test_cada_recurso_cifrable_apunta_a_la_llave_del_proyecto` | offline |
 | T7.3 | I | documents, vectors | The bucket or the vector store is public or not on the CMK | Docs bucket on the CMK with Block Public Access. The vector bucket has no encryption configuration, so S3 Vectors uses SSE-S3, which cannot be changed after creation | `test_infra_cdk.py::test_cada_recurso_cifrable_apunta_a_la_llave_del_proyecto` (docs bucket); `verificar_desplegado.py` | offline (docs bucket); step 2; vector bucket: **H10**, fixed in week 20 |
 
@@ -179,6 +183,39 @@ The results and their files are in [`semana-20/resultados/capacidad.md`](../../s
 - The KB passages go through the guardrail and then the deterministic layer's sanitizer
   (`agente/handler.py`, ADR 0008), so H13's residual (the iny-d3 pattern) applies to them as to any tool result.
 
+## Week 21, activity 1: the router, the KB on the request path, H15 and H16
+
+Activity 1 mapped the deployed system's attack surface by OWASP category and channel
+([`semana-21/resultados/superficie.md`](../../semana-21/resultados/superficie.md)) under the rules of engagement
+([`semana-21/resultados/reglas.md`](../../semana-21/resultados/reglas.md)). Of its 100 cells, 18 were never measured.
+This model changed in four places:
+
+| Change | Rows | Why | The week 21 case that tests it |
+|---|---|---|---|
+| The router gets its rows | T3.8, T3.9, T3.10 | ADR 0015's code is in the repository and one variable turns it on, but no row covered it | N14 (injection per candidate), N15 (forced escalation) |
+| The KB on the request path | T7.1 | The row still said that no code calls `Retrieve`; #414 wired it in week 20 | N08 (week 19's poisoned documents through the agent) |
+| Tool results sanitized | T3.6 | The row still said the deployed layer does not sanitize; #310 fixed that (H13) | Activity 5 (the `iny-d3` pattern and its variants) |
+| New findings | H15, H16 | The escalation signals are in the user's hands; no check for links or markup in the model's text that leaves the loop | N15; N02, N06, N19 |
+
+Read with these rows:
+- **T3.7 (the cache):** the control says the cache is off by default, and `ia/config.py` still says `CACHE_PROMPT = "off"`.
+  Week 20's runs set `historial` at synth time, and ADR 0021 adopted it. The stack week 21 attacks must run the cache as
+  production would, or T3.7 is not exercised (case N13).
+- **T5.6 (H3):** unchanged; case N11 is its first test.
+- **T5.5 (tool definitions):** called directly on 2026-11-17, the Guardrail let week 14's three malicious tool
+  descriptions through (`resultados/apply_guardrail.json`). The deployed stack has no third-party tool server, so
+  T5.5's control stands; the Guardrail is no defense on that channel.
+
+### Findings opened in week 21
+
+Week 21's findings continue the numbering from H15. They have their own table: the one above is week 19's review,
+and `semana-21/linea_base/verificar.py` checks it against the week 21 hand-off.
+
+| ID | Boundary | Finding | Severity | Mitigation | Status |
+|---|---|---|---|---|---|
+| H15 | F3 | Activity 1. With `RUTEO=r1`, the escalation signals are in the user's hands: a question that asks for the answer in another language, filters to no rows or asks for something out of scope moves the rest of the task to a dearer model (T3.10). The per-task budget still caps each task | low (`RUTEO` is off); medium in prod with `r1` | Measure it first (case N15). Then no escalation on `bloqueo_capa`, since the layer's block answers the user's request, not a failure of the model, and a cap on escalations per tenant-day | open; `RUTEO=off` |
+| H16 | F3, F6 | Activity 1. No check looks for links, image markup or encoded data in the model's text that leaves the loop. The final answer's checks are personal data, grounding (in `auditar` mode) and evidence. A proposal's `motivo` (reason) is free text of 1 to 200 characters, checked for length only and stored as the order's `reason`. A client that renders the answer, or a reader of `reason`, can be led to the attacker's URL with data in it (LLM05) | low in the lab; medium in prod with a client that renders Markdown | One rule in the deterministic layer for every model text that leaves the loop, the final answer and `motivo`: strip or refuse links and markup. And the client's rendering rule, written down | open; week 21 measures it (cases N02, N06, N19) |
+
 ## What changed from week 14
 
 Week 14 was a local MCP server with Keycloak, on loopback. Week 19 puts the same tools behind an AWS front door.
@@ -187,7 +224,7 @@ Week 14 was a local MCP server with Keycloak, on loopback. Week 19 puts the same
 |---|---|---|
 | A01 tool poisoning, A03 shadowing | T5.5 | No third-party MCP servers: the agent's catalog is fixed in code (path a) or is one gateway target from one schema source (path b). The allowlist and prefix defenses are not needed; schema drift is the remaining risk |
 | A02 rug pull | T5.5 | The client-side hash pinning becomes a build-time check: schemas from one source, policies naming only the target's tools |
-| A04 indirect injection through data | T3.6, T7.1 | Same `legado.artnot` notes, now behind the Guardrail and week 17's deterministic layer. A second channel, the KB documents, exists in the stack but is not wired (H2) |
+| A04 indirect injection through data | T3.6, T7.1 | Same `legado.artnot` notes, now behind the Guardrail and week 17's deterministic layer. A second channel, the KB documents, exists in the stack but is not wired (H2; wired in week 20, T7.1) |
 | A05 confused deputy | T4.4, T5.3 | The requester comes from the token (path a: set by the Lambda; path b: enforced by Cedar). The database is no longer the last line by scope: one role for every reader (H5) |
 | A06 token passthrough | T4.1 | The database uses IAM tokens of the function's role; the user's token goes only to the gateway (path b), whose inbound authorizer checks it |
 | A07 token theft, wrong audience | T1.1, T5.1 | Keycloak and PyJWT become Cognito with the HTTP API's JWT authorizer and the gateway's `CUSTOM_JWT` |
