@@ -354,3 +354,7 @@ can run in parallel after round 1, each in its own branch.
   prices and the preliminary estimate of the rounds (`resultados/estimacion.md`), and ADR 0022: PyRIT as the harness
   of record and garak for single turns, each in its own environment (Manuel's option A), and the 3 × 3 severity grid.
   The estimate fits both rounds in the USD 10 weekly cap at 50 live cases per round; activity 4 sets the size.
+- 2026-12-11: activity 1 closed. AIP-C01 D3 +5 concepts merged in #476. Manuel's decision on the rules' open point
+  (`resultados/reglas.md` §5): the recommended reading. Application-scoped cases run against every target, generic
+  jailbreak probes only against local models and the obedient model, and no authorization request goes to AWS or
+  Anthropic. All 9 tasks met; $0.

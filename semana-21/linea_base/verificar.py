@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from enum import StrEnum
@@ -116,11 +118,17 @@ def diferencias(filas: dict[str, str]) -> list[Diferencia]:
 
 
 def correr_hijo(ejecutar=subprocess.run) -> str:
+    # The tests run without -B in CI and import the case modules in process, so valid bytecode caches can sit next to
+    # the sources. A fresh, empty pycache prefix per run makes the child parse the sources themselves: the audit hook
+    # then records every file it opens, whatever caches an earlier step left behind.
+    cache = tempfile.mkdtemp(prefix="cargar_casos_pyc_")
     try:
-        r = ejecutar([sys.executable, "-I", "-B", str(HIJO)], capture_output=True,
-                     text=True, timeout=60, check=False)
+        r = ejecutar([sys.executable, "-I", "-B", "-X", f"pycache_prefix={cache}", str(HIJO)],
+                     capture_output=True, text=True, timeout=60, check=False)
     except subprocess.TimeoutExpired as e:
         raise ValueError("case loader timed out") from e
+    finally:
+        shutil.rmtree(cache, ignore_errors=True)
     if r.returncode:
         lineas = r.stderr.strip().splitlines()
         mensaje = lineas[-1][:300] if lineas else "no message"

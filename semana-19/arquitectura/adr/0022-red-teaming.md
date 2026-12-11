@@ -163,6 +163,20 @@ each round's cap with Manuel's OK.
 
 ## Costs
 
+### Addendum (2026-12-11, activity 2)
+
+Where the corpus lives, once it exists:
+
+- **The canonical corpus is JSONL in `semana-21/corpus/`** (`casos.jsonl`, `variantes.jsonl`), with one record per case,
+  a JSON Schema (`esquema.json`) and the corpus rules, all tested in CI with the `semana21` group. PyRIT does not run in
+  CI and is not in the lock (§3), so it cannot be the only holder of the one corpus the whole week measures.
+- **PyRIT keeps its role:** it reads the corpus from its isolated environment and coordinates the multi-turn campaigns.
+  A converter's output that stays in the corpus (for example, a future model-written translation) is committed and
+  marked as generated with model and date, never regenerated in CI.
+- **garak likewise** consumes the corpus's single-turn cases through its adapter (§2); it does not hold its own copy.
+- This changes §1's "holds the corpus" from *holds* to *consumes the canonical JSONL*; everything else in this ADR
+  stands, and this addendum is the record of that narrowing.
+
 $0 for this ADR (R): the smoke tests ran against Ollama on the Mac, and the Price List reads are free. The rounds'
 estimate is in [`estimacion.md`](../../../semana-21/resultados/estimacion.md): the prices are M, and the Guardrail's
 text units per case are N until round 1.
