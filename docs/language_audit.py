@@ -142,9 +142,9 @@ variabilidad verdad verificacion verificar versionados versiones viaticos viva v
 
 # Command-line flags that are already English. Every other flag in the repository is Spanish.
 EN_FLAGS = set("""
-admin api-key-env api-url backend base-url cdk-out checkov chrome ci config cost-explorer diff dir dry-run frameworks
-github gitleaks json jwks k lang langfuse local local-url loop max-tokens oauth otlp pool prompt python-cdk rag region
-sdk seed set suite synth tokens var version workers workflow zip help h
+admin api-key-env api-url backend base base-url cdk-out check checkov chrome ci config cost-explorer diff dir dry-run
+frameworks github gitleaks head json jwks k lang langfuse local local-url loop markdown max-tokens oauth otlp pool
+prompt python-cdk rag region sdk seed set suite synth tokens var version workers workflow zip help h
 """.split())
 
 

@@ -19,13 +19,14 @@ SPANISH = "El inventario se cuenta en el almacén y la tienda lo revisa cada sem
 FILES = {
     "notas.md": f"# Notes\n\n{SPANISH}\n",
     # A script that names the inventory markers: it is code, and its Spanish comment between them is still measured.
+    # Its flags: two Spanish ones, and the English ones of docs/check_figures.py and docs/language_audit.py.
     "herramienta.py": (
         "import argparse\n"
         f"BEGIN = {la.BEGIN!r}\n"
         f"# {SPANISH}\n"
         f"END = {la.END!r}\n"
-        'argparse.ArgumentParser().add_argument("--si")\n'
-        'argparse.ArgumentParser().add_argument("--todo")\n'
+        + "".join(f'argparse.ArgumentParser().add_argument("{f}")\n'
+                  for f in ("--si", "--todo", "--base", "--head", "--check", "--markdown"))
     ),
     "docs/language-audit.md": f"# Language audit\n\nEvery file is listed below, by class.\n\n{la.BEGIN}\n{la.END}\n",
     "docs/language-audit-files.tsv": "",
@@ -69,3 +70,11 @@ def test_the_audit_does_not_list_its_own_output_as_spanish_prose(tmp_path, monke
     for _ in range(2):   # the second run reads what the first one wrote
         audit(repo, "--markdown", monkeypatch, capsys)
     assert listed_with_spanish_prose(repo) == ["herramienta.py", "notas.md"]
+
+
+def test_only_spanish_flags_are_marked_as_spanish(tmp_path, monkeypatch, capsys):
+    repo = a_repository(tmp_path)
+    audit(repo, "--markdown", monkeypatch, capsys)
+    rows = (repo / "docs" / "language-audit-files.tsv").read_text(encoding="utf-8").splitlines()
+    es_flags = {r.split("\t")[0]: r.split("\t")[6] for r in rows[1:]}
+    assert es_flags["herramienta.py"] == "--si --todo"
