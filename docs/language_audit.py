@@ -13,6 +13,8 @@ and assigns each file one of five classes (see docs/language-audit.md):
 
 Spanish is measured with two word lists: a line counts as Spanish when it has at least two Spanish function
 words and more Spanish than English function words. Code spans, URLs, paths and identifiers are removed first.
+The audit's own output is not measured: the generated inventory of a Markdown file quotes the Spanish found elsewhere,
+and the TSV lists Spanish flags.
 
     python3 docs/language_audit.py                 # summary per class and week
     python3 docs/language_audit.py --json out.json # one record per file
@@ -388,7 +390,7 @@ def audit() -> list:
     texts = {}
     for f in files:
         try:
-            texts[f] = (ROOT / f).read_text(encoding="utf-8")
+            texts[f] = without_own_output(f, (ROOT / f).read_text(encoding="utf-8"))
         except (UnicodeDecodeError, FileNotFoundError, IsADirectoryError):
             texts[f] = None
     scripts = {f: t for f, t in texts.items() if t and f.endswith((".py", ".sh", ".yml"))}
@@ -412,6 +414,18 @@ def audit() -> list:
 CLASS_NAMES = {"A": "documentation and prose", "B": "Spanish evaluation data", "C": "recorded evidence",
                "D": "operator interface", "E": "names and identifiers", "-": "no human-readable text"}
 BEGIN, END = "<!-- BEGIN GENERATED INVENTORY -->", "<!-- END GENERATED INVENTORY -->"
+GENERATED = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.S)
+OWN_TSV = "language-audit-files.tsv"
+
+
+def without_own_output(path: str, text: str) -> str:
+    """A tracked file's text minus what this script wrote: the TSV, and a Markdown file's generated inventory.
+
+    Both quote the Spanish found elsewhere. Code that names the markers keeps its text: only Markdown holds an inventory.
+    """
+    if Path(path).name == OWN_TSV:
+        return ""
+    return GENERATED.sub(" ", text) if path.endswith(".md") else text
 
 
 def weeks_of(recs) -> list:
@@ -528,7 +542,7 @@ def main() -> int:
         doc = Path(target)
         text = doc.read_text(encoding="utf-8")
         new = text[:text.index(BEGIN)] + render(recs) + text[text.index(END) + len(END):]
-        tsv_path = doc.with_name("language-audit-files.tsv")
+        tsv_path = doc.with_name(OWN_TSV)
         if args.check:
             stale = new != text or not tsv_path.exists() or tsv_path.read_text(encoding="utf-8") != tsv(recs)
             if stale:

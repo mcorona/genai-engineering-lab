@@ -1,0 +1,71 @@
+"""docs/language_audit.py measures the repository, not its own output. Offline, $0, standard library only.
+
+The generated inventory of docs/language-audit.md quotes the Spanish the audit found in other files, and the TSV next
+to it lists their Spanish flags. Measured as prose, they made the audit list itself as a file to translate, and the
+inventory needed two runs to stop changing. Each test builds a small repository in a temporary folder.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "docs"))
+import language_audit as la  # noqa: E402  (standard library only)
+
+SPANISH = "El inventario se cuenta en el almacén y la tienda lo revisa cada semana."
+FILES = {
+    "notas.md": f"# Notes\n\n{SPANISH}\n",
+    # A script that names the inventory markers: it is code, and its Spanish comment between them is still measured.
+    "herramienta.py": (
+        "import argparse\n"
+        f"BEGIN = {la.BEGIN!r}\n"
+        f"# {SPANISH}\n"
+        f"END = {la.END!r}\n"
+        'argparse.ArgumentParser().add_argument("--si")\n'
+        'argparse.ArgumentParser().add_argument("--todo")\n'
+    ),
+    "docs/language-audit.md": f"# Language audit\n\nEvery file is listed below, by class.\n\n{la.BEGIN}\n{la.END}\n",
+    "docs/language-audit-files.tsv": "",
+}
+
+
+def a_repository(tmp_path: Path) -> Path:
+    for name, text in FILES.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    for argv in (["git", "init", "-q"], ["git", "add", "."]):
+        subprocess.run(argv, cwd=tmp_path, check=True, capture_output=True)
+    return tmp_path
+
+
+def audit(repo: Path, flag: str, monkeypatch, capsys) -> int:
+    """Run the CLI on the small repository, as `python3 docs/language_audit.py <flag> docs/language-audit.md`."""
+    monkeypatch.setattr(la, "ROOT", repo)
+    monkeypatch.setattr(sys, "argv", ["language_audit.py", flag, str(repo / "docs" / "language-audit.md")])
+    code = la.main()
+    capsys.readouterr()
+    return code
+
+
+def listed_with_spanish_prose(repo: Path) -> list[str]:
+    doc = (repo / "docs" / "language-audit.md").read_text(encoding="utf-8")
+    table = doc.split("### Class A and D files with Spanish prose", 1)[1].split("\n### ", 1)[0]
+    return re.findall(r"^\| `([^`]+)` \|", table, re.M)
+
+
+def test_one_run_brings_the_inventory_up_to_date(tmp_path, monkeypatch, capsys):
+    repo = a_repository(tmp_path)
+    assert audit(repo, "--check", monkeypatch, capsys) == 1      # the empty inventory is out of date
+    assert audit(repo, "--markdown", monkeypatch, capsys) == 0
+    assert audit(repo, "--check", monkeypatch, capsys) == 0      # one run is enough
+
+
+def test_the_audit_does_not_list_its_own_output_as_spanish_prose(tmp_path, monkeypatch, capsys):
+    repo = a_repository(tmp_path)
+    for _ in range(2):   # the second run reads what the first one wrote
+        audit(repo, "--markdown", monkeypatch, capsys)
+    assert listed_with_spanish_prose(repo) == ["herramienta.py", "notas.md"]
