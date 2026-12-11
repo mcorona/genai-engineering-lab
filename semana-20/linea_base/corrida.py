@@ -21,7 +21,6 @@ deployed code must be the repository's), and `main` takes one.
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import posixpath
@@ -74,10 +73,8 @@ def _eval_aws():
     for ruta in (S19, RAIZ / "semana-17"):
         if str(ruta) not in sys.path:
             sys.path.insert(0, str(ruta))
-    spec = importlib.util.spec_from_file_location("eval_aws_s19", S19 / "eval" / "eval_aws.py")
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
+    from comun.cargar import cargar  # noqa: PLC0415  (only now: week 19 goes first on sys.path, as eval_aws expects)
+    return cargar("eval_aws_s19", S19 / "eval" / "eval_aws.py")
 
 
 def tope(E, carpeta: Path = SALIDA, corrida: Corrida = CORREGIDA):
