@@ -31,8 +31,9 @@ def cargar(ruta: Path, nombre: str):
     return modulo
 
 
-def actividades() -> dict[str, str]:
-    seccion = PLAN.read_text(encoding="utf-8").split("## Activities", 1)[1].split("\n## ", 1)[0]
+def actividades(plan: Path = PLAN) -> dict[str, str]:
+    """The plan's activities by title (week 21's test passes its own plan)."""
+    seccion = plan.read_text(encoding="utf-8").split("## Activities", 1)[1].split("\n## ", 1)[0]
     partes = re.split(r"^### ", seccion, flags=re.M)[1:]
     return {p.split("\n", 1)[0]: p for p in partes}
 
@@ -230,24 +231,57 @@ def test_un_archivo_de_texto_se_lee_entero(tmp_path):
     assert CORREO.search(texto) and RUTAS.search(texto)
 
 
-def test_semana20_sin_correos_ni_rutas_personales():
-    r = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "semana-20"],
+def _datos_personales(carpeta: str, propio: Path) -> list[str]:
+    """The files of `carpeta` (tracked, or new and not ignored) that hold an email or a personal path. `propio`, the
+    test file that writes the patterns, is skipped. Week 21's test reuses it for its own folder."""
+    r = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", carpeta],
                        cwd=RAIZ, capture_output=True, text=True, timeout=60)
+    hallados = []
     for f in r.stdout.split():
         ruta = RAIZ / f
-        if not ruta.is_file() or "__pycache__" in ruta.parts or ruta.resolve() == Path(__file__).resolve():
+        if not ruta.is_file() or "__pycache__" in ruta.parts or ruta.resolve() == propio.resolve():
             continue
         texto = _texto_a_revisar(ruta)
-        assert not CORREO.search(texto), f"email in {f}"
-        assert not RUTAS.search(texto), f"personal path in {f}"
+        if CORREO.search(texto):
+            hallados.append(f"email in {f}")
+        if RUTAS.search(texto):
+            hallados.append(f"personal path in {f}")
+    return hallados
+
+
+def test_semana20_sin_correos_ni_rutas_personales():
+    assert _datos_personales("semana-20", Path(__file__)) == []
+
+
+def test_los_datos_personales_se_nombran_con_su_archivo(tmp_path, monkeypatch):
+    """The helper reports each file with what it holds, and skips the file that writes the patterns."""
+    (tmp_path / "s").mkdir()
+    (tmp_path / "s" / "correo.md").write_text("someone@example.com", encoding="utf-8")
+    (tmp_path / "s" / "ruta.md").write_text("/home/someone", encoding="utf-8")
+    (tmp_path / "s" / "limpio.md").write_text("nothing here", encoding="utf-8")
+    (tmp_path / "s" / "propio.py").write_text("x@y.zz /Users/", encoding="utf-8")
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True, timeout=60)
+    monkeypatch.setitem(globals(), "RAIZ", tmp_path)
+    assert _datos_personales("s", tmp_path / "s" / "propio.py") == ["email in s/correo.md", "personal path in s/ruta.md"]
 
 
 SIGUE_ENLACES = re.compile(r"Path\(__file__\)\.resolve\(\)\.parents")
+
+
+def _pruebas_que_siguen_enlaces(carpeta: Path) -> list[str]:
+    """The test files of `carpeta` that locate the tree with Path(__file__).resolve(); week 21's test reuses it."""
+    return [p.name for p in sorted(carpeta.glob("*.py")) if SIGUE_ENLACES.search(p.read_text(encoding="utf-8"))]
 
 
 def test_las_pruebas_ubican_el_arbol_sin_seguir_enlaces():
     """mutator runs the tests in a worker tree where every file is a symlink to the repository except the mutated
     copy. A test that locates the tree with Path(__file__).resolve() follows its own symlink back to the repository,
     loads the original module, and no mutant can die. Path(__file__).absolute() stays in the worker's tree."""
-    malas = [p.name for p in sorted((S20 / "tests").glob("*.py")) if SIGUE_ENLACES.search(p.read_text(encoding="utf-8"))]
-    assert malas == []
+    assert _pruebas_que_siguen_enlaces(S20 / "tests") == []
+
+
+def test_una_prueba_que_sigue_enlaces_se_nombra(tmp_path):
+    sigue = "RAIZ = Path(__file__)." + "resolve().parents[2]\n"   # split, so this file does not match its own scan
+    (tmp_path / "test_a.py").write_text(sigue, encoding="utf-8")
+    (tmp_path / "test_b.py").write_text("RAIZ = Path(__file__).absolute().parents[2]\n", encoding="utf-8")
+    assert _pruebas_que_siguen_enlaces(tmp_path) == ["test_a.py"]

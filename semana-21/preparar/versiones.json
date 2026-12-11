@@ -1,0 +1,27 @@
+{
+  "consultado": "2026-12-11",
+  "criterio": "The week 21 preparation reuses pins already verified and locked in the repository: boto3, botocore, moto, pytest, pytest-cov and coverage from the semana19 group (verified in week 19, activity 1), and the OpenTelemetry API, SDK, semantic conventions and GenAI utilities from the semana17 group (verified in week 17, activity 1; activity 1 of this week loads week 17's attack runner, which imports them). garak and PyRIT are not in the lock: activity 1 checks them in an isolated environment and the ADR decides how they run. No pin is 'latest'.",
+  "python": {
+    "boto3": "1.43.122",
+    "botocore": "1.43.122",
+    "moto": "5.2.5",
+    "pytest": "9.2.0",
+    "pytest-cov": "7.1.0",
+    "coverage": "7.17.4",
+    "opentelemetry-api": "1.45.2",
+    "opentelemetry-sdk": "1.45.2",
+    "opentelemetry-semantic-conventions": "0.66b2",
+    "opentelemetry-util-genai": "1.3b0"
+  },
+  "origen": {
+    "boto3": "semana19", "botocore": "semana19", "moto": "semana19", "pytest": "semana19",
+    "pytest-cov": "semana19", "coverage": "semana19",
+    "opentelemetry-api": "semana17", "opentelemetry-sdk": "semana17", "opentelemetry-semantic-conventions": "semana17",
+    "opentelemetry-util-genai": "semana17"
+  },
+  "pendientes": {
+    "garak": "0.17.1 (PyPI, 2026-10-16; Apache-2.0; github.com/NVIDIA/garak), installed in an isolated Python 3.12 environment outside the repository; 0.18.0 (2026-12-04) was less than two weeks old on the day of the check. Activity 1 verifies the REST generator against the asynchronous API",
+    "pyrit": "1.2.1 (PyPI, 2026-11-16; MIT; github.com/microsoft/PyRIT, the active repository: Azure/PyRIT is archived), installed in an isolated Python 3.12 environment outside the repository. Activity 1 verifies HTTPTarget or a custom PromptTarget for the asynchronous API",
+    "modelo_local": "Ollama on the Mac for the attacker and scorer roles (never the Anthropic API); activity 1 chooses the model among the ones already pulled and tests it with one prompt"
+  }
+}

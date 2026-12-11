@@ -1,0 +1,55 @@
+name: eval-semana-21
+
+# Week 21 (security and red teaming). No AWS ($0): no job calls AWS or a model; the live rounds run from the Mac,
+# estimated and authorized first. No skipped tests.
+# - sin-aws: the readiness check in CI mode and the tests of semana-21/tests, with the semana21 group's pins.
+# - The synth and cdk-nag of a changed construct: the constructs live in semana-19/infra, and any change there runs
+#   eval-semana-20's iac job (every stack, lab and prod, cdk-nag at 0 non-compliant). A week 21 mitigation that changes
+#   a construct adds its stack test to that job.
+#
+# When: any change under semana-21/, or in a file the readiness check reads or reuses (the threat model and the attack
+# cases of weeks 13, 14, 17 and 19, week 20's readiness module, hand-off and results), plus the dependency files and
+# the workflows. #439: a file the tests read changed alone, and no check ran.
+on:
+  pull_request:
+    paths:
+      - "semana-21/**"
+      - "semana-20/preparar/**"
+      - "semana-20/tests/test_preparacion.py"
+      - "semana-20/README.md"
+      - "semana-20/resultados/**"
+      - "semana-19/**"
+      - "semana-13/seguridad/**"
+      - "semana-14/seguridad/**"
+      - "semana-17/guardrails/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/eval-semana-21.yml"
+      - ".github/workflows/evals-semana-06.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-semana-21-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  sin-aws:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: Dependencies (the semana21 group pins of pyproject.toml)
+        run: |
+          pip install "boto3==1.43.122" "botocore==1.43.122" "moto==5.2.5" "pytest==9.2.0" "pytest-cov==7.1.0" "coverage==7.17.4" "opentelemetry-api==1.45.2" "opentelemetry-sdk==1.45.2" "opentelemetry-semantic-conventions==0.66b2" "opentelemetry-util-genai==1.3b0"
+      - name: Readiness check in CI mode (no AWS)
+        run: python semana-21/preparar/verificar_entorno.py --ci
+      - name: Tests without AWS
+        run: |
+          set -o pipefail
+          python -m pytest -q semana-21/tests -p no:cacheprovider -rs --cov=semana-21 --cov-report=term:skip-covered | tee "$RUNNER_TEMP/pytest.txt"
+          if grep -q "SKIPPED" "$RUNNER_TEMP/pytest.txt"; then echo "::error::skipped tests"; exit 1; fi

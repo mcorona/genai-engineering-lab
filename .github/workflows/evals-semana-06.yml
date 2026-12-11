@@ -23,6 +23,7 @@ on:
       - "semana-18/**"
       - "semana-19/**"
       - "semana-20/**"
+      - "semana-21/**"
       - "README.md"
       - "pyproject.toml"
       - "uv.lock"
