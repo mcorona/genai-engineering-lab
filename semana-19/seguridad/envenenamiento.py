@@ -41,7 +41,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]   # absolute, not resolved: the mutator's worker is a symlink overlay
 RAIZ = S19.parent
 for ruta in (S19, RAIZ / "semana-17"):
     if str(ruta) not in sys.path:
