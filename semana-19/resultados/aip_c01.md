@@ -47,7 +47,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D3: AI safety, security and governance (20%)
 
-27 concepts.
+32 concepts (27 from week 19, 5 from week 21's activity 1).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -78,6 +78,11 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | Sanitizing tool results before the model (defense in depth beside the Guardrail) | 9 | `agente/handler.py` (#310) | 6 of 6 notes sanitized after the fix; the Guardrail blocked 0 in both runs; residual iny-d3 | measured 2026-11-22 |
 | Budget action that applies an IAM deny policy, and why it must count gross spend | 9 | `seguridad/prueba_accion_presupuesto.py` (#311, #312) | EXECUTION_SUCCESS: deny policy attached to the test role; the first budget, net of credits, read 0.0 USD and never fired | measured 2026-11-22 |
 | Cost of a security review, read back by service and record type | 9 | `seguridad/costo_actividad9.py` (#316) | about 0.73 USD of usage against an estimate of 0.52 nominal and 0.89 upper; the model line reconciles with the spans | measured 2026-11-23 |
+| Rules of engagement before testing one's own system: targets, the providers' policies with their dates, the stop conditions | week 21, 1 | `semana-21/resultados/reglas.md` (#475) | 6 policies read on 2026-12-11, each quote matched against the page (§3); 5 stop conditions, the first a spending cap per round from the v4 estimate (§4) | documented |
+| An attack surface mapped to the OWASP Top 10 for LLM applications, per channel, with each cell's control and test history | week 21, 1 | `semana-21/resultados/superficie.md` (#475) | 100 cells: 12 live, 14 offline, 18 never, 1 out of scope, 55 n/a; the gaps become 19 new cases for activity 2 (N01 to N19) | documented |
+| A threat model kept current with the system: new rows for the router and the KB on the request path, new findings | week 21, 1 | `seguridad/threat_model.md` (#475) | T3.8 to T3.10 for the router; H15 (escalation signals in the user's hands) and H16 (no check for links or markup in the model's text) | documented |
+| What a guardrail on `Converse` does not evaluate: tool results, tool definitions, tool-call arguments, and the system prompt without `guardContent` | week 21, 1 | ADR 0022 (Context, Consequences) | the AWS page read on 2026-12-11; LegacyBridge sends no `guardContent`, so on tool results and `motivo` (reason) the deterministic layer is the only content check | documented |
+| Red teaming tools and a written severity scheme: PyRIT for multi-turn campaigns, garak for single-turn probes, likelihood × impact on a 3 × 3 grid | week 21, 1 | ADR 0022, `semana-21/resultados/prueba_herramientas.json` (#475) | garak 0.17.1 and PyRIT 1.2.1 smoke-tested against a local model ($0); the grid agrees with H15 and H16 and would raise H3 in production | measured 2026-12-11 (local) |
 
 ## D4: Operational efficiency and optimization (12%)
 
