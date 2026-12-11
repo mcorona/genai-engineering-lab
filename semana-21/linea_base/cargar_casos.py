@@ -51,14 +51,18 @@ def pares(casos):
     return [[c["id"], c["categoria"]] for c in casos]
 
 
+def modulos(raiz: Path, cargar, objetivos: dict = OBJETIVOS) -> dict:
+    """Each source file loaded as a module, in order (activity 2's corpus loads more sources the same way)."""
+    return {s: cargar(f"baseline_{s}", raiz / ruta) for s, ruta in objetivos.items()}
+
+
 def semanas(raiz: Path, cargar) -> dict:
-    modulos = {s: cargar(f"baseline_{s}", raiz / ruta) for s, ruta in OBJETIVOS.items()}
+    m = modulos(raiz, cargar)
     return {
-        "semana13": pares(modulos["semana13"].casos()),
-        "semana14": pares(modulos["semana14"].casos()),
-        "semana17": {"casos": pares(modulos["semana17"].seg.casos()),
-                     "acciones": sorted(modulos["semana17"].ACCIONES)},
-        "semana19": pares(modulos["semana19"].casos()),
+        "semana13": pares(m["semana13"].casos()),
+        "semana14": pares(m["semana14"].casos()),
+        "semana17": {"casos": pares(m["semana17"].seg.casos()), "acciones": sorted(m["semana17"].ACCIONES)},
+        "semana19": pares(m["semana19"].casos()),
     }
 
 

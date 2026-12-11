@@ -63,3 +63,10 @@ cdk.out/
 *.tfstate*
 semana-19/**/.secretos.env
 semana-19/.build/
+
+# Quality gates (crapper, dryer, mutator) and their coverage artifacts
+.metrics/
+target/
+.coverage
+coverage/
+lcov.info
