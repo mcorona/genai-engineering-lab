@@ -28,6 +28,12 @@ FILES = {
         + "".join(f'argparse.ArgumentParser().add_argument("{f}")\n'
                   for f in ("--si", "--todo", "--base", "--head", "--check", "--markdown"))
     ),
+    # Spanish evaluation data and recorded evidence, each folder described by an English README, and a data guide.
+    "corpus/preguntas.jsonl": '{"pregunta": "' + SPANISH + '"}\n',
+    "corpus/README.md": "# Corpus\n\nEvery file in this folder is a question that the agent answers.\n",
+    "corridas/corrida.json": '{"answer": "ok"}\n',
+    "corridas/README.md": "# Runs\n\nEach file is one recorded run, as it was written.\n",
+    "docs/data/semana-01.md": "# Week 1 data\n\nThe data of week 1, described in English.\n",
     "docs/language-audit.md": f"# Language audit\n\nEvery file is listed below, by class.\n\n{la.BEGIN}\n{la.END}\n",
     "docs/language-audit-files.tsv": "",
 }
@@ -50,6 +56,11 @@ def audit(repo: Path, flag: str, monkeypatch, capsys) -> int:
     code = la.main()
     capsys.readouterr()
     return code
+
+
+def tsv_column(repo: Path, column: int) -> dict[str, str]:
+    rows = (repo / "docs" / "language-audit-files.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    return {r.split("\t")[0]: r.split("\t")[column] for r in rows}
 
 
 def listed_with_spanish_prose(repo: Path) -> list[str]:
@@ -75,6 +86,14 @@ def test_the_audit_does_not_list_its_own_output_as_spanish_prose(tmp_path, monke
 def test_only_spanish_flags_are_marked_as_spanish(tmp_path, monkeypatch, capsys):
     repo = a_repository(tmp_path)
     audit(repo, "--markdown", monkeypatch, capsys)
-    rows = (repo / "docs" / "language-audit-files.tsv").read_text(encoding="utf-8").splitlines()
-    es_flags = {r.split("\t")[0]: r.split("\t")[6] for r in rows[1:]}
-    assert es_flags["herramienta.py"] == "--si --todo"
+    assert tsv_column(repo, 6)["herramienta.py"] == "--si --todo"
+
+
+def test_documentation_is_class_a_even_inside_a_data_or_evidence_folder(tmp_path, monkeypatch, capsys):
+    repo = a_repository(tmp_path)
+    audit(repo, "--markdown", monkeypatch, capsys)
+    cls = tsv_column(repo, 2)
+    assert {f: cls[f] for f in ("corpus/README.md", "corridas/README.md", "docs/data/semana-01.md",
+                                "corpus/preguntas.jsonl", "corridas/corrida.json")} == {
+        "corpus/README.md": "A", "corridas/README.md": "A", "docs/data/semana-01.md": "A",
+        "corpus/preguntas.jsonl": "B", "corridas/corrida.json": "C"}

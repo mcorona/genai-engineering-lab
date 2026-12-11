@@ -288,6 +288,8 @@ C_FILES = re.compile(r"^semana-0[12]/[^/]+\.(csv|png)$|^semana-01/perdidas")
 EVAL_CASES = re.compile(r"legacy-schema-audit/evals/")
 # Prompts that a model reads (Claude Code skills and subagents): editing them changes measured behavior, so they are B.
 PROMPT_FILES = re.compile(r"/(skills/[^/]+/SKILL\.md|agents/[^/]+\.md)$")
+# A README describes its folder and docs/ holds the English guides: class A, even inside a data or evidence folder.
+DOCUMENTATION = re.compile(r"(^|/)README[^/]*\.md$|^docs/.+\.md$")
 # Docstrings that a framework sends to the model as tool descriptions: behavior, not documentation.
 BEHAVIOR_DOCSTRINGS = {"semana-17/comparacion/agente_langgraph.py": "LangChain @tool docstrings are tool descriptions"}
 
@@ -400,6 +402,8 @@ def evidence_class(path: str, rec: dict, scripts: dict) -> str:
 
 def role_class(path: str, rec: dict, scripts: dict) -> str:
     """Class by role, not by language: a Spanish gold set is B even if it is short, an English README is still A."""
+    if DOCUMENTATION.search(path):
+        return "A"
     if is_spanish_data(path):
         return "B"
     if C_DIRS.search("/" + path) or C_FILES.search(path):
