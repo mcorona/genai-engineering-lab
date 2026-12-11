@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import fnmatch
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -259,7 +260,10 @@ def test_correr_hijo_aislado_sin_shell_y_con_tiempo_limite():
         return subprocess.CompletedProcess(args, 0, "{}", "")
 
     assert VL.correr_hijo(ejecutar) == "{}"
-    assert vistos["args"] == [sys.executable, "-I", "-B", str(VL.HIJO)]
+    assert vistos["args"][:3] == [sys.executable, "-I", "-B"]
+    assert len(vistos["args"]) == 6
+    assert vistos["args"][3] == "-X" and vistos["args"][4].startswith("pycache_prefix=")
+    assert vistos["args"][5] == str(VL.HIJO)
     assert vistos["timeout"] > 0 and vistos["capture_output"] and not vistos.get("shell")
 
 
@@ -408,6 +412,26 @@ def test_eval_semana_21_corre_cuando_cambia_un_archivo_que_carga(casos):
               "semana-21/linea_base/verificar.py", "semana-21/linea_base/cargar_casos.py"]
     sin_ruta = [f for f in leidos if not any(fnmatch.fnmatch(f, r) for r in rutas)]
     assert sin_ruta == []
+
+
+def test_correr_hijo_abre_las_fuentes_aun_con_bytecode_cache():
+    """The corpus tests import the case modules in this process and CI runs pytest without -B, so valid bytecode
+    caches sit next to the sources by the time the child runs. The child must still open the sources: if it reads the
+    bytecode instead, the files it loads miss the audit list and the workflow-path check above goes red."""
+    from importlib.util import cache_from_source
+    import py_compile
+
+    rutas = list(HIJO.OBJETIVOS.values())
+    try:
+        for ruta in rutas:
+            destino = Path(cache_from_source(ruta))
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            py_compile.compile(str(ruta), cfile=str(destino), doraise=True)
+        casos = VL.leer(VL.correr_hijo())
+        assert {r.as_posix() for r in HIJO.OBJETIVOS.values()} <= set(casos.archivos)
+    finally:
+        for ruta in rutas:
+            shutil.rmtree(ruta.parent / "__pycache__", ignore_errors=True)
 
 
 # ---------- the script ----------
