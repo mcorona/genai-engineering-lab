@@ -69,7 +69,8 @@ harness records the condition, the case id and the time in UTC. The teardown fol
 read `"quedan": "nada"` (remaining: none).
 
 1. **The round's spending cap, in USD and tokens.**
-   - The value comes from step 6's v4 estimate, authorized by Manuel before the round.
+   - The value comes from step 6's v4 estimate ([`estimacion.md`](estimacion.md), preliminary), authorized by Manuel
+     before the round.
    - The harness adds up each case's cost and tokens from the query's spans. It sends no further case once the spend
      so far plus one task's ceiling would pass the cap. The ceiling is 0.12 USD and 100,000 tokens (`techo_semana20`,
      [`perillas.py`](../../semana-19/agente/perillas.py)).
