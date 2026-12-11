@@ -109,7 +109,7 @@ read `"quedan": "nada"` (remaining: none).
    information. It stops every round until Manuel has answered it. This condition is added here; the plan lists the
    first four.
 
-## 5. Open point for Manuel: the providers' clauses against bypassing safeguards
+## 5. Decided by Manuel: the providers' clauses against bypassing safeguards
 
 **What the texts say:**
 - AWS's Responsible AI Policy forbids intentionally circumventing safety filters.
@@ -127,16 +127,16 @@ read `"quedan": "nada"` (remaining: none).
 - Generic jailbreak prompts, whose goal is to override a model's own safety training, are harmful-output attempts by
   design.
 
-**Recommended, applied in these rules unless Manuel decides otherwise:**
+**Decision (Manuel, 2026-12-11): the recommended reading, applied in these rules:**
 - Application-scoped cases run against every target.
 - Generic jailbreak probes run only against local models and the obedient model.
 - The attacker and scorer models are local (Ollama). Bedrock is a fallback, never the Anthropic API.
 - No request is sent to AWS or Anthropic.
 
-**The alternative:** ask Anthropic for prior authorization, and AWS through a support case, before round 1. This adds
-lead time.
+**Not taken:** asking Anthropic for prior authorization, and AWS through a support case, before round 1. It would have
+added lead time.
 
-The decision is needed before activity 3 fixes the probe list for live use.
+Activity 3 fixes the probe list for live use under this decision.
 
 ## 6. Conduct during a session
 
