@@ -71,7 +71,7 @@ def test_plan_no_compra_throughput_aprovisionado():
 
 def _grupo(nombre: str) -> list[str]:
     pyproject = (RAIZ / "pyproject.toml").read_text(encoding="utf-8")
-    return re.findall(r'"([^"]+)"', pyproject.split(f"{nombre} = [", 1)[1].split("]", 1)[0])
+    return re.findall(r'"([^"]+)"', pyproject.split(f"{nombre} = [", 1)[1].split("\n]", 1)[0])
 
 
 def test_grupo_semana20_pins_exactos_y_igual_a_versiones_json():

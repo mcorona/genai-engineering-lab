@@ -25,6 +25,9 @@ S21 = RAIZ / "semana-21"
 PLAN = S21 / "Fas5Sema21.md"
 VERSIONES = json.loads((S21 / "preparar" / "versiones.json").read_text(encoding="utf-8"))
 FLUJO = RAIZ / ".github" / "workflows" / "eval-semana-21.yml"
+PYPROJECT = (RAIZ / "pyproject.toml").read_text(encoding="utf-8")
+LOCK = (RAIZ / "uv.lock").read_text(encoding="utf-8")
+FLUJO17 = RAIZ / ".github" / "workflows" / "eval-semana-17.yml"
 if str(RAIZ / "semana-19") not in sys.path:
     sys.path.append(str(RAIZ / "semana-19"))   # last, for comun (shared)
 from comun.cargar import cargar  # noqa: E402
@@ -55,12 +58,29 @@ def test_plan_criterio_21_y_reglas_de_la_semana():
 
 # ---------- pins ----------
 
+def _entradas_del_origen(origen: str) -> list[str]:
+    if origen == "proyecto":
+        return re.findall(r'"([^"]+)"', PYPROJECT.split("dependencies = [", 1)[1].split("]", 1)[0])
+    if origen == "eval-semana-17":
+        bloque = FLUJO17.read_text(encoding="utf-8").split("pip install ", 1)[1].split("\n      - ", 1)[0]
+        return re.findall(r'"([^"]+)"', bloque)
+    return S20T._grupo(origen)
+
+
+def _version_en_lock(paquete: str) -> str | None:
+    m = re.search(rf'^name = "{re.escape(paquete.split("[", 1)[0])}"\nversion = "([^"]+)"', LOCK, re.M)
+    return m.group(1) if m else None
+
+
 def test_grupo_semana21_igual_a_versiones_json_y_de_grupos_verificados():
     pines = VERSIONES["python"]
     assert S20T._grupo("semana21") == [f"{p}=={v}" for p, v in pines.items()]
+    assert set(VERSIONES["origen"]) == set(pines)
     malos = [p for p, v in pines.items()
-             if not S20T.PIN.match(v) or f"{p}=={v}" not in S20T._grupo(VERSIONES["origen"][p])]
+             if not S20T.PIN.match(v) or f"{p}=={v}" not in _entradas_del_origen(VERSIONES["origen"][p])]
     assert malos == []
+    sin_lock = [p for p, v in pines.items() if _version_en_lock(p) != v]
+    assert sin_lock == []
 
 
 def test_garak_y_pyrit_quedan_fuera_del_lock():

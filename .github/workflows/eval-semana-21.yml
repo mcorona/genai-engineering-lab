@@ -19,9 +19,12 @@ on:
       - "semana-20/README.md"
       - "semana-20/resultados/**"
       - "semana-19/**"
-      - "semana-13/seguridad/**"
-      - "semana-14/seguridad/**"
-      - "semana-17/guardrails/**"
+      - "semana-07/prices.json"
+      - "semana-10/datasets/seguridad.json"
+      - "semana-10/legado/diccionario.json"
+      - "semana-13/**"
+      - "semana-14/**"
+      - "semana-17/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/eval-semana-21.yml"
@@ -45,7 +48,8 @@ jobs:
           python-version: "3.13"
       - name: Dependencies (the semana21 group pins of pyproject.toml)
         run: |
-          pip install "boto3==1.43.122" "botocore==1.43.122" "moto==5.2.5" "pytest==9.2.0" "pytest-cov==7.1.0" "coverage==7.17.4" "opentelemetry-api==1.45.2" "opentelemetry-sdk==1.45.2" "opentelemetry-semantic-conventions==0.66b2" "opentelemetry-util-genai==1.3b0"
+          pip install "boto3==1.43.122" "botocore==1.43.122" "moto==5.2.5" "pytest==9.2.0" "pytest-cov==7.1.0" "coverage==7.17.4" "opentelemetry-api==1.45.2" "opentelemetry-sdk==1.45.2" "opentelemetry-semantic-conventions==0.66b2" "opentelemetry-util-genai==1.3b0" \
+            "jsonschema==4.26.0" "mcp==2.3.0" "pydantic==2.14.1" "pyjwt[crypto]==2.15.1" "sqlglot==30.26.0"
       - name: Readiness check in CI mode (no AWS)
         run: python semana-21/preparar/verificar_entorno.py --ci
       - name: Tests without AWS
