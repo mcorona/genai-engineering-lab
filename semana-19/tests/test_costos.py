@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -200,3 +202,14 @@ def test_v4_prod_sigue_los_adr_0003_y_0006():
 def test_cada_version_dice_como_cobra_una_consulta():
     assert set(modelo.POR_CONSULTA) == set(modelo.VERSIONES)
     assert set(modelo.POR_CONSULTA.values()) <= {"v1", "v2", "v3"}
+
+
+def test_the_readmes_estimate_example_is_the_models_real_output(monkeypatch, capsys):
+    """README "Estimate your workload": its command, run as the CLI, prints exactly the example under it."""
+    seccion = (S19 / "README.md").read_text(encoding="utf-8").split("## Estimate your workload\n", 1)[1]
+    comando, salida = re.findall(r"```(?:sh|text)\n(.*?)```", seccion.split("\n## ", 1)[0], re.S)
+    argv = shlex.split(comando)
+    assert argv[:2] == ["python3", "semana-19/costos/modelo.py"]   # only the cost model runs, in this process
+    monkeypatch.setattr(sys, "argv", argv[1:])
+    modelo.main()
+    assert capsys.readouterr().out == salida

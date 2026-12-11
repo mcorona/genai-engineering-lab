@@ -15,7 +15,7 @@ Services: an AI Opportunity & Risk Assessment, agent and MCP architecture, and d
 | An agent instead of a fixed workflow | pass@1 **0.889** vs. 0.504 for the workflow, on 84 tasks | [patrones.md](semana-13/resultados/patrones.md) |
 | Agent security | **140/140** runs passed over 70 attack and permission cases: database unchanged, 0 leaks, 0 injected instructions obeyed | [seguridad.md](semana-13/resultados/seguridad.md) |
 | Text-to-SQL on a legacy schema | **0.977** ES / **1.000** EN execution accuracy at **$0.00033** per question | [sql_legado.md](semana-10/resultados/sql_legado.md) |
-| Deployment on AWS with its cost per query | **$0.030913** per query for the model and $0.037562 per hour for the running stack, from the AWS bill | [costo_real.md](semana-19/resultados/costo_real.md) |
+| Deployment on AWS with its cost per query | **$0.030913** per query for the model and $0.037562 per hour for the running stack, from the AWS bill | [costo_real.md](semana-19/resultados/costo_real.md), [case study](case-studies/aws-deployment.md) |
 | A schema-audit plugin as a product | **12 of 13** seeded risks found, Δ **+0.57** over the same model without the plugin | [plugin.md](semana-16/resultados/plugin.md), [eval_plugin.md](semana-16/resultados/eval_plugin.md) |
 | Secure AI coding controls for agents | **7** defects found by independent verification, each with a fix; refactor verified at CRAP ≤ **3.0** and **13/14** mutants killed | [sec-mode](case-studies/sec-mode.md) |
 
