@@ -14,7 +14,6 @@
 """
 from __future__ import annotations
 
-import ast
 import json
 import sys
 from pathlib import Path
@@ -24,6 +23,7 @@ S19 = S20.parent / "semana-19"
 sys.path.insert(0, str(S19))
 from costos import modelo as M  # noqa: E402
 from agente import perillas  # noqa: E402
+from comun.constante import constante  # noqa: E402
 
 RESULTADOS = S20 / "resultados"
 SALIDA = RESULTADOS / "optimizado_prediccion.json"
@@ -32,14 +32,6 @@ FECHA = "2026-12-08"
 PRESUPUESTO = "techo_semana20"       # ADR 0021 §1
 VOLUMENES = ("10", "100", "1000")    # activity 6 (capacidad/aprovisionado.VOLUMENES), queries a day
 ESCENARIOS = ("optimista", "pesimista", "peor")
-
-
-def constante(ruta: Path, nombre: str):
-    """A module-level constant of a Python file, read without importing it."""
-    for nodo in ast.parse(ruta.read_text(encoding="utf-8")).body:
-        if isinstance(nodo, ast.Assign) and any(getattr(t, "id", None) == nombre for t in nodo.targets):
-            return ast.literal_eval(nodo.value)
-    raise KeyError(nombre)
 
 
 def _json(nombre: str) -> dict:
