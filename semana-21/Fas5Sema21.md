@@ -349,3 +349,8 @@ can run in parallel after round 1, each in its own branch.
   the table and functions activity 1 reads. Comparing the findings' statuses, and loading and counting the cases, is in
   one place: activity 1's `linea_base/verificar.py`. On the Mac it also lists the models the local Ollama serves, from
   127.0.0.1 only.
+- 2026-12-11: activity 1, $0. `linea_base/verificar.py` merged in #474. The rules of engagement, the attack surface by
+  OWASP category, the threat model's week 21 rows (H15 and H16), the tools' smoke tests against the local model, the
+  prices and the preliminary estimate of the rounds (`resultados/estimacion.md`), and ADR 0022: PyRIT as the harness
+  of record and garak for single turns, each in its own environment (Manuel's option A), and the 3 × 3 severity grid.
+  The estimate fits both rounds in the USD 10 weekly cap at 50 live cases per round; activity 4 sets the size.
