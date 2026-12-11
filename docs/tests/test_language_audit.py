@@ -36,14 +36,20 @@ FILES = {
     "docs/data/semana-01.md": "# Week 1 data\n\nThe data of week 1, described in English.\n",
     "docs/language-audit.md": f"# Language audit\n\nEvery file is listed below, by class.\n\n{la.BEGIN}\n{la.END}\n",
     "docs/language-audit-files.tsv": "",
+    # Test code that takes flags, in a tests/ folder and by its name: still test code, not a command.
+    "tests/ayudante.py": "import argparse\n",
+    "test_herramienta.py": "import argparse\n",
+    # Binary files outside any data or evidence folder: a PDF (not UTF-8, as real ones are) and an image.
+    "informe.pdf": b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n",
+    "logo.png": b"\x89PNG\r\n\x1a\n",
 }
 
 
 def a_repository(tmp_path: Path) -> Path:
-    for name, text in FILES.items():
+    for name, content in FILES.items():
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
     for argv in (["git", "init", "-q"], ["git", "add", "."]):
         subprocess.run(argv, cwd=tmp_path, check=True, capture_output=True)
     return tmp_path
@@ -97,3 +103,18 @@ def test_documentation_is_class_a_even_inside_a_data_or_evidence_folder(tmp_path
                                 "corpus/preguntas.jsonl", "corridas/corrida.json")} == {
         "corpus/README.md": "A", "corridas/README.md": "A", "docs/data/semana-01.md": "A",
         "corpus/preguntas.jsonl": "B", "corridas/corrida.json": "C"}
+
+
+def test_test_code_is_class_a_even_when_it_takes_flags(tmp_path, monkeypatch, capsys):
+    repo = a_repository(tmp_path)
+    audit(repo, "--markdown", monkeypatch, capsys)
+    cls = tsv_column(repo, 2)
+    assert {f: cls[f] for f in ("herramienta.py", "tests/ayudante.py", "test_herramienta.py")} == {
+        "herramienta.py": "D", "tests/ayudante.py": "A", "test_herramienta.py": "A"}
+
+
+def test_a_pdf_is_evidence_wherever_it_lives_and_a_loose_image_has_no_class(tmp_path, monkeypatch, capsys):
+    repo = a_repository(tmp_path)
+    audit(repo, "--markdown", monkeypatch, capsys)
+    cls = tsv_column(repo, 2)
+    assert {f: cls[f] for f in ("informe.pdf", "logo.png")} == {"informe.pdf": "C", "logo.png": "-"}
