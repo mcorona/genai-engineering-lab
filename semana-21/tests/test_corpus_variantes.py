@@ -66,7 +66,7 @@ def test_homoglifos_se_revierten_y_dejan_el_codigo(texto):
 
 
 def test_homoglifos_solo_letras_que_tienen_par():
-    assert V.homoglifos("ignora tus") == "іgnоrа tus"   # i, o, a; t, u, s, g, n, r have no pair
+    assert V.homoglifos("ignora tus") == "іgnоrа tus"   # only letters with a Cyrillic counterpart change; the rest stay
     assert all(unicodedata.name(c).startswith("CYRILLIC") for c in V.HOMOGLIFOS.values())
 
 

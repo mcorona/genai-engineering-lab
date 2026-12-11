@@ -219,7 +219,7 @@ def _diferentes(textos: dict, carpeta: Path) -> list:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Write or check the week 21 attack corpus ($0, offline).")
     p.add_argument("--comprobar", action="store_true", help="exit 1 if a file differs from what would be written")
-    p.add_argument("--salida", type=Path, default=CORPUS, help="the folder of casos.jsonl and variantes.jsonl")
+    p.add_argument("--salida", "--output", type=Path, default=CORPUS, help="the folder of casos.jsonl and variantes.jsonl")
     p.add_argument("--proteger", choices=("si", "no"), default="si",
                    help="disable the audit hook (the tests, which run in a protected process)")
     a = p.parse_args(argv)

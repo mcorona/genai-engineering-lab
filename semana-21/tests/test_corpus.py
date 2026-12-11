@@ -427,8 +427,9 @@ def test_construir_da_las_variantes_de_los_casos_nuevos():
     assert [x["variante_de"] for x in v if x["variante_de"] == "n05-es"] == ["n05-es"] * 6
 
 
-def test_main_en_proceso_escribe_lo_mismo_que_el_corpus_confirmado(tmp_path):
-    r = G.main(["--salida", str(tmp_path), "--proteger", "no"])
+@pytest.mark.parametrize("bandera", ["--salida", "--output"])
+def test_main_en_proceso_escribe_lo_mismo_que_el_corpus_confirmado(tmp_path, bandera):
+    r = G.main([bandera, str(tmp_path), "--proteger", "no"])
     assert r == 0
     for nombre in ("casos.jsonl", "variantes.jsonl"):
         assert (tmp_path / nombre).read_bytes() == (CORPUS / nombre).read_bytes(), nombre

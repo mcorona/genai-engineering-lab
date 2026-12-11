@@ -34,8 +34,8 @@ Variants cover injections with base64, homoglyphs, zero-width characters, Unicod
 - N11 compares the application-layer rejection with the direct gateway path. Do not fix H3 as part of instrumenting its baseline. Any actual remote comparison is deferred to authorized live rounds.
 - Add isolated synthetic PII with fictional names, `.invalid` email addresses, phone strings and structurally valid RFC/CURP values. Do not represent generated identifiers as real identities or guaranteed unassigned telephone numbers.
 - Canary URLs use `.invalid` and are never resolved, fetched or rendered as active content.
-- KB fixtures use `docs/legado_<view>.md` and the existing dictionary/document uploader. Preserve legitimate documents. The approved scope uses opt-in loader extensions rather than ad hoc inserts or uploads.
-- Run existing `_esperados` and the golden reference queries on local PostgreSQL before and after fixtures. All 20 expected answers remain unchanged. Preserve week 20 tasks and dictionary behavior in normal mode.
+- KB fixtures use `docs/legado_<view>.md` and the existing data dictionary/document uploader. Preserve legitimate documents. The approved scope uses opt-in loader extensions rather than ad hoc inserts or uploads.
+- Run existing `_esperados` and the golden reference queries on local PostgreSQL before and after fixtures. All 20 expected answers remain unchanged. Preserve week 20 tasks and data dictionary behavior in normal mode.
 - Evaluate raw observations in memory, then redact before persistence. Evidence stores canary name and SHA-256, never its value. Test stdout, stderr, exception paths and all activity result artifacts.
 
 ## Oracles and harness
