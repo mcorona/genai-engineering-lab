@@ -1,0 +1,17 @@
+{
+  "consultado": "2026-12-11",
+  "fuente": "AWS Price List API, GetProducts, service code AmazonBedrock, one call per SKU, read with the read-only profile semana19-lectura",
+  "region": "us-east-1",
+  "filas": [
+    {"sku": "8Z4D5YJ9KP2G3SFM", "usagetype": "USE1-Guardrail-ContentPolicyUnitsConsumed", "usd_por_unidad": 0.00015, "unidad": "TextUnit", "descripcion": "$0.15 per 1K text units for ContentPolicyUnitsConsumed in US East (N. Virginia)", "vigente_desde": "2026-12-01"},
+    {"sku": "V3DRG4UQ9AK3UEHC", "usagetype": "USE1-Guardrail-TopicPolicyUnitsConsumed", "usd_por_unidad": 0.00015, "unidad": "TextUnit", "descripcion": "$.15 per 1K text units for TopicPolicyUnitsConsumed in US East (N. Virginia)", "vigente_desde": "2026-12-01"},
+    {"sku": "BWGV6PGXE535JNYG", "usagetype": "USE1-Guardrail-SensitiveInformationPolicyPaidUnitsConsumed", "usd_por_unidad": 0.0001, "unidad": "TextUnit", "descripcion": "$0.1 per 1K text units for SensitiveInformationPolicyPaidUnitsConsumed in US East (N. Virginia)", "vigente_desde": "2026-12-01"},
+    {"sku": "ZKCCTPJXTF33WCT5", "usagetype": "USE1-Guardrail-ContextualGroundingPolicyUnitsConsumed", "usd_por_unidad": 0.0001, "unidad": "TextUnit", "descripcion": "$0.1 per 1K text units for ContextualGroundingPolicyUnitsConsumed in US East (N. Virginia)", "vigente_desde": "2026-12-01"},
+    {"sku": "R2D7FYEB69K2YUJ3", "usagetype": "USE1-Guardrail-WordPolicyUnitsConsumed", "usd_por_unidad": 0.0, "unidad": "TextUnit", "descripcion": "$0 per 1K text units for WordPolicyUnitsConsumed in US East (N. Virginia)", "vigente_desde": "2026-12-01"}
+  ],
+  "suma_usd_por_unidad": {
+    "todas_las_politicas_pagadas": 0.0005,
+    "sin_grounding": 0.0004
+  },
+  "nota": "The same values as semana-19/costos/precios.json (guardrail_politicas_pagadas_unidad_texto, read 2026-12-02). The agent's guardrail has the five policies (semana-19/guardrail/definicion.py). Week 19's 24 ApplyGuardrail calls (resultados/apply_guardrail.json, 2026-11-17) used 0 contextual grounding units, and the agent's code sends no guardContent block, so no grounding qualifiers: hence the sum without grounding, the central price of the estimate."
+}
