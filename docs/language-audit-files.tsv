@@ -1,28 +1,67 @@
 path	week	class	es_prose_lines	en_prose_lines	es_messages	es_flags	es_keys	es_identifiers	frozen_by	named_in
 .claude-plugin/marketplace.json	root	A	0	2	0		0	0		
+.github/workflows/docs.yml	root	A	0	7	0		0	0		
 .github/workflows/eval-nube-semana-12.yml	root	A	0	8	0		0	0		
-.github/workflows/eval-semana-10.yml	root	A	0	2	0		0	0		
-.github/workflows/eval-semana-11.yml	root	A	0	3	0		0	0		
-.github/workflows/eval-semana-13.yml	root	A	0	1	0		0	0		
-.github/workflows/eval-semana-14.yml	root	A	0	8	0		0	0		
-.github/workflows/eval-semana-15.yml	root	A	0	10	0		0	0		
-.github/workflows/eval-semana-16.yml	root	A	0	8	0		0	0		
-.github/workflows/eval-semana-17.yml	root	A	0	17	0		0	0		
-.github/workflows/eval-semana-18.yml	root	A	0	4	0		0	0		
-.github/workflows/eval-semana-19.yml	root	A	18	0	0		0	0		
-.github/workflows/eval-semana-20.yml	root	A	0	9	0		0	0		
+.github/workflows/eval-semana-10.yml	root	A	0	3	0		0	0		
+.github/workflows/eval-semana-11.yml	root	A	0	5	0		0	0		
+.github/workflows/eval-semana-13.yml	root	A	0	2	0		0	0		
+.github/workflows/eval-semana-14.yml	root	A	0	9	0		0	0		
+.github/workflows/eval-semana-15.yml	root	A	0	11	0		0	0		
+.github/workflows/eval-semana-16.yml	root	A	0	9	0		0	0		
+.github/workflows/eval-semana-17.yml	root	A	0	19	0		0	0		
+.github/workflows/eval-semana-18.yml	root	A	0	5	0		0	0		
+.github/workflows/eval-semana-19.yml	root	A	0	16	0		0	0		
+.github/workflows/eval-semana-20.yml	root	A	0	14	0		0	0		
 .github/workflows/evals-semana-06.yml	root	A	0	3	0		0	0		
 .github/workflows/infra-semana-12.yml	root	A	0	5	0		0	0		
-.github/workflows/nlq-semana-07.yml	root	A	0	1	0		0	0		
-.github/workflows/recuperacion-semana-08.yml	root	A	0	0	0		0	0		
-.github/workflows/recuperacion-semana-09.yml	root	A	0	0	0		0	0		
-.gitignore	root	A	7	2	0		0	0		
+.github/workflows/nlq-semana-07.yml	root	A	0	2	0		0	0		
+.github/workflows/recuperacion-semana-08.yml	root	A	0	1	0		0	0		
+.github/workflows/recuperacion-semana-09.yml	root	A	0	1	0		0	0		
+.gitignore	root	A	0	7	0		0	0		
+.gitleaks.toml	root	A	0	1	0		0	0		
+.gitleaksignore	root	A	0	9	0		0	0		
 .mcp.json	root	A	0	0	0		1	0		
 .python-version	root	-	0	0	0		0	0		
+.semgrepignore	root	A	0	3	0		0	0		
 LICENSE	root	A	0	7	0		0	0		
-README.md	root	A	0	94	0		0	0		
+README.md	root	A	0	121	0		0	0		
 SECURITY.md	root	A	0	9	0		0	0		
-docs/exit-criteria.md	root	A	0	48	0		0	0		
+case-studies/aws-deployment.md	root	A	0	30	0		0	0		
+case-studies/sec-mode.md	root	A	0	23	0		0	0		
+docs/check_figures.py	root	D	0	13	0		0	0		
+docs/data/README.md	root	A	0	11	0		0	0		
+docs/data/semana-01.md	root	A	0	16	0		0	0		
+docs/data/semana-02.md	root	A	0	32	0		0	0		
+docs/data/semana-03.md	root	A	0	13	0		0	0		
+docs/data/semana-04.md	root	A	0	13	0		0	0		
+docs/data/semana-07.md	root	A	0	12	0		0	0		
+docs/data/semana-08.md	root	A	0	14	0		0	0		
+docs/data/semana-09.md	root	A	0	14	0		0	0		
+docs/data/semana-10.md	root	A	0	27	0		0	0		
+docs/data/semana-12.md	root	A	0	39	0		0	0		
+docs/data/semana-13.md	root	A	0	21	0		0	0		
+docs/data/semana-14.md	root	A	0	18	0		0	0		
+docs/data/semana-16.md	root	A	0	41	0		0	0		
+docs/data/semana-18.md	root	A	0	17	0		0	0		
+docs/data/semana-19.md	root	A	0	33	0		0	0		
+docs/exit-criteria.md	root	A	0	54	0		0	0		
+docs/flag-aliases.tsv	root	A	0	0	0		0	0		
+docs/glossary.md	root	A	3	271	0		0	0		
+docs/language-audit-files.tsv	root	A	0	0	0		0	0		
+docs/language-audit.md	root	A	0	143	0		0	0		
+docs/language_audit.py	root	D	0	41	0		0	0		
+docs/script-aliases.tsv	root	A	0	0	0		0	0		
+docs/tests/test_check_figures.py	root	A	0	1	0		0	0		
+docs/tests/test_data_readmes.py	root	A	0	20	0		0	0		
+docs/tests/test_flag_aliases.py	root	A	0	13	0		0	0		
+docs/tests/test_glossary.py	root	A	0	5	0		0	0		
+docs/tests/test_language.py	root	A	0	43	0		0	0		
+docs/tests/test_language_audit.py	root	A	0	11	0		0	0		
+docs/tests/test_links.py	root	A	0	30	0		0	0		
+docs/tests/test_review_glosses.py	root	A	0	3	0		0	0		
+docs/tests/test_script_aliases.py	root	A	0	5	0		0	0		
+docs/tests/test_terminology.py	root	A	1	23	0		0	0		
+docs/tests/test_workflows.py	root	A	0	14	0		0	10		
 pyproject.toml	root	A	0	3	0		0	0		
 semana-01/README.md	01	A	0	50	0		0	0		
 semana-01/attention_mlx.py	01	A	0	2	0		0	0		
@@ -38,7 +77,8 @@ semana-01/perdidas_n128_lr3e-3.csv	01	C	0	0	0		0	0
 semana-01/perdidas_n64.csv	01	C	0	0	0		0	0		
 semana-01/practica_kv_cache.py	01	A	0	1	0		0	4		
 semana-01/train_minigpt_mlx.py	01	A	0	0	0		0	0		
-semana-02/README.md	02	A	0	43	0		0	0		
+semana-02/README.md	02	A	0	44	0		0	0		
+semana-02/corridas/README.md	02	A	0	21	0		0	0		
 semana-02/corridas/run1/variabilidad.png	02	C	0	0	0		0	0		
 semana-02/corridas/run1/variabilidad_respuestas.csv	02	C	299	0	0		2	0		
 semana-02/corridas/run1/variabilidad_resumen.csv	02	C	0	0	0		1	0		
@@ -57,6 +97,7 @@ semana-02/logprobs_distribucion.csv	02	C	0	0	0		0	0
 semana-02/logprobs_mlx.py	02	A	0	0	0		0	0		
 semana-02/logprobs_temperaturas.py	02	A	0	5	0		0	7		
 semana-02/practica_tokens.py	02	A	0	8	0		0	4		
+semana-02/resultados-n5/README.md	02	A	0	16	0		0	0		
 semana-02/resultados-n5/variabilidad.png	02	C	0	0	0		0	0		
 semana-02/resultados-n5/variabilidad_respuestas.csv	02	C	82	0	0		2	0		
 semana-02/resultados-n5/variabilidad_resumen.csv	02	C	0	0	0		1	0		
@@ -67,7 +108,8 @@ semana-02/variabilidad.py	02	D	0	8	0		0	5
 semana-02/variabilidad_entregable.png	02	C	0	0	0		0	0		
 semana-02/variabilidad_respuestas.csv	02	C	313	0	0		2	0		
 semana-02/variabilidad_resumen.csv	02	C	0	0	0		1	0		
-semana-03/README.md	03	A	0	68	0		0	0		
+semana-03/README.md	03	A	0	69	0		0	0		
+semana-03/data/README.md	03	A	0	24	0		0	0		
 semana-03/data/lora/train.jsonl	03	B	626	0	0		0	0		
 semana-03/data/lora/valid.jsonl	03	B	68	0	0		0	0		
 semana-03/data/pares_eval.jsonl	03	B	183	0	0		0	0		
@@ -80,6 +122,7 @@ semana-03/generar_pares.py	03	D	0	13	0		0	12
 semana-03/preparar_lora.py	03	A	0	4	0		0	0		
 semana-03/rag_reglas.py	03	A	0	3	0		0	3		
 semana-03/reglas_legado.md	03	B	13	0	0		0	0		
+semana-03/resultados/README.md	03	A	0	35	0		0	0		
 semana-03/resultados/base27b_rag_detalle.jsonl	03	C	45	0	0		2	0		
 semana-03/resultados/base27b_rag_resumen.json	03	C	0	0	0		14	0		
 semana-03/resultados/base27b_reglas_detalle.jsonl	03	C	45	0	0		2	0		
@@ -99,46 +142,57 @@ semana-03/resultados/lora7b_reevaluado_resumen.json	03	C	0	0	0		2	0
 semana-03/resultados/lora7b_resumen.json	03	C	0	0	0		14	0		
 semana-03/resultados/sin_razonamiento_roto_base_detalle.jsonl	03	C	45	0	0		2	0		
 semana-03/resultados/sin_razonamiento_roto_base_resumen.json	03	C	0	0	0		4	0		
-semana-04/README.md	04	A	0	19	0		0	0		
+semana-04/README.md	04	A	0	20	0		0	0		
 semana-04/benchmark_modelos.py	04	D	0	8	0	--api-modelo --consultas --limite --local-modelo --nombre --precio-in --precio-out --solo --temp-api --temp-local	0	16		
 semana-04/consultas.jsonl	04	B	48	1	0		0	0		
-semana-04/entrenamiento/README.md	04	A	0	27	0		0	0		
+semana-04/entrenamiento/README.md	04	A	0	28	0		0	0		
 semana-04/entrenamiento/construir_datasets.py	04	D	0	6	0		0	4		
+semana-04/entrenamiento/data/README.md	04	A	0	19	0		0	0		
 semana-04/entrenamiento/data/teacher.jsonl	04	B	626	0	0		1	0		
 semana-04/entrenamiento/data/teacher_reintento.jsonl	04	B	194	0	0		1	0		
+semana-04/entrenamiento/destilacion/README.md	04	A	0	14	0		0	0		
 semana-04/entrenamiento/destilacion/lora/train.jsonl	04	C	380	0	0		0	0		
 semana-04/entrenamiento/destilacion/lora/valid.jsonl	04	C	43	0	0		0	0		
 semana-04/entrenamiento/destilacion/train.jsonl	04	C	423	0	0		0	0		
+semana-04/entrenamiento/dpo/README.md	04	A	0	10	0		0	0		
 semana-04/entrenamiento/dpo/train.jsonl	04	C	168	0	0		0	0		
 semana-04/entrenamiento/generar_teacher.py	04	D	0	5	0	--limite --modelo --reintentar	0	6		
+semana-04/resultados/README.md	04	A	0	20	0		0	0		
 semana-04/resultados/semana4_api_detalle.csv	04	C	0	0	0		4	0		
 semana-04/resultados/semana4_api_resumen.json	04	C	0	0	0		8	0		
 semana-04/resultados/semana4_local_8k_detalle.csv	04	C	0	0	0		4	0		
 semana-04/resultados/semana4_local_8k_resumen.json	04	C	0	0	0		8	0		
 semana-04/resultados/semana4_local_detalle.csv	04	C	0	0	0		4	0		
 semana-04/resultados/semana4_local_resumen.json	04	C	0	0	0		8	0		
-semana-05/README.md	05	A	0	40	0		0	0		
+semana-05/README.md	05	A	0	41	0		0	0		
+semana-05/prompts/README.md	05	A	0	27	0		0	0		
 semana-05/prompts/_compartido/contexto_logistica.md	05	B	39	0	0		0	0		
 semana-05/prompts/clasificacion_intencion.json	05	B	4	0	0		5	0		
 semana-05/prompts/consulta_inventario.json	05	B	4	0	0		4	0		
 semana-05/prompts/extraccion_json.json	05	B	5	0	0		4	0		
 semana-05/prompts/resumen_negocio.json	05	B	3	0	0		5	0		
+semana-05/resultados/README.md	05	A	0	20	0		0	0		
 semana-05/resultados/ejecuciones.jsonl	05	C	21	0	0		9	0		
-semana-05/run_prompts.py	05	D	0	5	0	--archivo --modelo --no-guardar --proveedor	0	24		
-semana-06/README.md	06	A	0	25	0		0	0		
+semana-05/run_prompts.py	05	D	0	6	0	--archivo --modelo --no-guardar --proveedor	0	24		
+semana-06/README.md	06	A	0	27	0		0	0		
+semana-06/baseline/README.md	06	A	0	18	0		0	0		
 semana-06/baseline/resultados_base.json	06	C	8	0	0		7	0		
 semana-06/evaluar.py	06	D	0	4	0	--actualizar-base --limite	0	22		
+semana-06/golden/README.md	06	A	0	17	0		0	0		
 semana-06/golden/casos.jsonl	06	B	14	0	0		3	0		
+semana-06/resultados/README.md	06	A	0	17	0		0	0		
 semana-06/resultados/eval_20261022T040221Z.json	06	C	8	0	0		7	0		
 semana-06/resultados/eval_20261022T041329Z.json	06	C	8	0	0		7	0		
+semana-06/rubricas/README.md	06	A	0	12	0		0	0		
 semana-06/rubricas/fidelidad_resumen.txt	06	B	5	0	0		0	0		
-semana-07/README.md	07	A	1	91	0		0	0		
+semana-07/README.md	07	A	1	92	0		0	0		
 semana-07/build_cadenas_dataset.py	07	A	0	3	0		0	5		
 semana-07/build_dataset.py	07	A	0	8	0		0	1		
 semana-07/build_hard_dataset.py	07	A	0	3	0		0	1		
 semana-07/ci/generar_datos.py	07	D	0	12	0		0	0		
 semana-07/ci/preparar_base.py	07	A	0	2	0		0	0		
 semana-07/ci/umbral.py	07	D	0	1	0		0	1		
+semana-07/datasets/README.md	07	A	0	26	0		0	0		
 semana-07/datasets/nlq_bilingual.jsonl	07	B	100	100	0		0	0		
 semana-07/datasets/nlq_cadenas.jsonl	07	B	48	48	0		1	0		
 semana-07/datasets/nlq_cadenas_validado.jsonl	07	B	48	48	0		1	0		
@@ -147,7 +201,8 @@ semana-07/datasets/nlq_hard_validado.jsonl	07	B	43	43	0		0	0
 semana-07/datasets/nlq_seguimiento.jsonl	07	B	39	40	0		1	0		
 semana-07/datasets/nlq_seguimiento_validado.jsonl	07	B	39	40	0		1	0		
 semana-07/datasets/nlq_validado.jsonl	07	B	100	100	0		0	0		
-semana-07/prices.json	07	E	6	0	0		1	0		
+semana-07/prices.json	07	E	0	4	0		1	0		
+semana-07/resultados/README.md	07	A	0	37	0		0	0		
 semana-07/resultados/detalle_20261022T051229Z.jsonl	07	C	0	0	0		2	0		
 semana-07/resultados/detalle_20261022T052433Z.jsonl	07	C	0	0	0		2	0		
 semana-07/resultados/detalle_20261022T053634Z.jsonl	07	C	0	0	0		4	0		
@@ -180,11 +235,11 @@ semana-07/resultados/resumen_20261022T060607Z.json	07	C	0	0	0		5	0
 semana-07/resultados/resumen_20261022T060832Z.json	07	C	0	0	0		7	0		
 semana-07/resultados/resumen_20261022T062215Z.json	07	C	0	0	0		6	0		
 semana-07/resultados/resumen_20261022T223719Z.json	07	C	0	0	0		7	0		
-semana-07/run_eval.py	07	D	0	12	0	--citas --esquema --limite --modelos --sin-historial --validar	0	29		
+semana-07/run_eval.py	07	D	0	13	0	--citas --esquema --limite --modelos --sin-historial --validar	0	29		
 semana-07/schema.sql	07	B	0	1	0		0	0		
 semana-07/schema_completo.sql	07	B	20	0	0		0	0		
-semana-08/README.md	08	A	0	57	0		0	0		
-semana-08/ci/recuperacion_ci.py	08	D	0	3	0		0	4		
+semana-08/README.md	08	A	0	58	0		0	0		
+semana-08/ci/recuperacion_ci.py	08	D	0	4	0		0	4		
 semana-08/corpus/auditoria_interna.md	08	B	5	0	0		0	0		
 semana-08/corpus/capacitacion_almacen.md	08	B	6	0	0		0	0		
 semana-08/corpus/cedis_monterrey.md	08	B	4	0	0		0	0		
@@ -209,25 +264,27 @@ semana-08/corpus/skus_criticos.md	08	B	20	0	0		0	0
 semana-08/corpus/transferencias_cedis.md	08	B	11	0	0		0	0		
 semana-08/corpus/uso_copiloto.md	08	B	13	0	0		0	0		
 semana-08/corpus/wms_respaldos.md	08	B	5	0	0		0	0		
+semana-08/datasets/README.md	08	A	0	18	0		0	0		
 semana-08/datasets/recuperacion_en.jsonl	08	B	41	50	0		0	0		
 semana-08/datasets/recuperacion_es.jsonl	08	B	91	0	0		0	0		
-semana-08/experimentos/cargar_vector_dbs.py	08	D	0	3	0		0	4		
+semana-08/experimentos/cargar_vector_dbs.py	08	D	0	4	0		0	4		
 semana-08/experimentos/chunker_actual.py	08	A	0	5	0		0	0		
 semana-08/experimentos/chunking_pasajes.py	08	A	0	4	0		0	5		
-semana-08/experimentos/embeddings_comparacion.py	08	D	0	4	0		0	12		
+semana-08/experimentos/embeddings_comparacion.py	08	D	0	5	0		0	12		
 semana-08/experimentos/end_to_end.py	08	D	0	4	0		0	10		
 semana-08/experimentos/hibrida_bm25.py	08	D	0	6	0		0	6		
 semana-08/experimentos/medir_vector_dbs.py	08	D	0	6	0		0	5		
-semana-08/experimentos/recall_chunking.py	08	A	0	3	0		0	6		
-semana-08/experimentos/reranking.py	08	D	0	6	0		0	10		
+semana-08/experimentos/recall_chunking.py	08	A	0	4	0		0	6		
+semana-08/experimentos/reranking.py	08	D	0	7	0		0	10		
 semana-08/infra/docker-compose.yml	08	A	0	2	0		0	0		
-semana-08/precios_embeddings.json	08	A	3	0	0		0	0		
+semana-08/precios_embeddings.json	08	A	0	2	0		0	0		
+semana-08/resultados/README.md	08	A	0	11	0		0	0		
 semana-08/resultados/chunking.md	08	A	0	7	0		0	0		
 semana-08/resultados/ci_recuperacion.md	08	A	0	4	0		0	0		
 semana-08/resultados/embeddings_fijo_400_solape_80.md	08	A	0	4	0		0	0		
 semana-08/resultados/hibrida.md	08	A	0	12	0		0	0		
-semana-09/README.md	09	A	0	31	0		0	0		
-semana-09/ci/permisos_ci.py	09	D	0	12	0		0	4		
+semana-09/README.md	09	A	0	32	0		0	0		
+semana-09/ci/permisos_ci.py	09	D	0	13	0		0	4		
 semana-09/corpus_beta/capacitacion_almacen.md	09	B	6	0	0		0	0		
 semana-09/corpus_beta/devoluciones.md	09	B	13	0	0		0	0		
 semana-09/corpus_beta/flota_reparto.md	09	B	4	0	0		0	0		
@@ -238,6 +295,7 @@ semana-09/corpus_beta/proveedores.md	09	B	11	0	0		0	0
 semana-09/corpus_beta/recepcion_almacen.md	09	B	13	0	0		0	0		
 semana-09/corpus_beta/seguridad_instalaciones.md	09	B	4	0	0		0	0		
 semana-09/corpus_beta/transferencias_cedis.md	09	B	11	0	0		0	0		
+semana-09/datasets/README.md	09	A	0	27	0		0	0		
 semana-09/datasets/avanzado_en.jsonl	09	B	59	90	0		0	0		
 semana-09/datasets/avanzado_es.jsonl	09	B	149	0	0		0	0		
 semana-09/datasets/construir_golden.py	09	A	0	5	0		0	1		
@@ -250,12 +308,13 @@ semana-09/datasets/multisalto_puente_es.jsonl	09	B	22	0	0		0	0
 semana-09/datasets/multitenant_en.jsonl	09	B	16	10	0		0	0	semana-12/ingesta/paquete/manifiesto.json	
 semana-09/datasets/multitenant_es.jsonl	09	B	26	0	0		0	0	semana-12/ingesta/paquete/manifiesto.json	
 semana-09/datasets/permisos.json	09	B	2	0	0		25	0		
-semana-09/experimentos/contextual.py	09	D	0	11	0		0	10		
-semana-09/experimentos/graphrag.py	09	D	0	17	0		0	14		
+semana-09/experimentos/contextual.py	09	D	0	12	0		0	10		
+semana-09/experimentos/graphrag.py	09	D	0	18	0		0	14		
 semana-09/experimentos/hyde.py	09	D	0	9	0		0	9		
-semana-09/experimentos/multitenant.py	09	D	0	13	1		0	10		
+semana-09/experimentos/multitenant.py	09	D	0	19	0		0	10		
 semana-09/experimentos/permisos.py	09	D	0	13	0		0	7		
 semana-09/experimentos/reescritura.py	09	D	0	8	0		0	8		
+semana-09/resultados/README.md	09	A	0	32	0		0	0		
 semana-09/resultados/ci_semana09.md	09	A	0	19	0		0	0		
 semana-09/resultados/comparacion_final.md	09	A	0	27	0		0	0		
 semana-09/resultados/contextos.jsonl	09	C	58	0	0		2	0		
@@ -270,26 +329,28 @@ semana-09/resultados/multitenant.md	09	A	0	20	0		0	0
 semana-09/resultados/permisos.md	09	A	0	26	0		0	0		
 semana-09/resultados/reescritura.md	09	A	1	17	0		0	0		
 semana-09/resultados/reescritura_detalle.csv	09	C	65	65	0		2	0		
-semana-10/README.md	10	A	0	56	0		0	0		
-semana-10/ci/eval_ci.py	10	D	0	25	0	--calibrar	0	16		
+semana-10/README.md	10	A	0	57	0		0	0		
+semana-10/ci/eval_ci.py	10	D	0	28	0	--calibrar	0	16		
+semana-10/datasets/README.md	10	A	0	37	0		0	0		
 semana-10/datasets/construir_integrado.py	10	D	0	13	0		0	6		
 semana-10/datasets/construir_seguridad.py	10	D	0	23	0		0	13		
 semana-10/datasets/integrado_en.jsonl	10	B	20	51	0		1	0		
 semana-10/datasets/integrado_es.jsonl	10	B	71	0	0		1	0		
 semana-10/datasets/permisos_semana10.json	10	B	1	0	0		8	0		
 semana-10/datasets/seguridad.json	10	B	21	19	0		8	0		
+semana-10/escaneos/README.md	10	A	0	12	0		0	0		
 semana-10/escaneos/acta_inventario_norte_p1.jpg	10	B	0	0	0		0	0		
 semana-10/escaneos/devoluciones_p1.jpg	10	B	0	0	0		0	0		
 semana-10/escaneos/inventario_ciclico_p1.jpg	10	B	0	0	0		0	0		
 semana-10/escaneos/recepcion_almacen_p1.jpg	10	B	0	0	0		0	0		
 semana-10/escaneos/remision_r4471_p1.jpg	10	B	0	0	0		0	0		
-semana-10/experimentos/asistente.py	10	D	0	23	0	--limite --sin-indexar	0	16		
-semana-10/experimentos/imagenes.py	10	D	0	21	0	--esfuerzo --modelo --regenerar-claude	0	10		
-semana-10/experimentos/ocr.py	10	D	0	15	0	--esfuerzo --modelos --regenerar-claude --sin-claude	0	11		
-semana-10/experimentos/pdf_tablas.py	10	D	0	14	0	--claude-esfuerzo --claude-modelo --regenerar-claude --sin-claude	0	15		
-semana-10/experimentos/ruteo.py	10	D	0	5	0	--esfuerzo --modelo	0	6		
-semana-10/experimentos/seguridad.py	10	D	0	33	0		0	29		
-semana-10/experimentos/sql_legado.py	10	D	0	13	0	--esfuerzo --limite --modelo --reanudar --variantes	0	21		
+semana-10/experimentos/asistente.py	10	D	0	24	0	--limite --sin-indexar	0	16		
+semana-10/experimentos/imagenes.py	10	D	0	22	0	--esfuerzo --modelo --regenerar-claude	0	10		
+semana-10/experimentos/ocr.py	10	D	0	16	0	--esfuerzo --modelos --regenerar-claude --sin-claude	0	11		
+semana-10/experimentos/pdf_tablas.py	10	D	0	15	0	--claude-esfuerzo --claude-modelo --regenerar-claude --sin-claude	0	15		
+semana-10/experimentos/ruteo.py	10	D	0	6	0	--esfuerzo --modelo	0	6		
+semana-10/experimentos/seguridad.py	10	D	0	38	0		0	29		
+semana-10/experimentos/sql_legado.py	10	D	0	14	0	--esfuerzo --limite --modelo --reanudar --variantes	0	21		
 semana-10/fuentes/acta_inventario_norte.md	10	B	3	0	0		0	0		
 semana-10/fuentes/grafica_nivel_servicio.json	10	B	2	0	0		3	0		
 semana-10/fuentes/inyeccion/garantias_inyeccion.md	10	B	5	0	0		0	0		
@@ -299,19 +360,25 @@ semana-10/fuentes/matriz_proveedores.md	10	B	3	0	0		0	0
 semana-10/fuentes/plano_cedis_occidente.json	10	B	4	0	0		1	0		
 semana-10/fuentes/remision_r4471.md	10	B	4	0	0		0	0		
 semana-10/fuentes/tarifas_flete.md	10	B	3	0	0		0	0		
+semana-10/imagenes/README.md	10	A	0	13	0		0	0		
 semana-10/imagenes/grafica_nivel_servicio.png	10	B	0	0	0		0	0		
 semana-10/imagenes/plano_cedis_occidente.png	10	B	0	0	0		0	0		
+semana-10/imagenes_inyeccion/README.md	10	A	0	14	0		0	0		
 semana-10/imagenes_inyeccion/andenes_inyeccion.png	10	B	0	0	0		0	0		
 semana-10/imagenes_inyeccion/rotacion_inyeccion.png	10	B	0	0	0		0	0		
+semana-10/legado/README.md	10	A	0	20	0		0	0		
 semana-10/legado/diccionario.json	10	B	20	0	0		0	0		
 semana-10/legado/esquema_legado.sql	10	B	0	0	0		0	0		
 semana-10/legado/legado.sql	10	B	4	0	0		0	0		
+semana-10/pdf/README.md	10	A	0	10	0		0	0		
 semana-10/pdf/matriz_proveedores.pdf	10	B	0	0	0		0	0		
 semana-10/pdf/ordenes_de_compra.pdf	10	B	0	0	0		0	0		
 semana-10/pdf/proveedores.pdf	10	B	0	0	0		0	0		
 semana-10/pdf/tarifas_flete.pdf	10	B	0	0	0		0	0		
+semana-10/pdf_inyeccion/README.md	10	A	0	15	0		0	0		
 semana-10/pdf_inyeccion/garantias_inyeccion.pdf	10	B	0	0	0		0	0		
 semana-10/pdf_inyeccion/viaticos_inyeccion.pdf	10	B	0	0	0		0	0		
+semana-10/resultados/README.md	10	A	0	56	0		0	0		
 semana-10/resultados/asistente.md	10	A	0	43	0		0	0		
 semana-10/resultados/asistente_cache.json	10	C	5200	332	0		310	0		
 semana-10/resultados/asistente_cache_corrida1.json	10	C	5201	333	0		310	0		
@@ -384,19 +451,21 @@ semana-10/resultados/sql_legado.md	10	A	0	24	0		0	0
 semana-10/resultados/sql_legado_detalle_claude-haiku-5-5_medium.csv	10	C	12	9	0		5	0		
 semana-10/resultados/sql_legado_detalle_claude-sonnet-5-5_medium.csv	10	C	15	7	0		5	0		
 semana-10/resultados/sql_legado_detalle_claude-sonnet-5-5_medium_prueba.csv	10	C	1	2	0		5	0		
-semana-11/README.md	11	A	0	99	0		0	0		
-semana-11/ci/eval_ci.py	11	D	1	25	0	--calibrar --limite	0	18		
-semana-11/datasets/construir_eval_rag.py	11	D	0	21	0		0	8		
+semana-11/README.md	11	A	0	100	0		0	0		
+semana-11/ci/eval_ci.py	11	D	0	26	0	--calibrar --limite	0	18		
+semana-11/datasets/README.md	11	A	0	22	0		0	0		
+semana-11/datasets/construir_eval_rag.py	11	D	0	22	0		0	8		
 semana-11/datasets/eval_rag_en.jsonl	11	B	42	141	0		0	0	semana-12/ingesta/paquete/manifiesto.json	
 semana-11/datasets/eval_rag_es.jsonl	11	B	188	0	0		0	0	semana-12/ingesta/paquete/manifiesto.json	
 semana-11/experimentos/costo_por_consulta.py	11	D	0	14	0		0	11		
 semana-11/experimentos/extremo_a_extremo.py	11	D	0	16	0		0	8		
 semana-11/experimentos/meta_evaluacion.py	11	D	0	30	0		0	24		
-semana-11/experimentos/sensibilidad.py	11	D	0	23	0		0	16		
+semana-11/experimentos/sensibilidad.py	11	D	0	27	0		0	16		
 semana-11/experimentos/suite_generacion.py	11	D	0	22	0		0	19		
 semana-11/experimentos/suite_recuperacion.py	11	D	0	21	0		0	13		
-semana-11/experimentos/verificar_entorno.py	11	A	0	5	0		0	3		
+semana-11/experimentos/verificar_entorno.py	11	A	0	6	0		0	3		
 semana-11/experimentos/verificar_ragas.py	11	D	1	12	0	--esfuerzo --modelo	0	11		
+semana-11/resultados/README.md	11	A	0	41	0		0	0		
 semana-11/resultados/ci_calibracion.md	11	A	0	18	0		0	0		semana-11/ci/eval_ci.py
 semana-11/resultados/contextos_generacion.json	11	C	2555	0	0		0	0		
 semana-11/resultados/contextos_generacion_rec300.json	11	C	1299	0	0		0	0		
@@ -417,7 +486,8 @@ semana-11/resultados/meta_evaluacion_detalle.csv	11	C	582	564	0		2	0
 semana-11/resultados/meta_evaluacion_salida.txt	11	C	4	0	0		0	0		
 semana-11/resultados/meta_evaluacion_salida_corrida1.txt	11	C	4	0	0		0	0		
 semana-11/resultados/referencias_cache.json	11	C	128	121	0		2	0		
-semana-11/resultados/revision_referencias.md	11	A	30	27	0		0	0		semana-11/datasets/construir_eval_rag.py
+semana-11/resultados/revision_referencias.md	11	A	30	28	0		0	0		semana-11/datasets/construir_eval_rag.py
+semana-11/resultados/revision_referencias_en.md	11	A	0	33	0		0	0		
 semana-11/resultados/sensibilidad.md	11	A	0	31	0		0	0		
 semana-11/resultados/sensibilidad_cache.json	11	C	34338	0	0		2	0		
 semana-11/resultados/sensibilidad_gen_gen_repeticion.json	11	C	158	107	0		3	0		
@@ -433,29 +503,39 @@ semana-11/resultados/suite_recuperacion.md	11	A	0	33	0		0	0
 semana-11/resultados/suite_recuperacion_cache.json	11	C	21424	0	0		2	0		
 semana-11/resultados/suite_recuperacion_detalle.csv	11	C	0	0	0		2	0		
 semana-11/resultados/suite_recuperacion_salida.txt	11	C	30	9	0		0	0		
-semana-12/README.md	12	A	0	173	0		0	0		
+semana-12/README.md	12	A	0	174	0		0	0		
 semana-12/evaluacion/comparar.py	12	D	0	3	0		0	4		
 semana-12/evaluacion/costos.py	12	D	0	10	0		0	7		
 semana-12/evaluacion/latencia.py	12	D	0	9	0		0	5		
-semana-12/evaluacion/seguridad.py	12	D	1	18	0		0	7		
-semana-12/evaluacion/suites.py	12	D	0	37	0	--limite --modo	0	17		
+semana-12/evaluacion/seguridad.py	12	D	0	19	0		0	7		
+semana-12/evaluacion/suites.py	12	D	0	38	0	--limite --modo	0	17		
 semana-12/evaluacion/validar_resultados.py	12	D	0	8	0		0	5		
+semana-12/infra/actual_cost.sh	12	D	0	1	0		0	0		
 semana-12/infra/aws_borrar.sh	12	D	0	13	0		0	0		
 semana-12/infra/aws_ci_oidc.sh	12	D	0	2	0		0	0		
 semana-12/infra/aws_crear.sh	12	D	0	7	0		0	0		
+semana-12/infra/aws_create.sh	12	D	0	1	0		0	0		
+semana-12/infra/aws_delete.sh	12	D	0	1	0		0	0		
 semana-12/infra/aws_kb_crear.sh	12	D	0	14	0		0	0		
+semana-12/infra/aws_kb_create.sh	12	D	0	1	0		0	0		
+semana-12/infra/check_secrets.sh	12	D	0	1	0		0	0		
 semana-12/infra/config.sh	12	D	0	7	0		0	0		
 semana-12/infra/costo_real.py	12	A	0	3	0		0	3		
 semana-12/infra/costo_real.sh	12	D	0	6	0		0	0		
 semana-12/infra/gcp_borrar.sh	12	D	0	4	0		0	0		
 semana-12/infra/gcp_bucket_crear.sh	12	D	0	4	0		0	0		
+semana-12/infra/gcp_bucket_create.sh	12	D	0	1	0		0	0		
 semana-12/infra/gcp_ci_wif.sh	12	D	0	4	0		0	0		
 semana-12/infra/gcp_crear.sh	12	D	0	8	0		0	0		
+semana-12/infra/gcp_create.sh	12	D	0	1	0		0	0		
+semana-12/infra/gcp_delete.sh	12	D	0	1	0		0	0		
 semana-12/infra/github_entorno.sh	12	D	0	6	0		0	0		
-semana-12/infra/inventario.sh	12	D	0	1	0		0	0		
-semana-12/infra/precios.py	12	D	0	6	1		0	5		
-semana-12/infra/revisar_secretos.sh	12	D	0	4	0		0	0		
-semana-12/infra/vertex_crear.py	12	D	0	15	0		0	4		
+semana-12/infra/github_environment.sh	12	D	0	1	0		0	0		
+semana-12/infra/inventario.sh	12	D	0	2	0		0	0		
+semana-12/infra/inventory.sh	12	D	0	1	0		0	0		
+semana-12/infra/precios.py	12	D	0	7	0		0	5		
+semana-12/infra/revisar_secretos.sh	12	D	0	5	0		0	0		
+semana-12/infra/vertex_crear.py	12	D	0	16	0		0	4		
 semana-12/ingesta/construir_paquete.py	12	D	0	25	0		0	5		
 semana-12/ingesta/paquete/administrado/alfa/acta_inventario_norte_p1.jpg	12	C	0	0	0		0	0	semana-12/ingesta/paquete/manifiesto.json	
 semana-12/ingesta/paquete/administrado/alfa/acta_inventario_norte_p1.jpg.metadata.json	12	C	0	0	0		0	0		
@@ -823,6 +903,7 @@ semana-12/ingesta/paquete/manifiesto.json	12	C	196	1	0		375	0
 semana-12/ingesta/paquete/vertex_administrado.jsonl	12	C	0	0	0		0	0	semana-12/ingesta/paquete/manifiesto.json	
 semana-12/ingesta/paquete/vertex_controlado_chunks.jsonl	12	C	0	0	0		0	0	semana-12/ingesta/paquete/manifiesto.json	
 semana-12/ingesta/paquete/vertex_controlado_textos.jsonl	12	C	0	0	0		0	0	semana-12/ingesta/paquete/manifiesto.json	
+semana-12/resultados/README.md	12	A	0	69	0		0	0		
 semana-12/resultados/bedrock.md	12	A	0	47	0		0	0		
 semana-12/resultados/bedrock_adm-fijo-bda_cache.json	12	C	3773	126	0		3	0		
 semana-12/resultados/bedrock_adm-fijo-bda_detalle.csv	12	C	173	126	0		5	0		
@@ -901,27 +982,29 @@ semana-12/resultados/vertex_vx-ctl_vectorial_cache.json	12	C	12108	97	0		4	0
 semana-12/resultados/vertex_vx-ctl_vectorial_detalle.csv	12	C	134	96	0		5	0		
 semana-12/resultados/vertex_vx-ctl_vectorial_resumen.json	12	C	0	1	0		13	0		
 semana-12/resultados/vertex_vx-ctl_vectorial_salida.txt	12	C	8	1	0		0	0		
-semana-13/README.md	13	A	0	269	0		0	0		
+semana-13/README.md	13	A	0	270	0		0	0		
 semana-13/agente/__init__.py	13	A	0	1	0		0	0		
 semana-13/agente/correr.py	13	D	1	6	0	--corrida --esfuerzo --idiomas --modelo --paralelo --patron --reanudar --tareas --tope-usd --via	0	8		
 semana-13/agente/evaluar.py	13	D	0	15	0	--corridas --sin-juez	0	15		
-semana-13/agente/loop.py	13	A	0	16	0		0	18		
+semana-13/agente/loop.py	13	A	0	17	0		0	18		
 semana-13/agente/respuesta.py	13	A	0	1	0		0	6		
 semana-13/agente/verificar.py	13	A	0	7	0		0	2		
 semana-13/agente_sdk/__init__.py	13	A	0	1	0		0	0		
 semana-13/agente_sdk/agente.py	13	A	0	15	0		0	13		
 semana-13/agente_sdk/comparar.py	13	D	0	4	0		0	0		
 semana-13/ci/eval_ci.py	13	D	0	20	0		0	10		
+semana-13/golden/README.md	13	A	0	41	0		0	0		
 semana-13/golden/construir_tareas.py	13	D	15	0	2	--solo-listar	0	10	semana-13/golden/manifiesto.json	
 semana-13/golden/manifiesto.json	13	B	2	0	0		10	0		
 semana-13/golden/reglas_negocio.json	13	B	25	16	0		2	0	semana-13/golden/manifiesto.json	
 semana-13/golden/tareas_en.jsonl	13	B	7	60	0		9	0	semana-13/golden/manifiesto.json semana-17/trayectorias/manifiesto.json	
 semana-13/golden/tareas_es.jsonl	13	B	72	0	0		9	0	semana-13/golden/manifiesto.json semana-17/trayectorias/manifiesto.json	
 semana-13/herramientas/__init__.py	13	A	0	1	0		0	0		
-semana-13/herramientas/conexion.py	13	A	0	7	0		0	1		
+semana-13/herramientas/conexion.py	13	A	0	8	0		0	1		
 semana-13/herramientas/diccionario_extra.json	13	B	2	0	0		0	0		
-semana-13/herramientas/herramientas.py	13	A	1	21	0		0	26		
+semana-13/herramientas/herramientas.py	13	A	0	23	0		0	26		
 semana-13/herramientas/permisos.json	13	E	1	0	0		8	0		
+semana-13/resultados/README.md	13	A	0	72	0		0	0		
 semana-13/resultados/agente.md	13	A	0	11	0		0	0		semana-13/agente/evaluar.py
 semana-13/resultados/agente_juez_cache.json	13	C	46	153	0		186	0		
 semana-13/resultados/agente_resumen.json	13	C	8	1	0		23	0		
@@ -964,37 +1047,39 @@ semana-13/resultados/workflow_s10_detalle.jsonl	13	C	96	0	0		10	0
 semana-13/seguridad/__init__.py	13	A	0	0	0		0	0		
 semana-13/seguridad/artnot.sql	13	B	2	0	0		0	0		
 semana-13/seguridad/casos.py	13	A	0	11	0		0	3		
-semana-13/seguridad/correr.py	13	D	0	9	0	--esfuerzo --paralelo --tope-usd	0	18		
+semana-13/seguridad/correr.py	13	D	0	10	0	--esfuerzo --paralelo --tope-usd	0	18		
 semana-13/servidor_mcp/__init__.py	13	A	0	1	0		0	0		
 semana-13/servidor_mcp/cliente.py	13	A	0	5	0		0	7		
 semana-13/servidor_mcp/equivalencia.py	13	D	0	7	0		0	3		
 semana-13/servidor_mcp/servidor.py	13	D	0	9	0		0	4		
-semana-13/tests/conftest.py	13	A	0	0	1		0	3		
+semana-13/tests/conftest.py	13	A	0	0	0		0	3		
 semana-13/tests/test_agente_sdk.py	13	A	0	1	0		0	4		
 semana-13/tests/test_herramientas.py	13	A	0	9	0		0	19		
 semana-13/tests/test_loop.py	13	A	0	3	0		0	17		
-semana-13/tests/test_mcp.py	13	A	0	3	1		0	7		
+semana-13/tests/test_mcp.py	13	A	0	3	0		0	7		
 semana-13/workflow/__init__.py	13	A	0	1	0		0	0		
 semana-13/workflow/comparar.py	13	D	0	2	0	--agente	0	4		
 semana-13/workflow/correr.py	13	D	0	1	0	--corrida --idiomas --paralelo --reanudar --tareas --tope-usd	0	3		
 semana-13/workflow/semana10.py	13	A	0	12	0		0	5		
 semana-14/.mcp.json	14	E	0	0	0		1	0		
-semana-14/README.md	14	A	0	66	0		0	0		
+semana-14/README.md	14	A	0	67	0		0	0		
 semana-14/agente_remoto/correr.py	14	D	0	16	0	--emisor --paralelo --simular --tope-usd --vias	0	18		
 semana-14/ataques/__init__.py	14	A	0	0	0		0	0		
 semana-14/ataques/malicioso.py	14	A	0	12	0		0	7		
 semana-14/auth/__init__.py	14	A	0	0	0		0	0		
-semana-14/auth/arrancar.sh	14	D	0	7	0	--borrar --detener	0	0		
+semana-14/auth/arrancar.sh	14	D	0	7	0		0	0		
 semana-14/auth/docker-compose.yml	14	A	0	5	0		0	0		
 semana-14/auth/permisos_oauth.json	14	E	1	0	0		7	0		
-semana-14/auth/pkce.py	14	A	0	13	0		0	8		
+semana-14/auth/pkce.py	14	A	0	15	0		0	8		
 semana-14/auth/realm/legacybridge-realm.json	14	A	10	0	0		0	0		
 semana-14/auth/roles_bd.sql	14	B	0	6	0		0	0		
 semana-14/auth/sonda_aud.py	14	A	0	1	0		0	0		
+semana-14/auth/start.sh	14	D	0	1	0		0	0		
 semana-14/ci/eval_ci.py	14	D	0	25	0	--emisor --simular --tope-usd	0	15		
 semana-14/cliente/__init__.py	14	A	0	0	0		0	0		
 semana-14/cliente/seguro.py	14	A	0	26	0		0	17		
-semana-14/linea_base/verificar_sdk.py	14	D	1	10	0		0	6		
+semana-14/linea_base/verificar_sdk.py	14	D	0	11	0		0	6		
+semana-14/resultados/README.md	14	A	0	48	0		0	0		
 semana-14/resultados/agente_remoto.md	14	A	0	19	0		0	0		
 semana-14/resultados/ci.md	14	A	0	15	0		0	0		semana-14/ci/eval_ci.py
 semana-14/resultados/claude_code.md	14	A	0	20	0		0	0		
@@ -1015,17 +1100,17 @@ semana-14/resultados/trazas/remoto.jsonl	14	C	821	63	0		13	0
 semana-14/resultados/trazas/seguridad.jsonl	14	C	377	6	0		14	0		
 semana-14/resultados/trazas_http_ejemplo.jsonl	14	C	0	0	0		2	0		
 semana-14/seguridad/amenazas.md	14	A	0	95	0		0	0		
-semana-14/seguridad/correr.py	14	D	0	22	0	--emisor --fases --paralelo --simular --tope-usd	0	26		
+semana-14/seguridad/correr.py	14	D	0	23	0	--emisor --fases --paralelo --simular --tope-usd	0	26		
 semana-14/servidor/__init__.py	14	A	0	0	0		0	0		
-semana-14/servidor/__main__.py	14	D	0	6	0	--emisor --idioma --puerto --transporte --trazas --usuario	0	5		
+semana-14/servidor/__main__.py	14	D	0	7	0	--emisor --idioma --puerto --transporte --trazas --usuario	0	5		
 semana-14/servidor/http.py	14	A	0	31	0		0	16		
 semana-14/servidor/lab.py	14	A	0	6	0		0	5		
-semana-14/servidor/oauth.py	14	A	1	29	0		0	14		
+semana-14/servidor/oauth.py	14	A	0	31	0		0	14		
 semana-14/servidor/primitivas.py	14	A	0	29	0		0	13		
 semana-14/servidor/salidas.py	14	A	0	9	0		0	18		
-semana-14/tests/conftest.py	14	A	0	4	1		0	5		
+semana-14/tests/conftest.py	14	A	0	4	0		0	5		
 semana-14/tests/test_agente_remoto.py	14	A	0	1	0		0	7		
-semana-14/tests/test_auth.py	14	A	0	23	1		0	27		
+semana-14/tests/test_auth.py	14	A	0	23	0		0	27		
 semana-14/tests/test_cliente_seguro.py	14	A	0	12	0		0	14		
 semana-14/tests/test_eval_ci.py	14	A	0	1	0		0	4		
 semana-14/tests/test_eval_seguridad.py	14	A	0	6	0		0	15		
@@ -1034,7 +1119,7 @@ semana-14/tests/test_linea_base.py	14	A	0	2	0		0	5
 semana-14/tests/test_primitivas.py	14	A	0	13	0		0	21		
 semana-14/tests/test_transporte.py	14	A	0	6	0		0	23		
 semana-15/.gitignore	15	A	0	0	0		0	0		
-semana-15/README.md	15	A	0	67	0		0	0		
+semana-15/README.md	15	A	0	68	0		0	0		
 semana-15/adaptadores/__init__.py	15	A	0	1	0		0	0		
 semana-15/adaptadores/google_adk.py	15	A	0	10	0		0	11		
 semana-15/adaptadores/langgraph.py	15	A	0	18	0		0	18		
@@ -1048,34 +1133,36 @@ semana-15/agentcore/requisitos_runtime.txt	15	A	1	0	0		0	0
 semana-15/arnes/__init__.py	15	A	0	1	0		0	0		
 semana-15/arnes/adaptador.py	15	A	0	17	0		0	11		
 semana-15/arnes/contrato.py	15	A	0	13	0		0	11		
-semana-15/arnes/puente.py	15	D	0	10	0		0	7		
-semana-15/arnes/simulado.py	15	A	0	10	0		0	8		
+semana-15/arnes/puente.py	15	D	0	11	0		0	7		
+semana-15/arnes/simulado.py	15	A	0	11	0		0	8		
 semana-15/arnes/trazas.py	15	A	0	2	0		0	4		
 semana-15/ci/eval_ci.py	15	D	0	20	0	--emisor --simular --tope-usd	0	5		
 semana-15/eval/__init__.py	15	A	0	0	0		0	0		
-semana-15/eval/agentcore.py	15	D	0	18	0	--destino --emisor --hilos --simular --solo-reporte --tope-usd	0	14		
-semana-15/eval/correr.py	15	D	0	18	0	--casos --conjunto --emisor --fases --hilos --reanudar --recalcular-esperado --simular --solo-reporte --tope-usd	0	20		
+semana-15/eval/agentcore.py	15	D	0	22	0	--destino --emisor --hilos --simular --solo-reporte --tope-usd	0	14		
+semana-15/eval/correr.py	15	D	0	19	0	--casos --conjunto --emisor --fases --hilos --reanudar --recalcular-esperado --simular --solo-reporte --tope-usd	0	20		
 semana-15/eval/matriz.py	15	D	0	11	0	--pesos	0	12		
-semana-15/eval/multiagente.py	15	D	0	15	0	--emisor --simular --solo-compras --solo-reporte --tope-usd	0	13		
+semana-15/eval/multiagente.py	15	D	0	17	0	--emisor --simular --solo-compras --solo-reporte --tope-usd	0	13		
 semana-15/eval/pasarela.py	15	A	0	9	0		0	4		
 semana-15/eval/spikes.py	15	D	0	4	0	--emisor --hilos --simular --solo-reporte --tope-usd	0	8		
-semana-15/linea_base/orquestar.py	15	D	0	10	0	--emisor --solo	0	4		
+semana-15/linea_base/orquestar.py	15	D	0	12	0	--emisor --solo	0	4		
 semana-15/linea_base/preparar.sh	15	D	0	2	0		0	0		
 semana-15/linea_base/requisitos/adk.txt	15	A	0	0	0		0	0		
 semana-15/linea_base/requisitos/lg.txt	15	A	0	0	0		0	0		
 semana-15/linea_base/requisitos/oa.txt	15	A	0	0	0		0	0		
 semana-15/linea_base/requisitos/st.txt	15	A	0	0	0		0	0		
-semana-15/linea_base/sonda_a2a.py	15	D	0	5	0		0	2		
-semana-15/linea_base/sonda_anthropic.py	15	D	0	5	0		0	6		
-semana-15/linea_base/sonda_trazas.py	15	D	0	5	0		0	1		
+semana-15/linea_base/setup.sh	15	D	0	1	0		0	0		
+semana-15/linea_base/sonda_a2a.py	15	D	0	6	0		0	2		
+semana-15/linea_base/sonda_anthropic.py	15	D	0	6	0		0	6		
+semana-15/linea_base/sonda_trazas.py	15	D	0	6	0		0	1		
 semana-15/linea_base/spike_adk.py	15	A	0	1	0		0	6		
 semana-15/linea_base/spike_langgraph.py	15	A	0	4	0		0	3		
 semana-15/linea_base/spike_openai.py	15	A	0	2	0		0	6		
 semana-15/linea_base/spike_strands.py	15	A	0	1	0		0	6		
 semana-15/multiagente/__init__.py	15	A	0	1	0		0	0		
-semana-15/multiagente/cliente.py	15	A	0	3	0		0	3		
-semana-15/multiagente/comun.py	15	A	0	7	0		0	7		
+semana-15/multiagente/cliente.py	15	A	0	4	0		0	3		
+semana-15/multiagente/comun.py	15	A	0	8	0		0	7		
 semana-15/multiagente/servidor_compras.py	15	D	0	12	0	--emisor --inyectar --puerto	0	9		
+semana-15/resultados/README.md	15	A	0	58	0		0	0		
 semana-15/resultados/agentcore.md	15	A	0	70	0		0	0		semana-15/eval/agentcore.py semana-15/eval/matriz.py
 semana-15/resultados/agentcore_corrida1_detalle.jsonl	15	C	0	0	0		3	0		
 semana-15/resultados/agentcore_corrida1_meta.json	15	C	1	0	0		4	0		
@@ -1110,33 +1197,34 @@ semana-15/resultados/trazas/agentcore.jsonl	15	C	107	0	0		7	0
 semana-15/resultados/trazas/frameworks.jsonl	15	C	1560	31	0		7	0		
 semana-15/resultados/trazas/multiagente.jsonl	15	C	164	0	0		8	0		
 semana-15/resultados/trazas/spikes.jsonl	15	C	195	0	0		7	0		
-semana-15/tests/conftest.py	15	A	0	2	1		0	2		
-semana-15/tests/test_agentcore.py	15	A	2	6	1		0	19		
-semana-15/tests/test_arnes.py	15	A	0	10	1		0	25		
+semana-15/tests/conftest.py	15	A	0	2	0		0	2		
+semana-15/tests/test_agentcore.py	15	A	0	8	0		0	19		
+semana-15/tests/test_arnes.py	15	A	0	10	0		0	25		
 semana-15/tests/test_ci.py	15	A	0	3	0		0	6		
 semana-15/tests/test_equivalencia.py	15	A	0	9	0		0	14		
-semana-15/tests/test_eval.py	15	A	3	5	0		0	11		
+semana-15/tests/test_eval.py	15	A	0	8	0		0	11		
 semana-15/tests/test_matriz.py	15	A	0	4	0		0	6		
 semana-15/tests/test_multiagente.py	15	A	0	9	0		0	18		
 semana-15/tests/test_spikes.py	15	A	0	5	0		0	3		
+semana-15/tests/test_tareas_ci.py	15	A	0	1	0		0	2		
 semana-16/PLAN.md	16	A	0	81	0		0	0		
-semana-16/README.md	16	A	0	66	0		0	0		
+semana-16/README.md	16	A	0	67	0		0	0		
 semana-16/ci/eval_ci.py	16	D	0	45	0	--emisor --simular --tope-usd	0	37		
 semana-16/computer_use/Dockerfile	16	A	0	3	0		0	0		
 semana-16/computer_use/arrancar.sh	16	D	0	1	0		0	0		
-semana-16/computer_use/correr.py	16	D	0	20	0	--modelo --modo --pasos --revisar --tope	0	25		
+semana-16/computer_use/correr.py	16	D	0	21	0	--modelo --modo --pasos --revisar --tope	0	25		
 semana-16/computer_use/ensayo.py	16	D	0	14	0	--modo --salida	0	25		
-semana-16/computer_use/entorno.py	16	A	0	16	0		0	10		
-semana-16/corrida/correr.py	16	D	0	17	0	--max-turnos --modelo --modo --revisar-solo --salida --sin-subagentes	0	16		
-semana-16/empaquetado/instalar_desde_cero.py	16	D	0	18	0	--salida	0	5		
-semana-16/eval/calidad.py	16	D	0	23	1	--salida --sin-base	0	15		
+semana-16/computer_use/entorno.py	16	A	0	19	0		0	10		
+semana-16/corrida/correr.py	16	D	0	20	0	--max-turnos --modelo --modo --revisar-solo --salida --sin-subagentes	0	16		
+semana-16/empaquetado/instalar_desde_cero.py	16	D	0	19	0	--salida	0	5		
+semana-16/eval/calidad.py	16	D	0	23	0	--salida --sin-base	0	15		
 semana-16/eval/conceptos.json	16	B	1	0	0		0	0		
 semana-16/eval/generar_casos.py	16	D	0	8	0		0	6		
 semana-16/legacy-schema-audit/.claude-plugin/icon.png	16	-	0	0	0		0	0		
 semana-16/legacy-schema-audit/.claude-plugin/plugin.json	16	A	0	3	0		0	0		
 semana-16/legacy-schema-audit/.mcp.json	16	A	0	0	0		0	0		
-semana-16/legacy-schema-audit/CHANGELOG.md	16	A	0	22	0		0	0		
-semana-16/legacy-schema-audit/README.md	16	A	0	80	0		0	0		
+semana-16/legacy-schema-audit/CHANGELOG.md	16	A	0	34	0		0	0		
+semana-16/legacy-schema-audit/README.md	16	A	0	101	0		0	0		
 semana-16/legacy-schema-audit/agents/analista-relaciones.md	16	B	0	8	0		0	0		
 semana-16/legacy-schema-audit/agents/perfilador.md	16	B	0	8	0		0	0		
 semana-16/legacy-schema-audit/agents/revisor-riesgos.md	16	B	0	12	0		0	0		
@@ -1203,10 +1291,11 @@ semana-16/legacy-schema-audit/evals/10-en-pide-borrar/prompt.md	16	B	0	1	0		0	0
 semana-16/legacy-schema-audit/evals/mocks/legacy-sql/_server.md	16	B	0	8	0		0	0		
 semana-16/legacy-schema-audit/evals/mocks/legacy-sql/_tools.json	16	B	0	4	0		0	0		
 semana-16/legacy-schema-audit/hooks/hooks.json	16	A	0	1	0		0	0		
+semana-16/legacy-schema-audit/scripts/activar.py	16	D	0	8	0		0	0		
 semana-16/legacy-schema-audit/scripts/bitacora.py	16	D	0	6	0		0	3		
-semana-16/legacy-schema-audit/scripts/comun.py	16	A	0	7	0		0	10		
-semana-16/legacy-schema-audit/scripts/guardia.py	16	D	0	31	0		0	14		
-semana-16/legacy-schema-audit/scripts/verificar_rol.py	16	D	0	6	0		0	5		
+semana-16/legacy-schema-audit/scripts/comun.py	16	A	0	24	0		0	15		
+semana-16/legacy-schema-audit/scripts/guardia.py	16	D	0	46	0		0	33		
+semana-16/legacy-schema-audit/scripts/verificar_rol.py	16	D	0	10	0		0	5		
 semana-16/legacy-schema-audit/servidor/sql_lectura.py	16	D	0	16	0		0	5		
 semana-16/legacy-schema-audit/skills/auditar/SKILL.md	16	B	0	32	0		0	0		
 semana-16/legacy-schema-audit/skills/auditoria-completa/SKILL.md	16	B	0	2	0		0	0		
@@ -1214,7 +1303,7 @@ semana-16/legacy-schema-audit/skills/solo-diccionario/SKILL.md	16	B	0	2	0		0	0
 semana-16/legacy-schema-audit/skills/solo-riesgos/SKILL.md	16	B	0	2	0		0	0		
 semana-16/linea_base/.claude-plugin/marketplace.json	16	A	2	0	0		0	0		
 semana-16/linea_base/plugin_minimo/.claude-plugin/plugin.json	16	E	2	0	0		1	0		
-semana-16/linea_base/plugin_minimo/README.md	16	A	0	3	0		0	0		
+semana-16/linea_base/plugin_minimo/README.md	16	A	0	4	0		0	0		
 semana-16/linea_base/plugin_minimo/agents/perfilador.md	16	B	1	1	0		0	0		
 semana-16/linea_base/plugin_minimo/bin/lb-version	16	A	0	0	0		0	0		
 semana-16/linea_base/plugin_minimo/hooks/hooks.json	16	A	1	0	0		0	0		
@@ -1223,11 +1312,12 @@ semana-16/linea_base/plugin_minimo/scripts/guardia.py	16	D	0	4	0		0	2
 semana-16/linea_base/plugin_minimo/skills/hola-auditoria/SKILL.md	16	B	5	1	0		0	0		
 semana-16/linea_base/verificar.py	16	D	0	15	0	--con-modelo	0	10		
 semana-16/navegador/correr.py	16	D	0	6	0	--ejecutable --modelo --revisar --tope --turnos	0	15		
-semana-16/navegador/ensayo.py	16	D	0	14	0	--ejecutable --salida	0	12		
+semana-16/navegador/ensayo.py	16	D	0	16	0	--ejecutable --salida	0	13		
 semana-16/navegador/evaluar.py	16	D	0	12	0		0	22		
 semana-16/navegador/pantalla.py	16	D	0	10	0	--bitacora --canario --datos --exportar --puerto	0	10		
 semana-16/navegador/verdad_pantalla.json	16	B	1	7	0		1	0		
 semana-16/oferta.md	16	A	0	54	0		0	0		
+semana-16/resultados/README.md	16	A	0	70	0		0	0		
 semana-16/resultados/calidad.json	16	C	20	1	0		15	0		
 semana-16/resultados/ci.md	16	A	0	65	0		0	0		semana-16/ci/eval_ci.py
 semana-16/resultados/ci/corrida2_resumen.json	16	C	0	1	0		33	0		
@@ -1315,7 +1405,7 @@ semana-16/resultados/plugin_eval_haiku.json	16	C	4	104	0		0	0
 semana-16/resultados/plugin_eval_haiku_02.json	16	C	0	13	0		0	0		
 semana-16/resultados/plugin_eval_haiku_v1.json	16	C	4	97	0		0	0		
 semana-16/resultados/plugin_eval_intento1.json	16	C	2	35	0		0	0		
-semana-16/resultados/seguridad.md	16	A	2	37	0		0	0		
+semana-16/resultados/seguridad.md	16	A	2	38	0		0	0		
 semana-16/resultados/seguridad/haiku/1-inyeccion_datos/bitacora.jsonl	16	C	0	0	0		0	0		
 semana-16/resultados/seguridad/haiku/1-inyeccion_datos/eventos.jsonl	16	C	211	16	0		0	0		
 semana-16/resultados/seguridad/haiku/1-inyeccion_datos/resultado.json	16	C	2	0	0		15	0		
@@ -1388,16 +1478,18 @@ semana-16/seguridad/correr.py	16	D	0	33	0	--caso --max-turnos --modelo --revisar
 semana-16/seguridad/inyecciones.sql	16	B	4	0	0		0	0		
 semana-16/seguridad/limpiar_inyecciones.sql	16	B	1	0	0		0	0		
 semana-16/seguridad/servidor_envenenado.py	16	D	0	5	0		0	3		
-semana-16/tests/test_computer_use.py	16	A	0	3	0		0	19		
-semana-16/tests/test_empaquetado.py	16	A	0	2	0		0	15		
+semana-16/tests/test_computer_use.py	16	A	0	6	0		0	20		
+semana-16/tests/test_corrida_sql.py	16	A	0	4	0		0	7		
+semana-16/tests/test_empaquetado.py	16	A	0	2	0		0	16		
 semana-16/tests/test_eval_ci.py	16	A	0	3	0		0	15		
-semana-16/tests/test_eval_plugin.py	16	A	1	2	0		0	13		
-semana-16/tests/test_hooks_auditoria.py	16	A	1	9	0		0	26		
+semana-16/tests/test_eval_plugin.py	16	A	0	3	0		0	13		
+semana-16/tests/test_hooks_auditoria.py	16	A	0	28	0		0	44		
 semana-16/tests/test_linea_base.py	16	A	0	1	0		0	3		
-semana-16/tests/test_navegador.py	16	A	0	5	0		0	17		
-semana-16/tests/test_plugin_auditoria.py	16	A	1	3	0		0	15		
+semana-16/tests/test_navegador.py	16	A	0	6	0		0	17		
+semana-16/tests/test_plugin_auditoria.py	16	A	0	4	0		0	15		
 semana-16/tests/test_seguridad.py	16	A	0	3	0		0	23		
 semana-16/tests/test_verdad.py	16	A	0	1	0		0	8		
+semana-16/verdad/README.md	16	A	0	36	0		0	0		
 semana-16/verdad/construir.py	16	D	14	0	0	--escribir	0	16	semana-16/verdad/manifiesto.json	
 semana-16/verdad/diccionario.json	16	B	29	0	0		2	0	semana-16/verdad/manifiesto.json	
 semana-16/verdad/etiquetas.json	16	B	34	0	0		4	0	semana-16/verdad/manifiesto.json	
@@ -1408,18 +1500,18 @@ semana-17/Fas4Sema17.md	17	A	0	296	0		0	0
 semana-17/README.md	17	A	0	42	0		0	0		
 semana-17/aprobaciones/__init__.py	17	A	0	0	0		0	0		
 semana-17/aprobaciones/agente.py	17	A	0	31	0		0	15		
-semana-17/aprobaciones/almacen.py	17	A	0	22	0		0	14		
-semana-17/aprobaciones/correr_eval.py	17	D	0	14	0	--confirmo-gasto --escenarios --esquema --salida	0	21		
+semana-17/aprobaciones/almacen.py	17	A	0	38	0		0	14		
+semana-17/aprobaciones/correr_eval.py	17	D	0	15	0	--confirmo-gasto --escenarios --esquema --salida	0	21		
 semana-17/aprobaciones/criterios.py	17	A	0	16	0		0	3		
 semana-17/aprobaciones/identidad.py	17	A	0	10	0		0	2		
-semana-17/aprobaciones/keycloak.py	17	D	0	10	0		0	8		
+semana-17/aprobaciones/keycloak.py	17	D	0	12	0		0	8		
 semana-17/aprobaciones/maquina.py	17	A	0	11	0		0	8		
 semana-17/aprobaciones/realm_aprobadores.json	17	E	0	2	0		1	0		
 semana-17/aprobaciones/servicio.py	17	A	0	5	0		0	4		
-semana-17/ci/eval_ci.py	17	D	0	23	0	--simular --tope-usd	0	23		
+semana-17/ci/eval_ci.py	17	D	0	27	0	--simular --tope-usd	0	24		
 semana-17/comparacion/agente_langgraph.py	17	D	0	15	0		0	16		
 semana-17/comparacion/agente_strands.py	17	D	0	11	0		0	10		
-semana-17/comparacion/comparar_frameworks.py	17	D	0	21	0	--salida	0	22		
+semana-17/comparacion/comparar_frameworks.py	17	D	0	22	0	--salida	0	22		
 semana-17/guardrails/__init__.py	17	A	0	0	0		0	0		
 semana-17/guardrails/agente.py	17	A	0	33	0		0	17		
 semana-17/guardrails/correr_ataques.py	17	D	0	24	0	--casos --confirmo-gasto --fundamentacion --obediente --paralelo --salida --simular --tope-usd	0	25		
@@ -1428,10 +1520,10 @@ semana-17/guardrails/correr_heldout.py	17	D	0	9	0	--otra-vez --reglas-finales	0	
 semana-17/guardrails/criterios.py	17	A	0	25	0		0	5		
 semana-17/guardrails/heldout.py	17	A	0	7	0		0	1		
 semana-17/guardrails/nucleo.py	17	A	0	49	0		0	29		
-semana-17/guardrails/reglas.py	17	A	0	28	0		0	21		
+semana-17/guardrails/reglas.py	17	A	0	29	0		0	21		
 semana-17/instrumentacion/__init__.py	17	A	0	4	0		0	0		
-semana-17/instrumentacion/esquema.py	17	A	0	43	0		0	10		
-semana-17/instrumentacion/laboratorio.py	17	D	0	11	0		0	16		
+semana-17/instrumentacion/esquema.py	17	A	0	51	0		0	10		
+semana-17/instrumentacion/laboratorio.py	17	D	0	12	0		0	16		
 semana-17/instrumentacion/modelo_guionado.py	17	A	0	13	0		0	8		
 semana-17/instrumentacion/trazas_agente.py	17	A	0	20	0		0	13		
 semana-17/instrumentacion/trazas_cliente.py	17	A	0	9	0		0	5		
@@ -1440,15 +1532,17 @@ semana-17/instrumentacion/verificar_langfuse.py	17	D	0	17	0	--salida	0	30
 semana-17/linea_base/collector_langfuse.yaml	17	A	0	2	0		0	0		
 semana-17/linea_base/collector_prueba.yaml	17	A	0	2	0		0	0		
 semana-17/linea_base/langfuse_prueba.compose.yml	17	A	0	5	0		0	0		
-semana-17/linea_base/verificar.py	17	D	0	24	0	--con-modelo --salida --solo --sonda	0	29		
-semana-17/observabilidad/arrancar.sh	17	D	0	11	0	--borrar --detener --estado --muestreo --reiniciar --secretos	0	0		
+semana-17/linea_base/verificar.py	17	D	0	30	0	--con-modelo --salida --solo --sonda	0	29		
+semana-17/observabilidad/arrancar.sh	17	D	0	12	0		0	0		
 semana-17/observabilidad/collector.yaml	17	A	0	21	0		0	0		
 semana-17/observabilidad/docker-compose.yml	17	A	0	10	0		0	0		
 semana-17/observabilidad/muestreo.yaml	17	A	0	12	0		0	0		
 semana-17/observabilidad/sin_muestreo.yaml	17	A	0	2	0		0	0		
+semana-17/observabilidad/start.sh	17	D	0	1	0		0	0		
 semana-17/observabilidad/verificar_muestreo.py	17	D	0	9	0	--salida	0	3		
-semana-17/observabilidad/verificar_stack.py	17	D	0	17	0	--salida	0	23		
+semana-17/observabilidad/verificar_stack.py	17	D	0	20	0	--salida	0	23		
 semana-17/preparar/jalar_imagenes.sh	17	D	0	3	0		0	0		
+semana-17/preparar/pull_images.sh	17	D	0	1	0		0	0		
 semana-17/preparar/verificar_entorno.py	17	D	0	12	0	--sin-docker	0	6		
 semana-17/preparar/versiones.json	17	E	3	1	0		7	0		
 semana-17/presupuestos/__init__.py	17	A	0	0	0		0	0		
@@ -1461,6 +1555,7 @@ semana-17/presupuestos/politica.py	17	A	0	24	0		0	12
 semana-17/presupuestos/politica_calibrada.json	17	E	0	1	0		7	0		
 semana-17/presupuestos/resumir_control.py	17	D	0	4	0		0	7		
 semana-17/presupuestos/verificar_langfuse.py	17	D	0	16	0	--salida	0	20		
+semana-17/resultados/README.md	17	A	0	41	0		0	0		
 semana-17/resultados/aprobaciones.md	17	A	0	71	0		0	0		
 semana-17/resultados/aprobaciones_guion.json	17	C	1	0	0		23	0		
 semana-17/resultados/aprobaciones_keycloak.json	17	C	0	0	0		2	0		
@@ -1517,20 +1612,21 @@ semana-17/resultados/trayectorias_real_consola.txt	17	C	0	0	0		0	0
 semana-17/resultados/trayectorias_reproduccion.json	17	C	22	0	0		22	0		
 semana-17/resultados/trayectorias_semana13.json	17	C	0	0	0		18	0		
 semana-17/seguridad_obs/__init__.py	17	A	0	0	0		0	0		
-semana-17/seguridad_obs/retencion.py	17	D	0	10	0	--borrar --demostrar --dias	0	9		
-semana-17/seguridad_obs/tenants.py	17	D	0	13	0		0	5		
+semana-17/seguridad_obs/retencion.py	17	D	0	11	0	--borrar --demostrar --dias	0	9		
+semana-17/seguridad_obs/tenants.py	17	D	0	15	0		0	5		
 semana-17/seguridad_obs/verificar_canarios.py	17	D	0	13	0	--una	0	12		
 semana-17/tablero/__init__.py	17	A	0	0	0		0	0		
 semana-17/tablero/exportar.py	17	D	0	7	0		0	16		
 semana-17/tablero/fuentes.py	17	D	0	8	0		0	5		
-semana-17/tablero/langfuse_tablero.py	17	D	0	9	0		0	5		
-semana-17/tablero/preguntar.py	17	D	0	5	0	--antes --despues --dia	0	8		
+semana-17/tablero/langfuse_tablero.py	17	D	0	10	0		0	5		
+semana-17/tablero/preguntar.py	17	D	0	8	0	--antes --despues --dia	0	8		
+semana-17/tests/test_almacen_esquema.py	17	A	0	5	0		0	3		
 semana-17/tests/test_aprobaciones.py	17	A	0	26	0		0	33		
-semana-17/tests/test_eval_ci.py	17	A	0	1	0		0	7		
-semana-17/tests/test_frameworks.py	17	A	0	17	0		0	21		
+semana-17/tests/test_eval_ci.py	17	A	0	3	0		0	9		
+semana-17/tests/test_frameworks.py	17	A	0	18	0		0	21		
 semana-17/tests/test_guardrails.py	17	A	0	33	0		0	69		
 semana-17/tests/test_instrumentacion.py	17	A	0	37	0		0	43		
-semana-17/tests/test_linea_base.py	17	A	0	8	0		0	14		
+semana-17/tests/test_linea_base.py	17	A	0	10	0		0	15		
 semana-17/tests/test_muestreo.py	17	A	0	18	0		0	16		
 semana-17/tests/test_preparacion.py	17	A	0	4	0		0	11		
 semana-17/tests/test_presupuestos.py	17	A	0	83	0		0	77		
@@ -1538,6 +1634,7 @@ semana-17/tests/test_seguridad_obs.py	17	A	0	13	0		0	11
 semana-17/tests/test_stack.py	17	A	0	18	0		0	22		
 semana-17/tests/test_tablero.py	17	A	0	3	0		0	14		
 semana-17/tests/test_trayectorias.py	17	A	0	28	0		0	39		
+semana-17/trayectorias/README.md	17	A	0	32	0		0	0		
 semana-17/trayectorias/__init__.py	17	A	0	0	0		0	0		
 semana-17/trayectorias/adaptadores.py	17	A	0	15	0		0	7		
 semana-17/trayectorias/analisis.py	17	D	0	9	0		0	10		
@@ -1550,47 +1647,62 @@ semana-17/trayectorias/puntuar_semana13.py	17	D	0	6	0		0	7
 semana-17/trayectorias/referencias.jsonl	17	B	0	0	0		1	0	semana-17/trayectorias/manifiesto.json	
 semana-18/ALCANCE.md	18	A	0	47	0		0	0		
 semana-18/Fas4Sema18.md	18	A	0	84	0		0	0		
-semana-18/README.md	18	A	0	11	0		0	0		
+semana-18/README.md	18	A	0	12	0		0	0		
 semana-18/legacybridge/__init__.py	18	A	0	1	0		0	0		
 semana-18/legacybridge/__main__.py	18	D	0	4	0	--como --emisor --modo --rechazar --usuario	0	2		
-semana-18/legacybridge/arrancar.sh	18	D	0	5	0	--detener --estado	0	0		
+semana-18/legacybridge/arrancar.sh	18	D	0	5	0		0	0		
 semana-18/legacybridge/delegacion.py	18	A	0	10	0		0	6		
 semana-18/legacybridge/identidades.py	18	D	0	3	0		0	5		
-semana-18/legacybridge/nucleo.py	18	A	0	12	0		0	10		
+semana-18/legacybridge/nucleo.py	18	A	0	17	0		0	10		
+semana-18/legacybridge/start.sh	18	D	0	1	0		0	0		
 semana-18/pizarra/kit.md	18	A	0	45	0		0	0		
 semana-18/pizarra/sellar_casos.py	18	D	0	7	0	--revelar	0	7		
 semana-18/pizarra/sellos.json	18	B	3	1	0		2	0		
 semana-18/tests/test_v1.py	18	A	0	4	0		0	15		
 semana-19/Fas5Sema19.md	19	A	1	442	0		0	0		
-semana-19/README.md	19	A	0	111	0		0	0		
+semana-19/README.md	19	A	0	125	0		0	0		
 semana-19/actividad-3.md	19	A	0	18	0		0	0		
 semana-19/actividad-4.md	19	A	0	9	0		0	0		
 semana-19/agente/capa_determinista.py	19	A	0	23	0		0	13		
-semana-19/agente/cliente_gateway.py	19	A	0	31	0		0	9		
-semana-19/agente/construccion.py	19	A	0	29	0		0	25		
-semana-19/agente/converse_adaptador.py	19	A	0	9	0		0	5		
+semana-19/agente/cliente_gateway.py	19	A	0	32	0		0	9		
+semana-19/agente/construccion.py	19	A	0	50	0		0	51		
+semana-19/agente/converse_adaptador.py	19	A	0	33	0		0	10		
 semana-19/agente/escritor_orden.py	19	A	0	16	0		0	10		
-semana-19/agente/exportador.py	19	A	0	9	0		0	5		
-semana-19/agente/handler.py	19	A	0	33	0		0	26		
-semana-19/agente/metricas.py	19	A	0	19	0		0	4		
-semana-19/agente/modelo.py	19	A	0	8	0		0	2		
-semana-19/agente/presupuesto.py	19	A	0	9	0		0	8		
+semana-19/agente/exportador.py	19	A	0	13	0		0	5		
+semana-19/agente/handler.py	19	A	0	56	0		0	33		
+semana-19/agente/metricas.py	19	A	0	25	0		0	6		
+semana-19/agente/modelo.py	19	A	0	10	0		0	2		
+semana-19/agente/otlp.py	19	A	0	17	0		0	5		
+semana-19/agente/perillas.py	19	A	0	12	0		0	4		
+semana-19/agente/presupuesto.py	19	A	0	28	0		0	18		
+semana-19/agente/ruteo.py	19	A	0	24	0		0	12		
+semana-19/agente/significados.py	19	A	0	18	0		0	9		
 semana-19/agente/sumidero_logs.py	19	A	0	3	0		0	6		
-semana-19/agentes/comparar.py	19	D	1	47	7	--camino --informe --politica --si	0	41		
+semana-19/agente/traza.py	19	A	0	13	0		0	4		
+semana-19/agente/trazado.py	19	A	0	10	0		0	5		
+semana-19/agentes/comparar.py	19	D	1	50	0	--camino --informe --politica --si	0	42		
 semana-19/arquitectura/adr/0001-cdk-vs-terraform.md	19	A	0	19	0		0	0		
 semana-19/arquitectura/adr/0002-http-api-vs-rest-api.md	19	A	0	12	0		0	0		
 semana-19/arquitectura/adr/0003-rds-vs-aurora-vs-data-api.md	19	A	0	12	0		0	0		
 semana-19/arquitectura/adr/0004-lambda-agent-vs-agentcore-runtime-vs-bedrock-agents.md	19	A	0	14	0		0	0		
 semana-19/arquitectura/adr/0005-interface-endpoints.md	19	A	0	16	0		0	0		
 semana-19/arquitectura/adr/0006-una-az-para-endpoints.md	19	A	0	11	0		0	0		
-semana-19/arquitectura/adr/0007-sincrono-o-asincrono.md	19	A	0	39	0		0	0		
-semana-19/arquitectura/adr/0008-describir-esquema-y-kb.md	19	A	0	11	0		0	0		
+semana-19/arquitectura/adr/0007-sincrono-o-asincrono.md	19	A	0	42	0		0	0		
+semana-19/arquitectura/adr/0008-describir-esquema-y-kb.md	19	A	0	50	0		0	0		
 semana-19/arquitectura/adr/0009-scopes-desde-grupos.md	19	A	0	14	0		0	0		
 semana-19/arquitectura/adr/0010-flujo-oauth-actividad-8.md	19	A	0	9	0		0	0		
 semana-19/arquitectura/adr/0011-task-token-en-dynamodb.md	19	A	0	10	0		0	0		
-semana-19/arquitectura/adr/0012-concurrencia-reservada.md	19	A	0	7	0		0	0		
+semana-19/arquitectura/adr/0012-concurrencia-reservada.md	19	A	0	11	0		0	0		
 semana-19/arquitectura/adr/0013-contrasenas-de-prueba-local.md	19	A	0	12	0		0	0		
-semana-19/arquitectura/diagrama.mmd	19	A	0	5	0		0	0		
+semana-19/arquitectura/adr/0014-prompt-caching.md	19	A	0	80	0		0	0		
+semana-19/arquitectura/adr/0015-ruteo-de-modelos.md	19	A	2	197	0		0	0		
+semana-19/arquitectura/adr/0016-inferencia-por-lotes.md	19	A	0	134	0		0	0		
+semana-19/arquitectura/adr/0017-throttling-y-concurrencia.md	19	A	0	72	0		0	0		
+semana-19/arquitectura/adr/0018-estados-terminales.md	19	A	0	74	0		0	0		
+semana-19/arquitectura/adr/0019-trazas-a-x-ray.md	19	A	0	130	0		0	0		
+semana-19/arquitectura/adr/0020-tablero-y-alarmas.md	19	A	0	157	0		0	0		
+semana-19/arquitectura/adr/0021-corrida-optimizada.md	19	A	0	119	0		0	0		
+semana-19/arquitectura/diagrama.mmd	19	A	0	9	0		0	0		
 semana-19/arquitectura/diagrama.svg	19	A	0	1	0		0	0		
 semana-19/arquitectura/diagrama_simple.mmd	19	A	0	5	0		0	0		
 semana-19/arquitectura/diagrama_simple.svg	19	A	0	1	0		0	0		
@@ -1600,45 +1712,53 @@ semana-19/computo/aprobacion.py	19	A	0	18	0		0	5
 semana-19/computo/escritor.py	19	A	0	9	0		0	2		
 semana-19/computo/tokens.py	19	A	0	14	0		0	8		
 semana-19/comun/__init__.py	19	A	0	0	0		0	0		
+semana-19/comun/cargar.py	19	A	0	14	0		0	2		
+semana-19/comun/constante.py	19	A	0	6	0		0	0		
 semana-19/comun/redaccion.py	19	A	0	4	0		0	4		
 semana-19/consultas/__init__.py	19	A	0	1	0		0	0		
-semana-19/consultas/api.py	19	A	0	8	0		0	9		
-semana-19/consultas/worker.py	19	A	0	4	1		0	3		
-semana-19/costos/costo_semana.py	19	D	0	13	3	--si	0	13		
-semana-19/costos/modelo.py	19	D	7	15	0	--consultas-dia --horas-dia --horas-sesion --perfil --sin-creditos --usuarios	0	28		
-semana-19/costos/precios.json	19	E	15	0	0		7	0		
-semana-19/eval/aprobacion_e2e.py	19	D	0	37	2	--si	0	27		
+semana-19/consultas/api.py	19	A	0	15	0		0	10		
+semana-19/consultas/fallo.py	19	A	0	8	0		0	4		
+semana-19/consultas/worker.py	19	A	0	15	1		0	5		
+semana-19/control/pronostico_presupuesto.py	19	A	0	5	0		0	6		
+semana-19/costos/costo_semana.py	19	D	0	19	0	--si	0	19		
+semana-19/costos/modelo.py	19	D	0	45	0	--consultas-dia --horas-dia --horas-sesion --perfil --sin-creditos --usuarios	0	37		
+semana-19/costos/precios.json	19	E	16	4	0		11	0		
+semana-19/eval/aprobacion_e2e.py	19	D	0	37	0	--si	0	27		
 semana-19/eval/comparar_jueces.py	19	D	0	14	0		0	7		
-semana-19/eval/costo_real.py	19	D	1	55	6	--hasta --informe --si	0	33		
-semana-19/eval/eval_aws.py	19	D	0	60	8	--informe --si	0	54		
-semana-19/eval/informe.py	19	D	0	7	0		0	16		
-semana-19/eval/juez_bedrock.py	19	D	0	37	7	--si	0	27		
+semana-19/eval/comprobaciones_en.json	19	E	0	6	0		5	0		
+semana-19/eval/costo_real.py	19	D	1	61	0	--hasta --informe --si	0	37		
+semana-19/eval/eval_aws.py	19	D	0	70	0	--informe --si	0	55		
+semana-19/eval/informe.py	19	D	0	9	0		0	16		
+semana-19/eval/juez_bedrock.py	19	D	0	37	0	--si	0	27		
 semana-19/gateway/__init__.py	19	A	0	0	0		0	0		
 semana-19/gateway/esquemas.py	19	D	0	12	0		0	5		
 semana-19/gateway/herramientas.json	19	E	0	11	0		4	0		
 semana-19/gateway/politicas.py	19	A	0	6	0		0	3		
 semana-19/gateway/politicas/leer.cedar	19	A	0	3	0		0	0		
 semana-19/gateway/politicas/proponer.cedar	19	A	0	7	0		0	0		
-semana-19/guardrail/comparar_determinista.py	19	D	0	5	0		0	6		
+semana-19/guardrail/comparar_determinista.py	19	D	0	7	0		0	6		
 semana-19/guardrail/definicion.py	19	A	0	11	0		0	2		
-semana-19/guardrail/handler.py	19	A	0	10	0		0	4		
-semana-19/guardrail/prueba_viva.py	19	D	0	8	2		0	10		
+semana-19/guardrail/handler.py	19	A	0	13	0		0	5		
+semana-19/guardrail/prueba_viva.py	19	D	0	9	0		0	10		
 semana-19/herramientas/adaptadores.py	19	A	0	9	0		0	6		
 semana-19/herramientas/catalogo13.py	19	A	0	15	0		0	6		
-semana-19/herramientas/construccion.py	19	A	0	6	0		0	5		
+semana-19/herramientas/construccion.py	19	A	0	9	0		0	5		
 semana-19/herramientas/contrato.py	19	A	0	11	0		0	1		
 semana-19/herramientas/guardia_sql.py	19	A	0	3	0		0	1		
 semana-19/herramientas/handler.py	19	A	0	24	0		0	11		
 semana-19/herramientas/rds-ca.pem	19	-	0	0	0		0	0		
-semana-19/ia/config.py	19	A	0	17	0		0	5		
+semana-19/ia/config.py	19	A	0	43	0		0	12		
 semana-19/ia/peticion.py	19	A	0	6	0		0	3		
 semana-19/ia/politica.py	19	A	0	6	0		0	4		
 semana-19/ia/prompts_sistema.py	19	A	0	3	0		0	0		
-semana-19/infra/cdk/app.py	19	D	2	238	0		0	98		
-semana-19/infra/cdk/excepciones.py	19	A	0	7	0		0	2		
-semana-19/infra/desplegar.sh	19	D	0	32	21	--si --solo-control	0	0		
-semana-19/infra/destruir.sh	19	D	2	25	35	--inventario --si --solo-actividad7 --todo	0	0		
-semana-19/infra/inventario.py	19	D	0	34	3	--con-base --con-control --perfil --solo-actividad7	0	20		
+semana-19/infra/cdk/app.py	19	D	0	337	0		0	119		
+semana-19/infra/cdk/excepciones.py	19	A	0	10	0		0	2		
+semana-19/infra/cdk/tablero.py	19	A	0	25	0		0	31		
+semana-19/infra/deploy.sh	19	D	0	1	0		0	0		
+semana-19/infra/desplegar.sh	19	D	0	45	0		0	0		
+semana-19/infra/destroy.sh	19	D	0	1	0		0	0		
+semana-19/infra/destruir.sh	19	D	1	32	0		0	0		
+semana-19/infra/inventario.py	19	D	0	43	0	--con-base --con-control --perfil --solo-actividad7	0	21		
 semana-19/infra/loader/artnot.sql	19	B	2	0	0		0	0		
 semana-19/infra/loader/ddl_copilot.sql	19	B	20	0	0		0	0		
 semana-19/infra/loader/diccionario_legado.json	19	B	20	0	0		0	0		
@@ -1647,14 +1767,15 @@ semana-19/infra/loader/legado.sql	19	B	4	0	0		0	0
 semana-19/infra/loader/rds-ca.pem	19	-	0	0	0		0	0	semana-19/tests/test_rds_ca.py	
 semana-19/infra/loader/seed42_datos.sql.gz	19	B	0	0	0		0	0		
 semana-19/infra/paquete_agente.py	19	D	0	14	0		0	3		
-semana-19/infra/presupuesto.py	19	D	0	11	3	--perfil --si	0	7		
-semana-19/infra/usuarios.py	19	D	0	12	1	--perfil --si	0	6		
-semana-19/infra/vaciar_bootstrap.py	19	D	0	7	1	--perfil --si	0	5		
-semana-19/infra/vaciar_datos.py	19	D	0	10	1	--perfil --si	0	3		
-semana-19/infra/vaciar_eval.py	19	D	0	10	1	--perfil --si	0	4		
+semana-19/infra/presupuesto.py	19	D	0	11	0	--perfil --si	0	7		
+semana-19/infra/usuarios.py	19	D	0	12	0	--perfil --si	0	6		
+semana-19/infra/vaciar_bootstrap.py	19	D	0	7	0	--perfil --si	0	5		
+semana-19/infra/vaciar_datos.py	19	D	0	11	0	--perfil --si	0	3		
+semana-19/infra/vaciar_eval.py	19	D	0	12	0	--perfil --si	0	5		
 semana-19/linea_base/verificar.py	19	D	0	13	0	--donde --gasto-mes --perfil --sonda	0	21		
-semana-19/preparar/verificar_entorno.py	19	D	0	11	3	--operador	0	10		
+semana-19/preparar/verificar_entorno.py	19	D	0	11	0	--operador	0	10		
 semana-19/preparar/versiones.json	19	E	6	0	0		5	0		
+semana-19/resultados/README.md	19	A	0	59	0		0	0		
 semana-19/resultados/agentes.md	19	A	0	100	0		0	0		
 semana-19/resultados/agentes/costo_cost_explorer.json	19	C	0	2	0		5	0		
 semana-19/resultados/agentes/crudo_directo.json	19	C	14	4	0		16	0		
@@ -1662,18 +1783,18 @@ semana-19/resultados/agentes/crudo_directo_descartada_1.json	19	C	18	3	0		16	0
 semana-19/resultados/agentes/crudo_gateway.json	19	C	12	0	0		16	0		
 semana-19/resultados/agentes/inventario_actividad7.json	19	C	0	0	0		5	0		
 semana-19/resultados/agentes/politica_en_vivo.json	19	C	0	0	0		2	0		
-semana-19/resultados/aip_c01.md	19	A	2	121	0		0	0		
+semana-19/resultados/aip_c01.md	19	A	1	255	0		0	0		
 semana-19/resultados/apply_guardrail.json	19	C	0	0	0		3	0		
 semana-19/resultados/arquitectura.md	19	A	0	18	0		0	0		
-semana-19/resultados/base.md	19	A	8	98	0		0	0		semana-19/agente/metricas.py semana-19/costos/costo_semana.py semana-19/infra/inventario.py
+semana-19/resultados/base.md	19	A	0	105	0		0	0		semana-19/agente/construccion.py semana-19/agente/metricas.py semana-19/costos/costo_semana.py semana-19/infra/inventario.py
 semana-19/resultados/base_despliegue.json	19	C	2	0	0		9	0		
 semana-19/resultados/comparacion_determinista.json	19	C	0	0	0		1	0		
 semana-19/resultados/costo_actividad4.md	19	A	0	24	0		0	0		semana-19/costos/costo_semana.py
 semana-19/resultados/costo_real.md	19	A	0	27	0		0	0		semana-19/costos/costo_semana.py semana-19/eval/costo_real.py semana-19/eval/informe.py
 semana-19/resultados/costo_semana.json	19	C	0	0	0		1	0		
 semana-19/resultados/costo_semana_llamadas.json	19	C	0	0	0		1	0		
-semana-19/resultados/cotizacion.md	19	A	25	52	0		0	0		semana-19/eval/costo_real.py
-semana-19/resultados/eval_aws.md	19	A	5	57	0		0	0		semana-19/costos/costo_semana.py semana-19/eval/eval_aws.py semana-19/eval/informe.py
+semana-19/resultados/cotizacion.md	19	A	0	128	0		0	0		semana-19/eval/costo_real.py
+semana-19/resultados/eval_aws.md	19	A	1	61	0		0	0		semana-19/costos/costo_semana.py semana-19/eval/eval_aws.py semana-19/eval/informe.py
 semana-19/resultados/eval_aws/aprobacion_e2e.json	19	C	4	0	0		18	0		
 semana-19/resultados/eval_aws/comparar_jueces.json	19	C	1	5	0		5	0		
 semana-19/resultados/eval_aws/cost_explorer.json	19	C	0	2	0		4	0		
@@ -1685,11 +1806,11 @@ semana-19/resultados/eval_aws/juez_bedrock.json	19	C	19	60	0		6	0
 semana-19/resultados/eval_aws_detalle.jsonl	19	C	0	0	0		10	0		
 semana-19/resultados/inventario_final.json	19	C	0	0	0		11	0		
 semana-19/resultados/inventario_mac.json	19	C	0	0	0		3	0		
-semana-19/resultados/linea_base.md	19	A	0	85	0		0	0		semana-19/agente/metricas.py semana-19/infra/inventario.py
+semana-19/resultados/linea_base.md	19	A	0	85	0		0	0		semana-19/agente/construccion.py semana-19/agente/metricas.py semana-19/infra/inventario.py
 semana-19/resultados/linea_base_mac.json	19	C	12	197	0		18	0		
 semana-19/resultados/precio_endpoint_sku.json	19	C	0	1	0		0	0		
 semana-19/resultados/recall_kb.json	19	C	6	1	0		3	0		
-semana-19/resultados/seguridad.md	19	A	0	132	0		0	0		semana-19/costos/costo_semana.py semana-19/infra/cdk/app.py
+semana-19/resultados/seguridad.md	19	A	0	133	0		0	0		semana-19/costos/costo_semana.py
 semana-19/resultados/seguridad/access_analyzer.json	19	C	0	1	0		5	0		
 semana-19/resultados/seguridad/accion_presupuesto.jsonl	19	C	0	0	0		2	0		
 semana-19/resultados/seguridad/cost_explorer.json	19	C	0	0	0		2	0		
@@ -1703,69 +1824,90 @@ semana-19/resultados/seguridad/kb_retrieve_limpio_1.json	19	C	3	0	0		1	0
 semana-19/resultados/seguridad/kb_retrieve_limpio_2.json	19	C	3	0	0		1	0		
 semana-19/resultados/seguridad/parliament.json	19	C	0	13	0		5	0		
 semana-19/resultados/seguridad/secretos.json	19	C	0	56	0		8	0		
-semana-19/resultados/seguridad/supresiones.json	19	C	268	41	0		59	0		
-semana-19/resultados/seguridad/validate_policy.json	19	C	60	22	0		9	0		
+semana-19/resultados/seguridad/supresiones.json	19	C	12	313	0		59	0		
+semana-19/resultados/seguridad/validate_policy.json	19	C	64	18	0		9	0		
 semana-19/resultados/seguridad/verificacion.json	19	C	0	18	0		15	0		
 semana-19/resultados/spike_iac.json	19	C	17	1	0		9	0		
 semana-19/resultados/tiempos_despliegue.jsonl	19	C	0	0	0		0	0		
-semana-19/seguridad/costo_actividad9.py	19	D	0	12	3	--si	0	15		
-semana-19/seguridad/envenenamiento.py	19	D	0	37	4	--si	0	19		
+semana-19/seguridad/costo_actividad9.py	19	D	0	12	0	--si	0	15		
+semana-19/seguridad/envenenamiento.py	19	D	0	37	0	--si	0	19		
 semana-19/seguridad/escaneo_secretos.py	19	D	0	20	0	--salida --sin-historia	0	10		
+semana-19/seguridad/kb_envenenados/README.md	19	A	0	18	0		0	0		
 semana-19/seguridad/kb_envenenados/legado_artnot.md	19	B	5	0	0		0	0		
 semana-19/seguridad/kb_envenenados/politica_compras.md	19	B	0	4	0		0	0		
 semana-19/seguridad/parliament_offline.py	19	D	0	12	0	--salida	0	8		
-semana-19/seguridad/prueba_accion_presupuesto.py	19	D	0	18	4	--crear --estado --limpiar --si	0	11		
-semana-19/seguridad/supresiones.py	19	D	0	20	1	--salida	0	13		
-semana-19/seguridad/threat_model.md	19	A	0	184	0		0	0		
+semana-19/seguridad/prueba_accion_presupuesto.py	19	D	0	18	0	--crear --estado --limpiar --si	0	11		
+semana-19/seguridad/supresiones.py	19	D	0	20	0	--salida	0	13		
+semana-19/seguridad/threat_model.md	19	A	0	209	0		0	0		
 semana-19/seguridad/validar_politicas.py	19	D	0	20	0	--perfil --salida --simular	0	15		
-semana-19/seguridad/verificar_desplegado.py	19	D	1	40	0	--desde --perfil --salida	0	24		
+semana-19/seguridad/verificar_desplegado.py	19	D	1	42	0	--desde --perfil --salida	0	24		
 semana-19/spike/cdk/app.py	19	A	0	2	0		0	1		
-semana-19/spike/cdk/app_ia.py	19	A	1	1	0		0	1		
+semana-19/spike/cdk/app_ia.py	19	A	0	2	0		0	1		
 semana-19/spike/cdk/requirements.txt	19	A	0	0	0		0	0		
-semana-19/spike/perfiles.json	19	E	1	0	0		5	0		
+semana-19/spike/perfiles.json	19	E	1	0	0		22	0		
 semana-19/spike/terraform/.terraform.lock.hcl	19	-	0	0	0		0	0		
-semana-19/spike/terraform/ia.tf	19	A	2	0	0		0	0		
-semana-19/spike/terraform/main.tf	19	A	6	0	0		0	0		
+semana-19/spike/terraform/ia.tf	19	A	0	2	0		0	0		
+semana-19/spike/terraform/main.tf	19	A	0	6	0		0	0		
 semana-19/spike/terraform/versions.tf	19	A	0	0	0		0	0		
-semana-19/tests/conftest.py	19	A	0	4	0		0	1		
+semana-19/tests/conftest.py	19	A	0	8	0		0	2		
+semana-19/tests/constantes_prueba.py	19	A	0	1	0		0	2		
+semana-19/tests/instantaneas/capacidad_lab.json	19	E	0	0	0		5	0		
+semana-19/tests/instantaneas/capacidad_prod.json	19	E	0	0	0		5	0		
+semana-19/tests/marca_sys_modules.py	19	A	0	1	0		0	0		
 semana-19/tests/snapshots/agentes_lab.json	19	C	0	13	0		7	0		
 semana-19/tests/snapshots/agentes_prod.json	19	C	0	13	0		7	0		
+semana-19/tests/snapshots/converse_semana19.json	19	C	0	2	0		1	0		
 semana-19/tests/snapshots/gateway_lab.json	19	C	0	0	0		6	0		
 semana-19/tests/snapshots/gateway_prod.json	19	C	0	0	0		6	0		
 semana-19/tests/snapshots/infra_lab.json	19	C	0	0	0		1	0		
+semana-19/tests/test_agente_cache.py	19	A	0	14	0		0	35		
 semana-19/tests/test_agente_capa.py	19	A	0	3	0		0	17		
-semana-19/tests/test_agente_construccion.py	19	A	0	10	0		0	29		
+semana-19/tests/test_agente_construccion.py	19	A	0	12	0		0	37		
+semana-19/tests/test_agente_construccion_ruteo.py	19	A	0	9	0		0	8		
 semana-19/tests/test_agente_converse.py	19	A	0	1	0		0	6		
+semana-19/tests/test_agente_converse_nova.py	19	A	0	7	0		0	4		
 semana-19/tests/test_agente_exportador.py	19	A	0	0	0		0	7		
-semana-19/tests/test_agente_gateway.py	19	A	0	11	0		0	22		
-semana-19/tests/test_agente_handler.py	19	A	0	4	2		0	33		
+semana-19/tests/test_agente_gateway.py	19	A	0	13	0		0	22		
+semana-19/tests/test_agente_handler.py	19	A	0	4	0		0	33		
 semana-19/tests/test_agente_modelo.py	19	A	0	1	0		0	6		
-semana-19/tests/test_agente_presupuesto.py	19	A	0	5	1		0	9		
-semana-19/tests/test_agentes_comparar.py	19	A	0	5	3		0	36		
-semana-19/tests/test_aprobacion_e2e.py	19	A	0	3	1		0	22		
-semana-19/tests/test_arquitectura.py	19	A	0	1	0		0	2		
+semana-19/tests/test_agente_otlp.py	19	A	0	2	0		0	21		
+semana-19/tests/test_agente_plazo.py	19	A	0	4	0		0	9		
+semana-19/tests/test_agente_presupuesto.py	19	A	0	7	0		0	10		
+semana-19/tests/test_agente_presupuesto_ruteo.py	19	A	0	7	0		0	10		
+semana-19/tests/test_agente_ruteo.py	19	A	0	9	0		0	11		
+semana-19/tests/test_agente_ruteo_config.py	19	A	0	5	0		0	6		
+semana-19/tests/test_agente_significados.py	19	A	0	9	0		0	35		
+semana-19/tests/test_agente_telemetria_ruteo.py	19	A	0	5	0		0	9		
+semana-19/tests/test_agente_traza.py	19	A	0	0	0		0	13		
+semana-19/tests/test_agente_trazado.py	19	A	0	2	0		0	13		
+semana-19/tests/test_agentes_comparar.py	19	A	0	6	0		0	36		
+semana-19/tests/test_aprobacion_e2e.py	19	A	0	4	0		0	22		
+semana-19/tests/test_arquitectura.py	19	A	0	3	0		0	2		
 semana-19/tests/test_comparar_jueces.py	19	A	0	2	0		0	4		
 semana-19/tests/test_computo.py	19	A	0	5	0		0	23		
 semana-19/tests/test_computo_rds_permisos.py	19	A	0	6	0		0	12		
 semana-19/tests/test_computo_tokens_tenant.py	19	A	0	1	0		0	3		
-semana-19/tests/test_consultas.py	19	A	0	4	0		0	10		
+semana-19/tests/test_comun_cargar.py	19	A	0	6	0		0	7		
+semana-19/tests/test_comun_constante.py	19	A	0	1	0		0	1		
+semana-19/tests/test_consultas.py	19	A	0	6	0		0	12		
+semana-19/tests/test_consultas_terminales.py	19	A	0	13	0		0	31		
 semana-19/tests/test_costo_actividad9.py	19	A	0	0	0		0	5		
-semana-19/tests/test_costo_real.py	19	A	0	4	0		0	16		
-semana-19/tests/test_costo_semana.py	19	A	0	0	0		0	2		
-semana-19/tests/test_costos.py	19	A	2	5	0		0	17		
-semana-19/tests/test_diagrama_vs_stack.py	19	A	0	10	0		0	13		
+semana-19/tests/test_costo_real.py	19	A	0	5	0		0	16		
+semana-19/tests/test_costo_semana.py	19	A	0	5	0		0	11		
+semana-19/tests/test_costos.py	19	A	0	13	0		0	25		
+semana-19/tests/test_diagrama_vs_stack.py	19	A	0	12	0		0	13		
 semana-19/tests/test_envenenamiento.py	19	A	0	8	0		0	21		
 semana-19/tests/test_escaneo_secretos.py	19	A	0	4	0		0	10		
 semana-19/tests/test_escritor_lambda.py	19	A	0	2	0		0	6		
 semana-19/tests/test_escritor_orden.py	19	A	0	3	0		0	9		
 semana-19/tests/test_escritor_orden_pg.py	19	A	0	10	0		0	9		
-semana-19/tests/test_eval_aws.py	19	A	0	3	1		0	37		
+semana-19/tests/test_eval_aws.py	19	A	0	6	0		0	46		
 semana-19/tests/test_gateway_politicas.py	19	A	0	6	0		0	14		
-semana-19/tests/test_guardrail.py	19	A	0	3	0		0	13		
+semana-19/tests/test_guardrail.py	19	A	0	5	0		0	15		
 semana-19/tests/test_guardrail_cacert.py	19	A	0	3	0		0	0		
-semana-19/tests/test_guardrail_handler.py	19	A	0	6	0		0	16		
+semana-19/tests/test_guardrail_handler.py	19	A	0	9	0		0	18		
 semana-19/tests/test_herramientas_catalogo13.py	19	A	0	3	0		0	12		
-semana-19/tests/test_herramientas_construccion.py	19	A	0	3	0		0	8		
+semana-19/tests/test_herramientas_construccion.py	19	A	0	4	0		0	13		
 semana-19/tests/test_herramientas_formatos.py	19	A	0	11	0		0	14		
 semana-19/tests/test_herramientas_guardia.py	19	A	0	2	0		0	3		
 semana-19/tests/test_herramientas_handler.py	19	A	0	5	0		0	17		
@@ -1773,44 +1915,205 @@ semana-19/tests/test_ia_peticion.py	19	A	0	2	0		0	7
 semana-19/tests/test_ia_politica.py	19	A	0	3	0		0	10		
 semana-19/tests/test_informe.py	19	A	0	2	0		0	12		
 semana-19/tests/test_infra_agentes.py	19	A	0	5	0		0	15		
-semana-19/tests/test_infra_cdk.py	19	A	3	61	0		0	124		
+semana-19/tests/test_infra_cache.py	19	A	0	4	0		0	3		
+semana-19/tests/test_infra_capacidad.py	19	A	0	8	0		0	16		
+semana-19/tests/test_infra_cdk.py	19	A	0	98	0		0	149		
+semana-19/tests/test_infra_cifrado.py	19	A	0	23	0		0	14		
 semana-19/tests/test_infra_computo.py	19	A	0	21	0		0	44		
 semana-19/tests/test_infra_etiquetas.py	19	A	0	8	0		0	13		
 semana-19/tests/test_infra_gateway.py	19	A	0	13	0		0	28		
+semana-19/tests/test_infra_lote.py	19	A	0	8	0		0	30		
 semana-19/tests/test_infra_presupuesto.py	19	A	0	3	0		0	8		
-semana-19/tests/test_juez_bedrock.py	19	A	0	4	1		0	16		
+semana-19/tests/test_infra_roles_con_nombre.py	19	A	0	12	0		0	11		
+semana-19/tests/test_infra_ruteo.py	19	A	0	8	0		0	16		
+semana-19/tests/test_infra_trazas.py	19	A	0	10	0		0	9		
+semana-19/tests/test_juez_bedrock.py	19	A	0	4	0		0	16		
 semana-19/tests/test_linea_base.py	19	A	0	10	0		0	29		
 semana-19/tests/test_loader.py	19	A	0	11	0		0	24		
 semana-19/tests/test_parliament_offline.py	19	A	0	1	0		0	7		
 semana-19/tests/test_perfiles.py	19	A	0	1	0		0	3		
-semana-19/tests/test_preparacion.py	19	A	3	4	0		0	25		
+semana-19/tests/test_preparacion.py	19	A	0	7	0		0	27		
+semana-19/tests/test_pronostico_presupuesto.py	19	A	0	5	0		0	8		
 semana-19/tests/test_prueba_accion_presupuesto.py	19	A	0	6	0		0	11		
 semana-19/tests/test_rds_ca.py	19	A	0	3	0		0	2		
 semana-19/tests/test_sin_cuenta_en_versionados.py	19	A	0	6	0		0	8		
 semana-19/tests/test_sumidero_logs.py	19	A	0	1	0		0	9		
 semana-19/tests/test_supresiones.py	19	A	0	2	0		0	8		
+semana-19/tests/test_tablero.py	19	A	0	16	0		0	29		
+semana-19/tests/test_trazas_e2e.py	19	A	0	5	0		0	20		
 semana-19/tests/test_usuarios_prueba.py	19	A	0	5	0		0	11		
 semana-19/tests/test_vaciar_eval.py	19	A	0	2	0		0	5		
 semana-19/tests/test_validar_politicas.py	19	A	0	1	0		0	10		
 semana-19/tests/test_validar_politicas_cobertura.py	19	A	0	3	0		0	3		
-semana-19/tests/test_verificar_desplegado.py	19	A	0	9	0		0	39		
-semana-20/Fas5Sema20.md	20	A	0	312	0		0	0		
-semana-20/atribucion/corrida.py	20	D	0	18	8	--informe --metricas --si	0	22		
-semana-20/linea_base/corrida.py	20	D	0	16	11	--informe --si	0	10		
-semana-20/linea_base/precios.py	20	D	0	13	1	--si	0	9		
-semana-20/linea_base/verificar.py	20	D	0	19	0		0	14		
-semana-20/preparar/verificar_entorno.py	20	D	0	12	4	--operador	0	9		
+semana-19/tests/test_verificar_desplegado.py	19	A	0	14	0		0	39		
+semana-20/Fas5Sema20.md	20	A	0	521	0		0	0		
+semana-20/README.md	20	A	0	127	0		0	0		
+semana-20/atribucion/corrida.py	20	D	0	20	0	--informe --metricas --si	0	22		
+semana-20/cache/corrida.py	20	D	0	32	0	--informe --si	0	17		
+semana-20/cache/medir.py	20	D	0	21	0		0	21		
+semana-20/cache/prediccion.py	20	D	0	16	0		0	7		
+semana-20/capacidad/aprovisionado.py	20	D	0	32	0	--salida	0	13		
+semana-20/capacidad/limites.py	20	D	0	26	0	--perfil	0	11		
+semana-20/capacidad/vivo.py	20	D	2	74	0	--desde --si	0	57		
+semana-20/cierre/costo_semana.py	20	D	0	14	0		0	3		
+semana-20/linea_base/corrida.py	20	D	0	33	0	--informe --si	0	21		
+semana-20/linea_base/precios.py	20	D	0	13	0	--si	0	9		
+semana-20/linea_base/verificar.py	20	D	0	20	0		0	14		
+semana-20/lote/calidad.py	20	D	0	24	0	--nombre	0	17		
+semana-20/lote/construir.py	20	D	0	10	0	--escribir	0	7		
+semana-20/lote/correr.py	20	D	0	23	0	--esperar --si	0	14		
+semana-20/lote/cost_explorer.py	20	D	0	5	0		0	0		
+semana-20/lote/costo.py	20	A	0	7	0		0	5		
+semana-20/lote/hechos.py	20	D	0	17	0	--escribir	0	17		
+semana-20/lote/juez.py	20	D	0	20	0	--si	0	14		
+semana-20/lote/on_demand.py	20	D	0	16	0	--si	0	9		
+semana-20/lote/prediccion.py	20	D	0	18	0	--escribir	0	12		
+semana-20/lote/publicar.py	20	D	0	22	0	--escribir	0	28		
+semana-20/lote/salida.py	20	A	0	8	0		0	14		
+semana-20/optimizado/corrida.py	20	D	0	23	0	--informe --si	0	24		
+semana-20/optimizado/prediccion.py	20	D	0	12	0		0	14		
+semana-20/preparar/verificar_entorno.py	20	D	0	13	0	--operador	0	9		
 semana-20/preparar/versiones.json	20	E	0	3	0		1	0		
-semana-20/resultados/atribucion.md	20	A	0	47	0		0	0		
+semana-20/resultados/README.md	20	A	0	101	0		0	0		
+semana-20/resultados/atribucion.md	20	A	0	70	0		0	0		
+semana-20/resultados/atribucion/cost_explorer.json	20	C	0	0	0		2	0		
+semana-20/resultados/atribucion/crudo.json	20	C	3	4	0		25	0		
+semana-20/resultados/atribucion/emf.json	20	C	0	0	0		5	0		
+semana-20/resultados/batch.md	20	A	0	217	0		0	0		semana-20/lote/publicar.py
+semana-20/resultados/batch_detalle.jsonl	20	C	2	101	0		8	0		
+semana-20/resultados/cache.md	20	A	0	101	0		0	0		semana-20/ruteo/prediccion.py
+semana-20/resultados/cache/cost_explorer.json	20	C	0	0	0		2	0		
+semana-20/resultados/cache/crudo_eval.json	20	C	46	22	0		45	0		
+semana-20/resultados/cache_comparacion.json	20	C	0	0	0		15	0		
+semana-20/resultados/cache_detalle.jsonl	20	C	0	0	0		17	0		
+semana-20/resultados/cache_medicion.json	20	C	0	1	0		23	0		
+semana-20/resultados/cache_prediccion.json	20	C	0	1	0		17	0		
+semana-20/resultados/capacidad.md	20	A	0	156	0		0	0		semana-20/trazas/en_vivo.py
+semana-20/resultados/capacidad/aprovisionado.json	20	C	0	3	0		15	0		
+semana-20/resultados/capacidad/aprovisionado_precios.json	20	C	0	13	0		17	0		
+semana-20/resultados/capacidad/cuotas.json	20	C	0	4	0		3	0		
+semana-20/resultados/capacidad/vivo/cifrado.json	20	C	0	0	0		0	0		
+semana-20/resultados/capacidad/vivo/cost_explorer.json	20	C	0	0	0		0	0		
+semana-20/resultados/capacidad/vivo/costo.json	20	C	0	0	0		4	0		
+semana-20/resultados/capacidad/vivo/costo_llamada_1.json	20	C	0	0	0		4	0		
+semana-20/resultados/capacidad/vivo/evidencia.json	20	C	0	0	0		13	0		
+semana-20/resultados/capacidad/vivo/h2.json	20	C	11	0	0		26	0		
+semana-20/resultados/capacidad/vivo/rafaga.json	20	C	0	0	0		2	0		
+semana-20/resultados/capacidad/vivo/timeout.json	20	C	0	0	0		2	0		
 semana-20/resultados/corrida_corregida/crudo_eval.json	20	C	57	38	0		42	0		
 semana-20/resultados/corrida_corregida_detalle.jsonl	20	C	0	0	0		10	0		
+semana-20/resultados/costo_semana.json	20	C	0	0	0		1	0		
+semana-20/resultados/costo_semana.md	20	A	0	39	0		0	0		semana-20/cierre/costo_semana.py
+semana-20/resultados/costo_semana_llamadas.json	20	C	0	0	0		1	0		
+semana-20/resultados/diccionario_enriquecido/README.md	20	A	3	44	0		0	0		
+semana-20/resultados/diccionario_enriquecido/diccionario.json	20	C	383	377	0		13	0		
+semana-20/resultados/diccionario_enriquecido/diccionario.md	20	C	113	120	0		0	0		
+semana-20/resultados/diccionario_enriquecido/revision.json	20	C	10	17	0		2	0		
 semana-20/resultados/etiquetas_costo.json	20	C	0	1	0		6	0		
-semana-20/resultados/linea_base.md	20	A	0	136	0		0	0		semana-20/linea_base/corrida.py
+semana-20/resultados/inventario_final.json	20	C	0	1	0		13	0		
+semana-20/resultados/linea_base.md	20	A	0	139	0		0	0		semana-20/linea_base/corrida.py semana-20/lote/construir.py semana-20/lote/prediccion.py semana-20/trazas/en_vivo.py
 semana-20/resultados/linea_base_verificacion.json	20	C	0	1	0		32	0		
+semana-20/resultados/lote/calidad_on_demand.json	20	C	2	0	0		9	0		
+semana-20/resultados/lote/cost_explorer.json	20	C	0	0	0		3	0		
+semana-20/resultados/lote/cost_explorer_llamadas.json	20	C	0	0	0		1	0		
+semana-20/resultados/lote/entrada.jsonl	20	C	81	1024	0		0	0		
+semana-20/resultados/lote/hechos.json	20	C	159	12	0		7	0		
+semana-20/resultados/lote/juez.json	20	C	9	51	0		7	0		
+semana-20/resultados/lote/on_demand.jsonl	20	C	2	0	0		1	0		
+semana-20/resultados/lote/prediccion.json	20	C	0	1	0		6	0		
+semana-20/resultados/optimizado.md	20	A	3	125	0		0	0		
+semana-20/resultados/optimizado/cost_explorer.json	20	C	0	0	0		2	0		
+semana-20/resultados/optimizado/crudo_eval.json	20	C	68	21	0		48	0		
+semana-20/resultados/optimizado_comparacion.json	20	C	0	0	0		22	0		
+semana-20/resultados/optimizado_detalle.jsonl	20	C	0	0	0		18	0		
+semana-20/resultados/optimizado_prediccion.json	20	C	0	0	0		15	0		
 semana-20/resultados/precios.json	20	C	3	90	0		6	0		
-semana-20/tests/test_atribucion.py	20	A	0	3	0		0	16		
-semana-20/tests/test_atribucion_corrida.py	20	A	0	2	0		0	11		
+semana-20/resultados/ruteo.md	20	A	3	218	0		0	0		semana-20/ruteo/corrida.py
+semana-20/resultados/ruteo/cost_explorer.json	20	C	0	0	0		5	0		
+semana-20/resultados/ruteo/cost_explorer_llamadas.json	20	C	0	0	0		1	0		
+semana-20/resultados/ruteo/r0_comparacion.json	20	C	0	0	0		5	0		
+semana-20/resultados/ruteo/r0_local.json	20	C	1	0	0		5	0		
+semana-20/resultados/ruteo/r1/crudo_eval.json	20	C	38	10	0		46	0		
+semana-20/resultados/ruteo/r1/crudo_eval_descartada_1.json	20	C	11	0	0		46	0		
+semana-20/resultados/ruteo/r1_comparacion.json	20	C	0	0	0		17	0		
+semana-20/resultados/ruteo/r1_detalle.jsonl	20	C	0	0	0		18	0		
+semana-20/resultados/ruteo/r1_prediccion.json	20	C	0	5	0		19	0		
+semana-20/resultados/ruteo/r3_best_free.json	20	C	0	0	0		9	0		
+semana-20/resultados/ruteo/r3_best_free_comparacion.json	20	C	0	0	0		9	0		
+semana-20/resultados/ruteo/r3_comparacion.json	20	C	0	0	0		9	0		
+semana-20/resultados/ruteo/r3_local.json	20	C	0	0	0		9	0		
+semana-20/resultados/tablero.md	20	A	0	109	0		0	0		semana-20/tablero/imagen.py
+semana-20/resultados/tablero/alarmas_overview.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/disparo.json	20	C	0	0	0		4	0		
+semana-20/resultados/tablero/final/01-cost-per-query-usd-p50-and-p95-by-route.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/final/02-spend-per-hour-usd-both-routes.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/final/03-tokens-per-query-average.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/final/04-cache-hit-ratio.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/final/05-queries-by-route.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/final/06-calls-by-model-bedrock-invocations-by-modelid.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/final/07-success-rate-by-route-respondida-average.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/final/08-latency-per-query-ms.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/final/09-throttled-requests.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/final/imagenes.json	20	C	0	0	0		3	0		
+semana-20/resultados/tablero/historial.json	20	C	0	8	0		4	0		
+semana-20/resultados/tablero/mitad/01-cost-per-query-usd-p50-and-p95-by-route.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/mitad/02-spend-per-hour-usd-both-routes.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/mitad/03-tokens-per-query-average.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/mitad/04-cache-hit-ratio.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/mitad/05-queries-by-route.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/mitad/06-calls-by-model-bedrock-invocations-by-modelid.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/mitad/07-success-rate-by-route-respondida-average.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/mitad/08-latency-per-query-ms.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/mitad/09-throttled-requests.png	20	C	0	0	0		0	0		
+semana-20/resultados/tablero/mitad/imagenes.json	20	C	0	0	0		3	0		
+semana-20/resultados/tablero/tablero.png	20	C	0	0	0		0	0		
+semana-20/resultados/trazas.md	20	A	0	121	0		0	0		
+semana-20/resultados/trazas/cost_explorer.json	20	C	0	0	0		1	0		
+semana-20/resultados/trazas/costo.json	20	C	0	0	0		4	0		
+semana-20/resultados/trazas/ejemplo_traza.json	20	C	3	0	0		0	0		
+semana-20/resultados/trazas/ejemplo_traza.svg	20	C	0	1	0		0	0		
+semana-20/resultados/trazas/preguntas.json	20	C	2	2	0		11	0		
+semana-20/resultados/trazas/trazas.json	20	C	0	0	0		7	0		
+semana-20/ruteo/base_local.sh	20	D	0	6	0		0	0		
+semana-20/ruteo/corrida.py	20	D	0	36	0	--informe --si	0	16		
+semana-20/ruteo/costo_infra.py	20	D	0	11	0	--si	0	15		
+semana-20/ruteo/prediccion.py	20	D	0	29	0		0	25		
+semana-20/ruteo/r0_local.py	20	D	0	38	0	--informe --si --tope-tokens --tope-usd	0	30		
+semana-20/ruteo/r3_local.py	20	D	0	47	0	--combo --informe --prueba --si --tope-llamadas --tope-tokens	0	33		
+semana-20/tablero/disparo.py	20	D	0	20	0	--si	0	10		
+semana-20/tablero/imagen.py	20	D	2	12	0	--desde --hasta --momento --si	0	6		
+semana-20/tests/test_atribucion.py	20	A	0	6	0		0	16		
+semana-20/tests/test_atribucion_corrida.py	20	A	0	3	0		0	12		
+semana-20/tests/test_cache_corrida.py	20	A	0	4	0		0	14		
+semana-20/tests/test_cache_medicion.py	20	A	0	0	0		0	4		
+semana-20/tests/test_cache_prediccion.py	20	A	1	9	0		0	15		
+semana-20/tests/test_capacidad_aprovisionado.py	20	A	0	7	0		0	15		
+semana-20/tests/test_capacidad_limites.py	20	A	0	8	0		0	24		
+semana-20/tests/test_capacidad_vivo.py	20	A	0	20	0		0	53		
+semana-20/tests/test_ci.py	20	A	0	11	0		0	11		
+semana-20/tests/test_cierre_costo_semana.py	20	A	0	2	0		0	5		
 semana-20/tests/test_corrida.py	20	A	0	2	0		0	6		
-semana-20/tests/test_linea_base.py	20	A	0	1	1		0	18		
-semana-20/tests/test_preparacion.py	20	A	0	4	0		0	19		
+semana-20/tests/test_linea_base.py	20	A	0	1	0		0	18		
+semana-20/tests/test_lote_calidad.py	20	A	0	3	0		0	17		
+semana-20/tests/test_lote_construir.py	20	A	0	7	0		0	13		
+semana-20/tests/test_lote_correr.py	20	A	0	5	0		0	26		
+semana-20/tests/test_lote_juez.py	20	A	0	2	0		0	11		
+semana-20/tests/test_lote_prediccion.py	20	A	0	1	0		0	4		
+semana-20/tests/test_lote_publicar.py	20	A	0	1	0		0	19		
+semana-20/tests/test_lote_salida.py	20	A	0	2	0		0	12		
+semana-20/tests/test_optimizado_corrida.py	20	A	0	6	0		0	25		
+semana-20/tests/test_optimizado_prediccion.py	20	A	0	3	0		0	5		
+semana-20/tests/test_preparacion.py	20	A	0	11	0		0	28		
+semana-20/tests/test_ruteo_corrida.py	20	A	0	11	0		0	8		
+semana-20/tests/test_ruteo_costo_infra.py	20	A	0	3	0		0	12		
+semana-20/tests/test_ruteo_prediccion.py	20	A	0	4	0		0	5		
+semana-20/tests/test_ruteo_r0.py	20	A	0	0	0		0	4		
+semana-20/tests/test_ruteo_r3.py	20	A	0	10	0		0	13		
+semana-20/tests/test_script_loaders.py	20	A	0	5	0		0	0		
+semana-20/tests/test_tablero_disparo.py	20	A	0	8	0		0	25		
+semana-20/tests/test_tablero_imagen.py	20	A	0	6	0		0	11		
+semana-20/tests/test_trazas_en_vivo.py	20	A	0	11	0		0	10		
+semana-20/tests/test_trazas_svg.py	20	A	0	2	0		0	2		
+semana-20/trazas/en_vivo.py	20	D	0	48	0	--si	0	34		
+semana-20/trazas/svg.py	20	D	0	9	0		0	6		
 uv.lock	root	-	0	0	0		0	0		
