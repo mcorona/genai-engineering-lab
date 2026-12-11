@@ -15,6 +15,9 @@ Checks:
 The status of the cost allocation tags is not read here: `ce:ListCostAllocationTags` is a Cost Explorer API call, and
 every Cost Explorer call needs Manuel's OK. Manuel reads it in the Billing console when he activates `componente`.
 
+Week 21's readiness check reuses these checks (`argumentos`, `comprobar`, `informar`) with its own pins, hand-off
+table and week.
+
 It writes nothing outside stdout and a temporary folder, and exits with 1 if a required check fails.
 """
 from __future__ import annotations
@@ -60,9 +63,10 @@ def _semana19():
     return cargar("verificar_entorno_s19", S19 / "preparar" / "verificar_entorno.py")
 
 
-def paquetes_python() -> dict:
+def paquetes_python(pines: dict | None = None) -> dict:
+    """Each pin against the installed version; another week's check passes its own pins."""
     salida = {}
-    for paquete, esperado in V["python"].items():
+    for paquete, esperado in (V["python"] if pines is None else pines).items():
         try:
             version = md.version(paquete)
         except md.PackageNotFoundError:
@@ -90,22 +94,24 @@ def linea_base(ruta: Path = LINEA_BASE) -> dict:
             "con_costo": sum(1 for f in filas if f.get("costo_usd"))}
 
 
-def traspaso() -> dict:
+def traspaso(tabla: dict | None = None) -> dict:
+    """Each hand-off file exists and, when its entry gives a pattern, holds it; another week passes its own table."""
     salida = {}
-    for nombre, (ruta, patron) in TRASPASO.items():
+    for nombre, (ruta, patron) in (TRASPASO if tabla is None else tabla).items():
         ok = ruta.exists() and (patron is None or re.search(patron, ruta.read_text(encoding="utf-8"), re.M) is not None)
         salida[nombre] = ok
     return salida
 
 
-def rutas_ci() -> dict:
+def rutas_ci(semana: int = 20) -> dict:
+    """The week's folder in the paths of the required `regresion` check, and its eval workflow without AWS."""
     regresion = (RAIZ / ".github" / "workflows" / "evals-semana-06.yml").read_text(encoding="utf-8")
-    eval20 = RAIZ / ".github" / "workflows" / "eval-semana-20.yml"
+    flujo = RAIZ / ".github" / "workflows" / f"eval-semana-{semana}.yml"
     return {
-        "semana-20 en regresion": '"semana-20/**"' in regresion.split("jobs:", 1)[0],
-        "eval-semana-20.yml existe": eval20.exists(),
-        "eval-semana-20 sin AWS": eval20.exists() and not re.search(
-            r"aws-actions|AWS_|aws configure|aws sts|aws login|boto3\.client", eval20.read_text(encoding="utf-8")),
+        f"semana-{semana} en regresion": f'"semana-{semana}/**"' in regresion.split("jobs:")[0],
+        f"eval-semana-{semana}.yml existe": flujo.exists(),
+        f"eval-semana-{semana} sin AWS": flujo.exists() and not re.search(
+            r"aws-actions|AWS_|aws configure|aws sts|aws login|boto3\.client", flujo.read_text(encoding="utf-8")),
     }
 
 
@@ -133,38 +139,64 @@ def sintesis(python_cdk: str) -> dict:
     return salida
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+def argumentos(doc: str) -> argparse.ArgumentParser:
+    """The flags of the readiness check, described by the first paragraph of the script's docstring; week 21's check
+    takes the same ones."""
+    ap = argparse.ArgumentParser(description=doc.split("\n\n")[0])
     ap.add_argument("--ci", action="store_true", help="CI mode: no AWS, no CDK")
     ap.add_argument("--operador", "--operator", help="read-only profile for the session (for example semana19-lectura)", metavar="OPERATOR")
     ap.add_argument("--admin", help="admin profile: only Manuel runs it")
     ap.add_argument("--python-cdk", help="the python with aws-cdk-lib to synthesize (Mac mode)")
-    a = ap.parse_args(argv)
+    return ap
 
+
+def mac(a: argparse.Namespace) -> tuple[dict, list[bool]]:
+    """Mac mode: the week 19 stacks synthesize (with --python-cdk), and each profile passed has a session (STS,
+    account masked). The operator's session is required; week 19's STS helper is loaded only when a profile is passed.
+    Returns the report's entries and the result of each required check."""
+    if a.python_cdk:
+        pilas = sintesis(a.python_cdk)
+        sintetizan = all(p["ok"] for p in pilas.values())
+    else:
+        pilas, sintetizan = {"ok": None, "motivo": "pasar --python-cdk"}, False
+    sts = _semana19() if a.operador or a.admin else None
+    sesiones = [{"rol": "operador", **sts.sesion(a.operador)} if a.operador
+                else {"rol": "operador", "sesion": None, "motivo": "pasar --operador"}]
+    if a.admin:
+        sesiones.append({"rol": "admin", **sts.sesion(a.admin)})
+    return ({"sintesis_semana19": pilas, "sesiones": sesiones},
+            [sintetizan, all(s.get("sesion") is True for s in sesiones)])
+
+
+def comprobar(a: argparse.Namespace, pines: dict | None = None, tabla: dict | None = None,
+              semana: int = 20) -> tuple[dict, list[bool]]:
+    """The checks every week's readiness check shares: the pins, the hand-off files, the CI paths and, on the Mac,
+    the synthesis and the sessions. Week 21 passes its own pins, hand-off table and week. Returns the report and the
+    result of each required check."""
     informe = {"fecha": FECHA, "modo": "ci" if a.ci else "mac", "python": platform.python_version(),
-               "paquetes_python": paquetes_python(), "linea_base_semana19": linea_base(), "traspaso": traspaso(),
-               "rutas_ci": rutas_ci()}
-    requeridos = [all(p["ok"] for p in informe["paquetes_python"].values()), informe["linea_base_semana19"]["ok"],
-                  all(informe["traspaso"].values()), all(informe["rutas_ci"].values())]
+               "paquetes_python": paquetes_python(pines), "traspaso": traspaso(tabla), "rutas_ci": rutas_ci(semana)}
+    requeridos = [all(p["ok"] for p in informe["paquetes_python"].values()), all(informe["traspaso"].values()),
+                  all(informe["rutas_ci"].values())]
     if not a.ci:
-        if a.python_cdk:
-            informe["sintesis_semana19"] = sintesis(a.python_cdk)
-            requeridos.append(all(p["ok"] for p in informe["sintesis_semana19"].values()))
-        else:
-            informe["sintesis_semana19"] = {"ok": None, "motivo": "pasar --python-cdk"}
-            requeridos.append(False)
-        s19 = _semana19()
-        sesiones = []
-        for rol, perfil in (("operador", a.operador), ("admin", a.admin)):
-            if perfil:
-                sesiones.append({"rol": rol, **s19.sesion(perfil)})
-            elif rol == "operador":
-                sesiones.append({"rol": rol, "sesion": None, "motivo": "pasar --operador"})
-        informe["sesiones"] = sesiones
-        requeridos.append(all(s.get("sesion") is True for s in sesiones))
+        entradas, resultados = mac(a)
+        informe.update(entradas)
+        requeridos += resultados
+    return informe, requeridos
+
+
+def informar(informe: dict, requeridos: list[bool]) -> int:
+    """Prints the report with its verdict, `ok`; the exit code is 1 if a required check failed."""
     informe["ok"] = all(requeridos)
     print(json.dumps(informe, indent=2, ensure_ascii=False))
     return 0 if informe["ok"] else 1
+
+
+def main(argv=None) -> int:
+    a = argumentos(__doc__).parse_args(argv)
+    informe, requeridos = comprobar(a)
+    informe["linea_base_semana19"] = linea_base()
+    requeridos.append(informe["linea_base_semana19"]["ok"])
+    return informar(informe, requeridos)
 
 
 if __name__ == "__main__":
