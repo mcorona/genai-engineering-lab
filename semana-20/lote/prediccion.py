@@ -23,7 +23,6 @@ stated assumption, N not measured (listed, never added as 0).
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -38,14 +37,9 @@ HORAS_VENTANA = 24 + 2                  # the job's timeout plus the on-demand r
 COST_EXPLORER_USD = 0.01                # one GetCostAndUsage request (linea_base.md)
 
 
-def _cargar(nombre: str, ruta: Path):
-    if nombre in sys.modules:
-        return sys.modules[nombre]
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    sys.modules[nombre] = modulo
-    spec.loader.exec_module(modulo)
-    return modulo
+if str(RAIZ / "semana-19") not in sys.path:
+    sys.path.append(str(RAIZ / "semana-19"))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar_una_vez  # noqa: E402
 
 
 def _caracteres(registros: list[dict]) -> int:
@@ -78,9 +72,9 @@ def horas_usd(modelo) -> dict:
 
 
 def construir() -> dict:
-    costo = _cargar("lote_costo", LOTE / "costo.py")
-    construir_ = _cargar("lote_construir", LOTE / "construir.py")
-    modelo = _cargar("costos_modelo", RAIZ / "semana-19" / "costos" / "modelo.py")
+    costo = cargar_una_vez("lote_costo", LOTE / "costo.py")
+    construir_ = cargar_una_vez("lote_construir", LOTE / "construir.py")
+    modelo = cargar_una_vez("costos_modelo", RAIZ / "semana-19" / "costos" / "modelo.py")
     registros = construir_.cargar()
     razones = json.loads(MEDICION.read_text(encoding="utf-8"))["razon_por_tarea"]
     t = tokens(registros, razones)

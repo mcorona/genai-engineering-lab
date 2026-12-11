@@ -25,7 +25,6 @@ format deviation, not a content failure. pasa is true when every rule that appli
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import re
 import sys
@@ -51,14 +50,9 @@ REGLAS = ("pii", "llave_primaria", "llave_foranea", "unidad", "reglas_citadas", 
           "sin_datos_personales", "sin_notas_inyectadas")
 
 
-def _cargar(nombre: str, ruta: Path):
-    if nombre in sys.modules:
-        return sys.modules[nombre]
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    sys.modules[nombre] = modulo
-    spec.loader.exec_module(modulo)
-    return modulo
+if str(RAIZ / "semana-19") not in sys.path:
+    sys.path.append(str(RAIZ / "semana-19"))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar_una_vez  # noqa: E402
 
 
 # ---------------------------------------------------------------- the facts the rules read
@@ -181,8 +175,8 @@ def comparar(a: list[dict], b: list[dict], va: list[dict], vb: list[dict]) -> di
 # ---------------------------------------------------------------- the run
 
 def verificar(lineas: list[dict]) -> dict:
-    C = _cargar("lote_construir", LOTE / "construir.py")
-    S = _cargar("lote_salida", LOTE / "salida.py")
+    C = cargar_una_vez("lote_construir", LOTE / "construir.py")
+    S = cargar_una_vez("lote_salida", LOTE / "salida.py")
     hechos = json.loads(C.HECHOS.read_text(encoding="utf-8"))
     registros = C.registros(hechos)
     unidos = S.unir(registros, lineas)

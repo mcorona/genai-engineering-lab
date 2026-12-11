@@ -22,7 +22,6 @@ different from the one that answered (Claude Haiku 4.5). It runs with the role a
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import random
@@ -37,6 +36,7 @@ SALIDA = S20 / "resultados" / "lote" / "juez.json"
 S19 = RAIZ / "semana-19"
 if str(S19) not in sys.path:
     sys.path.insert(0, str(S19))
+from comun.cargar import cargar_una_vez  # noqa: E402
 
 TAMANO_MUESTRA = 30
 SEMILLA = 42
@@ -47,21 +47,11 @@ CARACTERES_POR_TOKEN = {"esperado": 3.64, "cota": 2.0}
 SALIDA_POR_METRICA = {"esperado": 400, "cota": 1_000}
 
 
-def _cargar(nombre: str, ruta: Path):
-    if nombre in sys.modules:
-        return sys.modules[nombre]
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    sys.modules[nombre] = modulo
-    spec.loader.exec_module(modulo)
-    return modulo
-
-
-JB = _cargar("juez_bedrock_s19", S19 / "eval" / "juez_bedrock.py")
-C = _cargar("lote_construir", LOTE / "construir.py")
-S = _cargar("lote_salida", LOTE / "salida.py")
-Q = _cargar("lote_calidad", LOTE / "calidad.py")
-OD = _cargar("lote_on_demand", LOTE / "on_demand.py")
+JB = cargar_una_vez("juez_bedrock_s19", S19 / "eval" / "juez_bedrock.py")
+C = cargar_una_vez("lote_construir", LOTE / "construir.py")
+S = cargar_una_vez("lote_salida", LOTE / "salida.py")
+Q = cargar_una_vez("lote_calidad", LOTE / "calidad.py")
+OD = cargar_una_vez("lote_on_demand", LOTE / "on_demand.py")
 
 
 def datos():

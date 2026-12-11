@@ -19,7 +19,6 @@ price) must stay within TOPE_USD and TOPE_TOKENS; otherwise the run stops before
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import sys
@@ -38,15 +37,11 @@ REINTENTABLES = {"ThrottlingException", "ServiceUnavailableException", "Internal
                  "ModelNotReadyException", "ModelTimeoutException"}
 
 
-def _cargar(nombre: str, ruta: Path):
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    m = importlib.util.module_from_spec(spec)
-    sys.modules[nombre] = m
-    spec.loader.exec_module(m)
-    return m
+if str(RAIZ / "semana-19") not in sys.path:
+    sys.path.append(str(RAIZ / "semana-19"))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar  # noqa: E402
 
-
-S = _cargar("lote_salida", S20 / "lote" / "salida.py")
+S = cargar("lote_salida", S20 / "lote" / "salida.py", registrar=True)
 
 
 def solicitud(registro: dict, modelo: str) -> dict:
@@ -111,8 +106,8 @@ def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested func
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--si", "--yes", action="store_true", help="act (by default it only simulates)")
     a = ap.parse_args(argv)
-    C = _cargar("lote_construir", S20 / "lote" / "construir.py")
-    costo = _cargar("lote_costo", S20 / "lote" / "costo.py")
+    C = cargar("lote_construir", S20 / "lote" / "construir.py", registrar=True)
+    costo = cargar("lote_costo", S20 / "lote" / "costo.py", registrar=True)
     registros = C.cargar()
     plan = {"registros": len(registros), "ya_hechos": len(leer()), "estimacion": costo.estimar(registros, "on_demand"),
             "gastado": gastado(leer(), costo), "tope_usd": TOPE_USD, "tope_tokens": TOPE_TOKENS}
