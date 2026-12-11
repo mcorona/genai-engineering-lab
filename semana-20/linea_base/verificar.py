@@ -16,7 +16,6 @@ Not required checks, reported:
 """
 from __future__ import annotations
 
-import importlib.util
 import json
 import statistics
 import sys
@@ -27,6 +26,10 @@ AQUI = Path(__file__).resolve().parent
 S20 = AQUI.parent
 RAIZ = S20.parent
 S19 = RAIZ / "semana-19"
+if str(S19) not in sys.path:
+    sys.path.append(str(S19))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar  # noqa: E402
+
 LINEA_BASE = S19 / "resultados" / "eval_aws_detalle.jsonl"
 EVAL_MD = S19 / "resultados" / "eval_aws.md"
 PRECIOS = S20 / "resultados" / "precios.json"
@@ -149,9 +152,7 @@ def main() -> int:
                "plan": PLAN, "todas_las_filas": todas, "contra_el_plan": comparar(todas),
                "solo_principales": principal, "fallas": fallas(fs), "compuerta": compuerta(),
                "precios": precios(), "prefijo_cacheable": prefijo_cacheable()}
-    spec = importlib.util.spec_from_file_location("verificar_entorno20", S20 / "preparar" / "verificar_entorno.py")
-    entorno = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(entorno)
+    entorno = cargar("verificar_entorno20", S20 / "preparar" / "verificar_entorno.py")
     informe["traspaso"] = entorno.traspaso()
     informe["ok"] = (informe["contra_el_plan"]["ok"] and informe["precios"]["ok"]
                      and all(informe["traspaso"].values()))

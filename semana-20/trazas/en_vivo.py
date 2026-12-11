@@ -39,6 +39,7 @@ for _ruta in (S19, RAIZ / "semana-17"):
     if str(_ruta) not in sys.path:
         sys.path.insert(0, str(_ruta))
 from agente import construccion as K  # noqa: E402
+from comun.cargar import cargar  # noqa: E402
 from comun.redaccion import redactar  # noqa: E402
 
 Limite = K.Limite
@@ -151,11 +152,7 @@ def preguntas(*, sku: str, cedis: int, tareas: list[dict] | None = None) -> list
 
 def _tareas_ci() -> list[dict]:
     """Week 13's CI tasks, both languages (eval/eval_aws.tareas_ci reads them with no AWS call)."""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("eval_aws_trazas", S19 / "eval" / "eval_aws.py")
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
-    return modulo.tareas_ci()
+    return cargar("eval_aws_trazas", S19 / "eval" / "eval_aws.py").tareas_ci()
 
 
 # ---------------------------------------------------------------- finding and judging the traces
@@ -284,16 +281,13 @@ def juzgar_preguntas(por_pregunta: dict[str, list[str]], recuperadas: dict[str, 
 
 # ---------------------------------------------------------------- files and Cost Explorer
 
-def _modulo(nombre: str, ruta: Path):
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(nombre, ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
-    return modulo
+_CAPACIDAD = cargar("capacidad_vivo_trazas", S20 / "capacidad" / "vivo.py")
+_COSTO_SEMANA = cargar("costo_semana_trazas", S19 / "costos" / "costo_semana.py")   # the shared one-call ledger
 
 
-_CAPACIDAD = _modulo("capacidad_vivo_trazas", S20 / "capacidad" / "vivo.py")
-_COSTO_SEMANA = _modulo("costo_semana_trazas", S19 / "costos" / "costo_semana.py")   # the shared one-call ledger
+def _aprobacion():
+    """Week 19's end-to-end approval module, loaded only when the live questions run."""
+    return cargar("aprobacion_e2e_trazas", S19 / "eval" / "aprobacion_e2e.py")
 
 
 def escribir(nombre: str, datos, cuentas=()) -> Path:
@@ -363,10 +357,7 @@ def _fila(medida: dict, usuario: str) -> dict:  # pragma: no cover
 
 
 def correr_preguntas(perfil: str) -> Path:  # pragma: no cover
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("aprobacion_e2e_trazas", S19 / "eval" / "aprobacion_e2e.py")
-    A = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(A)
+    A = _aprobacion()
     from agentes import comparar as C
     aws = A.AwsAprobacion(perfil)
     exigir_agente(aws.lam.get_function_configuration(FunctionName=aws.e.computo["ArnAgente"])["Environment"]["Variables"])

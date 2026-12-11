@@ -8,13 +8,15 @@ cycles (the on-demand run from 00:51 UTC, the judge, and the second batch try), 
 """
 from __future__ import annotations
 
-import importlib.util
+import sys
 from pathlib import Path
 
 S20 = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ruteo_costo_infra", S20 / "ruteo" / "costo_infra.py")
-C = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(C)
+if str(S20.parent / "semana-19") not in sys.path:
+    sys.path.append(str(S20.parent / "semana-19"))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar  # noqa: E402
+
+C = cargar("ruteo_costo_infra", S20 / "ruteo" / "costo_infra.py")
 
 VENTANA = C.Ventana("2026-11-30", "2026-12-01", S20 / "resultados" / "lote" / "cost_explorer.json",
                     S20 / "resultados" / "lote" / "cost_explorer_llamadas.json")

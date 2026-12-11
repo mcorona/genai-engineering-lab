@@ -119,3 +119,31 @@ def test_cli_with_detail_writes_the_comparison(cli, monkeypatch, args):
     assert result["checked"] is True
     key = "regla_semana_10" if script.__name__.endswith("cache") else "regla_semana10_vs_semana17"
     assert result[key] == {"regression": False}
+
+
+def test_readiness_loads_a_fresh_week_19_module_for_its_session_helper():
+    readiness = cargar("loader_test_readiness", S20 / "preparar" / "verificar_entorno.py")
+    week19 = readiness._semana19()
+    assert Path(week19.__file__) == S20.parent / "semana-19" / "preparar" / "verificar_entorno.py"
+    assert week19.__name__ == "verificar_entorno_s19" and "verificar_entorno_s19" not in sys.modules
+    assert callable(week19.sesion) and week19 is not readiness._semana19()
+
+
+def test_baseline_check_takes_the_hand_off_from_the_readiness_module(monkeypatch, tmp_path):
+    check = cargar("loader_test_baseline_check", S20 / "linea_base" / "verificar.py")
+    monkeypatch.setattr(check, "SALIDA", tmp_path / "verificacion.json")
+    # Its week 13 import would leave semana-13's `agente` in sys.modules for every later test.
+    monkeypatch.setattr(check, "prefijo_cacheable", lambda: {"alcanza": None})
+    status = check.main()
+    report = json.loads((tmp_path / "verificacion.json").read_text(encoding="utf-8"))
+    readiness = cargar("loader_test_readiness_hand_off", S20 / "preparar" / "verificar_entorno.py")
+    assert report["traspaso"] == readiness.traspaso() and all(report["traspaso"].values())
+    assert status == (0 if report["ok"] else 1)
+
+
+def test_traces_load_a_fresh_approval_module_for_the_live_questions():
+    traces = cargar("loader_test_traces", S20 / "trazas" / "en_vivo.py")
+    approval = traces._aprobacion()
+    assert Path(approval.__file__) == S20.parent / "semana-19" / "eval" / "aprobacion_e2e.py"
+    assert approval.__name__ == "aprobacion_e2e_trazas" and callable(approval.elegir_skus)
+    assert approval is not traces._aprobacion()

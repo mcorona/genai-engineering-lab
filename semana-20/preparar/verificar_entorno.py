@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import importlib.metadata as md
-import importlib.util
 import json
 import os
 import platform
@@ -36,6 +35,10 @@ AQUI = Path(__file__).resolve().parent
 S20 = AQUI.parent
 RAIZ = S20.parent
 S19 = RAIZ / "semana-19"
+if str(S19) not in sys.path:
+    sys.path.append(str(S19))   # last, for comun (shared): never ahead of what is already there
+from comun.cargar import cargar  # noqa: E402
+
 V = json.loads((AQUI / "versiones.json").read_text(encoding="utf-8"))
 FECHA = date.today().isoformat()
 LINEA_BASE = S19 / "resultados" / "eval_aws_detalle.jsonl"
@@ -54,10 +57,7 @@ PILAS = ("semana19-control", "semana19-base", "semana19-datos", "semana19-ia", "
 
 def _semana19():
     """Week 19's readiness module, for its STS helper (it masks the account)."""
-    spec = importlib.util.spec_from_file_location("verificar_entorno_s19", S19 / "preparar" / "verificar_entorno.py")
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
+    return cargar("verificar_entorno_s19", S19 / "preparar" / "verificar_entorno.py")
 
 
 def paquetes_python() -> dict:
