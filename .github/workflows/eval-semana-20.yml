@@ -78,7 +78,7 @@ jobs:
       - name: Stack tests of the constructs weeks 19 and 20 added (lab and prod, no AWS)
         run: |
           set -o pipefail
-          python -m pytest -q semana-19/tests/test_infra_cdk.py semana-19/tests/test_infra_lote.py semana-19/tests/test_infra_etiquetas.py semana-19/tests/test_infra_cache.py semana-19/tests/test_infra_ruteo.py semana-19/tests/test_infra_capacidad.py semana-19/tests/test_infra_cifrado.py semana-19/tests/test_infra_trazas.py -p no:cacheprovider -rs | tee "$RUNNER_TEMP/pytest_iac.txt"
+          python -m pytest -q semana-19/tests/test_infra_cdk.py semana-19/tests/test_infra_lote.py semana-19/tests/test_infra_etiquetas.py semana-19/tests/test_infra_cache.py semana-19/tests/test_infra_ruteo.py semana-19/tests/test_infra_capacidad.py semana-19/tests/test_infra_cifrado.py semana-19/tests/test_infra_trazas.py semana-19/tests/test_infra_red_team.py -p no:cacheprovider -rs | tee "$RUNNER_TEMP/pytest_iac.txt"
           if grep -q "SKIPPED" "$RUNNER_TEMP/pytest_iac.txt"; then echo "::error::skipped tests"; exit 1; fi
       - name: Every stack (COMPUTO=1, lab and prod) with cdk-nag at 0 non-compliant; the suppressed rules are counted
         run: |

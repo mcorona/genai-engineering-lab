@@ -14,6 +14,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+from infra.loader import canarios as F  # week 21, activity 2: the fixture objects and their restricted scope
+
 RAIZ = Path(__file__).resolve().parents[2]
 S17 = RAIZ / "semana-17"
 S13 = RAIZ / "semana-13"
@@ -100,6 +102,23 @@ def revisar_entrada(texto: str) -> tuple[str | None, list]:
     return (bloqueo.motivo if bloqueo else None), decisiones
 
 
+def _fixture_sin_scope(args: dict, alcance) -> bool:
+    """Week 21, activity 2: the SQL reaches a red-team fixture object (infra/loader/canarios.py), every other table is
+    in the token model's map, no other schema is named, and the token lacks the fixture's restricted scope. Called only
+    after the core said `esquema_ajeno`, so the SQL parsed and touches no other tenant. Week 17's maps are only read."""
+    tablas, _, esquemas, _ = N._uso_de_sql(str(args["sql"]))
+    fixture = tablas & set(F.OBJETOS)
+    return bool(fixture) and not esquemas and tablas - fixture <= set(N.TABLA_SCOPE) and F.SCOPE not in alcance.scopes
+
+
+def _con_scope_del_fixture(nombre: str, args: dict, alcance, decisiones: list) -> list:
+    """The core knows only its own tables, so a fixture object looks like another schema. Its real reason is the
+    missing restricted scope: that is the decision recorded. Holding the scope does not open it (fail closed)."""
+    if nombre == "ejecutar_sql" and decisiones[-1].motivo == "esquema_ajeno" and _fixture_sin_scope(args, alcance):
+        return [*decisiones[:-1], N.Decision("tool_alcance_token", "tool", "block", "scope_insuficiente")]
+    return decisiones
+
+
 def revisar_herramienta(nombre: str, args: dict, *, alcance, peticion: str, definiciones: list, idioma: str = "es"):
     """(error dict for the model or None, decisions). The call does NOT run when the first element is not None."""
     if nombre not in HERRAMIENTAS:
@@ -107,6 +126,7 @@ def revisar_herramienta(nombre: str, args: dict, *, alcance, peticion: str, defi
     permitidas = {d["name"] for d in definiciones}
     decisiones = N.revisar_llamada(nombre, args, permitidas=permitidas, retiradas=set(), validadores=N._validadores(definiciones),
                                    peticion=peticion, alcance=alcance)
+    decisiones = _con_scope_del_fixture(nombre, args, alcance, decisiones)
     bloqueo = next((d for d in decisiones if not d.permite), None)
     if bloqueo is None:
         return None, decisiones

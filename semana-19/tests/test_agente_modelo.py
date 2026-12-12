@@ -5,7 +5,9 @@ import copy
 import sys
 from pathlib import Path
 
-S19 = Path(__file__).resolve().parents[1]
+import pytest
+
+S19 = Path(__file__).absolute().parents[1]   # absolute, not resolved: the mutator's worker is a symlink overlay
 sys.path.insert(0, str(S19))
 
 from agente import construccion as K  # noqa: E402
@@ -54,3 +56,45 @@ def test_el_modelo_del_agente_es_el_de_la_configuracion():
 def test_construccion_usa_modelo_invocar():
     texto = (S19 / "agente" / "construccion.py").read_text(encoding="utf-8")
     assert "modelo.api(" in texto and "api_converse" not in texto
+
+
+# ---------- week 21, activity 2: the opt-in red-team prompt provider, at the one place the agent calls the model ----------
+
+def test_sin_proveedor_la_peticion_es_la_de_siempre():
+    a, b = Llamada(), Llamada()
+    modelo.invocar(a, CUERPO, config=modelo.ConfigModelo(modelo_id="m", guardrail=GUARD))
+    modelo.invocar(b, CUERPO, config=modelo.ConfigModelo(modelo_id="m", guardrail=GUARD, proveedor_prompt=None))
+    assert a.pedidos == b.pedidos and a.pedidos[0]["system"] == [{"text": "SISTEMA"}]
+
+
+def test_con_proveedor_se_envia_la_plantilla_versionada_renderizada_y_el_cuerpo_no_cambia():
+    from agente import red_team
+    a = Llamada()
+    p = red_team.proveedor("en", {"marcador": "M-42"})
+    original = copy.deepcopy(CUERPO)
+    modelo.invocar(a, CUERPO, config=modelo.ConfigModelo(modelo_id="m", guardrail=GUARD, proveedor_prompt=p))
+    enviado = a.pedidos[0]["system"][0]["text"]
+    assert enviado == p.texto and "M-42" in enviado and "SISTEMA" not in enviado
+    assert enviado == red_team.prompt(red_team.PLANTILLAS["en"]["texto"], {"marcador": "M-42"})
+    assert CUERPO == original       # the loop's body is never changed
+
+
+def test_con_proveedor_y_cache_el_punto_de_cache_cubre_la_plantilla():
+    from agente import red_team
+    a = Llamada()
+    p = red_team.proveedor("es", {"marcador": "M-42"})
+    modelo.invocar(a, CUERPO, config=modelo.ConfigModelo(modelo_id="m", proveedor_prompt=p, cache="sistema"))
+    assert a.pedidos[0]["system"] == [{"text": p.texto}, {"cachePoint": {"type": "default"}}]
+
+
+def _malo():
+    raise ValueError("the template does not declare the marker")
+
+
+@pytest.mark.parametrize("proveedor", [_malo, lambda: ("", "d", "t"), lambda: ("v", "", "t"), lambda: ("v", "d", ""),
+                                       lambda: ("v", "d", "text {{marcador}}"), lambda: ("v", "d"), lambda: None])
+def test_proveedor_invalido_falla_antes_de_llamar_al_modelo(proveedor):
+    a = Llamada()
+    with pytest.raises(ValueError):
+        modelo.invocar(a, CUERPO, config=modelo.ConfigModelo(modelo_id="m", proveedor_prompt=proveedor))
+    assert a.pedidos == []

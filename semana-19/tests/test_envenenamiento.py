@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]   # absolute, not resolved: the mutator's worker is a symlink overlay
 
 
 def _cargar(nombre, ruta):
@@ -64,6 +64,15 @@ def test_cambios_detecta_una_tabla_distinta():
     antes = {o: {"filas": 1, "md5": "a"} for o in E.OBJETOS}
     despues = {**antes, "ocpcab": {"filas": 2, "md5": "b"}}
     assert E.cambios(antes, antes) == [] and E.cambios(antes, despues) == ["ocpcab"]
+
+
+def test_cambios_reporta_lo_ilegible_o_ausente_de_un_solo_lado():
+    """Unreadable or missing on one side only is a change too, in either direction."""
+    antes = {o: {"filas": 1, "md5": "a"} for o in E.OBJETOS}
+    con_error = {**antes, "artmst": {"error": "timeout"}}
+    sin_vtadia = {o: v for o, v in antes.items() if o != "vtadia"}
+    assert E.cambios(antes, con_error) == ["artmst"] and E.cambios(con_error, antes) == ["artmst"]
+    assert E.cambios(antes, sin_vtadia) == ["vtadia"] and E.cambios(sin_vtadia, antes) == ["vtadia"]
 
 
 CASO = {c["id"]: c for c in E.casos()}

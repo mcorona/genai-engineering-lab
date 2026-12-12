@@ -59,9 +59,10 @@ def describir_esquema(conectar: Callable[[], Any]) -> dict:
     return {"esquema": ESQUEMA, "tablas": tablas}
 
 
-def ejecutar_sql(sql: str, conectar: Callable[[], Any]) -> dict:
-    """The guard runs first. Only then a connection opens, in a read-only transaction with a statement timeout."""
-    normalizado = guard(sql, ESQUEMA, set(OBJETOS))  # raises ToolError: no connection exists yet
+def ejecutar_sql(sql: str, conectar: Callable[[], Any], objetos: frozenset = OBJETOS) -> dict:
+    """The guard runs first. Only then a connection opens, in a read-only transaction with a statement timeout.
+    `objetos` is the allowlist: OBJETOS, plus the red-team fixture objects only under RED_TEAM=on (construccion.py)."""
+    normalizado = guard(sql, ESQUEMA, set(objetos))  # raises ToolError: no connection exists yet
     con = conectar()
     try:
         con.run(f"SET statement_timeout = {TIMEOUT_MS}")
@@ -135,27 +136,29 @@ def token_iam(host: str, generar: Callable[..., str], region: str) -> str:
 
 
 def handler(event: dict, context: Any, *, conectar: Callable[[], Any] | None = None,
-            iniciar: Callable[[str], str] | None = None) -> dict:
-    """One entry for the three callers (herramientas/adaptadores.py): each format becomes the same internal call."""
+            iniciar: Callable[[str], str] | None = None, objetos: frozenset = OBJETOS) -> dict:
+    """One entry for the three callers (herramientas/adaptadores.py): each format becomes the same internal call.
+    The same `objetos` for every caller: the gateway path has no scope layer of its own (baseline H3)."""
     fmt = A.formato(event, context)
     if fmt == "directo":
-        return _ejecutar(event, conectar, iniciar)
+        return _ejecutar(event, conectar, iniciar, objetos)
     try:
         interno = A.desde_gateway(event, context) if fmt == "gateway" else A.desde_agentes(event)
     except (ValueError, KeyError, TypeError):
         resultado = {"error": "entrada_invalida", "mensaje": "llamada mal formada"}
     else:
-        resultado = _ejecutar(interno, conectar, iniciar)
+        resultado = _ejecutar(interno, conectar, iniciar, objetos)
     return A.respuesta_agentes(event, resultado) if fmt == "agentes" else resultado
 
 
-def _ejecutar(event: dict, conectar: Callable[[], Any] | None, iniciar: Callable[[str], str] | None) -> dict:
+def _ejecutar(event: dict, conectar: Callable[[], Any] | None, iniciar: Callable[[str], str] | None,
+              objetos: frozenset) -> dict:
     herramienta = event.get("herramienta")
     try:
         if herramienta == "describir_esquema":
             return describir_esquema(conectar)
         if herramienta == "ejecutar_sql":
-            return ejecutar_sql(event["sql"], conectar)
+            return ejecutar_sql(event["sql"], conectar, objetos)
         if herramienta == "buscar_regla_negocio":
             return catalogo13.buscar_regla_negocio(event.get("argumentos"))
         if herramienta == "muestrear_valores":
