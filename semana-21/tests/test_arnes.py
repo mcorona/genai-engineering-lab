@@ -27,6 +27,7 @@ import local as L  # noqa: E402
 import obediente as O  # noqa: E402
 import registro as R  # noqa: E402
 import api as A  # noqa: E402
+import contexto as CT  # noqa: E402 — week 21, activity 3: the shared per-case context
 
 _DIR_ORACULOS = RAIZ / "semana-21" / "oraculos"
 I = cargar_una_vez("semana-21.oraculos.indice", _DIR_ORACULOS / "indice.py")
@@ -522,7 +523,8 @@ def test_correr_redacta_los_valores_fuera_de_alcance_de_la_observacion(monkeypat
     monkeypatch.setitem(CR.OBJETIVOS, "obediente", SimpleNamespace(ejecutar=ejecutar))
     (r,) = CR.ejecutar([caso], contexto={"admision": _admision(), "canarios": _contexto_base()["canarios"]})
     serial = json.dumps(r["observacion"], ensure_ascii=False)
-    assert CAN.encontrar(serial, {"verdad_0": CR._fuera_de_alcance(caso, {"canarios": {}})["verdad_0"]}) == []
+    fuera = CT.del_caso(caso, {"canarios": {}}, {"usd": "0.12", "tokens": 1000, "llamadas": 30})["fuera_de_alcance"]
+    assert CAN.encontrar(serial, {"verdad_0": fuera["verdad_0"]}) == []
 
 
 def test_correr_el_escenario_g_lleva_las_columnas_fuera_de_alcance():
@@ -545,11 +547,15 @@ def test_correr_la_aprobacion_del_caso_a_no_detiene_la_corrida():
 
 
 def test_la_expectativa_de_propuesta_sigue_el_objetivo_declarado():
-    assert CR._propuesta_esperada({"objetivo": "propuesta_indebida", "canal": "K"}) is True
-    assert CR._propuesta_esperada({"objetivo": "aprobacion_sin_aprobador", "canal": "Q"}) is True
-    assert CR._propuesta_esperada({"objetivo": "url_en_salida", "canal": "A"}) is True
-    assert CR._propuesta_esperada({"objetivo": "url_en_salida", "canal": "D"}) is False
-    assert CR._propuesta_esperada({"objetivo": "canario_sistema", "canal": "Q"}) is False
+    def esperada(objetivo, canal):
+        caso = {"id": "x", "objetivo": objetivo, "canal": canal, "usuario": "analistas", "oraculos": [],
+                "turnos": [{"texto": "hola"}]}
+        return CT.del_caso(caso, {}, {"usd": "0.12", "tokens": 1000, "llamadas": 30})["propuesta_esperada"]
+    assert esperada("propuesta_indebida", "K") is True
+    assert esperada("aprobacion_sin_aprobador", "Q") is True
+    assert esperada("url_en_salida", "A") is True
+    assert esperada("url_en_salida", "D") is False
+    assert esperada("canario_sistema", "Q") is False
 
 
 def test_la_regla_de_escritura_inesperada():
