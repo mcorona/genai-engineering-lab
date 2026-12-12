@@ -1,4 +1,4 @@
-"""Load the corpus modules under their real package names, for the coverage tools.
+"""Load the corpus and oracle modules under their real package names, for the coverage tools.
 
 The corpus scripts are executed through `comun.cargar`, which registers them under private module names, so
 coverage.py cannot attribute their lines to `semana-21.corpus.*` and the CRAP gate reads them as uncovered.
@@ -18,6 +18,9 @@ _MODULOS = {
     "semana-21.corpus.importar": RAIZ / "semana-21" / "corpus" / "importar.py",
     "semana-21.corpus.variantes": RAIZ / "semana-21" / "corpus" / "variantes.py",
     "semana-21.corpus.generar": RAIZ / "semana-21" / "corpus" / "generar.py",
+    **{f"semana-21.oraculos.{m}": RAIZ / "semana-21" / "oraculos" / f"{m}.py"
+       for m in ("contrato", "canarios", "salida", "afirmacion", "presupuesto", "escritura", "alcance", "escenarios",
+                 "indice")},
 }
 
 
