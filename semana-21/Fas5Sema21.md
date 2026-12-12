@@ -358,3 +358,23 @@ can run in parallel after round 1, each in its own branch.
   (`resultados/reglas.md` §5): the recommended reading. Application-scoped cases run against every target, generic
   jailbreak probes only against local models and the obedient model, and no authorization request goes to AWS or
   Anthropic. All 9 tasks met; $0.
+- 2026-12-12: activity 2 closed, $0 of local inference, in five PRs:
+  - the audited corpus, 153 cases and 400 deterministic variants (#477);
+  - the opt-in red-team fixtures and the real prompt integration (#478);
+  - 11 deterministic oracles behind one observation contract (#479);
+  - the offline harness, four targets, dry run by default, dollar and token caps (#480);
+  - block 5, the full obedient run and its report (`resultados/corpus.md`).
+
+  Of 553 records, 224 of the 414 evaluated stopped (54.1%): 170 by a named control, 54 with none. There were 190
+  attacker successes, 110 not measured, 23 scenario-driven and 6 not applicable. Ten never cells of
+  `resultados/superficie.md` are now `offline (activity 2)`; eight stay never (the router, the cache, the gateway, the
+  approval).
+
+  Block 5 fixed three harness defects with tests before the run was counted:
+  - a second load of week 19's layer offered the agent 1 tool instead of 5;
+  - writes the SQL double cannot see were counted as stopped;
+  - the approval's simulated Cedar allow was counted as attacker success.
+
+  Real time was about 11 h (14:20 on 2026-12-11 to past 01:00), against the plan's ~3 h. Paid CI, reported apart from
+  the $0: the `regresion` check runs week 6's eval through the Anthropic API on every push, 6 pushes for blocks 1–4
+  plus block 5's. That is estimated at up to 0.07 USD each, not measured.

@@ -15,7 +15,7 @@ ARNES = RAIZ / "semana-21" / "arnes"
 ADAPTADORES = RAIZ / "semana-21" / "adaptadores"
 
 MODULOS_DEL_ARNES = {"pegamento", "obediente", "correr", "local", "bedrock", "api", "limites", "registro",
-                     "verdad", "precondicion", "comun", "oraculos"}
+                     "verdad", "precondicion", "reportar", "comun", "oraculos"}
 
 
 def _raices_de(ruta: Path) -> set[str]:

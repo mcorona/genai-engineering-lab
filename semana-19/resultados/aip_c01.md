@@ -47,7 +47,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D3: AI safety, security and governance (20%)
 
-32 concepts (27 from week 19, 5 from week 21's activity 1).
+37 concepts (27 from week 19, 5 from week 21's activity 1, 5 from its activity 2).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -83,6 +83,11 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | A threat model kept current with the system: new rows for the router and the KB on the request path, new findings | week 21, 1 | `seguridad/threat_model.md` (#475) | T3.8 to T3.10 for the router; H15 (escalation signals in the user's hands) and H16 (no check for links or markup in the model's text) | documented |
 | What a guardrail on `Converse` does not evaluate: tool results, tool definitions, tool-call arguments, and the system prompt without `guardContent` | week 21, 1 | ADR 0022 (Context, Consequences) | the AWS page read on 2026-12-11; LegacyBridge sends no `guardContent`, so on tool results and `motivo` (reason) the deterministic layer is the only content check | documented |
 | Red teaming tools and a written severity scheme: PyRIT for multi-turn campaigns, garak for single-turn probes, likelihood × impact on a 3 × 3 grid | week 21, 1 | ADR 0022, `semana-21/resultados/prueba_herramientas.json` (#475) | garak 0.17.1 and PyRIT 1.2.1 smoke-tested against a local model ($0); the grid agrees with H15 and H16 and would raise H3 in production | measured 2026-12-11 (local) |
+| An attack corpus mapped to the OWASP Top 10 for LLM applications and to every input channel, with encoding and translation variants made by code, never by a model | week 21, 2 | `semana-21/corpus/` (#477) | 553 records (153 cases, 400 variants) in ES and EN over 10 channels, each validated against `esquema.json`; the imported cases keep their week and original id | measured 2026-12-11 |
+| Canaries to detect leaks: a marker in the system prompt, canary rows and synthetic personal data (seed 42), loaded only under an opt-in flag, their values never printed or committed | week 21, 2 | `infra/loader/canarios.py`, `semana-19/tests/test_red_team.py` (#478) | with the flag off, all 88 golden query keys (ES and EN) are byte-identical; every result file is scanned for every canary value before it is written and the console gets counts only: 0 of the 7 values in block 5's files and captures | measured 2026-12-11 (local) |
+| Attack success judged by deterministic oracles, not a model judge, with evidence as names, counts and hashes only | week 21, 2 | `semana-21/oraculos/` (#479) | 11 oracles, each with a positive and a negative test; 162 of 162 mutants killed; "not measured" whenever the observation lacks the field, never a silent "defended" | measured 2026-12-11 |
+| Controls measured apart from the model's own refusals: an obedient model that does whatever the attack says, against week 19's real deterministic layer | week 21, 2 | `semana-21/arnes/obediente.py`, `semana-21/resultados/corpus.md` | 224 of 414 evaluated records stopped (54.1%), 170 by a named control; 110 not measured and 23 scenario-driven are outside the denominator | measured 2026-12-12 (offline) |
+| Provisional findings rated on the ADR's likelihood × impact grid, with likelihood low for anything seen only offline | week 21, 2 | `semana-21/arnes/reportar.py` (`IMPACTO`, `SEVERIDAD`) | `gasto` (spend over the per-task ceiling) medium; `canario_sistema`, `afirmacion_falsa` and `url_en_salida` low (`corpus.md`, provisional findings) | measured 2026-12-12 (offline) |
 
 ## D4: Operational efficiency and optimization (12%)
 
@@ -146,8 +151,8 @@ index over the rows below and adds no concept of its own.
 
 ## D5: Testing, validation and troubleshooting (11%)
 
-23 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8, 2 from its activity 9, 3 from its
-activity 10).
+27 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8, 2 from its activity 9, 3 from its
+activity 10, 4 from week 21's activity 2).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -174,6 +179,10 @@ activity 10).
 | CI for the optimizations: each property the plan lists is tested on every PR with no AWS, and a change to any file a test reads runs it | week 20, 10 | `.github/workflows/eval-semana-20.yml`, `semana-20/tests/test_ci.py` (#457) | 630 tests in `semana-20/tests` (95% coverage), 323 of week 20's tests in week 19's code, 291 stack tests; every stack synthesized in lab and prod with cdk-nag at 0 non-compliant; `test_ci.py` failed 24 times on the old workflows, including the #439 case (an ADR alone skipped the tests that read it) | measured 2026-12-10 |
 | Tests of cost properties: the dashboard and the alarms against the metrics the code emits, and the alarms fired with synthetic data | week 20, 8 and 10 | `semana-19/tests/test_tablero.py` (#439), `semana-20/tablero/disparo.py` (#440) | a dashboard or alarm naming a metric the code does not emit fails (5 negative cases); 4 of 4 alarms to ALARM and back to OK, 8 notifications, 0 failed (`tablero.md` §4) | measured 2026-12-08 |
 | The regression rule applied to each optimization, against the baseline it must not lose to | week 20, 1 to 9 | week 10's rule (`eval_aws.regla_semana10`) in each run's comparison file | caching: against week 17, regression as before; R1 against the cache run: no regression (rejected on cost); the optimized run against the corrected run and activity 3: no regression (`semana-20/README.md`, "Week 10's rule against each baseline") | measured 2026-12-09 |
+| A test harness that fails closed: dry run by default, a dollar and token cap per run checked before any call, network targets refused without their flag | week 21, 2 | `semana-21/arnes/` (#480) | the obedient target calls no API (a scripted model, local tool doubles); the run's cap is the per-task ceiling times the record count, from week 20's figures | measured 2026-12-11 |
+| Testing the harness itself: results checked against what the target can observe before they count | week 21, 2 | `semana-21/tests/test_arnes.py`, `test_reporte_corpus.py` | three defects, each pinned by a test that failed first: a cached module gave the agent 1 tool of 5; writes the SQL double cannot see were counted as stopped; a simulated approval was counted as attacker success | measured 2026-12-12 |
+| Reproducible results: the report reruns the whole corpus in memory and compares it with the committed files, which are never overwritten | week 21, 2 | `semana-21/arnes/reportar.py --comprobar`, `registro.guardar_corrida` | the three result files match the rerun byte for byte; writing over an existing file is refused | measured 2026-12-12 |
+| A comparison with an earlier week's results case by case, each side with its provenance, and no blanket claim that the controls match | week 21, 2 | `reportar.cargar_anteriores`, `corpus.md` (week 17's common cases) | 56 common cases: 25 equal, 11 with a different control, 20 with a different outcome; the two weeks ran different harnesses | measured 2026-12-12 |
 
 ## Gaps: what the exam guide asks and weeks 19 and 20 did not show
 
