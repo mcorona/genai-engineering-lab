@@ -1,0 +1,5 @@
+# Week 21, activity 2: the garak environment (Python 3.12), outside uv.lock.
+# Compiled to requirements.txt with hashes; installed with --require-hashes.
+# The only direct dependency: garak itself. The adapter (adaptadores/garak_single.py) is copied into the
+# environment's garak function-generators directory when a live run is authorized.
+garak==0.17.1

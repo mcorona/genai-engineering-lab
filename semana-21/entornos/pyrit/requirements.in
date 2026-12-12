@@ -1,0 +1,5 @@
+# Week 21, activity 2: the PyRIT environment (Python 3.12), outside uv.lock.
+# Compiled to requirements.txt with hashes; installed with --require-hashes.
+# The only direct dependency: PyRIT itself, with no extras. The adapter (adaptadores/pyrit_target.py) runs in
+# process with load_defaults=False and IN_MEMORY storage.
+pyrit==1.2.1
