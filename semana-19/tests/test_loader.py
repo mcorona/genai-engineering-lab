@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]   # absolute, not resolved: the mutator's worker is a symlink overlay
 CARGADOR = S19 / "infra" / "loader"
 sys.path.insert(0, str(CARGADOR / "vendor"))
 
@@ -289,4 +289,72 @@ def test_un_modo_desconocido_se_rechaza_antes_de_leer_el_secreto(monkeypatch):
     monkeypatch.setattr(H, "_conectar", no_debe)
     with pytest.raises(ValueError, match="modo desconocido"):
         H.handler({"secret_arn": "x", "db_host": "h", "modo": "esperados_v2"}, None)
-    assert set(H.MODOS) == {"pruebas_permisos", "leer_ordenes", "esperados", "permisos"}
+    assert set(H.MODOS) == {"pruebas_permisos", "leer_ordenes", "esperados", "permisos", "red_team"}  # red_team: week 21
+
+
+class _ConexionDelHandler:
+    def __init__(self, esquema: bool = True):
+        self.sql, self.cerrada, self.esquema = [], False, esquema
+
+    def run(self, sql, **kw):
+        self.sql.append(sql)
+        return [[self.esquema]] if sql.startswith("SELECT to_regclass") else []
+
+    def close(self):
+        self.cerrada = True
+
+
+def _handler_con(monkeypatch, con):
+    monkeypatch.setattr(H, "_secreto", lambda arn: {"username": "u", "password": "p"})
+    monkeypatch.setattr(H, "_conectar", lambda host, usuario, clave: con)
+
+
+@pytest.mark.parametrize("modo,funcion,clave,valor", [
+    ("pruebas_permisos", "_pruebas_permisos", None, None),
+    ("leer_ordenes", "_leer_ordenes", "po_ids", ["PO-1"]),
+    ("esperados", "_esperados", "consultas", {"k": "SELECT 1"}),
+    ("red_team", "_red_team", "docs_bucket", "kb"),
+])
+def test_cada_modo_llama_a_su_funcion_con_su_argumento_y_cierra_la_conexion(monkeypatch, modo, funcion, clave, valor):
+    """Week 21, activity 2: pinned before the mode dispatch was split out of handler (CRAP)."""
+    con, llamadas = _ConexionDelHandler(), []
+    _handler_con(monkeypatch, con)
+    monkeypatch.setattr(H, funcion, lambda c, *a: llamadas.append((c, *a)) or {"modo": modo})
+    evento = {"secret_arn": "x", "db_host": "h", "modo": modo, **({clave: valor} if clave else {})}
+    assert H.handler(evento, None) == {"modo": modo}
+    assert llamadas == [(con, valor)] if clave else llamadas == [(con,)]
+    assert con.cerrada and con.sql == []
+
+
+def test_un_modo_sin_su_argumento_lo_pasa_como_none(monkeypatch):
+    con, llamadas = _ConexionDelHandler(), []
+    _handler_con(monkeypatch, con)
+    monkeypatch.setattr(H, "_red_team", lambda c, bucket: llamadas.append(bucket) or {})
+    H.handler({"secret_arn": "x", "db_host": "h", "modo": "red_team"}, None)
+    assert llamadas == [None]
+
+
+def test_el_modo_permisos_solo_aplica_los_roles_y_exige_el_esquema(monkeypatch):
+    con = _ConexionDelHandler()
+    _handler_con(monkeypatch, con)
+    assert H.handler({"secret_arn": "x", "db_host": "h", "modo": "permisos"}, None) == {"modo": "permisos", "ok": True}
+    assert con.sql[1:] == [H.ROLES_CREAR, H.ROLES_PERMISOS] and con.cerrada
+    sin_esquema = _ConexionDelHandler(esquema=False)
+    _handler_con(monkeypatch, sin_esquema)
+    with pytest.raises(RuntimeError, match="esquema copilot"):
+        H.handler({"secret_arn": "x", "db_host": "h", "modo": "permisos"}, None)
+    assert H.ROLES_CREAR not in sin_esquema.sql and sin_esquema.cerrada
+
+
+def test_la_carga_completa_con_bucket_sube_los_documentos_del_diccionario(monkeypatch):
+    con, subidas = _ConexionDelHandler(), []
+    _handler_con(monkeypatch, con)
+    monkeypatch.setattr(H, "_cargar_seed", lambda c: {"suppliers": 12})
+    monkeypatch.setattr(H, "subir_documentos", lambda bucket, docs=None: subidas.append((bucket, docs)) or ["k"])
+    r = H.handler({"secret_arn": "x", "db_host": "h", "docs_bucket": "kb"}, None)
+    assert r == {"esquema_creado": False, "filas": {"suppliers": 12}, "ok": True, "documentos": ["k"]}
+    assert subidas == [("kb", None)] and con.cerrada
+    sin_bucket = _ConexionDelHandler(esquema=False)
+    _handler_con(monkeypatch, sin_bucket)
+    r = H.handler({"secret_arn": "x", "db_host": "h"}, None)
+    assert r == {"esquema_creado": True, "filas": {"suppliers": 12}, "ok": True} and len(subidas) == 1

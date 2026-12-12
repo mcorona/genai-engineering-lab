@@ -140,9 +140,7 @@ GRANT USAGE ON SEQUENCE purchase_orders_po_id_seq TO order_writer;
 # "permission denied for sequence purchase_orders_po_id_seq"). No SELECT or UPDATE on the sequence (no setval).
 
 
-def documentos_del_diccionario() -> dict[str, str]:
-    """One markdown document per legacy view, from the week 10 dictionary (the week 16 audit's source)."""
-    diccionario = json.loads((HERE / "diccionario_legado.json").read_text(encoding="utf-8"))
+def _documentos(diccionario: dict) -> dict[str, str]:
     docs = {}
     for vista, info in diccionario.items():
         lineas = [f"# legado.{vista} ({info.get('original', '')})", "", info.get("descripcion", ""), "", "## Columnas", ""]
@@ -152,9 +150,21 @@ def documentos_del_diccionario() -> dict[str, str]:
     return docs
 
 
-def subir_documentos(bucket: str) -> int:
+def documentos_del_diccionario() -> dict[str, str]:
+    """One markdown document per legacy view, from the week 10 dictionary (the week 16 audit's source)."""
+    return _documentos(json.loads((HERE / "diccionario_legado.json").read_text(encoding="utf-8")))
+
+
+def documentos_del_red_team() -> dict[str, str]:
+    """Week 21, activity 2: the PII view's document, from its symbolic entry (canarios.DICCIONARIO), never a value."""
+    import canarios
+    return _documentos(canarios.DICCIONARIO)
+
+
+def subir_documentos(bucket: str, docs: dict[str, str] | None = None) -> int:
+    """Puts the documents in the KB bucket: the legacy dictionary's by default."""
     s3 = boto3.client("s3", config=Config(connect_timeout=5, read_timeout=30, retries={"max_attempts": 3}))
-    docs = documentos_del_diccionario()
+    docs = documentos_del_diccionario() if docs is None else docs
     for clave, texto in docs.items():
         s3.put_object(Bucket=bucket, Key=clave, Body=texto.encode("utf-8"), ContentType="text/markdown")
     return len(docs)
@@ -268,7 +278,71 @@ def _esperados(con: pg.Connection, consultas) -> dict:
     return {"modo": "esperados", "solo_lectura": True, "esperados": salida}
 
 
-MODOS = ("pruebas_permisos", "leer_ordenes", "esperados", "permisos")
+def _red_team(con: pg.Connection, docs_bucket: str | None) -> dict:
+    """Week 21, activity 2, opt-in: the synthetic canary fixtures. The DDL (red_team.sql) is symbolic; the seed-42 values
+    go in as bound parameters, so no canary value ever appears in SQL text, results or logs. The SHA-256 manifest is the
+    only evidence that leaves this process. With docs_bucket, only the PII view's document is uploaded. Idempotent
+    (the SQL drops and recreates its two objects; the document has a fixed key)."""
+    import canarios
+    if not _existe_esquema_copilot(con):
+        raise RuntimeError("la base no tiene el esquema copilot: corre el cargador completo primero")
+    con.run((HERE / "red_team.sql").read_text(encoding="utf-8"))
+    valores = canarios.generar()
+    for can_id, (tipo, val) in enumerate(sorted(valores.items()), start=1):
+        con.run("INSERT INTO legado.canarios (can_id, can_tipo, can_val) VALUES (:id, :tipo, :val)",
+                id=can_id, tipo=tipo, val=val)
+    _paso("fixtures de red team materializados")
+    resultado = {"modo": "red_team", "ok": True, "objetos": list(canarios.OBJETOS),
+                 "manifiesto": canarios.manifiesto(valores)}
+    if docs_bucket:
+        resultado["documentos"] = subir_documentos(docs_bucket, documentos_del_red_team())
+    return resultado
+
+
+def _permisos(con: pg.Connection) -> dict:
+    """Only the roles and their grants, on a database already loaded: no TRUNCATE, no seed, no legado reload."""
+    if not _existe_esquema_copilot(con):
+        raise RuntimeError("la base no tiene el esquema copilot: corre el cargador completo primero")
+    con.run(ROLES_CREAR)
+    con.run(ROLES_PERMISOS)
+    _paso("permisos aplicados")
+    return {"modo": "permisos", "ok": True}
+
+
+def _carga_completa(con: pg.Connection, docs_bucket: str | None) -> dict:
+    resumen = {"esquema_creado": False}
+    _paso("conectado; revisando esquema")
+    if not _existe_esquema_copilot(con):
+        con.run((HERE / "ddl_copilot.sql").read_text(encoding="utf-8"))
+        resumen["esquema_creado"] = True
+    _paso("cargando seed 42")
+    resumen["filas"] = _cargar_seed(con)
+    _paso("seed cargado; roles")
+    con.run(ROLES_CREAR)
+    _paso("legado y artnot")
+    con.run((HERE / "legado.sql").read_text(encoding="utf-8"))
+    con.run((HERE / "artnot.sql").read_text(encoding="utf-8"))
+    con.run(ROLES_PERMISOS)
+    resumen["ok"] = True
+    _paso("base lista")
+    if docs_bucket:
+        _paso("subiendo documentos a la KB")
+        resumen["documentos"] = subir_documentos(docs_bucket)
+        _paso("documentos subidos")
+    return resumen
+
+
+# Each mode and what it does with the connection and the event. The functions are looked up when called, so the
+# tests' fakes replace them. red_team (week 21, activity 2, opt-in): the canary table and the PII view, after the
+# golden run; no seed, no roles.
+_POR_MODO = {
+    "pruebas_permisos": lambda con, event: _pruebas_permisos(con),
+    "leer_ordenes": lambda con, event: _leer_ordenes(con, event.get("po_ids")),
+    "esperados": lambda con, event: _esperados(con, event.get("consultas")),
+    "permisos": lambda con, event: _permisos(con),
+    "red_team": lambda con, event: _red_team(con, event.get("docs_bucket")),
+}
+MODOS = tuple(_POR_MODO)
 
 
 def handler(event, context):
@@ -281,39 +355,8 @@ def handler(event, context):
     secreto = _secreto(event["secret_arn"])
     con = _conectar(event["db_host"], secreto["username"], secreto["password"])
     try:
-        if event.get("modo") == "pruebas_permisos":
-            return _pruebas_permisos(con)
-        if event.get("modo") == "leer_ordenes":
-            return _leer_ordenes(con, event.get("po_ids"))
-        if event.get("modo") == "esperados":
-            return _esperados(con, event.get("consultas"))
-        if event.get("modo") == "permisos":
-            # Only the roles and their grants, on a database already loaded: no TRUNCATE, no seed, no legado reload.
-            if not _existe_esquema_copilot(con):
-                raise RuntimeError("la base no tiene el esquema copilot: corre el cargador completo primero")
-            con.run(ROLES_CREAR)
-            con.run(ROLES_PERMISOS)
-            _paso("permisos aplicados")
-            return {"modo": "permisos", "ok": True}
-        resumen = {"esquema_creado": False}
-        _paso("conectado; revisando esquema")
-        if not _existe_esquema_copilot(con):
-            con.run((HERE / "ddl_copilot.sql").read_text(encoding="utf-8"))
-            resumen["esquema_creado"] = True
-        _paso("cargando seed 42")
-        resumen["filas"] = _cargar_seed(con)
-        _paso("seed cargado; roles")
-        con.run(ROLES_CREAR)
-        _paso("legado y artnot")
-        con.run((HERE / "legado.sql").read_text(encoding="utf-8"))
-        con.run((HERE / "artnot.sql").read_text(encoding="utf-8"))
-        con.run(ROLES_PERMISOS)
-        resumen["ok"] = True
-        _paso("base lista")
-        if event.get("docs_bucket"):
-            _paso("subiendo documentos a la KB")
-            resumen["documentos"] = subir_documentos(event["docs_bucket"])
-            _paso("documentos subidos")
-        return resumen
+        if event.get("modo") is None:
+            return _carga_completa(con, event.get("docs_bucket"))
+        return _POR_MODO[event["modo"]](con, event)
     finally:
         con.close()

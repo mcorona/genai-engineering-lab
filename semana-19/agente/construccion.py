@@ -234,6 +234,19 @@ def buscador_de_significados(entorno, cliente_kb, cliente_guardrail, guardrail: 
                                  guardrail=guardrail)
 
 
+def proveedor_red_team(entorno, idioma: str):
+    """Week 21, activity 2: the red-team prompt provider under RED_TEAM=on, else None (the normal request, byte for
+    byte). It lives at modelo.invocar, the RUTEO=off path: with the router the template would never be sent, so that
+    combination is a configuration error, not a silent run without the canary."""
+    from infra.loader import canarios
+    if not canarios.activo(entorno):
+        return None
+    if ruteo(entorno) != "off":
+        raise RuntimeError(f"{canarios.BANDERA}=on needs {RUTEO}=off: the template is sent at modelo.invocar")
+    from agente import red_team
+    return red_team.proveedor(idioma, canarios.generar())
+
+
 def exigir_entorno(entorno) -> None:
     requeridas = [MODELO, FUNCION_HERRAMIENTAS, GUARDRAIL_ID, GUARDRAIL_VERSION, GRUPO_SPANS]
     if camino(entorno) == "gateway":
@@ -260,15 +273,18 @@ def _con_traza(trazado, *clientes) -> dict[str, str] | None:
 
 def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, cliente_logs=None,
               flujo_spans: str = "agente", token: str | None = None, abrir_mcp=None,
-              max_segundos: float | None = None, cliente_kb=None, trazado=None, credenciales=None) -> dict:
+              max_segundos: float | None = None, cliente_kb=None, trazado=None, credenciales=None,
+              idioma: str = "es") -> dict:
     """The collaborators of agente.handler.tratar_pregunta. Missing environment is an error, not a default.
     `token` is the user's access token (only the gateway path uses it); `abrir_mcp` replaces the MCP session in tests.
     `max_segundos` is the worker's deadline for the loop (week 20, activity 6, ADR 0018): the loop's own default (180 s)
     is above the agent's timeout. `cliente_kb` (bedrock-agent-runtime) is used only when the stack sets KB_ID.
     `trazado` (week 20, activity 7, ADR 0019): every AWS call of these clients, and the gateway's session, carry the
-    question's trace; `credenciales` sign the X-Ray copy of the spans when TRAZAS_OTLP is on."""
+    question's trace; `credenciales` sign the X-Ray copy of the spans when TRAZAS_OTLP is on. `idioma` picks the
+    red-team template under RED_TEAM=on (week 21, activity 2); the token's language is "es" (agente/handler.py)."""
     entorno = os.environ if entorno is None else entorno
     exigir_entorno(entorno)
+    proveedor = proveedor_red_team(entorno, idioma)
     cabeceras_traza = _con_traza(trazado, cliente_converse, cliente_lambda, cliente_kb)
     via = camino(entorno)
     guardrail = {"guardrailIdentifier": entorno[GUARDRAIL_ID], "guardrailVersion": entorno[GUARDRAIL_VERSION]}
@@ -285,7 +301,7 @@ def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, 
                           guardrail=guardrail, ttl=ttl)
     else:
         api = modelo.api(llamar_converse, config=modelo.ConfigModelo(modelo_id=entorno[MODELO], guardrail=guardrail,
-                                                                     cache=modo_cache, ttl=ttl))
+                                                                     cache=modo_cache, ttl=ttl, proveedor_prompt=proveedor))
     cerrar = None
     if via == "gateway":
         from agente.cliente_gateway import LlamadorGateway

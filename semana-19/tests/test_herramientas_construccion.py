@@ -30,8 +30,10 @@ def test_falta_entorno_falla_antes_de_crear_clientes(monkeypatch):
 
 
 def test_entorno_completo_construye_los_dos_colaboradores():
+    """Week 21, activity 2 added the third entry: the allowlist, the legacy one unless RED_TEAM=on."""
     deps = C.construir(ENTORNO)
-    assert set(deps) == {"conectar", "iniciar"} and callable(deps["conectar"]) and callable(deps["iniciar"])
+    assert set(deps) == {"conectar", "iniciar", "objetos"} and callable(deps["conectar"]) and callable(deps["iniciar"])
+    assert deps["objetos"] == C.H.OBJETOS
 
 
 def test_conexion_usa_solo_copilot_ro_con_token_iam_y_tls(monkeypatch):

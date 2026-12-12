@@ -13,7 +13,7 @@ def _preparar_paquete_agente() -> None:
     import sys
     from pathlib import Path
 
-    S19 = Path(__file__).resolve().parents[1]
+    S19 = Path(__file__).absolute().parents[1]   # absolute, not resolved: the mutator's worker is a symlink overlay
     os.environ.setdefault("S19_SIN_DEPENDENCIAS", "1")
     # The package layout puts the code under app/ (paquete_agente.CODIGO). Checking the old top-level folder made every
     # test run rebuild the layout without dependencies and wipe a deployable package.

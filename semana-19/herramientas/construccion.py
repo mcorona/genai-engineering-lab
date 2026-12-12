@@ -19,6 +19,7 @@ sys.path.insert(0, str(RAIZ))
 
 from agente import traza as T  # noqa: E402
 from herramientas import handler as H  # noqa: E402
+from infra.loader import canarios  # noqa: E402  (week 21, activity 2: the fixture objects and their flag)
 
 REQUERIDAS = ("HOST_BD", "ARN_APROBACION", "AWS_REGION")
 BASE = "postgres"
@@ -66,11 +67,17 @@ def iniciar_real(arn: str, cliente=None, cabecera: Callable[[], str | None] = _c
     return iniciar
 
 
+def objetos_permitidos(entorno) -> frozenset:
+    """The SQL allowlist: the seven legacy objects, plus the red-team fixture objects only under RED_TEAM=on."""
+    return H.OBJETOS | frozenset(canarios.OBJETOS) if canarios.activo(entorno) else H.OBJETOS
+
+
 def construir(entorno=None) -> dict:
     entorno = os.environ if entorno is None else entorno
     exigir_entorno(entorno)
     host, region = entorno["HOST_BD"], entorno["AWS_REGION"]
-    return {"conectar": lambda: conectar_real(host, region), "iniciar": iniciar_real(entorno["ARN_APROBACION"])}
+    return {"conectar": lambda: conectar_real(host, region), "iniciar": iniciar_real(entorno["ARN_APROBACION"]),
+            "objetos": objetos_permitidos(entorno)}
 
 
 def handler_lambda(event: dict, context) -> dict:

@@ -25,6 +25,12 @@ CODIGO = {
     "app/agente": S19 / "agente",
     "app/herramientas": S19 / "herramientas",
     "app/consultas": S19 / "consultas",
+    "app/ia": S19 / "ia",   # week 21, activity 2: the system prompts the red-team templates render (agente/red_team.py)
+}
+# Single files (week 21, activity 2): the canary generator and the fixture's objects, scope and flag. Only this file of
+# the loader: the agent and tools functions import it as infra.loader.canarios; the loader itself stays out.
+ARCHIVOS = {
+    "app/infra/loader/canarios.py": S19 / "infra" / "loader" / "canarios.py",
 }
 DATOS = {
     "semana-07": RAIZ / "semana-07",
@@ -100,6 +106,8 @@ def construir(sin_dependencias: bool = False) -> Path:
         if not origen.is_dir():
             raise FileNotFoundError(f"missing: {origen}")
         shutil.copytree(origen, DESTINO / nombre, ignore=IGNORAR)
+    for nombre, origen in ARCHIVOS.items():
+        shutil.copyfile(origen, DESTINO / nombre)   # its folder exists: app/infra/loader/vendor is copied above
     (DESTINO / "app" / "__init__.py").write_text(SHIM_APP, encoding="utf-8")
     if not (DESTINO / "semana-07" / "prices.json").is_file():
         raise FileNotFoundError("semana-07/prices.json is missing from the package")

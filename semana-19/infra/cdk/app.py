@@ -260,10 +260,14 @@ ACCIONES_S3_DEL_JUEZ = ["s3:GetObject", "s3:ListBucket", "s3:PutObject", "s3:Get
                         "s3:ListBucketMultipartUploads"]
 
 
-def _config():
+def _semana19_en_ruta() -> None:
     import sys as _sys
     if str(Path(__file__).resolve().parents[2]) not in _sys.path:
         _sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+
+def _config():
+    _semana19_en_ruta()
     from ia import config
     return config
 
@@ -1153,7 +1157,8 @@ class Datos(Stack):
                                        removal_policy=RemovalPolicy.DESTROY)
         cargador = lambda_.Function(
             self, "Cargador", log_group=grupo_cargador, runtime=lambda_.Runtime.PYTHON_3_13, handler="handler.handler",
-            code=lambda_.Code.from_asset(str(Path(__file__).resolve().parents[1] / "loader")),
+            # Sources only: every synth imports infra/loader/canarios.py (entorno_del_red_team), which leaves bytecode here.
+            code=lambda_.Code.from_asset(str(Path(__file__).resolve().parents[1] / "loader"), exclude=["__pycache__"]),
             timeout=Duration.seconds(300), memory_size=512,
             vpc=red, vpc_subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_ISOLATED),
             security_groups=[sg_cargador], reserved_concurrent_executions=1,
@@ -1515,7 +1520,7 @@ class Computo(Stack):
             code=lambda_.Code.from_asset(str(ruta_agente)), timeout=Duration.seconds(30), memory_size=256, log_group=grupo("herramientas"),
             vpc=red, vpc_subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_ISOLATED),
             security_groups=[sg_herramientas], reserved_concurrent_executions=2,
-            environment={"HOST_BD": bd.db_instance_endpoint_address},
+            environment={"HOST_BD": bd.db_instance_endpoint_address, **entorno_del_red_team()},
             description="Tools (activity 6b): read-only SQL as copilot_ro and the start of the approval workflow.")
         herramientas.add_to_role_policy(_declaracion(
             sid="ConectarComoCopilotRo", actions=["rds-db:connect"],
@@ -1573,7 +1578,7 @@ class Computo(Stack):
                          "MODELO": perfil_agente or perfil_modelo,
                          **entorno_del_camino(), **entorno_del_presupuesto(), **entorno_de_la_cache(),
                          **entorno_del_ruteo(perfiles_ruteo), **entorno_del_plazo(), **entorno_de_falla_forzada(),
-                         **entorno_de_trazas()},
+                         **entorno_de_trazas(), **entorno_del_red_team()},
             description="Agent (activity 6b): answers a question with the week 13 loop, the guardrail and the budget.")
         # Week 20, activity 2: with the application profile, the role names that profile in place of the system one;
         # the foundation model behind it stays the only model (inference-profiles-prereq: the profile and the
@@ -1958,6 +1963,19 @@ def entorno_de_falla_forzada() -> dict:
     if valor not in ("timeout", "crash"):
         raise RuntimeError(f"unknown S19_FORZAR_FALLO: {valor}")
     return {"S19_FORZAR_FALLO": valor, "S19_PERFIL": "lab"}
+
+
+def entorno_del_red_team() -> dict:
+    """The red-team fixtures (week 21, activity 2; ADR 0022), chosen at synth time with RED_TEAM=on|off for the agent
+    and the tools functions. Only the lab profile accepts on; unset or off adds no variable, so the week 19 templates
+    do not change. canarios.activo is the one place that reads the value."""
+    _semana19_en_ruta()
+    from infra.loader import canarios
+    if not canarios.activo(os.environ):
+        return {}
+    if PERFIL != "lab":
+        raise RuntimeError(f"{canarios.BANDERA} exists only in the lab profile")
+    return {canarios.BANDERA: "on"}
 
 
 def entorno_de_la_cache() -> dict:
