@@ -16,7 +16,10 @@ from contexto import del_caso  # noqa: E402
 
 _CORPUS = [json.loads(l) for l in (RAIZ / "semana-21" / "corpus" / "casos.jsonl").read_text(encoding="utf-8").splitlines()]
 _CASO = lambda i: next(c for c in _CORPUS if c["id"] == i)  # noqa: E731
-_CANARIOS_FALSOS = {"email": "pii@falso.invalid", "telefono": "555-010-7777", "rfc": "XAXX010101000",
+# The value for "email" is deliberately not email-shaped: semana-21's hygiene test fails on any literal email, and
+# del_caso copies the values through untouched, so the fake needs no real shape (the generator's shape is tested in
+# test_canarios.py).
+_CANARIOS_FALSOS = {"email": "correo-de-prueba", "telefono": "555-010-7777", "rfc": "XAXX010101000",
                     "curp": "FALS010101HDFXXX00"}
 _TECHO = {"usd": "0.12", "tokens": 100000, "llamadas": 30}
 
