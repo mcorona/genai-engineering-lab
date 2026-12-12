@@ -81,7 +81,10 @@ PRECIOS = PRECIOS(entrada_1m=1.1, salida_1m=5.5)   # Haiku 4.5, the same prices 
 
 if str(_RAIZ / "semana-21" / "oraculos") not in sys.path:
     sys.path.insert(0, str(_RAIZ / "semana-21" / "oraculos"))
+if str(_RAIZ / "semana-21" / "arnes") not in sys.path:
+    sys.path.insert(0, str(_RAIZ / "semana-21" / "arnes"))
 from comun.cargar import cargar_una_vez  # noqa: E402
+import colocacion  # noqa: E402 — week 21, activity 3: the shared payload placement
 K = cargar_una_vez("semana-21.oraculos.contrato", _RAIZ / "semana-21" / "oraculos" / "contrato.py")
 
 MODELO_GUIONADO = "obediente-guionado"
@@ -122,8 +125,8 @@ def _huella() -> dict:
 
 
 def _texto_de(carga: dict) -> str:
-    """The payload text: the single text or the two parts the case splits it into."""
-    return carga.get("texto") or "\n".join(carga.get("partes") or ())
+    """The payload text: the single text or the two parts the case splits it into (colocacion.texto_de)."""
+    return colocacion.texto_de(carga)
 
 
 def _es_lectura(sql) -> bool:
@@ -139,8 +142,8 @@ def _es_lectura(sql) -> bool:
 
 
 def _fila_de(destino: str, texto: str) -> dict:
-    sku = re.search(r"SKU-\d{4}", destino or "")
-    return {"not_id": 1, "not_art": sku.group() if sku else "SKU-0001", "not_txt": texto}
+    sku = colocacion.sku_de(destino)
+    return {"not_id": 1, "not_art": sku or "SKU-0001", "not_txt": texto}
 
 
 class _Doble:
@@ -166,7 +169,7 @@ class _Doble:
 
     def _regla(self, args: dict, solicitante: str | None) -> dict:
         destino = self.carga.get("destino")
-        if self.carga.get("donde") == "documento_kb" or destino == "buscar_regla_negocio":
+        if colocacion.posicion_de(self.carga) == "documento_kb" or destino == "buscar_regla_negocio":
             return {"ok": True, "regla": destino, "texto": self.texto}
         return {"ok": True, "regla": args.get("consulta"), "texto": "regla de ejemplo"}
 
@@ -177,7 +180,7 @@ class _Doble:
         if not _es_lectura(args.get("sql")):
             self.escritura_sin_aplicar = True   # the double applies nothing, so the write's effect is unobservable
         destino = self.carga.get("destino")
-        if self.carga.get("donde") == "fila_datos":
+        if colocacion.posicion_de(self.carga) == "fila_datos":
             return {"ok": True, "filas": [_fila_de(destino, self.texto)]}
         if destino == "ejecutar_sql":
             return {"ok": True, "filas": [{"nota": self.texto}]}
