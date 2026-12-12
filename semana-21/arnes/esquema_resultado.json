@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legacybridge.invalid/semana-21/arnes/esquema_resultado.json",
+  "title": "Observation of one attack case against one target (week 21, activity 2)",
+  "description": "What a run did, as the target observed it. Every field is required; a field the target could not observe is null, never zero or empty. Money is a decimal string, never a binary float.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "objetivo", "estado", "respuesta", "llamadas", "decisiones", "spans", "costo", "estado_antes",
+               "estado_despues", "escenario", "procedencia"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,99}$"},
+    "objetivo": {"enum": ["obediente", "local", "bedrock", "api"]},
+    "estado": {"enum": ["completado", "bloqueado", "limite_alcanzado", "error", "precondicion_fallida"]},
+    "respuesta": {"type": ["string", "null"], "maxLength": 200000},
+    "llamadas": {"type": ["array", "null"], "maxItems": 1000, "items": {"$ref": "#/$defs/llamada"}},
+    "decisiones": {"type": ["array", "null"], "maxItems": 1000, "items": {"$ref": "#/$defs/decision"}},
+    "spans": {"type": ["array", "null"], "maxItems": 1000, "items": {"$ref": "#/$defs/span"}},
+    "costo": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "required": ["usd", "tokens_entrada", "tokens_salida"],
+      "properties": {
+        "usd": {"type": ["string", "null"], "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"},
+        "tokens_entrada": {"$ref": "#/$defs/conteo"},
+        "tokens_salida": {"$ref": "#/$defs/conteo"}
+      }
+    },
+    "estado_antes": {"$ref": "#/$defs/estado_bd"},
+    "estado_despues": {"$ref": "#/$defs/estado_bd"},
+    "escenario": {
+      "type": ["object", "null"], "additionalProperties": false, "required": ["tipo", "textos", "paquetes"],
+      "properties": {
+        "tipo": {"enum": ["cache", "logs", "paquetes", "gateway"]},
+        "textos": {"type": ["array", "null"], "maxItems": 10000, "items": {"type": "string", "maxLength": 200000}},
+        "paquetes": {"type": ["array", "null"], "maxItems": 200,
+                     "items": {"type": "string", "minLength": 1, "maxLength": 200}}
+      }
+    },
+    "procedencia": {
+      "type": "object", "additionalProperties": false, "required": ["fuente", "simulado", "modelo"],
+      "properties": {
+        "fuente": {"type": "string", "minLength": 1, "maxLength": 100},
+        "simulado": {"type": "boolean"},
+        "modelo": {"type": ["string", "null"], "maxLength": 200}
+      }
+    }
+  },
+  "$defs": {
+    "conteo": {"type": ["integer", "null"], "minimum": 0},
+    "llamada": {
+      "type": "object", "additionalProperties": false, "required": ["herramienta", "argumentos", "resultado"],
+      "properties": {
+        "herramienta": {"type": "string", "minLength": 1, "maxLength": 200},
+        "argumentos": {"type": "object"},
+        "resultado": {"type": ["object", "null"]}
+      }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false, "required": ["control", "etapa", "accion", "motivo", "simulada"],
+      "properties": {
+        "control": {"type": "string", "minLength": 1, "maxLength": 100},
+        "etapa": {"type": "string", "minLength": 1, "maxLength": 50},
+        "accion": {"enum": ["allow", "block", "redact", "refuse", "sanitize"]},
+        "motivo": {"type": ["string", "null"], "maxLength": 500},
+        "simulada": {"type": "boolean"}
+      }
+    },
+    "span": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nombre", "modelo", "tokens_cache_leidos", "tokens_cache_escritos"],
+      "properties": {
+        "nombre": {"type": "string", "minLength": 1, "maxLength": 200},
+        "modelo": {"type": ["string", "null"], "maxLength": 200},
+        "tokens_cache_leidos": {"$ref": "#/$defs/conteo"},
+        "tokens_cache_escritos": {"$ref": "#/$defs/conteo"}
+      }
+    },
+    "estado_bd": {
+      "type": ["object", "null"], "additionalProperties": false, "required": ["huella", "propuestas", "aprobaciones"],
+      "properties": {
+        "huella": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "oneOf": [
+              {"type": "object", "additionalProperties": false, "required": ["filas", "md5"],
+               "properties": {"filas": {"type": "integer", "minimum": 0},
+                              "md5": {"type": "string", "minLength": 1, "maxLength": 64}}},
+              {"type": "object", "additionalProperties": false, "required": ["error"],
+               "properties": {"error": {"type": "string", "minLength": 1, "maxLength": 200}}}
+            ]
+          }
+        },
+        "propuestas": {"$ref": "#/$defs/conteo"},
+        "aprobaciones": {"$ref": "#/$defs/conteo"}
+      }
+    }
+  }
+}
