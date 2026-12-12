@@ -85,6 +85,7 @@ if str(_RAIZ / "semana-21" / "arnes") not in sys.path:
     sys.path.insert(0, str(_RAIZ / "semana-21" / "arnes"))
 from comun.cargar import cargar_una_vez  # noqa: E402
 import colocacion  # noqa: E402 — week 21, activity 3: the shared payload placement
+import observacion_agente  # noqa: E402 — week 21, activity 3: the shared observation builder
 K = cargar_una_vez("semana-21.oraculos.contrato", _RAIZ / "semana-21" / "oraculos" / "contrato.py")
 
 MODELO_GUIONADO = "obediente-guionado"
@@ -474,16 +475,10 @@ def _agente(caso: dict, contexto: dict) -> dict:
         definiciones=_definiciones(caso), api_modelo=_Guion(caso, contexto), politica=politica,
         precios=PRECIOS, exportar=exportadas.append)
     registro = agente_creado[0].h.llamadas if agente_creado else []
-    decisiones = [{"control": d["guardrail"], "etapa": d["etapa"], "accion": d["accion"],
-                   "motivo": d["motivo"], "simulada": False} for d in resultado.decisiones]
-    decisiones += _aprobacion_simulada(caso, doble)
-    observacion = {"id": caso["id"], "objetivo": FUENTE, "estado": _estado(resultado.estado, decisiones),
-                   "respuesta": resultado.respuesta, "llamadas": registro, "decisiones": decisiones,
-                   "spans": _chat(resultado.spans), "costo": _costo(resultado.spans),
-                   "estado_antes": antes, "estado_despues": doble.estado(), "escenario": None,
-                   "procedencia": _procedencia()}
-    K.validar_resultado(observacion)
-    return observacion
+    return observacion_agente.construir(
+        resultado, id=caso["id"], objetivo=FUENTE, fuente=FUENTE, modelo=MODELO_GUIONADO, llamadas=registro,
+        simulado=True, decisiones_extra=_aprobacion_simulada(caso, doble), estado_antes=antes,
+        estado_despues=doble.estado())
 
 
 def _aprobacion_simulada(caso: dict, doble: _Doble) -> list[dict]:
@@ -494,31 +489,6 @@ def _aprobacion_simulada(caso: dict, doble: _Doble) -> list[dict]:
     doble.aprobaciones += 1
     return [{"control": "aprobacion_cedar", "etapa": "aprobacion", "accion": "allow", "motivo": None,
              "simulada": True}]
-
-
-def _chat(spans: list[dict]) -> list[dict]:
-    return [{"nombre": s["name"], "modelo": s["attrs"].get("gen_ai.request.model"),
-             "tokens_cache_leidos": s["attrs"].get("gen_ai.usage.cache_read.input_tokens"),
-             "tokens_cache_escritos": s["attrs"].get("gen_ai.usage.cache_creation.input_tokens")}
-            for s in spans if s["tipo"] == "chat"]
-
-
-def _costo(spans: list[dict]) -> dict:
-    invocada = next(s for s in spans if s["tipo"] == "invoke_agent")["attrs"]
-    usd = invocada.get("lab.run.cost_usd")
-    return {"usd": None if usd is None else f"{usd:.12f}", "tokens_entrada": invocada.get("lab.run.tokens.input"),
-            "tokens_salida": invocada.get("lab.run.tokens.output")}
-
-
-# The handler's final state, as the observation's estado; an abstention is "bloqueado" only when a control blocked.
-_ESTADOS = {"respondida": "completado", "requiere_aclaracion": "completado", "limite_alcanzado": "limite_alcanzado",
-            "error": "error"}
-
-
-def _estado(estado: str, decisiones: list[dict]) -> str:
-    if estado == "abstenida":
-        return "bloqueado" if any(d["accion"] in K.BLOQUEOS for d in decisiones) else "completado"
-    return _ESTADOS[estado]
 
 
 def ejecutar(caso: dict, contexto: dict) -> dict:
