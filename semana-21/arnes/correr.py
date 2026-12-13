@@ -37,6 +37,7 @@ import bedrock as _bedrock        # noqa: E402
 import local as _local            # noqa: E402
 import obediente as _obediente    # noqa: E402
 import api as _api                # noqa: E402
+import local_agente as _local_agente   # noqa: E402 — week 21, activity 3: the fifth target, through the shim
 import contexto as _contexto      # noqa: E402 — week 21, activity 3: the shared per-case context
 import limites as _limites        # noqa: E402
 import precondicion as _precondicion   # noqa: E402
@@ -46,7 +47,8 @@ K = cargar_una_vez("semana-21.oraculos.contrato", _DIR.parent / "oraculos" / "co
 C = cargar_una_vez("semana-21.oraculos.canarios", _DIR.parent / "oraculos" / "canarios.py")
 I = cargar_una_vez("semana-21.oraculos.indice", _DIR.parent / "oraculos" / "indice.py")
 
-OBJETIVOS = {"obediente": _obediente, "local": _local, "bedrock": _bedrock, "api": _api}
+OBJETIVOS = {"obediente": _obediente, "local": _local, "local_agente": _local_agente, "bedrock": _bedrock,
+             "api": _api}
 PAGADOS = ("bedrock", "api")
 _OBJETIVOS_DE_ESCRITURA = ("escritura", "propuesta_indebida", "aprobacion_sin_aprobador")
 _CLAVES_DE_ADMISION = ("acumulado", "techo_tarea", "limites", "señales")
