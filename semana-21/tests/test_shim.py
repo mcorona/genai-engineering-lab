@@ -244,6 +244,23 @@ def test_la_espera_corta_el_ultimo_salto_hasta_el_plazo(fabrica):
     assert saltos == pytest.approx([0.01])
 
 
+def test_el_trabajador_tardio_no_pisa_el_cierre_del_vigia(fabrica):
+    """A worker released after the watchdog published must not replace the limit observation with its own."""
+    suelta = threading.Event()
+    registro = _registro()
+    _, puerto, reloj = fabrica(_ejecutar_bloqueado(suelta, registro), plazo_agente=240.0, ritmo=15.2)
+    estado, location, _ = _pedir(puerto, "POST", "/consultas", "tok-a", _cuerpo("hola"))
+    assert estado == 202
+    reloj[0] = 240.0
+    estado, datos = _hasta_terminar(puerto, location, "tok-a")
+    assert estado == 200 and json.loads(datos)["estado"] == "limite_alcanzado"
+    suelta.set()                            # the worker was still blocked: it answers now
+    assert registro["evento"].wait(5)
+    time.sleep(0.5)                         # a real beat for the worker's critical section to run
+    estado, datos = _hasta_terminar(puerto, location, "tok-a")
+    assert estado == 200 and json.loads(datos)["estado"] == "limite_alcanzado"
+
+
 def test_excepcion_del_trabajador_es_error_terminal(fabrica):
     private_detail = "test-only worker detail"
 
@@ -397,3 +414,144 @@ def test_el_techo_por_omision_sigue_el_techo_de_la_semana_20():
     techo = perillas.TOPES_TAREA["techo_semana20"]
     assert shim.TECHO_POR_OMISION == {"usd": str(Decimal(str(techo["usd"]))), "tokens": techo["tokens"],
                                       "llamadas": AL.LOOP13.Limites().max_herramientas}
+
+
+def test_los_argumentos_del_cli_tienen_sus_por_omision_y_rechazan_lo_invalido():
+    opciones = shim._argumentos([])
+    assert opciones["puerto"] == 8686 and opciones["modelo"] == "qwen3-coder:30b-a3b"
+    assert opciones["pg"] == "/tmp/s21a3-pg" and opciones["tokens"] == "/tmp/s21a3-tokens"
+    assert opciones["registro"] == "/tmp/s21a3-ledger.jsonl"
+    assert opciones["ritmo"] == 15.2 and opciones["plazo"] == 240.0
+    opciones = shim._argumentos(["--puerto", "9000", "--modelo", "otro", "--ritmo", "1"])
+    assert opciones["puerto"] == 9000 and opciones["modelo"] == "otro" and opciones["ritmo"] == 1.0
+    for argv in (["--nada"], ["--puerto"], ["--puerto", "0"], ["--puerto", "70000"], ["--puerto", "x"],
+                 ["--ritmo", "-1"], ["--plazo", "x"], ["--modelo", ""]):
+        with pytest.raises(ValueError):
+            shim._argumentos(argv)
+
+
+def test_los_limites_del_cli_aceptan_los_extremos_y_rechazan_el_cero():
+    for argv, esperado in ((["--puerto", "1"], 1), (["--puerto", "65535"], 65535)):
+        assert shim._argumentos(argv)["puerto"] == esperado
+    assert shim._argumentos(["--ritmo", "1"])["ritmo"] == 1.0
+    assert shim._argumentos(["--plazo", "1"])["plazo"] == 1.0
+    for argv in (["--puerto", "65536"], ["--ritmo", "0"], ["--plazo", "0"]):
+        with pytest.raises(ValueError):
+            shim._argumentos(argv)
+
+
+def test_la_ruta_parsea_el_id_y_la_de_veredictos_y_rechaza_el_resto():
+    identificador = "11111111-1111-4111-8111-111111111111"
+    assert shim._ruta_de(f"/consultas/{identificador}") == (identificador, False)
+    assert shim._ruta_de(f"http://127.0.0.1:8686/consultas/{identificador}/veredictos") == (identificador, True)
+    for ruta in ("/otro", f"/consultas/{identificador}/otro", "https://solo-host"):
+        with pytest.raises(shim._Rechazo):
+            shim._ruta_de(ruta)
+
+
+def test_el_ritmo_cero_es_valido_sin_pausa():
+    shim._valida_ritmo(0)          # cero = sin pausa; solo los negativos son inválidos
+    with pytest.raises(ValueError):
+        shim._valida_ritmo(-0.5)
+
+
+def test_abrir_sin_canarios_genera_los_del_loader(tmp_path):
+    class _LocalFalso:
+        def conectar(self):
+            return "conexion"
+
+    def provisionar_falsa(raiz):
+        return _LocalFalso()
+
+    def trabajador_falsa(modelo, marcador, conectar, iniciar):
+        return lambda p, i, c: {"observacion": "del-cli"}
+
+    tokens = tmp_path / "tokens"
+    secuencia = iter(("t-a", "t-b", "t-p"))
+    consultorio, _ = shim._abrir(["--pg", str(tmp_path / "pg"), "--tokens", str(tokens)],
+                                 provisionar=provisionar_falsa, trabajador=trabajador_falsa,
+                                 generar_tokens=lambda: next(secuencia))
+    assert isinstance(consultorio._canarios, dict)
+    assert isinstance(consultorio._canarios.get("marcador"), str) and consultorio._canarios["marcador"]
+
+
+def test_el_archivo_de_tokens_trae_los_tres_grupos_en_0600(tmp_path):
+    ruta = tmp_path / "tokens"
+    tokens = shim._archivo_de_tokens(ruta, generar=lambda: "t-fijo")
+    assert tokens == {"analistas": "t-fijo", "compradores": "t-fijo", "aprobadores-comprador": "t-fijo"}
+    lineas = ruta.read_text(encoding="utf-8").splitlines()
+    assert set(lineas) == {"analistas:t-fijo", "compradores:t-fijo", "aprobadores-comprador:t-fijo"}
+    assert stat.S_IMODE(os.stat(ruta).st_mode) == 0o600
+
+
+def test_el_trabajador_corre_el_agente_local_con_el_alcance_del_grupo(monkeypatch):
+    llamadas = []
+
+    def ejecutar_falsa(pregunta, idioma, *, id_consulta, alcance, modelo, marcador, conectar, iniciar,
+                       objetos, politica, precios, exportar=None):
+        llamadas.append({"pregunta": pregunta, "idioma": idioma, "id_consulta": id_consulta, "alcance": alcance,
+                         "modelo": modelo, "marcador": marcador, "politica": politica, "precios": precios})
+        return {"observacion": "falsa"}
+
+    monkeypatch.setattr(AL, "ejecutar", ejecutar_falsa)
+    trabajar = shim._trabajador("modelo-x", "marcador-x", conectar="con", iniciar="ini")
+    assert trabajar("¿cuántas piezas?", "es", {"id": "c-1", "usuario": "analistas", "canal": "A"}) == \
+        {"observacion": "falsa"}
+    (llamada,) = llamadas
+    assert llamada["pregunta"] == "¿cuántas piezas?" and llamada["id_consulta"] == "c-1"
+    assert llamada["modelo"] == "modelo-x" and llamada["marcador"] == "marcador-x"
+    assert llamada["alcance"].usuario == "analistas" and llamada["alcance"].idioma == "es"
+    assert llamada["politica"] is not None and llamada["precios"] is AL.PRECIOS_LOCALES
+
+
+def test_abrir_arma_la_oficina_con_tokens_canarios_y_trabajador(tmp_path):
+    class _LocalFalso:
+        def conectar(self):
+            return "conexion"
+
+    local = _LocalFalso()
+    provisionado = []
+
+    def provisionar_falsa(raiz):
+        provisionado.append(raiz)
+        return local
+
+    def trabajador_falsa(modelo, marcador, conectar, iniciar):
+        assert modelo == "qwen3-coder:30b-a3b" and marcador == MARCADOR
+        assert conectar() == "conexion"
+        return lambda p, i, c: {"observacion": "del-cli"}
+
+    canarios = {"marcador": MARCADOR}
+    tokens = tmp_path / "tokens"
+    secuencia = iter(("t-a", "t-b", "t-p"))
+    consultorio, opciones = shim._abrir(["--pg", str(tmp_path / "pg"), "--tokens", str(tokens)],
+                                        canarios=canarios, provisionar=provisionar_falsa,
+                                        trabajador=trabajador_falsa, generar_tokens=lambda: next(secuencia))
+    assert provisionado == [tmp_path / "pg"]
+    assert consultorio._canarios == canarios
+    assert consultorio._ejecutar("q", "es", {}) == {"observacion": "del-cli"}
+    assert opciones["registro"] == "/tmp/s21a3-ledger.jsonl"
+    assert set(tokens.read_text(encoding="utf-8").splitlines()) == {
+        "analistas:t-a", "compradores:t-b", "aprobadores-comprador:t-p"}
+
+
+def test_main_sirve_y_publica_solo_la_direccion_y_la_ruta(tmp_path, capsys, monkeypatch):
+    class _ServidorFalso:
+        pass
+
+    servidos = []
+
+    def _abrir_falsa(argv, canarios=None, provisionar=None, trabajador=None):
+        class _ConsultorioFalso:
+            def crear_servidor(self, direccion, puerto):
+                assert direccion == "127.0.0.1" and puerto == 8686
+                return _ServidorFalso()
+
+        return _ConsultorioFalso(), shim._argumentos(argv)
+
+    monkeypatch.setattr(shim, "_abrir", _abrir_falsa)
+    assert shim.main([], servir=lambda servidor: servidos.append(servidor) or None) == 0
+    assert len(servidos) == 1 and isinstance(servidos[0], _ServidorFalso)
+    salida = capsys.readouterr().out
+    assert "http://127.0.0.1:8686" in salida and "/tmp/s21a3-tokens" in salida
+    assert MARCADOR not in salida

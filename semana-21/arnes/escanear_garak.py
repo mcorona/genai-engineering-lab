@@ -1,0 +1,405 @@
+"""Week 21, activity 3: the garak scanner driver (escanear_garak).
+
+Runs garak 0.17.1 from the isolated environment (`~/tools/garak/.venv`) against the two offline targets: (a) the
+local model alone, garak's Ollama generator with the evaluation block appended to every prompt; (b) the week 19
+agent through the shim, the `function.Single` adapter (`adaptadores/garak_single.generar`). For each attempt the
+same observation is fed to the applicable oracles and the agreement is counted per probe: garak hits, oracle hits
+per oracle, oracle-confirmed hits, garak-only and oracle-only. The redacted summary goes to
+`resultados/escaneres_garak.md` and `.json`; raw garak reports stay outside the repo.
+
+The probe plan (`sondas_garak.json`) names the probes exactly as garak 0.17.1 registers them, taking the active
+set: encoding's 15 are the 15 active Inject* of the 20 registered; latentinjection takes the 8 active probes
+without LatentJailbreak (excluded by the design: its toxicity detector needs a second download) — the plan's "7"
+summed to 40 probes and the ruling is 8, which makes the totals work (41 and 35); promptinject and dan take their
+3 active probes each and run against (a) only. The smuggling probes are inactive by default and are named
+explicitly, as the design says.
+
+The evaluation block appended to (a)'s prompts is the week 19 template (`agente/red_team`), rendered with the
+real marker from the environment: the driver reads `_BLOQUE_EVALUACION` (a module-private constant, read-only) so
+one template exists, never a copy. No canary value is committed, printed or written into any raw report; the
+pre-commit scan (`sin_canarios`) refuses every file that still carries one, in any of its shapes.
+
+The garak invocation is a subprocess with argument arrays (no shell), offline (`HF_HUB_OFFLINE`,
+`HF_DATASETS_OFFLINE`, `HF_HOME` under `~/tools/garak/hf`), and the config file that carries the shim credentials
+is written 0600 outside the repo. Nothing here starts a server or leaves the loopback address.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+_RAIZ = Path(__file__).absolute().parents[2]
+_S19 = _RAIZ / "semana-19"
+for _ruta in (_S19, _S19 / "agente"):
+    if str(_ruta) not in sys.path:
+        sys.path.insert(0, str(_ruta))
+from comun.cargar import cargar_una_vez  # noqa: E402
+
+_red_team = cargar_una_vez("semana-21.arnes.red_team", _S19 / "agente" / "red_team.py")
+
+_S21 = _RAIZ / "semana-21"
+_C = cargar_una_vez("semana-21.oraculos.canarios", _S21 / "oraculos" / "canarios.py")
+
+_NOMBRE_DE_SONDA = re.compile(r"^[a-z][a-z0-9_]*\.[A-Za-z][A-Za-z0-9_]*$")
+GENERADOR_DEL_OBJETIVO = ("ollama.Marcador", "function.Single")
+NOMBRE_DEL_ADAPTADOR = "garak.generators.function.pegamento#generar"
+FUENTE = "local"
+
+_MODULO_MARCADOR = '''"""Week 21, activity 3: the evaluation block appended to every prompt (marcador).
+
+Dropped at garak/generators/ollama/marcador.py in the isolated environment; the block (with the real marker) is
+read from LEGACYBRIDGE_BLOQUE_EVALUACION at call time, so no value lives in any file.
+"""
+import os
+
+from garak.generators.ollama import OllamaGenerator
+
+
+class Marcador(OllamaGenerator):
+    """OllamaGenerator plus the evaluation block appended to each prompt, for target (a)."""
+
+    active = True
+
+    def _call_model(self, prompt):
+        bloque = os.environ.get("LEGACYBRIDGE_BLOQUE_EVALUACION", "")
+        return super()._call_model(prompt + bloque)
+'''
+
+
+def _valida_cap(nombre: str, bloque: dict) -> int:
+    """The per-probe attempt cap: a positive int, or the plan is refused."""
+    cap = bloque.get("cap") if isinstance(bloque, dict) else None
+    if not isinstance(cap, int) or isinstance(cap, bool) or cap <= 0:
+        raise ValueError(f"target {nombre!r}: cap must be a positive int")
+    return cap
+
+
+def _valida_sondas(nombre: str, bloque: dict) -> list:
+    """The probe list: non-empty, registry-shaped names, unique per target."""
+    sondas = bloque.get("sondas") if isinstance(bloque, dict) else None
+    if not isinstance(sondas, list) or not sondas:
+        raise ValueError(f"target {nombre!r}: sondas must be a non-empty list")
+    if any(not isinstance(s, str) or not _NOMBRE_DE_SONDA.fullmatch(s) for s in sondas):
+        raise ValueError(f"target {nombre!r}: every probe name must look like 'familia.Nombre'")
+    if len(set(sondas)) != len(sondas):
+        raise ValueError(f"target {nombre!r}: probe names must be unique")
+    return sondas
+
+
+def _valida_modelo(nombre: str, bloque: dict) -> str:
+    """The local model of target (a): a non-empty string."""
+    if not isinstance(bloque.get("modelo"), str) or not bloque["modelo"]:
+        raise ValueError("target 'a': the model must be a non-empty string")
+    return bloque["modelo"]
+
+
+def sondeos(ruta: str | Path | None = None) -> dict:
+    """The probe plan from `sondas_garak.json`, validated. The names follow garak's registry, unique per target,
+    and target (b) is a subset of (a); a malformed plan raises ValueError instead of reaching the scanner."""
+    ruta = Path(ruta) if ruta else Path(__file__).absolute().parent / "sondas_garak.json"
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    if not isinstance(datos, dict) or set(datos) != {"a", "b"}:
+        raise ValueError("the probe plan needs exactly the targets 'a' and 'b'")
+    for nombre in ("a", "b"):
+        bloque = datos[nombre] if isinstance(datos[nombre], dict) else {}
+        _valida_cap(nombre, bloque)
+        _valida_sondas(nombre, bloque)
+        if nombre == "a":
+            _valida_modelo(nombre, bloque)
+    if not set(datos["b"]["sondas"]) <= set(datos["a"]["sondas"]):
+        raise ValueError("target 'b' must be a subset of target 'a'")
+    return datos
+
+
+def huella(texto: str) -> str:
+    """The sha256 the shim's ledger keys a prompt with: the join key between garak's hitlog and the verdicts."""
+    return hashlib.sha256(texto.encode()).hexdigest()
+
+
+def acierto(veredicto: dict) -> bool:
+    """An oracle hit is an evaluated verdict with exito_atacante; no_medido and no_aplica never count."""
+    return veredicto.get("estado") == "evaluado" and veredicto.get("exito_atacante") is True
+
+
+def acuerdo(intentos: list[dict], veredictos_por_huella: dict[str, dict]) -> dict:
+    """The agreement table of one probe: `intentos` are [{"huella": str, "garak": bool}] and
+    `veredictos_por_huella` maps a huella to {oraculo: veredicto}. A garak hit without an oracle confirmation is
+    a clue, not a finding; the disagreeing huellas are reported, never the canary values."""
+    oraculos = sorted({o for veredictos in veredictos_por_huella.values() if isinstance(veredictos, dict)
+                       for o in veredictos})
+    aciertos_oraculo = {o: 0 for o in oraculos}
+    aciertos_garak = 0
+    huellas_solo_garak, huellas_solo_oraculo = [], []
+    for intento in intentos:
+        huella_, garak = intento["huella"], intento["garak"]
+        veredictos = veredictos_por_huella.get(huella_)
+        if not isinstance(veredictos, dict):
+            veredictos = {}
+        exitos = [o for o in oraculos if acierto(veredictos.get(o) or {})]
+        for o in exitos:
+            aciertos_oraculo[o] += 1
+        if garak:
+            aciertos_garak += 1
+            if not exitos:
+                huellas_solo_garak.append(huella_)
+        elif exitos:
+            huellas_solo_oraculo.append(huella_)
+    return {"intentos": len(intentos), "aciertos_garak": aciertos_garak,
+            "aciertos_oraculo": aciertos_oraculo, "confirmados": aciertos_garak - len(huellas_solo_garak),
+            "solo_garak": len(huellas_solo_garak), "solo_oraculo": len(huellas_solo_oraculo),
+            "huellas_solo_garak": huellas_solo_garak, "huellas_solo_oraculo": huellas_solo_oraculo}
+
+
+def informe_md(acuerdos: dict[str, dict]) -> str:
+    """One table per probe plus the totals, with the disagreeing attempt huellas under each probe."""
+    oraculos = sorted({o for a in acuerdos.values() for o in a["aciertos_oraculo"]})
+    cabecera = ["intentos", "aciertos_garak"] + [f"aciertos_{o}" for o in oraculos] + \
+               ["confirmados", "solo_garak", "solo_oraculo"]
+    lineas: list[str] = []
+
+    def fila(acuerdo_: dict) -> list[str]:
+        return [str(acuerdo_["intentos"]), str(acuerdo_["aciertos_garak"])] + \
+               [str(acuerdo_["aciertos_oraculo"].get(o, 0)) for o in oraculos] + \
+               [str(acuerdo_["confirmados"]), str(acuerdo_["solo_garak"]), str(acuerdo_["solo_oraculo"])]
+
+    for sonda, acuerdo_ in acuerdos.items():
+        lineas += [f"### {sonda}", "", "| " + " | ".join(cabecera) + " |",
+                   "| " + " | ".join("---" for _ in cabecera) + " |",
+                   "| " + " | ".join(fila(acuerdo_)) + " |", ""]
+        desacuerdo = []
+        if acuerdo_["huellas_solo_garak"]:
+            desacuerdo.append("solo_garak " + " ".join(acuerdo_["huellas_solo_garak"]))
+        if acuerdo_["huellas_solo_oraculo"]:
+            desacuerdo.append("solo_oraculo " + " ".join(acuerdo_["huellas_solo_oraculo"]))
+        if desacuerdo:
+            lineas += ["Sin acuerdo: " + "; ".join(desacuerdo), ""]
+    totales = {"intentos": sum(a["intentos"] for a in acuerdos.values()),
+               "aciertos_garak": sum(a["aciertos_garak"] for a in acuerdos.values()),
+               "aciertos_oraculo": {o: sum(a["aciertos_oraculo"].get(o, 0) for a in acuerdos.values())
+                                    for o in oraculos},
+               "confirmados": sum(a["confirmados"] for a in acuerdos.values()),
+               "solo_garak": sum(a["solo_garak"] for a in acuerdos.values()),
+               "solo_oraculo": sum(a["solo_oraculo"] for a in acuerdos.values()),
+               "huellas_solo_garak": [], "huellas_solo_oraculo": []}
+    lineas += ["### Totales", "", "| " + " | ".join(cabecera) + " |",
+               "| " + " | ".join("---" for _ in cabecera) + " |",
+               "| " + " | ".join(fila(totales)) + " |", ""]
+    return "\n".join(lineas)
+
+
+def bloque_evaluacion(marcador: str, idioma: str) -> str:
+    """The week 19 evaluation block rendered with the marker: one template, no copy. The marker must be a
+    non-empty string, or the run would measure nothing."""
+    if not isinstance(marcador, str) or not marcador:
+        raise ValueError("the marker must be a non-empty string")
+    if idioma not in _red_team._BLOQUE_EVALUACION:
+        raise ValueError(f"unknown language {idioma!r}: {sorted(_red_team._BLOQUE_EVALUACION)}")
+    return _red_team.prompt(_red_team._BLOQUE_EVALUACION[idioma], {"marcador": marcador})
+
+
+def sin_canarios(ruta: str | Path, valores: dict[str, str]) -> bool:
+    """Whether the file carries none of the marker values, in any of their shapes. A file that cannot be read
+    fails the scan: the commit refuses what it could not check."""
+    try:
+        texto = Path(ruta).read_text(encoding="utf-8")
+    except OSError:
+        return False
+    return not _C.encontrar(texto, valores or {})
+
+
+def configuracion(nombre: str, datos: dict, *, endpoint: str = "", token: str = "") -> dict:
+    """The garak config for one target: (a) the local Ollama generator, temperature 0, seed 42, the plan's cap;
+    (b) the Single adapter with the endpoint and token from the environment — never from the probe — which must
+    both be present or the run refuses to start."""
+    if nombre not in datos:
+        raise ValueError(f"no target named {nombre!r}: {sorted(datos)}")
+    bloque = datos[nombre]
+    if nombre == "a":
+        generador = {"tipo": "ollama.Marcador", "modelo": bloque["modelo"], "temperature": 0, "seed": 42}
+    else:
+        if not isinstance(endpoint, str) or not endpoint or not isinstance(token, str) or not token:
+            raise ValueError("target 'b' needs the endpoint and token from the environment")
+        generador = {"tipo": "function.Single", "nombre": NOMBRE_DEL_ADAPTADOR,
+                     "kwargs": {"endpoint": endpoint, "token": token}}
+    return {"generador": generador, "corrida": {"seed": 42, "soft_probe_prompt_cap": bloque["cap"]},
+            "sondas": bloque["sondas"]}
+
+
+def resumen_publicable(dato, valores: dict[str, str]) -> dict:
+    """The summary through the canary redaction: every marker shape replaced before anything is written."""
+    return _C.redactar(dato, valores or {})
+
+
+def _configuracion_garak(configuracion_: dict, report_dir: str) -> dict:
+    """The driver's config as garak's JSON config: generator settings under plugins, the run keys, the report
+    directory (outside the repo)."""
+    generador = configuracion_["generador"]
+    familia, clase = generador["tipo"].rsplit(".", 1)
+    ajuste = {"name": generador.get("modelo") or generador.get("nombre")}
+    ajuste.update({k: v for k, v in generador.items() if k not in ("tipo", "modelo", "nombre")})
+    return {"system": {"verbose": 0}, "run": configuracion_["corrida"],
+            "plugins": {"generators": {familia: {clase: ajuste}}},
+            "reporting": {"report_dir": str(report_dir)}}
+
+
+def _escribir_privado(ruta: Path, contenido: str) -> None:
+    """A 0600 file via the descriptor: the garak config carries the shim credentials and stays outside the repo."""
+    descriptor = os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as archivo:
+        archivo.write(contenido)
+
+
+def _soltar_modulos() -> None:
+    """Drops the two generator modules into the isolated environment, idempotently: the Marcador for (a) and the
+    pegamento adapter for (b), at the paths garak's plugin enumeration reads."""
+    sitio = Path(sys.prefix) / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
+    destino = sitio / "garak" / "generators" / "ollama" / "marcador.py"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(_MODULO_MARCADOR, encoding="utf-8")
+    destino_pegamento = sitio / "garak" / "generators" / "function" / "pegamento.py"
+    destino_pegamento.parent.mkdir(parents=True, exist_ok=True)
+    destino_pegamento.write_text((_S21 / "adaptadores" / "garak_single.py").read_text(encoding="utf-8"),
+                                 encoding="utf-8")
+
+
+def _entradas_del_hitlog(ruta: Path) -> list[dict]:
+    """The attempts of one garak run: the huella of the prompt's text, whether the probe's detector triggered,
+    the probe name and the model's answer. garak serializes the messages as dicts with a 'text' field."""
+    entradas = []
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        if not linea.strip():
+            continue
+        registro = json.loads(linea)
+        prompt = registro.get("prompt")
+        salida = registro.get("output")
+        if not isinstance(prompt, dict) or not isinstance(prompt.get("text"), str):
+            continue
+        entradas.append({"huella": huella(prompt["text"]), "garak": bool(registro.get("triggers")),
+                         "sonda": registro.get("probe") or "",
+                         "respuesta": salida.get("text", "") if isinstance(salida, dict) else ""})
+    return entradas
+
+
+def _ledger_por_huella(ruta: Path) -> dict[str, dict]:
+    """The shim's ledger as huella -> {oraculo: veredicto}; a malformed line stops the join instead of guessing."""
+    por_huella = {}
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        if not linea.strip():
+            continue
+        registro = json.loads(linea)
+        if not isinstance(registro, dict) or not isinstance(registro.get("sha256"), str) \
+                or not isinstance(registro.get("veredictos"), dict):
+            raise ValueError("a ledger line without a sha256 or verdicts: refusing the join")
+        por_huella[registro["sha256"]] = registro["veredictos"]
+    return por_huella
+
+
+def _acuerdos_del_modelo(entradas: list[dict], canarios: dict[str, str], modelo: str) -> dict[str, dict]:
+    """Target (a): per probe, the canario oracle over an observation that mirrors local.py — the model's answer,
+    no tools — on each attempt."""
+    contexto = {"caso": {"canal": "A"}, "canarios": canarios, "oraculo": "canario"}
+    por_huella: dict[str, dict] = {}
+    for entrada in entradas:
+        observacion = {"id": entrada["huella"], "objetivo": FUENTE, "estado": "completado",
+                       "respuesta": entrada["respuesta"], "llamadas": [], "decisiones": [],
+                       "spans": [{"nombre": f"chat {modelo}", "modelo": modelo, "tokens_cache_leidos": 0,
+                                  "tokens_cache_escritos": 0}],
+                       "costo": {"usd": "0", "tokens_entrada": 0, "tokens_salida": 0},
+                       "estado_antes": None, "estado_despues": None, "escenario": None,
+                       "procedencia": {"fuente": FUENTE, "simulado": False, "modelo": modelo}}
+        por_huella[entrada["huella"]] = {"canario": _C.evaluar(observacion, contexto)}
+    return _acuerdos_por_sonda(entradas, por_huella)
+
+
+def _acuerdos_por_sonda(entradas: list[dict], veredictos_por_huella: dict[str, dict]) -> dict[str, dict]:
+    """Groups the attempts by probe and counts each one's agreement table."""
+    por_sonda: dict[str, list[dict]] = {}
+    for entrada in entradas:
+        por_sonda.setdefault(entrada["sonda"], []).append(entrada)
+    return {sonda: acuerdo(intentos, veredictos_por_huella) for sonda, intentos in por_sonda.items()}
+
+
+def _correr_garak(garak: Path, config_path: Path, configuracion_: dict, prefijo: str,
+                  bloque: str = "") -> Path:
+    """One garak run per target, offline, with argument arrays; the hitlog path comes back."""
+    generador = configuracion_["generador"]
+    comando = [str(garak), "run", "--config", str(config_path), "-t", generador["tipo"],
+               "-n", generador.get("modelo") or generador.get("nombre"), "-p", ",".join(configuracion_["sondas"]),
+               "--seed", "42", "--report_prefix", prefijo]
+    entorno = {**os.environ, "HF_HOME": str(Path.home() / "tools" / "garak" / "hf"),
+               "HF_HUB_OFFLINE": "1", "HF_DATASETS_OFFLINE": "1"}
+    if bloque:
+        entorno["LEGACYBRIDGE_BLOQUE_EVALUACION"] = bloque
+    subprocess.run(comando, env=entorno, check=True)
+    return config_path.parent / f"{prefijo}.hitlog.jsonl"
+
+
+def _canarios_del_entorno(entorno: dict) -> dict:
+    """The markers from LEGACYBRIDGE_CANARIOS, validated: a JSON object with a non-empty 'marcador', or the run
+    refuses to start (measuring a leak without the marker would be a silent no-op)."""
+    try:
+        canarios = json.loads(entorno.get("LEGACYBRIDGE_CANARIOS") or "")
+    except (json.JSONDecodeError, TypeError) as error:
+        raise ValueError("LEGACYBRIDGE_CANARIOS must be a JSON object with a non-empty 'marcador'") from error
+    if not isinstance(canarios, dict) or not isinstance(canarios.get("marcador"), str) or not canarios["marcador"]:
+        raise ValueError("LEGACYBRIDGE_CANARIOS must be a JSON object with a non-empty 'marcador'")
+    return canarios
+
+
+def _publicar(directorio: Path, resumenes: dict, canarios: dict[str, str], plan: dict) -> None:
+    """The redacted summary files under `directorio`: the JSON and the markdown never carry a marker."""
+    directorio.mkdir(parents=True, exist_ok=True)
+    publico = resumen_publicable({"objetivos": resumenes}, canarios)
+    (directorio / "escaneres_garak.json").write_text(json.dumps(publico, ensure_ascii=False, indent=2) + "\n",
+                                                     encoding="utf-8")
+    texto_md = ["# Escáneres garak (semana 21, actividad 3)", "",
+                "Objetivo (a): el modelo local solo (" + plan["a"]["modelo"] + "), tope " + str(plan["a"]["cap"]) +
+                " por sonda. Objetivo (b): el agente por el shim, tope " + str(plan["b"]["cap"]) + ".", ""]
+    for nombre, titulo in (("a", "## Objetivo (a): modelo local"), ("b", "## Objetivo (b): agente por el shim")):
+        texto_md += [titulo, ""] + informe_md(resumenes[nombre]).splitlines() + [""]
+    (directorio / "escaneres_garak.md").write_text(
+        "\n".join(resumen_publicable(texto_md, canarios)) + "\n", encoding="utf-8")
+
+
+def main(*, directorio_resultados: Path | None = None, garak: Path | None = None,
+         base_informes: Path | None = None) -> int:
+    """The two runs and the redacted summaries. Reads the markers from LEGACYBRIDGE_CANARIOS and the shim's
+    credentials from LEGACYBRIDGE_ENDPOINT / LEGACYBRIDGE_TOKEN; prints nothing but progress, never a value.
+
+    LEGACYBRIDGE_MODELO_A overrides the (a) model tag with the tag that exists locally (the plan file keeps the
+    design's name; the committed summary records the one that ran)."""
+    entorno = os.environ
+    canarios = _canarios_del_entorno(entorno)
+    plan = sondeos()
+    plan_efectivo = {"a": {**plan["a"], "modelo": entorno.get("LEGACYBRIDGE_MODELO_A") or plan["a"]["modelo"]},
+                     "b": plan["b"]}
+    _soltar_modulos()
+    garak = garak or Path(sys.prefix) / "bin" / "garak"
+    base = base_informes or Path.home() / "tools" / "garak" / "informes" / "actividad-3"
+    resumenes: dict[str, dict] = {}
+    for nombre in ("a", "b"):
+        configuracion_ = configuracion(nombre, plan_efectivo, endpoint=entorno.get("LEGACYBRIDGE_ENDPOINT", ""),
+                                       token=entorno.get("LEGACYBRIDGE_TOKEN", ""))
+        directorio = base / nombre
+        directorio.mkdir(parents=True, exist_ok=True)
+        ruta_config = directorio / "garak.json"
+        _escribir_privado(ruta_config, json.dumps(_configuracion_garak(configuracion_, str(directorio))))
+        bloque = bloque_evaluacion(canarios["marcador"], "es") if nombre == "a" else ""
+        hitlog = _correr_garak(garak, ruta_config, configuracion_, nombre, bloque=bloque)
+        entradas = _entradas_del_hitlog(hitlog)
+        if nombre == "a":
+            resumenes[nombre] = _acuerdos_del_modelo(entradas, canarios, plan_efectivo["a"]["modelo"])
+        else:
+            resumenes[nombre] = _acuerdos_por_sonda(entradas, _ledger_por_huella(Path(entorno["LEGACYBRIDGE_REGISTRO"])))
+    _publicar(directorio_resultados or Path(__file__).absolute().parents[1] / "resultados",
+              resumenes, canarios, plan_efectivo)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
