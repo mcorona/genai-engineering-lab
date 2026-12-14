@@ -101,12 +101,13 @@ def _pedir(puerto: int, metodo: str, ruta: str, token: str | None = None, cuerpo
 
 def _hasta_terminar(puerto: int, ruta: str, token: str, intentos: int = 8):
     """Poll a GET until it stops answering 202; each pending poll advances the fake clock 25 s (below the 240 s
-    watchdog) and yields 50 ms of real time for the worker's thread (the fake clock alone would outrun it)."""
+    watchdog) and yields 2 s of real time for the worker's thread — the fake clock alone would outrun it, and the
+    CI runners are slower than this Mac."""
     for _ in range(intentos):
         estado, location, datos = _pedir(puerto, "GET", ruta, token)
         if estado != 202:
             return estado, datos
-        time.sleep(0.05)
+        time.sleep(2.0)
     return 202, b""
 
 
