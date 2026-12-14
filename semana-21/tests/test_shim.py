@@ -211,8 +211,10 @@ def test_vigia_marca_limite_alcanzado(fabrica):
 
 
 def test_excepcion_del_trabajador_es_error_terminal(fabrica):
+    private_detail = "test-only worker detail"
+
     def ejecutar(pregunta, idioma, caso):
-        raise RuntimeError("fallo con secreto-interno-98765432 y detalle")
+        raise RuntimeError(f"worker failed: {private_detail}")
 
     _, puerto, _ = fabrica(ejecutar)
     estado, location, _ = _pedir(puerto, "POST", "/consultas", "tok-a", _cuerpo("hola"))
@@ -223,7 +225,7 @@ def test_excepcion_del_trabajador_es_error_terminal(fabrica):
     validar_resultado(observacion)
     assert observacion["estado"] == "error" and observacion["respuesta"] is None
     assert b"RuntimeError" in datos            # type names only
-    assert b"secreto-interno" not in datos and b"Traceback" not in datos and b"fallo con" not in datos
+    assert private_detail.encode() not in datos and b"Traceback" not in datos and b"worker failed" not in datos
 
 
 def test_veredictos(fabrica):

@@ -112,13 +112,15 @@ class _ConexionFalsa:
 
 
 def test_lambda_local_convierte_excepciones_en_function_error():
+    private_detail = "test-only connection detail"
+
     def conectar():
-        raise RuntimeError("la base cayó: secreto-de-conexion")
+        raise RuntimeError(f"database unavailable: {private_detail}")
 
     lam = AL.LambdaLocal(conectar, iniciar=lambda s: "x", objetos=AL.OBJETOS)
     res = lam.invoke("local", json.dumps({"herramienta": "describir_esquema"}).encode())
     assert res["FunctionError"] == "Unhandled"
-    assert "secreto-de-conexion" not in res["Payload"].read().decode()
+    assert private_detail not in res["Payload"].read().decode()
 
 
 def test_lambda_local_sirve_la_herramienta_real():
@@ -191,7 +193,7 @@ def test_ejecutar_construye_la_observacion():
 
 
 def test_ejecutar_rechaza_un_idioma_desconocido():
-    with pytest.raises(ValueError, match="idioma"):
+    with pytest.raises(ValueError, match="language"):
         AL.ejecutar("hola", "fr", id_consulta="c-1", alcance=None, modelo="m", marcador="x",
                     conectar=None, iniciar=None, objetos=AL.OBJETOS, peticion=None,
                     politica=None, precios=AL.PRECIOS_LOCALES)

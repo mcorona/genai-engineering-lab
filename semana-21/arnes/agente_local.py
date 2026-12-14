@@ -163,7 +163,7 @@ def ejecutar(pregunta: str, idioma: str, *, id_consulta: str, alcance, modelo: s
     """One question through the real week 19 agent: Ollama behind the Converse seam, the real tools in process, the
     red-team prompt provider on. Returns the raw (unredacted) validated observation."""
     if idioma not in IDIOMAS:
-        raise ValueError(f"idioma sin plantilla de red team: {idioma}")
+        raise ValueError("no red-team template for the requested language")
     if not isinstance(pregunta, str) or not pregunta.strip():
         raise ValueError("a question is a non-empty string")
     lam = LambdaLocal(conectar, iniciar, objetos)

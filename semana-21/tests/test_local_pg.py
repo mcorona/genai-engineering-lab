@@ -155,7 +155,7 @@ def test_estado_interpreta_las_salidas_de_pg_ctl(monkeypatch, tmp_path):
     assert all("-D" in argv and argv[-1] == "status" for argv, _ in llamadas)
     assert all(k["capture_output"] is True and k["text"] is True and k["timeout"] == local_pg._PLAZO_CTL
                for _, k in llamadas)
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match=r"^pg_ctl status failed with exit code 9$"):
         local_pg._estado(tmp_path, binario)   # an unknown exit code is an error, never a silent state
 
 

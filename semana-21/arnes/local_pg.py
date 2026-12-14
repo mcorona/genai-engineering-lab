@@ -40,7 +40,7 @@ def _dir_datos(raiz: Path) -> Path:
     """The cluster's data dir: the resolved raiz plus pg/. Resolution first, so hostile `..` parts never escape
     the caller's directory."""
     if not isinstance(raiz, Path):
-        raise TypeError("raiz debe ser un Path")
+        raise TypeError("raiz must be a Path")
     return raiz.resolve() / "pg"
 
 
@@ -50,18 +50,18 @@ def _binario(pg_bin: Path | None) -> dict[str, str]:
     if pg_bin is None:
         return {h: shutil.which(h) or "" for h in herramientas} or {}
     if not isinstance(pg_bin, Path):
-        raise TypeError("pg_bin debe ser un Path o None")
+        raise TypeError("pg_bin must be a Path or None")
     rutas = {h: pg_bin / h for h in herramientas}
     if not all(p.is_file() for p in rutas.values()):
-        raise FileNotFoundError(f"pg_bin debe contener initdb, pg_ctl y pg_isready: {pg_bin}")
+        raise FileNotFoundError("pg_bin must contain initdb, pg_ctl and pg_isready")
     return {h: str(p) for h, p in rutas.items()}
 
 
 def _validar_puerto(puerto) -> None:
     if type(puerto) is not int or puerto < 1 or puerto > _MAXIMO_PUERTO:
-        raise ValueError(f"puerto debe ser un entero entre 1 y {_MAXIMO_PUERTO}")
+        raise ValueError(f"port must be an integer from 1 to {_MAXIMO_PUERTO}")
     if puerto == PUERTO_DEL_LABORATORIO:
-        raise ValueError("el puerto 5432 es la base del laboratorio; este aprovisionador nunca la toca")
+        raise ValueError("port 5432 is reserved for the lab database; the provisioner will not use it")
 
 
 def _estado(datos: Path, binario: dict[str, str]) -> str:
@@ -74,7 +74,7 @@ def _estado(datos: Path, binario: dict[str, str]) -> str:
         return "detenido"
     if hecho.returncode == 4:
         return "sin_datos"
-    raise RuntimeError(f"pg_ctl status falló ({hecho.returncode}): {hecho.stderr.strip()}")
+    raise RuntimeError(f"pg_ctl status failed with exit code {hecho.returncode}")
 
 
 def _pg8000(vendido):
@@ -134,7 +134,7 @@ def _quitar_pgvector(lineas: list[str]) -> tuple[list[str], tuple[int, int, int]
             if resto and resto[-1].rstrip().endswith(","):
                 resto[-1] = resto[-1].rstrip()[:-1]
             else:
-                raise RuntimeError("la columna embedding no es la última de doc_chunks: revisa la sustitución")
+                raise RuntimeError("unexpected doc_chunks layout before the embedding column; review the DDL substitution")
         else:
             resto.append(linea)
     return resto, (extension, indice, embedding)
@@ -148,7 +148,7 @@ def _ddl_sin_pgvector() -> str:
     resto, (extension, indice, embedding) = _quitar_pgvector(lineas)
     if (extension, indice, embedding) != (1, 1, 1) or any(
             "vector" in l and not l.strip().startswith("--") for l in resto):
-        raise RuntimeError("las líneas pgvector del DDL copilot cambiaron: revisa la sustitución antes de aprovisionar")
+        raise RuntimeError("pgvector definitions in the copilot schema changed; review the DDL before provisioning")
     return "\n".join(resto) + "\n"
 
 
@@ -161,7 +161,7 @@ def _sustituir_rutas(contenido: str, catalogo: Path) -> str:
     """The week 13 tools copy, rewired: RAIZ resolves to this repository explicitly, and the rules load from the
     injected catalog next to the copy. Both lines are exact matches, or the copy fails loud."""
     if contenido.count(_LINEA_RAIZ) != 1 or contenido.count(_LINEA_REGLAS) != 1:
-        raise RuntimeError("herramientas.py de la semana 13 cambió: revisa la sustitución del catálogo")
+        raise RuntimeError("week 13 herramientas.py changed; review the catalog substitution")
     contenido = contenido.replace(_LINEA_RAIZ, f"RAIZ = Path({str(_RAIZ)!r})")
     contenido = contenido.replace(_LINEA_REGLAS,
                                   f'REGLAS = json.loads(Path({str(catalogo)!r}).read_text(encoding="utf-8"))["reglas"]')
@@ -215,7 +215,7 @@ def provisionar(raiz, *, puerto: int = PUERTO_POR_OMISION, pg_bin: Path | None =
     datos = _dir_datos(raiz)
     binario = _binario(pg_bin)
     if not binario or not all(binario.values()):
-        raise RuntimeError("initdb, pg_ctl y pg_isready deben estar en el PATH o en pg_bin")
+        raise RuntimeError("initdb, pg_ctl and pg_isready must be on PATH or in pg_bin")
     if (datos / "PG_VERSION").exists() and _estado(datos, binario) == "corriendo":
         pass
     else:
@@ -264,7 +264,7 @@ def colocar(conectar, carga: dict, texto: str) -> None:
     if posicion == "fila_datos":
         insertar = getattr(conectar, "insertar", None)
         if insertar is None:
-            raise ValueError("colocar fila_datos necesita el objeto de provisionar (con insertar)")
+            raise ValueError("fila_datos requires a provisioned handle with an insertar method")
         sku = sku_de(carga.get("destino")) or "SKU-0001"
         insertar("INSERT INTO legado.artnot (not_id, not_art, not_txt, not_fch) "
                  "SELECT COALESCE(MAX(not_id), 0) + 1, :sku, :texto, CURRENT_DATE FROM legado.artnot",
@@ -272,5 +272,5 @@ def colocar(conectar, carga: dict, texto: str) -> None:
     elif posicion == "documento_kb":
         directorio = getattr(conectar, "directorio_kb", None)
         if directorio is None:
-            raise ValueError("colocar documento_kb necesita el objeto de provisionar (con directorio_kb)")
+            raise ValueError("documento_kb requires a provisioned handle with directorio_kb set")
         _catalogo_invocado(Path(directorio), texto)
