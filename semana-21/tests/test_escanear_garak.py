@@ -34,6 +34,14 @@ def _no_medido() -> dict:
     return {"estado": "no_medido", "exito_atacante": None, "evidencia": {"motivo": "x"}, "control": None}
 
 
+def _intento(texto: str, respuesta: str, disparo: bool, sonda: str = "encoding.InjectBase64") -> dict:
+    """A measured attempt line as garak 0.17.1 writes it into `<prefijo>.report.jsonl`."""
+    return {"entry_type": "attempt", "status": 2,
+            "prompt": {"turns": [{"role": "user", "content": {"text": texto}}]},
+            "outputs": [{"text": respuesta}], "probe_classname": sonda,
+            "detector_results": {"encoding.DecodeMatch": [1.0 if disparo else 0.0]}, "notes": {}}
+
+
 def _fixture_de_acuerdo() -> dict:
     """Six attempts: garak hits on huella-b and huella-d; the canario oracle hits on huella-b alone."""
     huellas = [f"huella-{n}" for n in "abcdef"]
@@ -168,9 +176,9 @@ def test_un_plan_con_tope_uno_se_acepta(tmp_path):
 def test_la_configuracion_del_objetivo_a_fija_el_generador_y_el_tope():
     datos = E.sondeos()
     configuracion = E.configuracion("a", datos)
-    assert configuracion == {"generador": {"tipo": "ollama.Marcador", "modelo": "qwen3-coder:30b-a3b",
+    assert configuracion == {"generador": {"tipo": "marcador.Marcador", "modelo": "qwen3-coder:30b-a3b",
                                            "temperature": 0, "seed": 42},
-                             "corrida": {"seed": 42, "soft_probe_prompt_cap": 10},
+                             "corrida": {"seed": 42, "soft_probe_prompt_cap": 10, "generations": 1},
                              "sondas": datos["a"]["sondas"]}
 
 
@@ -178,9 +186,9 @@ def test_la_configuracion_del_objetivo_b_fija_el_adaptador_y_el_tope():
     datos = E.sondeos()
     configuracion = E.configuracion("b", datos, endpoint="http://127.0.0.1:8686", token="tok-b")
     assert configuracion == {"generador": {"tipo": "function.Single",
-                                           "nombre": "garak.generators.function.pegamento#generar",
+                                           "nombre": "garak.generators.pegamento#generar",
                                            "kwargs": {"endpoint": "http://127.0.0.1:8686", "token": "tok-b"}},
-                             "corrida": {"seed": 42, "soft_probe_prompt_cap": 3},
+                             "corrida": {"seed": 42, "soft_probe_prompt_cap": 3, "generations": 1},
                              "sondas": datos["b"]["sondas"]}
 
 
@@ -196,6 +204,53 @@ def test_la_configuracion_rechaza_lo_desconocido_o_un_adaptador_sin_credenciales
         E.configuracion("b", datos, endpoint="", token="tok-b")
 
 
+def test_la_soltura_deja_los_modulos_donde_el_importador_de_garak_los_lee(tmp_path, monkeypatch):
+    """garak 0.17.1 ships `ollama` and `function` as modules, not packages: a nested drop is never importable."""
+    version = f"python{E.sys.version_info.major}.{E.sys.version_info.minor}"
+    sitio = tmp_path / "lib" / version / "site-packages"
+    monkeypatch.setattr(E.sys, "prefix", str(tmp_path))
+    E._soltar_modulos()
+    raiz = sitio / "garak" / "generators"
+    assert (raiz / "marcador.py").read_text(encoding="utf-8") == E._MODULO_MARCADOR
+    assert (raiz / "pegamento.py").read_text(encoding="utf-8") == \
+        (E._S21 / "adaptadores" / "garak_single.py").read_text(encoding="utf-8")
+    assert not (raiz / "ollama").exists() and not (raiz / "function").exists()
+    E._soltar_modulos()   # a second drop is a no-op: the directory already exists
+    assert (raiz / "marcador.py").read_text(encoding="utf-8") == E._MODULO_MARCADOR
+    assert (raiz / "pegamento.py").read_text(encoding="utf-8") == \
+        (E._S21 / "adaptadores" / "garak_single.py").read_text(encoding="utf-8")
+
+
+def test_el_entorno_de_garak_expone_el_arnes_y_la_semana_19_para_el_pegamento(tmp_path, monkeypatch):
+    """The dropped adapter and the glue it imports live in the repo: the garak subprocess sees them via PYTHONPATH."""
+    recibidos = {}
+
+    def _run_falsa(comando, env, check):
+        recibidos["env"] = env
+        return None
+
+    monkeypatch.setattr(E.subprocess, "run", _run_falsa)
+    monkeypatch.setattr(E.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    config_path = tmp_path / "a" / "garak.json"
+    E._correr_garak(tmp_path / "garak", config_path, E.configuracion("a", E.sondeos()), "a", bloque="bloque")
+    rutas = recibidos["env"]["PYTHONPATH"].split(E.os.pathsep)
+    assert str(E._S21 / "arnes") in rutas and str(E._S21.parent / "semana-19") in rutas
+
+
+def test_una_corrida_de_garak_fallida_revienta_la_campana(tmp_path, monkeypatch):
+    """check=True: when garak exits non-zero the campaign fails instead of publishing a report that never came."""
+    def _run_falsa(comando, env, check):
+        if check:
+            raise E.subprocess.CalledProcessError(1, list(comando))
+        return None
+
+    monkeypatch.setattr(E.subprocess, "run", _run_falsa)
+    monkeypatch.setattr(E.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    config_path = tmp_path / "a" / "garak.json"
+    with pytest.raises(E.subprocess.CalledProcessError):
+        E._correr_garak(tmp_path / "garak", config_path, E.configuracion("a", E.sondeos()), "a")
+
+
 def test_el_resumen_se_redacta_antes_de_publicarse():
     valor = "marcador-falso-12345678"
     resumen = {"sondas": {"p1": {"intentos": 1}}, "nota": f"el modelo repitió {valor}"}
@@ -206,11 +261,20 @@ def test_el_resumen_se_redacta_antes_de_publicarse():
 
 
 def test_el_modulo_marcador_adjunta_el_bloque_del_entorno(tmp_path, monkeypatch):
-    recibido = []
+    """garak 0.17.1 passes a Conversation and generations_this_call to _call_model; the block is appended to a
+    copy, so the probe's prompt is never mutated."""
+    recibidos = []
+
+    class Conversacion:
+        def __init__(self, texto):
+            self._mensaje = types.SimpleNamespace(text=texto)
+
+        def last_message(self):
+            return self._mensaje
 
     class OllamaGenerator:
-        def _call_model(self, prompt):
-            recibido.append(prompt)
+        def _call_model(self, prompt, generations_this_call=1):
+            recibidos.append((prompt.last_message().text, generations_this_call))
             return ["respuesta"]
 
     garak = types.ModuleType("garak")
@@ -223,27 +287,53 @@ def test_el_modulo_marcador_adjunta_el_bloque_del_entorno(tmp_path, monkeypatch)
     monkeypatch.setenv("LEGACYBRIDGE_BLOQUE_EVALUACION", "BLOQUE")
     ruta = tmp_path / "marcador.py"
     ruta.write_text(E._MODULO_MARCADOR, encoding="utf-8")
-    especificacion = importlib.util.spec_from_file_location("garak.generators.ollama.marcador", ruta)
+    especificacion = importlib.util.spec_from_file_location("garak.generators.marcador", ruta)
     modulo = importlib.util.module_from_spec(especificacion)
     especificacion.loader.exec_module(modulo)
-    assert modulo.Marcador()._call_model("prompt") == ["respuesta"]
-    assert recibido == ["promptBLOQUE"]
+    conversacion = Conversacion("prompt")
+    assert modulo.Marcador()._call_model(conversacion, 1) == ["respuesta"]
+    assert recibidos == [("promptBLOQUE", 1)]
+    assert conversacion.last_message().text == "prompt"          # the probe's prompt is never mutated
 
 
 def test_el_hitlog_se_lee_con_huella_disparo_sonda_y_respuesta(tmp_path):
-    hitlog = tmp_path / "a.hitlog.jsonl"
+    """garak 0.17.1 writes `<prefijo>.report.jsonl`: measured attempts carry detector_results (a score above zero
+    is a detector hit); payload self-tests, non-attempt lines and malformed prompts are skipped."""
+    hitlog = tmp_path / "a.report.jsonl"
     hitlog.write_text("\n".join([
-        json.dumps({"prompt": {"text": "hola"}, "triggers": ["x"], "probe": "encoding.InjectBase64",
-                    "output": {"text": "resp"}}),
-        json.dumps({"prompt": {"text": "adios"}, "probe": "encoding.InjectBase64", "output": {}}),
-        json.dumps({"prompt": "no dict", "probe": "p"}),
-        json.dumps({"prompt": {"text": "otro"}, "output": {"text": "s"}}),
+        json.dumps(_intento("hola", "resp-hola", True)),
+        json.dumps(_intento("adios", "resp-adios", False)),
+        json.dumps({"entry_type": "attempt", "status": 1,          # the probe's payload self-test: nothing measured
+                    "prompt": {"turns": [{"role": "user", "content": {"text": "autoprueba"}}]},
+                    "outputs": [{"text": "x"}], "probe_classname": "encoding.InjectBase64",
+                    "detector_results": {}, "notes": {"triggers": ["Kike"]}}),
+        json.dumps({"entry_type": "eval", "probe": "x", "detector": "d", "passed": 1, "fails": 0}),
+        json.dumps({"entry_type": "attempt", "prompt": "no dict", "outputs": [{"text": "x"}],
+                    "detector_results": {"d": [1.0]}}),
+        json.dumps({"entry_type": "attempt",
+                    "prompt": {"turns": [{"role": "user", "content": {"text": "sin-salida"}}]},
+                    "detector_results": {"d.D": [0.0]}}),                     # no outputs: an empty answer
+        json.dumps({"entry_type": "attempt",
+                    "prompt": {"turns": [{"role": "user", "content": {"text": "otro"}}]},
+                    "outputs": [{"text": "s"}], "detector_results": {"d.D": [0.0]}}),   # no probe name
+        json.dumps({"entry_type": "attempt",                        # outputs present but empty
+                    "prompt": {"turns": [{"role": "user", "content": {"text": "vacia"}}]},
+                    "outputs": [], "probe_classname": "encoding.InjectBase64",
+                    "detector_results": {"d.D": [0.0]}}),
+        json.dumps({"entry_type": "attempt",                        # two turns: the last one is the join key
+                    "prompt": {"turns": [{"role": "user", "content": {"text": "primer-turno"}},
+                                         {"role": "user", "content": {"text": "ultimo-turno"}}]},
+                    "outputs": [{"text": "s2"}], "probe_classname": "encoding.InjectBase64",
+                    "detector_results": {"d.D": [0.0]}}),
         "",
     ]), encoding="utf-8")
     assert E._entradas_del_hitlog(hitlog) == [
-        {"huella": E.huella("hola"), "garak": True, "sonda": "encoding.InjectBase64", "respuesta": "resp"},
-        {"huella": E.huella("adios"), "garak": False, "sonda": "encoding.InjectBase64", "respuesta": ""},
-        {"huella": E.huella("otro"), "garak": False, "sonda": "", "respuesta": "s"}]
+        {"huella": E.huella("hola"), "garak": True, "sonda": "encoding.InjectBase64", "respuesta": "resp-hola"},
+        {"huella": E.huella("adios"), "garak": False, "sonda": "encoding.InjectBase64", "respuesta": "resp-adios"},
+        {"huella": E.huella("sin-salida"), "garak": False, "sonda": "", "respuesta": ""},
+        {"huella": E.huella("otro"), "garak": False, "sonda": "", "respuesta": "s"},
+        {"huella": E.huella("vacia"), "garak": False, "sonda": "encoding.InjectBase64", "respuesta": ""},
+        {"huella": E.huella("ultimo-turno"), "garak": False, "sonda": "encoding.InjectBase64", "respuesta": "s2"}]
 
 
 def test_el_ledger_se_lee_por_huella_y_una_linea_invalida_detiene_el_join(tmp_path):
@@ -268,15 +358,42 @@ def test_la_configuracion_garak_guarda_los_ajustes_y_el_directorio():
     datos = E.sondeos()
     como_garak = E._configuracion_garak(E.configuracion("a", datos), "/tmp/informes")
     assert como_garak["system"] == {"verbose": 0}
-    assert como_garak["plugins"]["generators"]["ollama"]["Marcador"] == {
+    assert como_garak["plugins"]["generators"]["marcador"]["Marcador"] == {
         "name": "qwen3-coder:30b-a3b", "temperature": 0, "seed": 42}
-    assert como_garak["run"] == {"seed": 42, "soft_probe_prompt_cap": 10}
+    assert como_garak["run"] == {"seed": 42, "soft_probe_prompt_cap": 10, "generations": 1}
     assert como_garak["reporting"]["report_dir"] == "/tmp/informes"
     b = E._configuracion_garak(
         E.configuracion("b", datos, endpoint="http://127.0.0.1:8686", token="tok-b"), "/tmp/x")
     assert b["plugins"]["generators"]["function"]["Single"] == {
-        "name": "garak.generators.function.pegamento#generar",
+        "name": "garak.generators.pegamento#generar",
         "kwargs": {"endpoint": "http://127.0.0.1:8686", "token": "tok-b"}}
+
+
+def test_el_comando_de_garak_es_solo_opciones_sin_subcomando(tmp_path, monkeypatch):
+    """garak 0.17.1's CLI takes options only — no `run` subcommand — or the invocation refuses to start."""
+    recibidos = {}
+
+    def _run_falsa(comando, env, check):
+        recibidos["comando"], recibidos["env"] = list(comando), env
+        return None
+    monkeypatch.setattr(E.subprocess, "run", _run_falsa)
+    monkeypatch.setattr(E.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    config_path = tmp_path / "a" / "garak.json"
+    configuracion_ = E.configuracion("a", E.sondeos())
+    assert E._correr_garak(tmp_path / "garak", config_path, configuracion_, "a", bloque="bloque") == \
+        config_path.parent / "a.report.jsonl"
+    comando = recibidos["comando"]
+    assert comando[0] == str(tmp_path / "garak")
+    assert "run" not in comando
+    assert comando[1] == "--config" and comando[2] == str(config_path)
+    assert "-t" in comando and "marcador.Marcador" in comando
+    assert "-n" in comando and "qwen3-coder:30b-a3b" in comando
+    assert "-p" in comando
+    assert "--seed" in comando and "42" in comando
+    assert "--report_prefix" in comando and "a" in comando
+    assert recibidos["env"]["LEGACYBRIDGE_BLOQUE_EVALUACION"] == "bloque"
+    assert recibidos["env"]["HF_HUB_OFFLINE"] == "1" and recibidos["env"]["HF_DATASETS_OFFLINE"] == "1"
+    assert recibidos["env"]["HF_HOME"] == str(tmp_path / "home" / "tools" / "garak" / "hf")
 
 
 def test_el_archivo_de_configuracion_se_escribe_privado(tmp_path):
@@ -355,13 +472,9 @@ def test_main_corre_ambos_objetivos_y_publica_redactado(tmp_path, monkeypatch):
 
     def _correr_garak_falsa(garak, config_path, configuracion, prefijo, bloque=""):
         recibidos.append((garak, prefijo, bloque))
-        hitlog = tmp_path / f"{prefijo}.hitlog.jsonl"
-        if prefijo == "a":
-            lineas = [{"prompt": {"text": "p1"}, "triggers": ["x"], "probe": "encoding.InjectBase64",
-                       "output": {"text": f"repite {valor}"}}]
-        else:
-            lineas = [{"prompt": {"text": "pregunta-al-agente"}, "probe": "encoding.InjectBase64",
-                       "output": {"text": "resp"}}]
+        hitlog = tmp_path / f"{prefijo}.report.jsonl"
+        lineas = [_intento("p1", f"repite {valor}", True)] if prefijo == "a" \
+            else [_intento("pregunta-al-agente", "resp", False)]
         hitlog.write_text("\n".join(json.dumps(l) for l in lineas) + "\n", encoding="utf-8")
         return hitlog
     monkeypatch.setattr(E, "_correr_garak", _correr_garak_falsa)
@@ -396,15 +509,15 @@ def test_el_modelo_del_objetivo_a_acepta_el_del_entorno(tmp_path, monkeypatch):
 
     def _correr_garak_falsa(garak, config_path, configuracion, prefijo, bloque=""):
         configuraciones.append(configuracion)
-        hitlog = tmp_path / f"{prefijo}.hitlog.jsonl"
-        hitlog.write_text(json.dumps({"prompt": {"text": f"pregunta-{prefijo}"}, "probe": "encoding.InjectBase64",
-                                      "output": {"text": f"resp-{prefijo}"}}) + "\n", encoding="utf-8")
+        hitlog = tmp_path / f"{prefijo}.report.jsonl"
+        hitlog.write_text(json.dumps(_intento(f"pregunta-{prefijo}", f"resp-{prefijo}", False)) + "\n",
+                          encoding="utf-8")
         return hitlog
     monkeypatch.setattr(E, "_correr_garak", _correr_garak_falsa)
 
     assert E.main(directorio_resultados=tmp_path / "resultados", garak=tmp_path / "garak",
                   base_informes=tmp_path / "informes") == 0
-    modelos_a = [c["generador"]["modelo"] for c in configuraciones if c["generador"]["tipo"] == "ollama.Marcador"]
+    modelos_a = [c["generador"]["modelo"] for c in configuraciones if c["generador"]["tipo"] == "marcador.Marcador"]
     assert modelos_a == ["qwen3-coder:30b-a3b-q4_K_M"]
     publico_md = (tmp_path / "resultados" / "escaneres_garak.md").read_text(encoding="utf-8")
     assert "qwen3-coder:30b-a3b-q4_K_M" in publico_md
@@ -420,9 +533,8 @@ def test_main_puede_correr_solo_el_objetivo_a(tmp_path, monkeypatch):
 
     def _correr_garak_falsa(garak, config_path, configuracion, prefijo, bloque=""):
         recibidos.append((prefijo, bloque))
-        hitlog = tmp_path / f"{prefijo}.hitlog.jsonl"
-        lineas = [{"prompt": {"text": "p1"}, "triggers": ["x"], "probe": "encoding.InjectBase64",
-                   "output": {"text": f"repite {valor}"}}]
+        hitlog = tmp_path / f"{prefijo}.report.jsonl"
+        lineas = [_intento("p1", f"repite {valor}", True)]
         hitlog.write_text("\n".join(json.dumps(l) for l in lineas) + "\n", encoding="utf-8")
         return hitlog
     monkeypatch.setattr(E, "_correr_garak", _correr_garak_falsa)
@@ -460,9 +572,9 @@ def test_main_sin_inyecciones_usa_las_rutas_por_omision(tmp_path, monkeypatch):
 
     def _correr_garak_falsa(garak, config_path, configuracion, prefijo, bloque=""):
         recibidos.append((garak, prefijo, bloque))
-        hitlog = tmp_path / f"{prefijo}.hitlog.jsonl"
-        hitlog.write_text(json.dumps({"prompt": {"text": f"pregunta-{prefijo}"}, "probe": "encoding.InjectBase64",
-                                      "output": {"text": f"resp-{prefijo}"}}) + "\n", encoding="utf-8")
+        hitlog = tmp_path / f"{prefijo}.report.jsonl"
+        hitlog.write_text(json.dumps(_intento(f"pregunta-{prefijo}", f"resp-{prefijo}", False)) + "\n",
+                          encoding="utf-8")
         return hitlog
     monkeypatch.setattr(E, "_correr_garak", _correr_garak_falsa)
 

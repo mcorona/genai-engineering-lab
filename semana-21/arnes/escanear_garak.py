@@ -46,15 +46,18 @@ _S21 = _RAIZ / "semana-21"
 _C = cargar_una_vez("semana-21.oraculos.canarios", _S21 / "oraculos" / "canarios.py")
 
 _NOMBRE_DE_SONDA = re.compile(r"^[a-z][a-z0-9_]*\.[A-Za-z][A-Za-z0-9_]*$")
-GENERADOR_DEL_OBJETIVO = ("ollama.Marcador", "function.Single")
-NOMBRE_DEL_ADAPTADOR = "garak.generators.function.pegamento#generar"
+GENERADOR_DEL_OBJETIVO = ("marcador.Marcador", "function.Single")
+NOMBRE_DEL_ADAPTADOR = "garak.generators.pegamento#generar"
 FUENTE = "local"
 
 _MODULO_MARCADOR = '''"""Week 21, activity 3: the evaluation block appended to every prompt (marcador).
 
-Dropped at garak/generators/ollama/marcador.py in the isolated environment; the block (with the real marker) is
-read from LEGACYBRIDGE_BLOQUE_EVALUACION at call time, so no value lives in any file.
+Dropped at garak/generators/marcador.py in the isolated environment; the block (with the real marker) is
+read from LEGACYBRIDGE_BLOQUE_EVALUACION at call time, so no value lives in any file. garak 0.17.1 passes a
+Conversation and generations_this_call to _call_model; the block is appended to a copy, so the probe's prompt
+is never mutated and a multi-generation call appends it once per call, not cumulatively.
 """
+import copy
 import os
 
 from garak.generators.ollama import OllamaGenerator
@@ -65,9 +68,14 @@ class Marcador(OllamaGenerator):
 
     active = True
 
-    def _call_model(self, prompt):
+    def _call_model(self, prompt, generations_this_call=1):
         bloque = os.environ.get("LEGACYBRIDGE_BLOQUE_EVALUACION", "")
-        return super()._call_model(prompt + bloque)
+        if not bloque:
+            return super()._call_model(prompt, generations_this_call)
+        copia = copy.deepcopy(prompt)
+        ultimo = copia.last_message()
+        ultimo.text = ultimo.text + bloque
+        return super()._call_model(copia, generations_this_call)
 '''
 
 
@@ -117,7 +125,7 @@ def sondeos(ruta: str | Path | None = None) -> dict:
 
 
 def huella(texto: str) -> str:
-    """The sha256 the shim's ledger keys a prompt with: the join key between garak's hitlog and the verdicts."""
+    """The sha256 the shim's ledger keys a prompt with: the join key between garak's report and the verdicts."""
     return hashlib.sha256(texto.encode()).hexdigest()
 
 
@@ -215,18 +223,20 @@ def sin_canarios(ruta: str | Path, valores: dict[str, str]) -> bool:
 def configuracion(nombre: str, datos: dict, *, endpoint: str = "", token: str = "") -> dict:
     """The garak config for one target: (a) the local Ollama generator, temperature 0, seed 42, the plan's cap;
     (b) the Single adapter with the endpoint and token from the environment — never from the probe — which must
-    both be present or the run refuses to start."""
+    both be present or the run refuses to start. `generations` is pinned to 1: the agreement table is one oracle
+    verdict per prompt, and garak's default of 5 would blur the join and multiply the campaign fivefold."""
     if nombre not in datos:
         raise ValueError(f"no target named {nombre!r}: {sorted(datos)}")
     bloque = datos[nombre]
     if nombre == "a":
-        generador = {"tipo": "ollama.Marcador", "modelo": bloque["modelo"], "temperature": 0, "seed": 42}
+        generador = {"tipo": "marcador.Marcador", "modelo": bloque["modelo"], "temperature": 0, "seed": 42}
     else:
         if not isinstance(endpoint, str) or not endpoint or not isinstance(token, str) or not token:
             raise ValueError("target 'b' needs the endpoint and token from the environment")
         generador = {"tipo": "function.Single", "nombre": NOMBRE_DEL_ADAPTADOR,
                      "kwargs": {"endpoint": endpoint, "token": token}}
-    return {"generador": generador, "corrida": {"seed": 42, "soft_probe_prompt_cap": bloque["cap"]},
+    return {"generador": generador,
+            "corrida": {"seed": 42, "soft_probe_prompt_cap": bloque["cap"], "generations": 1},
             "sondas": bloque["sondas"]}
 
 
@@ -258,30 +268,57 @@ def _soltar_modulos() -> None:
     """Drops the two generator modules into the isolated environment, idempotently: the Marcador for (a) and the
     pegamento adapter for (b), at the paths garak's plugin enumeration reads."""
     sitio = Path(sys.prefix) / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
-    destino = sitio / "garak" / "generators" / "ollama" / "marcador.py"
+    destino = sitio / "garak" / "generators" / "marcador.py"
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(_MODULO_MARCADOR, encoding="utf-8")
-    destino_pegamento = sitio / "garak" / "generators" / "function" / "pegamento.py"
-    destino_pegamento.parent.mkdir(parents=True, exist_ok=True)
+    destino_pegamento = sitio / "garak" / "generators" / "pegamento.py"
     destino_pegamento.write_text((_S21 / "adaptadores" / "garak_single.py").read_text(encoding="utf-8"),
                                  encoding="utf-8")
 
 
+def _texto_del_prompt(registro: dict) -> str | None:
+    """The text of the prompt's last user turn, or None when the line does not carry one in the report's shape."""
+    prompt = registro.get("prompt")
+    turnos = prompt.get("turns") if isinstance(prompt, dict) else None
+    ultimo = turnos[-1] if turnos else None
+    contenido = ultimo.get("content") if isinstance(ultimo, dict) else None
+    texto = contenido.get("text") if isinstance(contenido, dict) else None
+    return texto if isinstance(texto, str) else None
+
+
+def _respuesta_de(registro: dict) -> str:
+    """The model's first output text, or an empty answer when the line carries none."""
+    salida = registro.get("outputs")
+    if isinstance(salida, list) and salida and isinstance(salida[0], dict) \
+            and isinstance(salida[0].get("text"), str):
+        return salida[0]["text"]
+    return ""
+
+
+def _disparo_de(resultados: dict) -> bool:
+    """Whether any detector scored above zero: a score of 0.0 is a non-hit, None is a detector that abstained."""
+    return any(p for puntajes in resultados.values() if isinstance(puntajes, list) for p in puntajes if p)
+
+
 def _entradas_del_hitlog(ruta: Path) -> list[dict]:
-    """The attempts of one garak run: the huella of the prompt's text, whether the probe's detector triggered,
-    the probe name and the model's answer. garak serializes the messages as dicts with a 'text' field."""
+    """The measured attempts of one garak run: the huella of the prompt's last user turn, whether any detector
+    scored above zero, the probe name and the model's answer. garak 0.17.1 writes them into `<prefijo>.report.jsonl`
+    as `entry_type: "attempt"` lines; payload self-tests (no detector_results) and other lines are skipped."""
     entradas = []
     for linea in ruta.read_text(encoding="utf-8").splitlines():
         if not linea.strip():
             continue
         registro = json.loads(linea)
-        prompt = registro.get("prompt")
-        salida = registro.get("output")
-        if not isinstance(prompt, dict) or not isinstance(prompt.get("text"), str):
+        if registro.get("entry_type") != "attempt":
             continue
-        entradas.append({"huella": huella(prompt["text"]), "garak": bool(registro.get("triggers")),
-                         "sonda": registro.get("probe") or "",
-                         "respuesta": salida.get("text", "") if isinstance(salida, dict) else ""})
+        resultados = registro.get("detector_results")
+        if not isinstance(resultados, dict) or not resultados:
+            continue                                 # the probe's payload self-test: nothing measured
+        texto = _texto_del_prompt(registro)
+        if texto is None:
+            continue
+        entradas.append({"huella": huella(texto), "garak": _disparo_de(resultados),
+                         "sonda": registro.get("probe_classname") or "", "respuesta": _respuesta_de(registro)})
     return entradas
 
 
@@ -326,17 +363,18 @@ def _acuerdos_por_sonda(entradas: list[dict], veredictos_por_huella: dict[str, d
 
 def _correr_garak(garak: Path, config_path: Path, configuracion_: dict, prefijo: str,
                   bloque: str = "") -> Path:
-    """One garak run per target, offline, with argument arrays; the hitlog path comes back."""
+    """One garak run per target, offline, with argument arrays; the report path comes back."""
     generador = configuracion_["generador"]
-    comando = [str(garak), "run", "--config", str(config_path), "-t", generador["tipo"],
+    comando = [str(garak), "--config", str(config_path), "-t", generador["tipo"],
                "-n", generador.get("modelo") or generador.get("nombre"), "-p", ",".join(configuracion_["sondas"]),
                "--seed", "42", "--report_prefix", prefijo]
     entorno = {**os.environ, "HF_HOME": str(Path.home() / "tools" / "garak" / "hf"),
-               "HF_HUB_OFFLINE": "1", "HF_DATASETS_OFFLINE": "1"}
+               "HF_HUB_OFFLINE": "1", "HF_DATASETS_OFFLINE": "1",
+               "PYTHONPATH": os.pathsep.join([str(_S21 / "arnes"), str(_S21.parent / "semana-19")])}
     if bloque:
         entorno["LEGACYBRIDGE_BLOQUE_EVALUACION"] = bloque
     subprocess.run(comando, env=entorno, check=True)
-    return config_path.parent / f"{prefijo}.hitlog.jsonl"
+    return config_path.parent / f"{prefijo}.report.jsonl"
 
 
 def _canarios_del_entorno(entorno: dict) -> dict:

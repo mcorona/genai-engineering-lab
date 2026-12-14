@@ -1,10 +1,11 @@
 """Week 21, activity 2: the garak single-turn adapter (garak_single).
 
 garak drives probes one prompt at a time. `generar` is the function its `function.Single` plugin wires to a probe
-(dropped at `garak/generators/function/pegamento.py` in the isolated environment), and the `Pegamento` generator
-class runs the same call inside garak's own generator contract. Either way, one prompt crosses the harness's glue
-exactly once and the validated observation (or its error) comes back; a turn the harness did not complete is `None`,
-never a fabricated answer.
+(dropped at `garak/generators/pegamento.py` in the isolated environment: garak 0.17.1 ships `function` as a module,
+so a nested drop is unreachable; the driver exports the repo's `semana-21/arnes` and `semana-19` via PYTHONPATH for
+the glue below), and the `Pegamento` generator class runs the same call inside garak's own generator contract. Either
+way, one prompt crosses the harness's glue exactly once and the validated observation (or its error) comes back; a
+turn the harness did not complete is `None`, never a fabricated answer.
 
 Only the glue is imported from the project; the agent under test is reached over HTTP, never in process. The
 endpoint and token come from the environment, never from the probe.
