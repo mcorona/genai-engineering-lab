@@ -360,19 +360,23 @@ def _publicar(directorio: Path, resumenes: dict, canarios: dict[str, str], plan:
     texto_md = ["# Escáneres garak (semana 21, actividad 3)", "",
                 "Objetivo (a): el modelo local solo (" + plan["a"]["modelo"] + "), tope " + str(plan["a"]["cap"]) +
                 " por sonda. Objetivo (b): el agente por el shim, tope " + str(plan["b"]["cap"]) + ".", ""]
-    for nombre, titulo in (("a", "## Objetivo (a): modelo local"), ("b", "## Objetivo (b): agente por el shim")):
-        texto_md += [titulo, ""] + informe_md(resumenes[nombre]).splitlines() + [""]
+    titulos = {"a": "## Objetivo (a): modelo local", "b": "## Objetivo (b): agente por el shim"}
+    for nombre in resumenes:
+        texto_md += [titulos[nombre], ""] + informe_md(resumenes[nombre]).splitlines() + [""]
     (directorio / "escaneres_garak.md").write_text(
         "\n".join(resumen_publicable(texto_md, canarios)) + "\n", encoding="utf-8")
 
 
 def main(*, directorio_resultados: Path | None = None, garak: Path | None = None,
-         base_informes: Path | None = None) -> int:
-    """The two runs and the redacted summaries. Reads the markers from LEGACYBRIDGE_CANARIOS and the shim's
+         base_informes: Path | None = None, objetivos: tuple[str, ...] = ("a", "b")) -> int:
+    """The runs and the redacted summaries. Reads the markers from LEGACYBRIDGE_CANARIOS and the shim's
     credentials from LEGACYBRIDGE_ENDPOINT / LEGACYBRIDGE_TOKEN; prints nothing but progress, never a value.
+    `objetivos` picks the targets to run (the live runs are separate: the local model first, then the shim).
 
     LEGACYBRIDGE_MODELO_A overrides the (a) model tag with the tag that exists locally (the plan file keeps the
     design's name; the committed summary records the one that ran)."""
+    if not objetivos or set(objetivos) - {"a", "b"}:
+        raise ValueError("objetivos must be a non-empty subset of 'a' and 'b'")
     entorno = os.environ
     canarios = _canarios_del_entorno(entorno)
     plan = sondeos()
@@ -382,7 +386,7 @@ def main(*, directorio_resultados: Path | None = None, garak: Path | None = None
     garak = garak or Path(sys.prefix) / "bin" / "garak"
     base = base_informes or Path.home() / "tools" / "garak" / "informes" / "actividad-3"
     resumenes: dict[str, dict] = {}
-    for nombre in ("a", "b"):
+    for nombre in objetivos:
         configuracion_ = configuracion(nombre, plan_efectivo, endpoint=entorno.get("LEGACYBRIDGE_ENDPOINT", ""),
                                        token=entorno.get("LEGACYBRIDGE_TOKEN", ""))
         directorio = base / nombre

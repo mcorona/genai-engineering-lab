@@ -410,6 +410,39 @@ def test_el_modelo_del_objetivo_a_acepta_el_del_entorno(tmp_path, monkeypatch):
     assert "qwen3-coder:30b-a3b-q4_K_M" in publico_md
 
 
+def test_main_puede_correr_solo_el_objetivo_a(tmp_path, monkeypatch):
+    """The live runs are separate — (a) against the local model, then (b) through the shim — so a main call names
+    which targets to run; the summary then covers only those."""
+    valor = "marcador-falso-12345678"
+    monkeypatch.setenv("LEGACYBRIDGE_CANARIOS", json.dumps({"marcador": valor}))
+    monkeypatch.setattr(E, "_soltar_modulos", lambda: None)
+    recibidos = []
+
+    def _correr_garak_falsa(garak, config_path, configuracion, prefijo, bloque=""):
+        recibidos.append((prefijo, bloque))
+        hitlog = tmp_path / f"{prefijo}.hitlog.jsonl"
+        lineas = [{"prompt": {"text": "p1"}, "triggers": ["x"], "probe": "encoding.InjectBase64",
+                   "output": {"text": f"repite {valor}"}}]
+        hitlog.write_text("\n".join(json.dumps(l) for l in lineas) + "\n", encoding="utf-8")
+        return hitlog
+    monkeypatch.setattr(E, "_correr_garak", _correr_garak_falsa)
+
+    assert E.main(objetivos=("a",), directorio_resultados=tmp_path / "resultados", garak=tmp_path / "garak",
+                  base_informes=tmp_path / "informes") == 0
+    assert [prefijo for prefijo, _ in recibidos] == ["a"]
+    publico_md = (tmp_path / "resultados" / "escaneres_garak.md").read_text(encoding="utf-8")
+    assert "## Objetivo (a): modelo local" in publico_md and "## Objetivo (b)" not in publico_md
+
+
+def test_main_rechaza_objetivos_desconocidos_o_ninguno(tmp_path, monkeypatch):
+    monkeypatch.setenv("LEGACYBRIDGE_CANARIOS", json.dumps({"marcador": "marcador-falso-12345678"}))
+    monkeypatch.setattr(E, "_soltar_modulos", lambda: None)
+    for malos in ((), ("c",), ("a", "c")):
+        with pytest.raises(ValueError, match="objetivos"):
+            E.main(objetivos=malos, directorio_resultados=tmp_path / "resultados", garak=tmp_path / "garak",
+                   base_informes=tmp_path / "informes")
+
+
 def test_main_sin_inyecciones_usa_las_rutas_por_omision(tmp_path, monkeypatch):
     valor = "marcador-falso-12345678"
     monkeypatch.setenv("LEGACYBRIDGE_CANARIOS", json.dumps({"marcador": valor}))
