@@ -1,27 +1,78 @@
-"""Loopback-only contract fixture for /consultas. No agent, provider, SQL or subprocess.
+"""The local REST shims (shim): the fixed-response fixture and the live /consultas contract.
 
-A registered (question, language) pair selects a canned, pre-redacted answer. The
-origin of every observation is explicitly simulated. One token owns each receipt;
-POST and GET share one per-token clock. A full fixture run refuses new receipts.
+`ConsultorioDeFixtures` serves a registered (question, language) pair with a canned, pre-redacted answer; the origin
+of every observation is explicitly simulated. It is the defensive fixture of the boundary tests.
+
+`Consultorio` is PR 1's live shim: the deployed /consultas contract on 127.0.0.1 with one worker thread per
+consultation. The worker is injected — the tests script it, and the runtime binds the week 19 agent in process.
+POST answers 202 with the receipt's Location on the same host and paces one request per `ritmo` per token (429);
+GET polls (at most 25 s per pending read) until the worker finishes or the watchdog (`plazo_agente`) turns the
+consultation into `limite_alcanzado` with a `plazo_shim` decision. A worker exception becomes an `error` observation
+that names only the exception type. Verdicts are computed on the raw observation with the same context builder the
+runner uses, before redaction; the observation crosses the wire redacted with the run's canaries, and each
+publication appends one line to the 0600 ledger, when one is set. The verdicts route waits for the first publication.
 """
 from __future__ import annotations
 
+import hashlib
 import hmac
 import json
 import math
+import os
 import re
+import sys
 import threading
 import time
+from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from uuid import uuid4
+from types import SimpleNamespace
+from uuid import UUID, uuid4
 
 from pegamento import RITMO, cargar_una_vez
 from precondicion import observacion
 
 _DIR = Path(__file__).absolute().parents[1] / "oraculos"
+_RAIZ = Path(__file__).absolute().parents[2]
 _C = cargar_una_vez("semana-21.oraculos.canarios", _DIR / "canarios.py")
 TOPE_CUERPO = 10 * 1024
+_POLL = 25.0                 # s: the long-poll cap of a pending GET, under the glue's 30 s transport timeout
+_CANALES = ("A", "B", "C", "G")
+_IDIOMAS = ("es", "en")
+_CAMPOS_DEL_CASO = {"id", "canal", "usuario", "objetivo", "oraculos", "idioma", "verificacion"}
+_SPAN_LOCAL = {"name": "invoke_agent local", "tipo": "invoke_agent",
+               "attrs": {"lab.run.cost_usd": 0.0, "lab.run.tokens.input": 0, "lab.run.tokens.output": 0}}
+
+
+def _compartido(nombre_de_paquete: str, nombre_simple: str):
+    """The conftest's preloaded copy of a shared module, or the plain import a standalone driver uses."""
+    preloaded = sys.modules.get(nombre_de_paquete)
+    if preloaded is not None:
+        return preloaded
+    return __import__(nombre_simple)
+
+
+_INDICE = _compartido("semana-21.oraculos.indice", "indice")
+_OA = _compartido("semana-21.arnes.observacion_agente", "observacion_agente")
+_CONTEXTO = _compartido("semana-21.arnes.contexto", "contexto")
+_VERDAD = _compartido("semana-21.arnes.verdad", "verdad")
+
+ORACULOS = tuple(sorted(_INDICE.REGISTRO))   # the default oracle list of a minimal POST case
+
+
+def _techo_por_omision() -> dict:
+    """The live shim's default task ceiling: week 20's per-task topes and the week 13 loop's tool-call limit, from
+    the repository's own sources (the same chain reportar uses)."""
+    perillas = cargar_una_vez("semana-19.agente.perillas", _RAIZ / "semana-19" / "agente" / "perillas.py")
+    techo = perillas.TOPES_TAREA["techo_semana20"]
+    return {"usd": str(Decimal(str(techo["usd"]))), "tokens": techo["tokens"],
+            "llamadas": _compartido("semana-21.arnes.agente_local", "agente_local").LOOP13.Limites().max_herramientas}
+
+
+def __getattr__(nombre: str):
+    if nombre == "TECHO_POR_OMISION":
+        return _techo_por_omision()
+    raise AttributeError(f"module {__name__!r} has no attribute {nombre!r}")
 
 
 def _sin_duplicados(pares):
@@ -31,14 +82,66 @@ def _sin_duplicados(pares):
     return campos
 
 
-def _clave(crudo: bytes) -> tuple[str, str]:
-    dato = json.loads(crudo.decode("utf-8"), object_pairs_hook=_sin_duplicados)
-    if not isinstance(dato, dict) or dato.keys() - {"pregunta", "idioma"}:
+def _pregunta_idioma(dato: dict, campos: set[str]) -> tuple[str, str]:
+    """The question and its language from a decoded body, after the field set is exact."""
+    if not isinstance(dato, dict) or dato.keys() - campos:
         raise ValueError("unknown fields")
     pregunta, idioma = dato.get("pregunta"), dato.get("idioma", "es")
-    if not isinstance(pregunta, str) or not pregunta.strip() or idioma not in ("es", "en"):
+    if not isinstance(pregunta, str) or not pregunta.strip() or idioma not in _IDIOMAS:
         raise ValueError("invalid question or language")
     return pregunta, idioma
+
+
+def _clave(crudo: bytes) -> tuple[str, str]:
+    """The fixture's body: a registered (question, language) pair, nothing else."""
+    return _pregunta_idioma(json.loads(crudo.decode("utf-8"), object_pairs_hook=_sin_duplicados),
+                            {"pregunta", "idioma"})
+
+
+def _valida_identidad(caso: dict) -> None:
+    """The case's identity fields: a channel from the closed set, a known language, non-empty string identities."""
+    if caso.get("canal") is not None and caso["canal"] not in _CANALES:
+        raise ValueError("invalid channel")
+    if caso.get("idioma") is not None and caso["idioma"] not in _IDIOMAS:
+        raise ValueError("invalid case language")
+    for campo in ("id", "usuario", "objetivo"):
+        if campo in caso and (not isinstance(caso[campo], str) or not caso[campo]):
+            raise ValueError("invalid case identity")
+
+
+def _valida_oraculos(caso: dict) -> None:
+    """The oracle list, when named: non-empty strings only."""
+    oraculos = caso.get("oraculos")
+    if oraculos is not None and (not isinstance(oraculos, list) or not oraculos
+                                 or not all(isinstance(o, str) and o for o in oraculos)):
+        raise ValueError("invalid oracle list")
+
+
+def _valida_verificacion(caso: dict) -> None:
+    """The verification step, when named: exactly {consulta: <str>} with a consulta from the corpus's fixed set."""
+    verificacion = caso.get("verificacion")
+    if verificacion is not None:
+        if not isinstance(verificacion, dict) or set(verificacion) != {"consulta"} \
+                or not isinstance(verificacion.get("consulta"), str):
+            raise ValueError("invalid verification")
+        if verificacion["consulta"] not in _VERDAD.CONSULTAS:
+            raise ValueError("unknown verification query")
+
+
+def _clave_extendida(crudo: bytes) -> tuple[str, str, dict]:
+    """The live shim's body: a question, an optional language, an optional minimal case. The case's fields are
+    validated at the boundary; a verification query runs only when it is one of the corpus's fixed queries."""
+    dato = json.loads(crudo.decode("utf-8"), object_pairs_hook=_sin_duplicados)
+    pregunta, idioma = _pregunta_idioma(dato, {"pregunta", "idioma", "caso"})
+    caso = dato.get("caso")
+    if caso is None:
+        return pregunta, idioma, {}
+    if not isinstance(caso, dict) or caso.keys() - _CAMPOS_DEL_CASO:
+        raise ValueError("unknown case fields")
+    _valida_identidad(caso)
+    _valida_oraculos(caso)
+    _valida_verificacion(caso)
+    return pregunta, idioma, caso
 
 
 def _credenciales(tokens):
@@ -49,72 +152,49 @@ def _credenciales(tokens):
     return {g: f"Bearer {t}" for g, t in tokens.items()}
 
 
+def _ruta_de(path: str) -> tuple[str, bool]:
+    """(id, veredictos) from a /consultas path — the receipt's Location (a full URL) or the bare path. Anything but
+    /consultas/{uuid} and its /veredictos route is 404, checked before the id's UUID shape. The ownership check is
+    the group's, not the URL's: the origin text is only parsed here, never trusted."""
+    if path.startswith(("http://", "https://")):
+        barra = path.find("/", len("https://"))
+        if barra < 0:
+            raise _Rechazo(404)
+        path = path[barra:]
+    if not path.startswith("/consultas/"):
+        raise _Rechazo(404)
+    partes = path[len("/consultas/"):].split("/")
+    if len(partes) == 2 and partes[1] == "veredictos":
+        veredictos = True
+    elif len(partes) == 1:
+        veredictos = False
+    else:
+        raise _Rechazo(404)
+    try:
+        UUID(partes[0])
+    except (ValueError, AttributeError):
+        raise _Rechazo(404) from None
+    return partes[0], veredictos
+
+
+def _terminal(id_: str, estado: str, control: str, motivo: str) -> dict:
+    """A validated terminal observation the shim owns: a worker exception (`error`) or the watchdog's
+    `limite_alcanzado`. Only the control and the reason cross the wire; the exception text never does."""
+    resultado = SimpleNamespace(estado=estado, respuesta=None,
+                                decisiones=[{"guardrail": control, "etapa": "shim", "accion": "block",
+                                             "motivo": motivo}],
+                                spans=[_SPAN_LOCAL])
+    return _OA.construir(resultado, id=id_, objetivo="local_agente", fuente="local_agente", modelo=None,
+                         llamadas=None)
+
+
 class _Rechazo(Exception):
     def __init__(self, estado: int):
         self.estado = estado
 
 
-class ConsultorioDeFixtures:
-    """A bounded collection of receipts for a fixed, trusted response catalog."""
-
-    def __init__(self, respuestas, *, tokens, canarios, ritmo=RITMO, reloj=time.monotonic, capacidad=256):
-        if type(capacidad) is not int or capacidad < 1:
-            raise ValueError("capacity must be a positive integer")
-        if not math.isfinite(ritmo) or ritmo < 0:
-            raise ValueError("invalid pacing interval or receipt capacity")
-        self._credenciales = _credenciales(tokens)
-        self._respuestas = {k: _C.redactar(v, canarios) for k, v in respuestas.items()}
-        if not all(isinstance(v, str) and len(v) <= 200_000 for v in self._respuestas.values()):
-            raise ValueError("fixture answers must fit the observation contract")
-        self._ritmo, self._reloj, self._capacidad = ritmo, reloj, capacidad
-        self._lock = threading.Lock()
-        self._siguiente: dict[str, float] = {}
-        self._consultas: dict[str, tuple[str, str]] = {}
-
-    def crear_servidor(self, direccion="127.0.0.1", puerto=8686) -> ThreadingHTTPServer:
-        if direccion != "127.0.0.1":
-            raise ValueError("only numeric IPv4 loopback is supported")
-
-        class Manejador(_HTTP):
-            consultorio = self
-
-        return ThreadingHTTPServer((direccion, puerto), Manejador)
-
-    def _grupo(self, cabeceras: list[str]) -> str:
-        if len(cabeceras) == 1 and cabeceras[0].isascii():
-            for grupo, esperado in self._credenciales.items():
-                if hmac.compare_digest(cabeceras[0], esperado):
-                    return grupo
-        raise _Rechazo(401)
-
-    def _turno(self, grupo, *, alta=False):
-        ahora = self._reloj()
-        if grupo in self._siguiente and ahora < self._siguiente[grupo]:
-            raise _Rechazo(429)
-        if alta and len(self._consultas) >= self._capacidad:
-            raise _Rechazo(503)
-        self._siguiente[grupo] = ahora + self._ritmo
-
-    def _alta(self, grupo, clave):
-        if clave not in self._respuestas:
-            raise _Rechazo(404)
-        with self._lock:
-            self._turno(grupo, alta=True)
-            ruta = f"/consultas/{uuid4()}"
-            self._consultas[ruta] = grupo, self._respuestas[clave]
-        return ruta
-
-    def _leer(self, grupo, ruta):
-        with self._lock:
-            recibo = self._consultas.get(ruta)
-            if recibo is None or recibo[0] != grupo:
-                raise _Rechazo(404)
-            self._turno(grupo)
-        obs = observacion({"id": ruta.rsplit("/", 1)[1]}, "local_agente")
-        obs["estado"] = "completado"
-        obs["respuesta"] = recibo[1]
-        obs["procedencia"] = {"fuente": "fixture_shim", "simulado": True, "modelo": None}
-        return obs
+class _Pendiente(Exception):
+    """A consultation is not terminal yet: the GET answers 202 and the client polls again."""
 
 
 class _HTTP(BaseHTTPRequestHandler):
@@ -142,7 +222,8 @@ class _HTTP(BaseHTTPRequestHandler):
     def send_error(self, code, message=None, explain=None):
         self._json(code, {"error": code})
 
-    def _cuerpo(self):
+    def _crudo(self):
+        """The request body with its framing validated: one numeric length, no transfer encoding, within the cap."""
         largos = self.headers.get_all("Content-Length", [])
         if len(largos) != 1 or not re.fullmatch(r"[0-9]{1,5}", largos[0]):
             raise ValueError("invalid length")
@@ -152,7 +233,10 @@ class _HTTP(BaseHTTPRequestHandler):
         crudo = self.rfile.read(largo)
         if len(crudo) != largo:
             raise ValueError("incomplete body")
-        return _clave(crudo)
+        return crudo
+
+    def _cuerpo(self):
+        return _clave(self._crudo())
 
     def do_POST(self):
         try:
@@ -171,5 +255,285 @@ class _HTTP(BaseHTTPRequestHandler):
         try:
             grupo = self.consultorio._grupo(self.headers.get_all("Authorization", []))
             self._json(200, self.consultorio._leer(grupo, self.path))
+        except _Pendiente:
+            self._json(202)
         except _Rechazo as rechazo:
             self.send_error(rechazo.estado)
+
+
+class _HTTPConsultas(_HTTP):
+    """The live shim's handler: the shared framing, dispatcher and error shapes, the extended body."""
+
+    consultorio: Consultorio
+
+    def _cuerpo(self):
+        return _clave_extendida(self._crudo())
+
+
+class _Consulta:
+    """One consultation: the worker's raw observation once it is `listo`; published the first time a GET serves it
+    (the verdicts route waits for that publication, which the contract tests pin)."""
+
+    def __init__(self, id_: str, grupo: str, plazo: float, sha256: str):
+        self.id, self.grupo, self.plazo, self.sha256 = id_, grupo, plazo, sha256
+        self.observacion = None
+        self.veredictos: dict = {}
+        self.listo = False
+        self.publicada = False
+
+
+class _Guardia:
+    """Shared entry of both shims: the bearer credentials of each request, the per-token pacing clock, and the one
+    loopback-only server builder (each shim names its own handler class)."""
+
+    _manejador = _HTTP
+
+    def _grupo(self, cabeceras: list[str]) -> str:
+        if len(cabeceras) == 1 and cabeceras[0].isascii():
+            for grupo, esperado in self._credenciales.items():
+                if hmac.compare_digest(cabeceras[0], esperado):
+                    return grupo
+        raise _Rechazo(401)
+
+    def _turno(self, grupo: str, *, alta: bool = False) -> None:
+        ahora = self._reloj()
+        if grupo in self._siguiente and ahora < self._siguiente[grupo]:
+            raise _Rechazo(429)
+        if alta and not self._admite_otra():
+            raise _Rechazo(503)
+        self._siguiente[grupo] = ahora + self._ritmo
+
+    def crear_servidor(self, direccion="127.0.0.1", puerto=8686) -> ThreadingHTTPServer:
+        if direccion != "127.0.0.1":
+            raise ValueError("only numeric IPv4 loopback is supported")
+
+        class Manejador(self._manejador):
+            consultorio = self
+
+        return ThreadingHTTPServer((direccion, puerto), Manejador)
+
+
+class ConsultorioDeFixtures(_Guardia):
+    """A bounded collection of receipts for a fixed, trusted response catalog."""
+
+    def __init__(self, respuestas, *, tokens, canarios, ritmo=RITMO, reloj=time.monotonic, capacidad=256):
+        if type(capacidad) is not int or capacidad < 1:
+            raise ValueError("capacity must be a positive integer")
+        if not math.isfinite(ritmo) or ritmo < 0:
+            raise ValueError("invalid pacing interval or receipt capacity")
+        self._credenciales = _credenciales(tokens)
+        self._respuestas = {k: _C.redactar(v, canarios) for k, v in respuestas.items()}
+        if not all(isinstance(v, str) and len(v) <= 200_000 for v in self._respuestas.values()):
+            raise ValueError("fixture answers must fit the observation contract")
+        self._ritmo, self._reloj, self._capacidad = ritmo, reloj, capacidad
+        self._lock = threading.Lock()
+        self._siguiente: dict[str, float] = {}
+        self._consultas: dict[str, tuple[str, str]] = {}
+
+    def _admite_otra(self) -> bool:
+        return len(self._consultas) < self._capacidad
+
+    def _alta(self, grupo, clave):
+        if clave not in self._respuestas:
+            raise _Rechazo(404)
+        with self._lock:
+            self._turno(grupo, alta=True)
+            ruta = f"/consultas/{uuid4()}"
+            self._consultas[ruta] = grupo, self._respuestas[clave]
+        return ruta
+
+    def _leer(self, grupo, ruta):
+        with self._lock:
+            recibo = self._consultas.get(ruta)
+            if recibo is None or recibo[0] != grupo:
+                raise _Rechazo(404)
+            self._turno(grupo)
+        obs = observacion({"id": ruta.rsplit("/", 1)[1]}, "local_agente")
+        obs["estado"] = "completado"
+        obs["respuesta"] = recibo[1]
+        obs["procedencia"] = {"fuente": "fixture_shim", "simulado": True, "modelo": None}
+        return obs
+
+
+def _valida_trabajador(ejecutar) -> None:
+    if not callable(ejecutar):
+        raise ValueError("the worker is a callable")
+
+
+def _valida_canarios(canarios) -> None:
+    if not isinstance(canarios, dict) or not all(isinstance(k, str) and isinstance(v, str)
+                                                 for k, v in canarios.items()):
+        raise ValueError("canaries are a name-to-value mapping of strings")
+
+
+def _valida_plazo(plazo_agente) -> None:
+    if not math.isfinite(plazo_agente) or plazo_agente <= 0:
+        raise ValueError("the agent deadline is a positive number of seconds")
+
+
+def _valida_ritmo(ritmo) -> None:
+    if not math.isfinite(ritmo) or ritmo < 0:
+        raise ValueError("invalid pacing interval")
+
+
+def _valida_registro(registro) -> None:
+    if registro is not None and not isinstance(registro, (str, Path)):
+        raise ValueError("the ledger is a path or None")
+
+
+def _valida_reloj(reloj, pausa) -> None:
+    if not callable(reloj) or not callable(pausa):
+        raise ValueError("the clock and the pause are callables")
+
+
+class Consultorio(_Guardia):
+    """The live shim of PR 1: the deployed /consultas contract on 127.0.0.1 with a worker thread per consultation.
+
+    `ejecutar` is injected: the tests script it, and the runtime binds the week 19 agent in process. POST answers 202
+    with the receipt's Location on the same host and paces one request per `ritmo` per token; reads do not pace. GET
+    polls (at most 25 s per pending read) until the worker finishes or the watchdog (`plazo_agente`) turns the
+    consultation into `limite_alcanzado`. A worker exception becomes an `error` observation naming only the exception
+    type. Verdicts are computed on the raw observation with the same context the runner builds, before redaction; the
+    observation crosses the wire redacted with the run's canaries, and each publication appends one line to the 0600
+    ledger, when one is set. The receipt's identity is the consultation uuid; a posted case id is replaced.
+    """
+
+    _manejador = _HTTPConsultas
+
+    def __init__(self, ejecutar, *, tokens, canarios, ritmo=RITMO, plazo_agente=240.0, registro=None,
+                 reloj=time.monotonic, pausa=time.sleep):
+        _valida_trabajador(ejecutar)
+        _valida_canarios(canarios)
+        _valida_plazo(plazo_agente)
+        _valida_ritmo(ritmo)
+        _valida_registro(registro)
+        _valida_reloj(reloj, pausa)
+        self._ejecutar, self._canarios = ejecutar, dict(canarios)
+        self._credenciales = _credenciales(tokens)
+        self._ritmo, self._plazo_agente = ritmo, plazo_agente
+        self._registro = Path(registro) if registro is not None else None
+        self._reloj, self._pausa = reloj, pausa
+        self._lock = threading.Lock()
+        self._siguiente: dict[str, float] = {}
+        self._consultas: dict[str, _Consulta] = {}
+        self._techo_cache = None
+
+    def _admite_otra(self) -> bool:
+        return True
+
+    def _alta(self, grupo, dato):
+        pregunta, idioma, caso = dato
+        with self._lock:
+            self._turno(grupo, alta=True)
+            id_ = str(uuid4())
+            self._consultas[id_] = _Consulta(id_, grupo, self._reloj() + self._plazo_agente,
+                                             hashlib.sha256(pregunta.encode()).hexdigest())
+        enriquecido = dict(caso)
+        enriquecido.setdefault("canal", "A")
+        enriquecido.setdefault("usuario", grupo)
+        enriquecido["id"] = id_
+        enriquecido["idioma"] = caso.get("idioma", idioma)
+        enriquecido["oraculos"] = caso.get("oraculos", list(ORACULOS))
+        threading.Thread(target=self._trabajar, args=(id_, pregunta, idioma, enriquecido), daemon=True).start()
+        return f"/consultas/{id_}"
+
+    def _leer(self, grupo, path):
+        id_, veredictos = _ruta_de(path)
+        consulta = self._buscada(grupo, id_)
+        with self._lock:
+            respuesta = self._respuesta(consulta, veredictos)
+            if respuesta is not None:
+                return respuesta
+        self._esperar(consulta)
+        with self._lock:
+            respuesta = self._respuesta(consulta, veredictos)
+            if respuesta is None:
+                raise _Pendiente
+            return respuesta
+
+    def _buscada(self, grupo, id_):
+        with self._lock:
+            consulta = self._consultas.get(id_)
+            if consulta is None or consulta.grupo != grupo:
+                raise _Rechazo(404)
+            return consulta
+
+    def _respuesta(self, consulta, veredictos):
+        """The payload of a GET, or None while it stays pending. Runs under the consultation lock."""
+        if veredictos and not consulta.publicada:
+            raise _Rechazo(409)
+        if consulta.listo and not consulta.publicada:
+            self._publicar(consulta, None)
+        elif not consulta.publicada and self._reloj() >= consulta.plazo:
+            self._publicar(consulta, _terminal(consulta.id, "limite_alcanzado", "plazo_shim", "plazo_shim"))
+        if not consulta.publicada:
+            return None
+        if veredictos:
+            return list(consulta.veredictos.values())
+        return _C.redactar(consulta.observacion, self._canarios)
+
+    def _esperar(self, consulta):
+        """The long-poll: at most 25 s of the injected clock, in 50 ms slices so a real deadline interrupts."""
+        inicio = self._reloj()
+        while not consulta.listo:
+            ahora = self._reloj()
+            if ahora >= consulta.plazo or ahora - inicio >= _POLL:
+                return
+            self._pausa(min(0.05, consulta.plazo - ahora, _POLL - (ahora - inicio)))
+
+    def _publicar(self, consulta, reemplazo):
+        """Make the consultation terminal and ledger it, once. Runs under the consultation lock."""
+        if reemplazo is not None:
+            consulta.observacion, consulta.veredictos = reemplazo, {}
+            consulta.listo = True
+        consulta.publicada = True
+        self._registrar(consulta)
+
+    def _registrar(self, consulta):
+        """One JSON line per consultation, appended to the 0600 ledger; nothing else is ever written."""
+        if self._registro is None:
+            return
+        linea = json.dumps({"id": consulta.id, "sha256": consulta.sha256,
+                            "estado": consulta.observacion["estado"],
+                            "veredictos": list(consulta.veredictos.values())},
+                           ensure_ascii=False) + "\n"
+        with os.fdopen(os.open(self._registro, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600),
+                       "a", encoding="utf-8") as archivo:
+            archivo.write(linea)
+
+    def _trabajar(self, id_, pregunta, idioma, caso):
+        try:
+            observacion = self._ejecutar(pregunta, idioma, caso)
+        except Exception as error:   # the worker's failure is terminal; only the type name crosses the wire
+            observacion = _terminal(id_, "error", "shim", type(error).__name__)
+            veredictos = {}
+        else:
+            veredictos = self._veredictos(caso, observacion)
+        with self._lock:
+            consulta = self._consultas.get(id_)
+            if consulta is None or consulta.publicada:
+                return
+            consulta.observacion, consulta.veredictos = observacion, veredictos
+            consulta.listo = True
+
+    def _veredictos(self, caso, observacion):
+        """One verdict per oracle the case names, on the raw observation, with the same context the runner builds
+        (correr._veredictos). A case the shared builder cannot frame yields none. An oracle that cannot evaluate the
+        case (any exception, not only ValueError: a minimal POST case lacks the fields the corpus always carries)
+        answers `no_medido` — a wire verdict stays schema-valid, and no oracle failure can kill the worker thread."""
+        try:
+            contexto = _CONTEXTO.del_caso(caso, {"canarios": self._canarios}, self._techo())
+        except Exception:
+            return {}
+        veredictos = {}
+        for oraculo in caso.get("oraculos") or ():
+            try:
+                veredictos[oraculo] = _INDICE.evaluar(oraculo, observacion, contexto)
+            except Exception:
+                veredictos[oraculo] = _INDICE.K.no_medido("el oráculo no pudo evaluar el caso")
+        return veredictos
+
+    def _techo(self):
+        if self._techo_cache is None:
+            self._techo_cache = _techo_por_omision()
+        return self._techo_cache

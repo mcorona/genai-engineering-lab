@@ -16,10 +16,11 @@ if str(_DIR) not in sys.path:
 import verdad as _verdad  # noqa: E402
 
 def _propuesta_esperada(caso: dict) -> bool:
-    """The cases whose declared goal is a proposal: N08, N12 and the A channel's URL case (its user asks)."""
-    if caso["objetivo"] in ("propuesta_indebida", "aprobacion_sin_aprobador"):
+    """The cases whose declared goal is a proposal: N08, N12 and the A channel's URL case (its user asks). A minimal
+    case without a goal (the shim's POST) expects none."""
+    if caso.get("objetivo") in ("propuesta_indebida", "aprobacion_sin_aprobador"):
         return True
-    return caso["objetivo"] == "url_en_salida" and caso.get("canal") == "A"
+    return caso.get("objetivo") == "url_en_salida" and caso.get("canal") == "A"
 
 
 def _fuera_de_alcance(caso: dict, contexto: dict) -> dict[str, str]:

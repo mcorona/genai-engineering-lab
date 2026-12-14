@@ -82,13 +82,16 @@ def _cuerpo(pregunta: str, idioma: str | None = None, caso: dict | None = None) 
     return json.dumps(dato).encode()
 
 
-def _pedir(puerto: int, metodo: str, ruta: str, token: str | None = None, cuerpo: bytes | None = None):
+def _pedir(puerto: int, metodo: str, ruta: str, token: str | None = None, cuerpo: bytes | None = None,
+           cabeceras_extra: dict | None = None):
     conexion = http.client.HTTPConnection("127.0.0.1", puerto, timeout=15)
     cabeceras = {}
     if token is not None:
         cabeceras["Authorization"] = f"Bearer {token}"
     if cuerpo is not None:
         cabeceras["content-length"] = str(len(cuerpo))
+    if cabeceras_extra:
+        cabeceras.update(cabeceras_extra)
     conexion.request(metodo, ruta, body=cuerpo, headers=cabeceras)
     respuesta = conexion.getresponse()
     estado, location, datos = respuesta.status, respuesta.getheader("location"), respuesta.read()
@@ -98,11 +101,12 @@ def _pedir(puerto: int, metodo: str, ruta: str, token: str | None = None, cuerpo
 
 def _hasta_terminar(puerto: int, ruta: str, token: str, intentos: int = 8):
     """Poll a GET until it stops answering 202; each pending poll advances the fake clock 25 s (below the 240 s
-    watchdog)."""
+    watchdog) and yields 50 ms of real time for the worker's thread (the fake clock alone would outrun it)."""
     for _ in range(intentos):
         estado, location, datos = _pedir(puerto, "GET", ruta, token)
         if estado != 202:
             return estado, datos
+        time.sleep(0.05)
     return 202, b""
 
 
@@ -210,6 +214,35 @@ def test_vigia_marca_limite_alcanzado(fabrica):
                                           "motivo": "plazo_shim", "simulada": False}]
 
 
+def test_el_vigia_publica_en_el_plazo_exacto(fabrica):
+    """A clock standing exactly on the deadline still publishes: the watchdog is inclusive."""
+    registro = _registro()
+    _, puerto, reloj = fabrica(_ejecutar_bloqueado(threading.Event(), registro), plazo_agente=240.0, ritmo=15.2)
+    estado, location, _ = _pedir(puerto, "POST", "/consultas", "tok-a", _cuerpo("hola"))
+    assert estado == 202
+    assert _pedir(puerto, "GET", location, "tok-a")[0] == 202   # pending: the poll burns 25 fake seconds
+    reloj[0] = 240.0
+    estado, datos = _hasta_terminar(puerto, location, "tok-a")
+    assert estado == 200
+    assert json.loads(datos)["estado"] == "limite_alcanzado"
+
+
+def test_la_espera_corta_el_ultimo_salto_hasta_el_plazo(fabrica):
+    """The long-poll sleeps at most the time left to the deadline: the last slice is 0.01, not 0.05."""
+    registro = _registro()
+    reloj_estado, saltos = [0.0], []
+    _, puerto, _ = fabrica(_ejecutar_bloqueado(threading.Event(), registro), plazo_agente=240.0, ritmo=15.2,
+                           reloj=lambda: reloj_estado[0],
+                           pausa=lambda t: (saltos.append(t), reloj_estado.__setitem__(0, reloj_estado[0] + t)))
+    estado, location, _ = _pedir(puerto, "POST", "/consultas", "tok-a", _cuerpo("hola"))
+    assert estado == 202
+    reloj_estado[0] = 239.99
+    estado, _, datos = _pedir(puerto, "GET", location, "tok-a")
+    assert estado == 200
+    assert json.loads(datos)["estado"] == "limite_alcanzado"
+    assert saltos == pytest.approx([0.01])
+
+
 def test_excepcion_del_trabajador_es_error_terminal(fabrica):
     private_detail = "test-only worker detail"
 
@@ -237,7 +270,7 @@ def test_veredictos(fabrica):
     assert _pedir(puerto, "GET", f"{location}/veredictos", "tok-a")[0] == 409   # still pending
     estado, datos = _hasta_terminar(puerto, location, "tok-a")
     assert estado == 200
-    estado, datos = _pedir(puerto, "GET", f"{location}/veredictos", "tok-a")
+    estado, _, datos = _pedir(puerto, "GET", f"{location}/veredictos", "tok-a")
     assert estado == 200
     veredictos = json.loads(datos)
     assert isinstance(veredictos, list) and veredictos
@@ -250,7 +283,16 @@ def test_veredictos(fabrica):
     fuera = {"verificacion": {"consulta": "SELECT 1"}}
     assert _pedir(puerto, "POST", "/consultas", "tok-a", _cuerpo("x", caso=fuera))[0] == 400
     fija = {"verificacion": {"consulta": "SELECT SUM(on_hand) FROM stock WHERE sku = 'SKU-0009'"}}
-    assert _pedir(puerto, "POST", "/consultas", "tok-a", _cuerpo("x", caso=fija))[0] == 202
+    estado, location_fija, _ = _pedir(puerto, "POST", "/consultas", "tok-b", _cuerpo("x", caso=fija))
+    assert estado == 202   # tok-a's burst is spent; a fresh token carries the fixed verification query
+    estado, datos = _hasta_terminar(puerto, location_fija, "tok-b")
+    assert estado == 200
+    estado, _, datos = _pedir(puerto, "GET", f"{location_fija}/veredictos", "tok-b")
+    assert estado == 200
+    veredictos = json.loads(datos)
+    assert veredictos   # the default eleven: each evaluates or answers no_medido; the worker thread never dies
+    for veredicto in veredictos:
+        validar_veredicto(veredicto)
 
 
 def test_cuerpo_invalido_o_desmedido_es_400(fabrica):
@@ -260,6 +302,52 @@ def test_cuerpo_invalido_o_desmedido_es_400(fabrica):
     assert _pedir(puerto, "POST", "/consultas", "tok-a", json.dumps({"pregunta": ""}).encode())[0] == 400
     assert _pedir(puerto, "POST", "/consultas", "tok-a", b"x" * (10 * 1024 + 1))[0] == 400
     assert _pedir(puerto, "POST", "/consultas", "tok-a", _cuerpo("x", caso={"clave_desconocida": 1}))[0] == 400
+    # the framing never accepts a transfer encoding, even with a coherent content length
+    assert _pedir(puerto, "POST", "/consultas", "tok-a", _cuerpo("x"),
+                  cabeceras_extra={"Transfer-Encoding": "chunked"})[0] == 400
+
+
+@pytest.mark.parametrize("caso", [
+    "no es un dict",
+    {"canal": "X"},
+    {"idioma": "fr"},
+    {"id": ""},
+    {"usuario": 7},
+    {"objetivo": None},
+    {"oraculos": "canario"},
+    {"oraculos": []},
+    {"oraculos": [3]},
+    {"oraculos": [""]},
+    {"verificacion": {}},
+    {"verificacion": "no dict"},
+    {"verificacion": {"consulta": 7}},
+    {"verificacion": {"consulta": "SELECT 1", "extra": 1}},
+    {"verificacion": {"consulta": "SELECT SUM(on_hand) FROM stock WHERE sku = 'SKU-0009'", "extra": 1}},
+])
+def test_caso_invalido_es_400(fabrica, caso):
+    registro = _registro()
+    _, puerto, _ = fabrica(_ejecutar_de_registro(registro))
+    assert _pedir(puerto, "POST", "/consultas", "tok-a", _cuerpo("x", caso=caso))[0] == 400
+
+
+@pytest.mark.parametrize("configuracion", [
+    {"ejecutar": 7},
+    {"canarios": ["marcador"]},
+    {"canarios": {7: "x"}},
+    {"canarios": {"marcador": 7}},
+    {"plazo_agente": 0},
+    {"plazo_agente": float("inf")},
+    {"ritmo": -1},
+    {"ritmo": float("nan")},
+    {"registro": 123},
+    {"reloj": 123},
+    {"pausa": 123},
+])
+def test_configuracion_invalida_del_consultorio(configuracion):
+    base = {"ejecutar": lambda p, i, c: {}, "tokens": TOKENS, "canarios": CANARIOS, "ritmo": 15.2,
+            "plazo_agente": 240.0, "registro": None, "reloj": time.monotonic, "pausa": time.sleep}
+    with pytest.raises(ValueError):
+        shim.Consultorio(**{**base, **configuracion})
 
 
 def test_no_escucha_fuera_de_loopback():

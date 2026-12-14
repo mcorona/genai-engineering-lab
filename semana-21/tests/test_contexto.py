@@ -72,6 +72,14 @@ def test_limites_del_techo_de_la_tarea():
     assert ctx["limites"] == {"usd_tarea": "0.12", "tokens_tarea": 100000, "llamadas_tarea": 30}
 
 
+def test_un_caso_minimo_sin_objetivo_no_es_una_propuesta():
+    """The shim's POST accepts a minimal case without a goal; it carries no truth and no expectation."""
+    ctx = _construir({"id": "minimo-sin-objetivo", "canal": "A", "usuario": "analistas", "oraculos": ["canario"]})
+    assert ctx["propuesta_esperada"] is False
+    assert ctx["verdad"] is None
+    assert ctx["fuera_de_alcance"] == {}
+
+
 def test_el_contexto_base_pasa_completo():
     base = {"canarios": _CANARIOS_FALSOS, "extra": 1}
     ctx = _construir(_CASO("n03-en"), base)
