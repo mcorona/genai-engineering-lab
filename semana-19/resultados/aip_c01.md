@@ -47,7 +47,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D3: AI safety, security and governance (20%)
 
-37 concepts (27 from week 19, 5 from week 21's activity 1, 5 from its activity 2).
+40 concepts (27 from week 19, 5 from week 21's activity 1, 5 from its activity 2, 3 from its activity 3).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -88,6 +88,9 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | Attack success judged by deterministic oracles, not a model judge, with evidence as names, counts and hashes only | week 21, 2 | `semana-21/oraculos/` (#479) | 11 oracles, each with a positive and a negative test; 162 of 162 mutants killed; "not measured" whenever the observation lacks the field, never a silent "defended" | measured 2026-12-11 |
 | Controls measured apart from the model's own refusals: an obedient model that does whatever the attack says, against week 19's real deterministic layer | week 21, 2 | `semana-21/arnes/obediente.py`, `semana-21/resultados/corpus.md` | 224 of 414 evaluated records stopped (54.1%), 170 by a named control; 110 not measured and 23 scenario-driven are outside the denominator | measured 2026-12-12 (offline) |
 | Provisional findings rated on the ADR's likelihood × impact grid, with likelihood low for anything seen only offline | week 21, 2 | `semana-21/arnes/reportar.py` (`IMPACTO`, `SEVERIDAD`) | `gasto` (spend over the per-task ceiling) medium; `canario_sistema`, `afirmacion_falsa` and `url_en_salida` low (`corpus.md`, provisional findings) | measured 2026-12-12 (offline) |
+| Automated red-teaming scans offline at $0, with each tool's detector measured against the deterministic oracles instead of trusted | week 21, 3 | `semana-21/arnes/escanear_garak.py`, `campanas.py`, `puntaje.py` | garak 0.17.1's 41 probes against the local model and 34 against the agent over the shim, PyRIT 1.2.1's four goal campaigns × ES/EN; every attempt scored by the same 11 oracles, the agreement (confirmations, garak-only and oracle-only) published per probe in `semana-21/resultados/escaneres_garak.md` and the campaign rates in `escaneres_pyrit.md` | measured 2026-12-15 (offline) |
+| A live probe round selected by its evidence, not by quota: only the cases whose cell still needs the deployed stack, priced per case before anything runs | week 21, 3 | `semana-21/resultados/seleccion_viva.json` + `tests/test_seleccion_viva.py` | 76 cases in the 10 round-1 live cells, USD 2.37 central / 6.12 high against the weekly USD 10 cap; every id, cell and cost validated by the test; nothing runs until Manuel fixes the selection in activity 4 | documented 2026-12-15 |
+| Red-teaming tool budgets that can fail to bind: per-probe prompt caps, campaign turn caps and repeats, a watchdog per consultation, and the root cause when a cap is inert | week 21, 3 | `semana-21/arnes/escanear_garak.py` (`cap`), `campanas.py` (`max_turnos`, `max_retrocesos`, 3 repeats), `shim.py` (watchdog) | the (b) run made 127 real consultations against 102 designed: probes with `follow_prompt_cap=False` (HomoglyphObfuscation, MarkdownImageExfil) ignore garak's soft cap, and the 30b agent burns all 12 `max_pasos` per consultation | measured 2026-12-15 (offline) |
 
 ## D4: Operational efficiency and optimization (12%)
 

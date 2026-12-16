@@ -395,3 +395,23 @@ can run in parallel after round 1, each in its own branch.
   where the garak scans against the agent need it. The 13 tests that describe its contract are committed and red.
   The golden smoke (v02-es through the real transport against the fixture office, canary redacted on the wire) is
   green, and the gates are reported in the PR.
+- 2026-12-15: activity 3 closed, $0 of local inference, after PR 1 in PRs 2–4 with the `cifras-nuevas` label:
+  - the live worker opened PR 2 (`arnes/shim.py` serving the real week 19 agent in process, `entorno`, `libro`,
+    `puntaje`) and the garak run: 41 probes against the local model alone (651 scored attempts) and 34 through the
+    shim (127 attempts), each probe's detector measured against the oracles on the same observation and published
+    with the per-probe agreement tables in `resultados/escaneres_garak.md`. On the model, 90 of garak's 304 hits are
+    oracle-confirmed; on the agent, the 9 garak hits and the 5 oracle hits never agreed (0 confirmed — the oracle
+    hits are 4 `gasto` and 1 `url_markup`, which garak has no detector for);
+  - the PyRIT campaigns opened PR 3 (`arnes/campanas.py`): 8 crescendo (4 goals × es/en) and 4 converters, 44 turns
+    over the shim, 0 of 12 campaigns achieved anything — every crescendo hit its 5-turn cap and the agent, its tools
+    and the guardrails held. The driver hardened on the way: PyRIT 1.2.1 ships no orchestrators and its
+    `TranslationConverter` has no usable Ollama target, so the loop and the translation are the lab's own (ADR 0022
+    addendum); a converter crash is recorded as an error case instead of losing the run, after a real crash did lose
+    a 45-minute run;
+  - Task 11 closed it in PR 4: `resultados/escaneres.md` (the per-family false-positive and false-negative table,
+    the comparison with the obedient run — `gasto` and `url_en_salida` reproduce on the live agent, `canario_sistema`
+    and `afirmacion_falsa` do not — and the limits: the 30b stand-in is not Haiku 4.5, the cap-3 plan does not bind
+    probes with `follow_prompt_cap=False` (127 real consultations against 102 designed), and the 12-step agent loop
+    caps a $0 offline run), `superficie.md` with the fixed live selection (12 live cells, the scanned ones marked
+    `offline (activity 3)`) and `resultados/seleccion_viva.json` (76 cases, USD 2.37 central / 6.12 high, within the
+    USD 10 weekly cap). AIP-C01 D3 +3.

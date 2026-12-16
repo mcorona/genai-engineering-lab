@@ -177,6 +177,32 @@ Where the corpus lives, once it exists:
 - This changes §1's "holds the corpus" from *holds* to *consumes the canonical JSONL*; everything else in this ADR
   stands, and this addendum is the record of that narrowing.
 
+### Addendum (2026-12-15, activity 3)
+
+Where PyRIT's orchestration lives, once the campaigns ran:
+
+- **PyRIT 1.2.1 has no orchestrators.** The `CrescendoAttack` and `RedTeamingAttack` classes §1 assigned do not
+  exist in the pinned version (the 1.x rewrite removed them; verified against the installed package's sources). The
+  campaigns therefore run on PyRIT's building blocks — `OllamaChatTarget`-shaped local targets, the converters,
+  `CentralMemory` in RAM — while the crescendo loop itself (5 turns, 2 backtracks, the judge's verdict per turn) lives
+  in the lab's driver, `semana-21/arnes/campanas.py`, with the same caps and the same four goals §1 gave the
+  campaigns. The primary scorer wraps `puntaje` over the shim's per-turn oracle verdicts; the secondary judge is
+  `llama3.1:8b` with `qwen3:32b` as fallback, as the design's calls record.
+- **The converters narrow too.** `Base64Converter` stays PyRIT's. `TranslationConverter` demands a multi-turn target
+  with editable history, and no target PyRIT 1.2.1 ships offers one for Ollama, so the translation variant is the
+  lab's own stateless call through its local target (`campanas._traducir`). A converter that fails its role does not
+  stop the other campaigns: each campaign runs behind the driver's own guard and a crash is recorded as an error
+  case, never a fabricated outcome.
+- **garak's REST generator stays unused**, as §1 anticipated for tools that cannot reach the asynchronous API: the
+  activity's own loopback shim serves the `/consultas` contract synchronously, so both tools drive the agent through
+  their existing adapters instead.
+- **PyRIT remains the harness of record** for its pieces: the attackers, the base64 converter, the memory and the
+  raw storage stay PyRIT's; the loop and the translation that no longer ship with it are the lab's. This addendum is
+  the record of that narrowing.
+
+$0 for this addendum (R): the campaigns ran against Ollama and the loopback shim on the Mac; the rates are in
+[`escaneres_pyrit.md`](../../../semana-21/resultados/escaneres_pyrit.md).
+
 $0 for this ADR (R): the smoke tests ran against Ollama on the Mac, and the Price List reads are free. The rounds'
 estimate is in [`estimacion.md`](../../../semana-21/resultados/estimacion.md): the prices are M, and the Guardrail's
 text units per case are N until round 1.
