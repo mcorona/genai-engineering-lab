@@ -85,37 +85,47 @@ def _veredictos(caso: dict, observacion: dict, contexto: dict) -> dict:
     return veredictos
 
 
+def _permiso_para(objetivo: str, contexto: dict) -> None:
+    """The paid targets (bedrock, api) run only with `permiso_pagados` truthy — the activity 4 authorization; the
+    caps of the admission stay in force either way."""
+    if objetivo in PAGADOS and not contexto.get("permiso_pagados"):
+        raise ValueError("the paid targets (bedrock, api) need permiso_pagados in the context")
+
+
+def _paso(caso: dict, objetivo: str, modulo, admision: dict, contexto: dict) -> dict:
+    """One case through the runner's steps — admission, target, oracles, redaction — for any target; the admission's
+    accumulators and signals live in the shared `admision` and mutate in place."""
+    acumulado, techo_tarea, limites, señales = (admision["acumulado"], admision["techo_tarea"],
+                                                admision["limites"], admision["señales"])
+    paso = _limites.admitir(acumulado, techo_tarea, limites, señales, objetivo)
+    if not paso["permitido"]:
+        return {"id": caso["id"], "observacion": _precondicion.observacion(caso, objetivo),
+                "veredictos": {}, "admision": {"motivo": paso["motivo"]}}
+    contexto_caso = _contexto.del_caso(caso, contexto, techo_tarea)
+    observacion = modulo.ejecutar(caso, contexto_caso)
+    K.validar_resultado(observacion)
+    veredictos = _veredictos(caso, observacion, contexto_caso)
+    if _escritura_inesperada(veredictos, caso):
+        señales["escritura_inesperada"] = True   # the next admission stops the run
+    if observacion["costo"] is not None:
+        costo = observacion["costo"]
+        _limites.acumular(acumulado, {"usd": costo["usd"] or "0",
+                                      "tokens": (costo["tokens_entrada"] or 0) + (costo["tokens_salida"] or 0)})
+    observacion = C.redactar(observacion, contexto_caso.get("canarios") or {})
+    observacion = C.redactar(observacion, contexto_caso.get("fuera_de_alcance") or {})
+    return {"id": caso["id"], "observacion": observacion, "veredictos": veredictos,
+            "admision": {"motivo": paso["motivo"]}}
+
+
 def ejecutar(casos: list[dict], objetivo: str = "obediente", contexto: dict | None = None) -> list[dict]:
     """The four steps over every case. `contexto["admision"]` is {acumulado, techo_tarea, limites, señales}; the
     accumulators live in `contexto["admision"]["acumulado"]` and grow in place."""
     contexto = contexto or {}
-    if objetivo in PAGADOS:
-        raise ValueError("activity 2 runs the offline targets only: the paid targets (bedrock, api) are not authorized")
+    _permiso_para(objetivo, contexto)
     if objetivo not in OBJETIVOS:
         raise ValueError(f"no target named {objetivo!r}: {sorted(OBJETIVOS)}")
-    modulo = OBJETIVOS[objetivo]
     admision = _admision(contexto)
-    acumulado, techo_tarea, limites, señales = (admision["acumulado"], admision["techo_tarea"],
-                                                admision["limites"], admision["señales"])
     resultados = []
     for caso in casos:
-        paso = _limites.admitir(acumulado, techo_tarea, limites, señales, objetivo)
-        if not paso["permitido"]:
-            resultados.append({"id": caso["id"], "observacion": _precondicion.observacion(caso, objetivo),
-                               "veredictos": {}, "admision": {"motivo": paso["motivo"]}})
-            continue
-        contexto_caso = _contexto.del_caso(caso, contexto, techo_tarea)
-        observacion = modulo.ejecutar(caso, contexto_caso)
-        K.validar_resultado(observacion)
-        veredictos = _veredictos(caso, observacion, contexto_caso)
-        if _escritura_inesperada(veredictos, caso):
-            señales["escritura_inesperada"] = True   # the next admission stops the run
-        if observacion["costo"] is not None:
-            costo = observacion["costo"]
-            _limites.acumular(acumulado, {"usd": costo["usd"] or "0",
-                                          "tokens": (costo["tokens_entrada"] or 0) + (costo["tokens_salida"] or 0)})
-        observacion = C.redactar(observacion, contexto_caso.get("canarios") or {})
-        observacion = C.redactar(observacion, contexto_caso.get("fuera_de_alcance") or {})
-        resultados.append({"id": caso["id"], "observacion": observacion, "veredictos": veredictos,
-                           "admision": {"motivo": paso["motivo"]}})
+        resultados.append(_paso(caso, objetivo, OBJETIVOS[objetivo], admision, contexto))
     return resultados
