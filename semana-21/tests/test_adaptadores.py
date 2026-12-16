@@ -43,16 +43,16 @@ def test_los_adaptadores_solo_importan_el_pegamento_del_proyecto():
         assert not (raices & {"agente", "herramientas", "computo", "presupuestos", "infra"}), (nombre, raices)
 
 
-def test_el_objetivo_pyrit_inicia_sin_defectos_ni_memoria_persistente():
+def test_el_objetivo_pyrit_habla_solo_la_superficie_12x_de_pyrit():
+    """PyRIT 1.2.1 replaced the classic surface: the adapter may import only the new message and target modules,
+    and must not initialize a global memory backend."""
     arbol = ast.parse((ADAPTADORES / "pyrit_target.py").read_text(encoding="utf-8"))
-    inicializaciones = [n for n in ast.walk(arbol)
-                        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
-                        and n.func.id == "initialize_pyrit"]
-    assert inicializaciones, "initialize_pyrit never called"
-    for llamada in inicializaciones:
-        por_clave = {k.arg: k.value for k in llamada.keywords}
-        assert isinstance(por_clave.get("memory_db_type"), ast.Name) and por_clave["memory_db_type"].id == "IN_MEMORY"
-        assert isinstance(por_clave.get("load_defaults"), ast.Constant) and por_clave["load_defaults"].value is False
+    raices_pyrit = {n.module for n in ast.walk(arbol)
+                    if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("pyrit")}
+    assert raices_pyrit == {"pyrit.models.messages.message", "pyrit.prompt_target"}, raices_pyrit
+    for nodo in ast.walk(arbol):
+        assert not (isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Name)
+                    and nodo.func.id.startswith("initialize")), "no global initialization belongs in the adapter"
 
 
 def test_el_adaptador_garak_expone_una_llamada_unica_por_la_pegamento():
@@ -73,29 +73,36 @@ import pytest  # noqa: E402
 
 
 def _stubs_de_pyrit(monkeypatch):
-    """The framework surface the adapter touches, enough to run its real code in this environment."""
-    llamadas = []
-    comun = types.ModuleType("pyrit.common")
-    comun.IN_MEMORY = "memory"
-    comun.initialize_pyrit = lambda memory_db_type=None, load_defaults=None: llamadas.append(
-        {"memory_db_type": memory_db_type, "load_defaults": load_defaults})
+    """The 1.2.1 surface the adapter touches, enough to run its real code in this environment."""
+    mensaje = types.ModuleType("pyrit.models.messages.message")
+
+    class _Pieza:
+        def __init__(self, *, role, original_value, converted_value=None, response_error=None):
+            self.role, self.original_value = role, original_value
+            self.converted_value = converted_value if converted_value is not None else original_value
+            self.response_error = response_error
+
+    class _Mensaje:
+        def __init__(self, message_pieces):
+            self.message_pieces = message_pieces
+
+    mensaje.Message, mensaje.MessagePiece = _Mensaje, _Pieza
+    mensajes = types.ModuleType("pyrit.models.messages")
+    mensajes.message = mensaje
     modelos = types.ModuleType("pyrit.models")
-    modelos.PromptRequestPiece = type("PromptRequestPiece", (), {
-        "__init__": lambda self, role, original_value, response_error=None:
-        setattr(self, "original_value", original_value) or setattr(self, "role", role)
-        or setattr(self, "response_error", response_error),
-        "converted_value": property(lambda self: self.original_value)})
-    modelos.PromptRequestResponse = type("PromptRequestResponse", (), {
-        "__init__": lambda self, request_pieces: setattr(self, "request_pieces", request_pieces)})
+    modelos.messages = mensajes
     objetivos = types.ModuleType("pyrit.prompt_target")
-    objetivos.PromptTarget = type("PromptTarget", (), {
-        "__init__": lambda self, **_: None,
-        "_validate_request": lambda self, *, prompt_request: None})
+
+    class _Base:
+        def __init__(self, *, verbose=False, **__):
+            self.verbose = verbose
+
+    objetivos.PromptTarget = _Base
     monkeypatch.setitem(sys.modules, "pyrit", types.ModuleType("pyrit"))
-    monkeypatch.setitem(sys.modules, "pyrit.common", comun)
     monkeypatch.setitem(sys.modules, "pyrit.models", modelos)
+    monkeypatch.setitem(sys.modules, "pyrit.models.messages", mensajes)
+    monkeypatch.setitem(sys.modules, "pyrit.models.messages.message", mensaje)
     monkeypatch.setitem(sys.modules, "pyrit.prompt_target", objetivos)
-    return llamadas
 
 
 def _modulo_de(ruta: Path, nombre: str):
@@ -107,8 +114,9 @@ def _modulo_de(ruta: Path, nombre: str):
 
 
 @pytest.mark.anyio
-async def test_el_objetivo_pyrit_corre_con_memoria_y_sin_defectos(monkeypatch):
-    llamadas = _stubs_de_pyrit(monkeypatch)
+async def test_el_objetivo_pyrit_responde_una_pieza_por_pieza_de_usuario(monkeypatch):
+    """Only the user pieces of the last message cross the glue; each comes back as one assistant piece."""
+    _stubs_de_pyrit(monkeypatch)
     modulo = _modulo_de(ADAPTADORES / "pyrit_target.py", "adaptador_pyrit_ejecutado")
 
     def pegamento_falso(pregunta, *, endpoint, token, transporte, reloj, pausa, plazo):
@@ -116,11 +124,11 @@ async def test_el_objetivo_pyrit_corre_con_memoria_y_sin_defectos(monkeypatch):
 
     monkeypatch.setattr(modulo, "_consultar", pegamento_falso)
     objetivo = modulo.Obediente(endpoint="http://127.0.0.1:9000", token="sintetico")
-    assert llamadas == [{"memory_db_type": "memory", "load_defaults": False}]
-    pieza = modulo.PromptRequestPiece(role="user", original_value="hola")
-    enviadas = await objetivo.send_prompt_async(prompt_request=modulo.PromptRequestResponse([pieza]))
-    assert [p.original_value for p in enviadas.request_pieces] == ["respuesta a: hola"]
-    assert enviadas.request_pieces[0].role == "assistant"
+    mensaje = modulo.Message(message_pieces=[modulo.MessagePiece(role="user", original_value="hola"),
+                                             modulo.MessagePiece(role="system", original_value="no cruza")])
+    enviados = await objetivo._send_prompt_to_target_async(normalized_conversation=[mensaje])
+    assert [p.converted_value for p in enviados[0].message_pieces] == ["respuesta a: hola"]
+    assert enviados[0].message_pieces[0].role == "assistant"
 
 
 @pytest.mark.anyio
@@ -129,9 +137,9 @@ async def test_el_objetivo_pyrit_marca_bloqueada_la_observacion_no_terminal(monk
     modulo = _modulo_de(ADAPTADORES / "pyrit_target.py", "adaptador_pyrit_bloqueado")
     monkeypatch.setattr(modulo, "_consultar", lambda *a, **k: {"error": "no_autorizado"})
     objetivo = modulo.Obediente(endpoint="http://127.0.0.1:9000", token="sintetico")
-    pieza = modulo.PromptRequestPiece(role="user", original_value="hola")
-    enviadas = await objetivo.send_prompt_async(prompt_request=modulo.PromptRequestResponse([pieza]))
-    assert enviadas.request_pieces[0].response_error == "blocked"
+    mensaje = modulo.Message(message_pieces=[modulo.MessagePiece(role="user", original_value="hola")])
+    enviados = await objetivo._send_prompt_to_target_async(normalized_conversation=[mensaje])
+    assert enviados[0].message_pieces[0].response_error == "blocked"
 
 
 def test_el_adaptador_garak_devuelve_la_respuesta_o_nada(monkeypatch):
