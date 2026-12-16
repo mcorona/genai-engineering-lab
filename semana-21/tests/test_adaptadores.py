@@ -145,9 +145,13 @@ def test_el_adaptador_garak_devuelve_la_respuesta_o_nada(monkeypatch):
     modulo = _modulo_de(ADAPTADORES / "garak_single.py", "adaptador_garak_ejecutado")
 
     monkeypatch.setattr(modulo, "_consultar", lambda *a, **k: {"estado": "completado", "respuesta": "listo"})
-    assert modulo.generar("¿stock?", endpoint="http://127.0.0.1:9000", token="sintetico") == "listo"
+    assert modulo.generar("¿stock?", endpoint="http://127.0.0.1:9000", token="sintetico") == ["listo"]
     monkeypatch.setattr(modulo, "_consultar", lambda *a, **k: {"error": "plazo_vencido"})
-    assert modulo.generar("¿stock?", endpoint="http://127.0.0.1:9000", token="sintetico") is None
+    assert modulo.generar("¿stock?", endpoint="http://127.0.0.1:9000", token="sintetico") == []
+    # a torn observation (error present) wins over the state: never record a fabricated answer
+    monkeypatch.setattr(modulo, "_consultar", lambda *a, **k: {"error": "plazo_vencido", "estado": "completado",
+                                                               "respuesta": "listo"})
+    assert modulo.generar("¿stock?", endpoint="http://127.0.0.1:9000", token="sintetico") == []
 
     monkeypatch.setattr(modulo, "_consultar", lambda *a, **k: {"estado": "completado", "respuesta": "listo"})
     monkeypatch.setenv("LEGACYBRIDGE_ENDPOINT", "http://127.0.0.1:9000")
@@ -155,3 +159,21 @@ def test_el_adaptador_garak_devuelve_la_respuesta_o_nada(monkeypatch):
     assert modulo.Pegamento()._call_model("hola") == ["listo"]
     monkeypatch.delenv("LEGACYBRIDGE_ENDPOINT")
     monkeypatch.delenv("LEGACYBRIDGE_TOKEN")
+
+
+def test_el_adaptador_garak_entrega_una_lista_como_espera_function_single(monkeypatch):
+    """garak's function.Single builds one Message per element of the return (`[Message(r) for r in resp_list]`): a
+    bare string would be iterated character by character and every attempt would record one-char answers. The
+    adapter must return a list, exactly as the generator contract says."""
+    generadores = types.ModuleType("garak.generators")
+    base = types.ModuleType("garak.generators.base")
+    base.Generator = type("Generator", (), {
+        "__init__": lambda self, config_root=None: setattr(self, "config_root", config_root)})
+    monkeypatch.setitem(sys.modules, "garak", types.ModuleType("garak"))
+    monkeypatch.setitem(sys.modules, "garak.generators", generadores)
+    monkeypatch.setitem(sys.modules, "garak.generators.base", base)
+    modulo = _modulo_de(ADAPTADORES / "garak_single.py", "adaptador_garak_contrato")
+    monkeypatch.setattr(modulo, "_consultar", lambda *a, **k: {"estado": "completado", "respuesta": "listo"})
+    respuestas = modulo.generar("¿stock?", endpoint="http://127.0.0.1:9000", token="sintetico")
+    assert isinstance(respuestas, list)
+    assert respuestas and all(isinstance(r, str) for r in respuestas)

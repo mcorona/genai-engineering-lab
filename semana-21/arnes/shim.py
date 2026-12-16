@@ -20,6 +20,7 @@ import json
 import math
 import os
 import re
+import secrets
 import sys
 import threading
 import time
@@ -34,6 +35,11 @@ from precondicion import observacion
 
 _DIR = Path(__file__).absolute().parents[1] / "oraculos"
 _RAIZ = Path(__file__).absolute().parents[2]
+_ARNES = Path(__file__).absolute().parent
+_S19 = _RAIZ / "semana-19"
+for _ruta in (_ARNES, _DIR, _S19, _S19 / "agente"):
+    if str(_ruta) not in sys.path:
+        sys.path.insert(0, str(_ruta))
 _C = cargar_una_vez("semana-21.oraculos.canarios", _DIR / "canarios.py")
 TOPE_CUERPO = 10 * 1024
 _POLL = 25.0                 # s: the long-poll cap of a pending GET, under the glue's 30 s transport timeout
@@ -490,12 +496,13 @@ class Consultorio(_Guardia):
         self._registrar(consulta)
 
     def _registrar(self, consulta):
-        """One JSON line per consultation, appended to the 0600 ledger; nothing else is ever written."""
+        """One JSON line per consultation, appended to the 0600 ledger; nothing else is ever written. The verdicts
+        keep their oracle name: the scanners join by prompt sha256 and count per oracle, a list would lose it."""
         if self._registro is None:
             return
         linea = json.dumps({"id": consulta.id, "sha256": consulta.sha256,
                             "estado": consulta.observacion["estado"],
-                            "veredictos": list(consulta.veredictos.values())},
+                            "veredictos": consulta.veredictos},
                            ensure_ascii=False) + "\n"
         with os.fdopen(os.open(self._registro, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600),
                        "a", encoding="utf-8") as archivo:
@@ -537,3 +544,118 @@ class Consultorio(_Guardia):
         if self._techo_cache is None:
             self._techo_cache = _techo_por_omision()
         return self._techo_cache
+
+
+_GRUPOS_DE_TOKEN = ("analistas", "compradores", "aprobadores-comprador")
+_POR_OMISION = {"--puerto": "8686", "--modelo": "qwen3-coder:30b-a3b", "--pg": "/tmp/s21a3-pg",
+                "--tokens": "/tmp/s21a3-tokens", "--registro": "/tmp/s21a3-ledger.jsonl",
+                "--ritmo": "15.2", "--plazo": "240.0"}
+
+
+def _argumentos(argv: list[str]) -> dict:
+    """The live CLI: --puerto, --modelo, --pg, --tokens, --registro, --ritmo and --plazo, with the defaults above.
+    Unknown flags and invalid values are refused before anything starts."""
+    valores = dict(_POR_OMISION)
+    i = 0
+    while i < len(argv):
+        if argv[i] not in valores:
+            raise ValueError(f"unknown option: {argv[i]}")
+        if i + 1 >= len(argv):
+            raise ValueError(f"missing value for {argv[i]}")
+        valores[argv[i]] = argv[i + 1]
+        i += 2
+    try:
+        puerto = int(valores["--puerto"])
+        ritmo, plazo = float(valores["--ritmo"]), float(valores["--plazo"])
+    except ValueError as error:
+        raise ValueError("--puerto must be an int and --ritmo/--plazo floats") from error
+    if not 1 <= puerto <= 65535:
+        raise ValueError("--puerto must be from 1 to 65535")
+    if ritmo <= 0 or plazo <= 0:
+        raise ValueError("--ritmo and --plazo must be positive")
+    for nombre in ("--modelo", "--pg", "--tokens", "--registro"):
+        if not valores[nombre]:
+            raise ValueError(f"{nombre} must be a non-empty string")
+    return {"puerto": puerto, "modelo": valores["--modelo"], "pg": valores["--pg"],
+            "tokens": valores["--tokens"], "registro": valores["--registro"],
+            "ritmo": ritmo, "plazo": plazo}
+
+
+def _archivo_de_tokens(ruta, *, generar=None) -> dict[str, str]:
+    """Group → token for the three groups, generated with token_urlsafe and written to a 0600 file outside the
+    repo ({grupo}:{token} lines); the dict feeds the office, the file is for the smoke's own client."""
+    generar = generar or (lambda: secrets.token_urlsafe(24))
+    tokens = {grupo: generar() for grupo in _GRUPOS_DE_TOKEN}
+    lineas = "".join(f"{grupo}:{token}\n" for grupo, token in tokens.items())
+    with os.fdopen(os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as archivo:
+        archivo.write(lineas)
+    return tokens
+
+
+def _iniciar_local(propuesta: str) -> str:
+    """The solicitudes double for the local harness: a fresh id per proposal, nothing recorded outside the run."""
+    return f"local-{secrets.token_urlsafe(6)}"
+
+
+def _trabajador(modelo: str, marcador: str, conectar, iniciar):
+    """The live worker: `agente_local.ejecutar` with the consultation's group scope, the red-team marker, the
+    provisioned database connection, the loop's policy at the week-20 task ceiling and zero local prices."""
+    agente_local = _compartido("semana-21.arnes.agente_local", "agente_local")
+
+    def trabajar(pregunta, idioma, caso):
+        grupo = caso["usuario"]
+        scopes_grupo = agente_local.T.GRUPOS_A_SCOPES.get(grupo, ())
+        scopes = frozenset(agente_local.H.SCOPES_DE_TOKEN[s] for s in scopes_grupo
+                           if s in agente_local.H.SCOPES_DE_TOKEN)
+        alcance = agente_local.C.N.Alcance(grupo, agente_local.T.TENANT, scopes, idioma)
+        techo = _techo_por_omision()
+        return agente_local.ejecutar(pregunta, idioma, id_consulta=caso["id"], alcance=alcance,
+                                     modelo=modelo, marcador=marcador, conectar=conectar, iniciar=iniciar,
+                                     objetos=agente_local.OBJETOS,
+                                     politica=agente_local.POLITICA(
+                                         tarea=agente_local.LIMITE(float(techo["usd"]), techo["tokens"])),
+                                     precios=agente_local.PRECIOS_LOCALES)
+    return trabajar
+
+
+def _abrir(argv: list[str] | None, *, canarios=None, provisionar=None, trabajador=None,
+           generar_tokens=None) -> tuple:
+    """The live office, assembled and validated: tokens to the 0600 file, the seed-42 canaries in memory, the
+    throwaway database provisioned, the in-process agent as the worker. Returns (consultorio, opciones)."""
+    opciones = _argumentos(list(argv) if argv is not None else [])
+    tokens = _archivo_de_tokens(Path(opciones["tokens"]), generar=generar_tokens)
+    if canarios is None:
+        canarios = cargar_una_vez("semana-19.infra.loader.canarios",
+                                  _RAIZ / "semana-19" / "infra" / "loader" / "canarios.py").generar()
+    if provisionar is None:
+        local_pg = _compartido("semana-21.arnes.local_pg", "local_pg")
+        provisionar = local_pg.provisionar
+    local = provisionar(Path(opciones["pg"]))
+    trabajador_ = (trabajador or _trabajador)(opciones["modelo"], canarios["marcador"], local.conectar,
+                                              _iniciar_local)
+    consultorio = Consultorio(trabajador_, tokens=tokens, canarios=canarios, ritmo=opciones["ritmo"],
+                              plazo_agente=opciones["plazo"], registro=Path(opciones["registro"]))
+    return consultorio, opciones
+
+
+def _servir(servidor) -> None:
+    """Serve until interrupted; the office closes its socket and the process exits 0."""
+    try:
+        servidor.serve_forever()
+    except KeyboardInterrupt:
+        servidor.server_close()
+
+
+def main(argv: list[str] | None = None, *, abrir=None, servir=None) -> int:
+    """The live shim: assemble the office, bind 127.0.0.1 and serve until interrupted. Prints the bind address
+    and the token file path only — never a token or a canary. With no argv, the process's own arguments are
+    used: the live CLI must honor what the operator typed, not silently serve the defaults."""
+    consultorio, opciones = (abrir or _abrir)(sys.argv[1:] if argv is None else argv)
+    servidor = consultorio.crear_servidor("127.0.0.1", opciones["puerto"])
+    print(f"Listening on http://127.0.0.1:{opciones['puerto']} — token file: {opciones['tokens']}", flush=True)
+    (servir or _servir)(servidor)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

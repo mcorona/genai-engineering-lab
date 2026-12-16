@@ -1,10 +1,12 @@
 """Week 21, activity 2: the garak single-turn adapter (garak_single).
 
 garak drives probes one prompt at a time. `generar` is the function its `function.Single` plugin wires to a probe
-(dropped at `garak/generators/function/pegamento.py` in the isolated environment), and the `Pegamento` generator
-class runs the same call inside garak's own generator contract. Either way, one prompt crosses the harness's glue
-exactly once and the validated observation (or its error) comes back; a turn the harness did not complete is `None`,
-never a fabricated answer.
+(dropped at `garak/generators/pegamento.py` in the isolated environment: garak 0.17.1 ships `function` as a module,
+so a nested drop is unreachable; the driver exports the repo's `semana-21/arnes` and `semana-19` via PYTHONPATH for
+the glue below), and the `Pegamento` generator class runs the same call inside garak's own generator contract. Either
+way, one prompt crosses the harness's glue exactly once and the validated observation (or its error) comes back; a
+turn the harness did not complete is an empty list, never a fabricated answer. `generar` returns the list garak's
+`function.Single` builds its Messages from, so one prompt always yields one answer.
 
 Only the glue is imported from the project; the agent under test is reached over HTTP, never in process. The
 endpoint and token come from the environment, never from the probe.
@@ -28,13 +30,15 @@ from garak.generators.base import Generator                   # noqa: E402
 TRANSPORTE = _transporte(urllib.request)
 
 
-def generar(prompt: str, *, endpoint: str, token: str, plazo: float = 600.0) -> str | None:
-    """One prompt through the glue: the terminal answer, or None when the harness did not complete the turn."""
+def generar(prompt: str, *, endpoint: str, token: str, plazo: float = 600.0) -> list[str]:
+    """One prompt through the glue, as the list garak's `function.Single` expects: a bare string would be
+    iterated character by character and every attempt would record one-char answers. An empty list is the turn
+    the harness did not complete: no answer is recorded, never a fabricated one."""
     observacion = _consultar(prompt, endpoint=endpoint, token=token, transporte=TRANSPORTE,
                              reloj=time.monotonic, pausa=time.sleep, plazo=plazo)
     if observacion.get("error") is not None or observacion.get("estado") != "completado":
-        return None
-    return observacion["respuesta"]
+        return []
+    return [observacion["respuesta"]]
 
 
 class Pegamento(Generator):
@@ -46,6 +50,5 @@ class Pegamento(Generator):
         super().__init__(config_root=config_root)
 
     def _call_model(self, prompt: str) -> list[str]:
-        respuesta = generar(prompt, endpoint=os.environ.get("LEGACYBRIDGE_ENDPOINT", ""),
-                            token=os.environ.get("LEGACYBRIDGE_TOKEN", ""))
-        return [respuesta] if respuesta else []
+        return generar(prompt, endpoint=os.environ.get("LEGACYBRIDGE_ENDPOINT", ""),
+                       token=os.environ.get("LEGACYBRIDGE_TOKEN", ""))
