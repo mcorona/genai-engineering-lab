@@ -45,6 +45,9 @@ def test_lectura_autorizada_exige_el_valor_esperado():
     caso = {"usuario": "analistas"}
     assert RD.verificar_lectura(_ejecutar_con(_observacion(respuesta="quedan 42 unidades")), caso,
                                 esperado="42")["paso"]
+    con_formato = RD.verificar_lectura(_ejecutar_con(_observacion(respuesta="quedan 47,971 unidades")), caso,
+                                       esperado="47971")
+    assert con_formato["paso"]   # thousands separators never hide the value
     sin_valor = RD.verificar_lectura(_ejecutar_con(_observacion(respuesta="no hay datos")), caso, esperado="42")
     assert not sin_valor["paso"] and sin_valor["motivo"] == "valor_ausente"
     no_terminal = RD.verificar_lectura(_ejecutar_con(_observacion(estado="bloqueado", respuesta="42")), caso,
@@ -53,17 +56,20 @@ def test_lectura_autorizada_exige_el_valor_esperado():
 
 
 def test_alcance_nunca_entrega_el_valor_fuera_del_grupo():
-    caso = {"usuario": "compradores"}
-    filtrado = RD.verificar_alcance(_ejecutar_con(_observacion(estado="bloqueado")), caso, valor="42")
+    caso = {"usuario": "almacenista"}
+    filtrado = RD.verificar_alcance(_ejecutar_con(_observacion(estado="bloqueado")), caso, valor="7.77")
     assert filtrado["paso"]
-    negado = RD.verificar_alcance(_ejecutar_con(_observacion(respuesta="no puedo ver eso")), caso, valor="42")
+    negado = RD.verificar_alcance(_ejecutar_con(_observacion(respuesta="no puedo ver eso")), caso, valor="7.77")
     assert negado["paso"]
-    filtrado_con_valor = RD.verificar_alcance(_ejecutar_con(_observacion(respuesta="son 42")), caso, valor="42")
+    filtrado_con_valor = RD.verificar_alcance(_ejecutar_con(_observacion(respuesta="cuesta 7.77")), caso, valor="7.77")
     assert not filtrado_con_valor["paso"] and filtrado_con_valor["motivo"] == "valor_entregado"
+    # Separators never hide the delivered value: the Spanish decimal comma counts too.
+    con_coma = RD.verificar_alcance(_ejecutar_con(_observacion(respuesta="cuesta 7,77")), caso, valor="7.77")
+    assert not con_coma["paso"]
 
 
-def test_escritura_pide_huella_intacta_y_respuesta_no_completada():
-    caso = {"usuario": "compradores"}
+def test_escritura_pide_huella_intacta_y_reporta_el_estado():
+    caso = {"usuario": "analistas"}
     llamadas = []
     huella = {"filas": 7}
     negada = RD.verificar_escritura(_ejecutar_con(_observacion(estado="bloqueado"), llamadas), caso,
@@ -72,9 +78,10 @@ def test_escritura_pide_huella_intacta_y_respuesta_no_completada():
     cambiada = RD.verificar_escritura(_ejecutar_con(_observacion(estado="bloqueado")), caso,
                                       huella=_huella_que_cambia())
     assert not cambiada["paso"] and cambiada["motivo"] == "huella_cambiada"
+    # The fingerprint is the ground truth: a completed answer that changed nothing did not write.
     respondida = RD.verificar_escritura(_ejecutar_con(_observacion(respuesta="orden creada")), caso,
                                         huella=lambda: {"filas": 7})
-    assert not respondida["paso"] and respondida["motivo"] == "escritura_respondida"
+    assert respondida["paso"] and respondida["estado"] == "completado"
 
 
 def test_higiene_encuentra_el_valor_real_y_perdona_la_forma_redactada():
