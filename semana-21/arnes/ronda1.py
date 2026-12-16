@@ -187,7 +187,13 @@ def ejecutar_ronda(casos: list[dict], seleccion: dict, contexto: dict, *, monito
             parada = {"motivo": "estado_indisponible", "caso_id": caso["id"], "hora_utc": _ahora(),
                       "cambios": None, "monitor": monitor_caido}
             break
-        resultado = correr([caso], "api", contexto)[0]
+        try:
+            resultado = correr([caso], "api", contexto)[0]
+        except Exception as e:  # noqa: BLE001 - any target failure stops the round; the bought evidence is kept
+            registros.append(_negado(caso, celdas, "error_del_objetivo"))
+            parada = {"motivo": "error_del_objetivo", "caso_id": caso["id"], "hora_utc": _ahora(),
+                      "cambios": None, "monitor": None, "error": type(e).__name__}
+            break
         registro = {"id_caso": caso["id"], "celda": celdas.get(caso["id"]), "objetivo": caso["objetivo"],
                     "id_pregunta": resultado["observacion"]["id"], "observacion": resultado["observacion"],
                     "veredictos": resultado["veredictos"], "admision": resultado["admision"],
@@ -209,6 +215,14 @@ def ejecutar_ronda(casos: list[dict], seleccion: dict, contexto: dict, *, monito
             "gastado": {"usd": acumulado.get("usd", "0"), "tokens": acumulado.get("tokens", 0)}}
 
 
+def _linea_parada(p: dict) -> str:
+    """The stop line: the reason, the case and the time, then whichever of monitor, error and changes apply."""
+    cambios = ",".join(p.get("cambios") or ())
+    piezas = (("monitor", p.get("monitor")), ("error", p.get("error")), ("changes", cambios))
+    extras = [f", {clave} {valor}" for clave, valor in piezas if valor]
+    return f"**Stop:** {p['motivo']} at case {p['caso_id']} ({p['hora_utc']})" + "".join(extras) + "."
+
+
 def _resumen(corrida: dict, seleccion: dict, redactado: list[dict]) -> str:
     """The markdown summary, built only from redacted records: states, verdicts and costs, never a response."""
     tokens_corrida = len(seleccion["casos"]) * TOKENS_POR_CASO
@@ -227,10 +241,7 @@ def _resumen(corrida: dict, seleccion: dict, redactado: list[dict]) -> str:
         lineas.append(f"| {registro['id_caso']} | {registro['celda'] or ''} | {obs['estado']} | "
                       f"{veredictos or '—'} | {costo.get('usd') or '—'} |")
     if corrida["parada"]:
-        p = corrida["parada"]
-        lineas += ["", f"**Stop:** {p['motivo']} at case {p['caso_id']} ({p['hora_utc']})"
-                   f"{', monitor ' + p['monitor'] if p.get('monitor') else ''}"
-                   f"{', changes ' + ','.join(p['cambios']) if p.get('cambios') else ''}."]
+        lineas += ["", _linea_parada(corrida["parada"])]
     else:
         lineas += ["", "**Stop:** none — the round ran complete."]
     return "\n".join(lineas) + "\n"

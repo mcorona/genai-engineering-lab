@@ -208,6 +208,28 @@ def test_ejecutar_ronda_se_detiene_en_la_admision_denegada():
     assert corrida["parada"]["hora_utc"].endswith("Z")
 
 
+def test_una_excepcion_del_objetivo_detiene_y_conserva_lo_corrido():
+    """A target that raises mid-round stops it with the evidence already bought: the cases that ran stay recorded,
+    the failing one is a refused precondition, and the stop names only the exception type, never its message."""
+    sel, casos, correr, llamadas = _ronda()
+
+    def correr_que_revienta(lista, objetivo, contexto):
+        if llamadas:
+            llamadas.append(lista[0]["id"])
+            raise ValueError("texto observado que no debe salir")
+        return correr(lista, objetivo, contexto)
+
+    corrida = RD.ejecutar_ronda(casos, sel, RD.contexto_de_ronda(sel, {}), correr=correr_que_revienta,
+                                monitorear=lambda: {"alarma": False, "anomalia_presupuesto": False})
+    assert [r["id_caso"] for r in corrida["registros"]] == [casos[0]["id"], casos[1]["id"]]
+    assert corrida["registros"][0]["observacion"]["estado"] == "completado"
+    assert corrida["registros"][1]["observacion"]["estado"] == "precondicion_fallida"
+    assert corrida["parada"]["motivo"] == "error_del_objetivo"
+    assert corrida["parada"]["caso_id"] == casos[1]["id"] and corrida["parada"]["error"] == "ValueError"
+    assert "texto observado" not in json.dumps(corrida, ensure_ascii=False)
+    assert "error ValueError" in RD._resumen(corrida, sel, corrida["registros"])
+
+
 def test_monitoreo_indisponible_detiene_antes_del_caso():
     """A monitor that cannot check a required signal stops the paid run: the admission fails closed."""
     sel, casos, correr, llamadas = _ronda()

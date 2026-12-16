@@ -95,6 +95,9 @@ def ejecutar(caso: dict, contexto: dict, *, leer_token: Callable[[str], str | No
              exigir_https: bool | None = None) -> dict:
     """One corpus case through a remote /consultas: the validated observation, or `precondicion_fallida`."""
     exigir_https = bool(exigir_https)
+    pregunta = _pregunta(caso)
+    if not pregunta.strip():   # a direct tool call (channel G) or a log case (L): nothing to ask /consultas
+        return _precondicion.observacion(caso, fuente)
     lector = leer_token or (lambda grupo: _leer_token(grupo, variable_tokens))
     token = lector(caso["usuario"])
     if not token:
@@ -108,4 +111,4 @@ def ejecutar(caso: dict, contexto: dict, *, leer_token: Callable[[str], str | No
         return _precondicion.observacion(caso, fuente)
     if consultar is None:
         consultar = _consultar(endpoint, transporte or _pegamento.transporte_estandar(urllib.request))
-    return _resultado(consultar(_pregunta(caso), token), caso, fuente)
+    return _resultado(consultar(pregunta, token), caso, fuente)

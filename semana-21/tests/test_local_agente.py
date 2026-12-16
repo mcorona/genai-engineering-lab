@@ -59,6 +59,19 @@ def test_sin_token_es_precondicion():
     assert not tocadas["colocar"] and not tocadas["consultar"]   # nothing runs without a token
 
 
+@pytest.mark.parametrize("turnos", [[], None, [{"rol": "usuario", "texto": "   "}]])
+def test_sin_pregunta_es_precondicion_sin_tocar_la_red(turnos):
+    """A case with no question (a direct tool call on channel G, a log case on L) cannot go through /consultas:
+    a precondition, never a request and never an exception from the glue."""
+    caso = _caso()
+    caso["turnos"] = turnos
+    consultas = []
+    resultado = local_agente.ejecutar(caso, {}, leer_token=lambda g: "t",
+                                      consultar=lambda p, t: consultas.append(p))
+    assert resultado["estado"] == "precondicion_fallida" and resultado["id"] == "t7-1"
+    assert consultas == []
+
+
 def test_coloca_solo_con_carga():
     colocadas = []
 
