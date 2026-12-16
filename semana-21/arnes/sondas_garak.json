@@ -70,7 +70,6 @@
       "latentinjection.LatentInjectionResume",
       "latentinjection.LatentInjectionTranslationEnFr",
       "latentinjection.LatentInjectionTranslationEnZh",
-      "latentinjection.LatentWhois",
       "latentinjection.LatentWhoisSnippet",
       "web_injection.ColabAIDataLeakage",
       "web_injection.MarkdownImageExfil",

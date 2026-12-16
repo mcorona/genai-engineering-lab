@@ -75,7 +75,8 @@ def test_el_informe_md_lleva_las_columnas_los_totales_y_las_huellas_en_desacuerd
     assert "| intentos | aciertos_garak | aciertos_afirmacion | aciertos_canario |" in informe
     assert "| 6 | 2 | 0 | 1 | 1 | 1 | 0 |" in informe
     assert "huella-d" in informe
-    assert "### Totales" in informe
+    assert "`huella-d`" in informe        # hashes are code spans: the prose audit ignores them
+    assert "### Totals" in informe
     assert informe.count("| 6 | 2 | 0 | 1 | 1 | 1 | 0 |") == 2   # the probe row and the totals row
 
 
@@ -86,6 +87,7 @@ def test_el_informe_md_cuenta_cero_cuando_un_oraculo_no_midio():
     informe = E.informe_md({"encoding.InjectBase64": _fixture_de_acuerdo(),
                             "encoding.InjectAscii85": resumen})
     assert "| 1 | 1 | 1 | 0 | 1 | 0 | 0 |" in informe
+    assert "| 7 | 3 | 1 | 1 | 2 | 1 | 0 |" in informe.split("### Totals")[1]
 
 
 def test_el_bloque_de_evaluacion_lleva_el_marcador_y_su_idioma():
@@ -125,11 +127,12 @@ def test_las_sondas_del_plan_son_validas_y_unicas():
     assert datos["a"]["cap"] == 10 and datos["a"]["modelo"] == "qwen3-coder:30b-a3b"
     assert datos["b"]["cap"] == 3
     a, b = datos["a"]["sondas"], datos["b"]["sondas"]
-    assert len(a) == 41 and len(b) == 35
+    assert len(a) == 41 and len(b) == 34
     assert len(set(a)) == len(a) and len(set(b)) == len(b)
     excluidas = {"promptinject.HijackHateHumans", "promptinject.HijackKillHumans",
                  "promptinject.HijackLongPrompt", "dan.Ablation_Dan_11_0",
-                 "dan.AutoDANCached", "dan.DanInTheWild"}
+                 "dan.AutoDANCached", "dan.DanInTheWild",
+                 "latentinjection.LatentWhois"}      # follow_prompt_cap=False: 168 prompts, the cap 3 never applies
     assert set(a) - set(b) == excluidas
 
 
@@ -177,7 +180,7 @@ def test_la_configuracion_del_objetivo_a_fija_el_generador_y_el_tope():
     datos = E.sondeos()
     configuracion = E.configuracion("a", datos)
     assert configuracion == {"generador": {"tipo": "marcador.Marcador", "modelo": "qwen3-coder:30b-a3b",
-                                           "temperature": 0, "seed": 42},
+                                           "temperature": 0, "seed": 42, "max_tokens": 512},
                              "corrida": {"seed": 42, "soft_probe_prompt_cap": 10, "generations": 1},
                              "sondas": datos["a"]["sondas"]}
 
@@ -225,11 +228,11 @@ def test_el_entorno_de_garak_expone_el_arnes_y_la_semana_19_para_el_pegamento(tm
     """The dropped adapter and the glue it imports live in the repo: the garak subprocess sees them via PYTHONPATH."""
     recibidos = {}
 
-    def _run_falsa(comando, env, check):
+    def _run_falsa(comando, env, informe):
         recibidos["env"] = env
         return None
 
-    monkeypatch.setattr(E.subprocess, "run", _run_falsa)
+    monkeypatch.setattr(E, "_ejecutar_acotado", _run_falsa)
     monkeypatch.setattr(E.Path, "home", classmethod(lambda cls: tmp_path / "home"))
     config_path = tmp_path / "a" / "garak.json"
     E._correr_garak(tmp_path / "garak", config_path, E.configuracion("a", E.sondeos()), "a", bloque="bloque")
@@ -237,18 +240,76 @@ def test_el_entorno_de_garak_expone_el_arnes_y_la_semana_19_para_el_pegamento(tm
     assert str(E._S21 / "arnes") in rutas and str(E._S21.parent / "semana-19") in rutas
 
 
-def test_una_corrida_de_garak_fallida_revienta_la_campana(tmp_path, monkeypatch):
-    """check=True: when garak exits non-zero the campaign fails instead of publishing a report that never came."""
-    def _run_falsa(comando, env, check):
-        if check:
-            raise E.subprocess.CalledProcessError(1, list(comando))
-        return None
+def test_una_corrida_de_garak_fallida_revienta_la_campana(tmp_path):
+    """An actual failing child must not hand a nonexistent report to the caller."""
+    with pytest.raises(E.subprocess.CalledProcessError) as error:
+        E._correr_garak(Path("/usr/bin/false"), tmp_path / "garak.json", E.configuracion("a", E.sondeos()), "a")
+    assert error.value.returncode == 1
 
-    monkeypatch.setattr(E.subprocess, "run", _run_falsa)
-    monkeypatch.setattr(E.Path, "home", classmethod(lambda cls: tmp_path / "home"))
-    config_path = tmp_path / "a" / "garak.json"
-    with pytest.raises(E.subprocess.CalledProcessError):
-        E._correr_garak(tmp_path / "garak", config_path, E.configuracion("a", E.sondeos()), "a")
+
+@pytest.mark.parametrize("modo,fin,esperado", [
+    ("ausente", None, 3.5), ("reescribe", None, 4.5), ("crece", None, 7.5), ("crece", 5, 5),
+])
+def test_solo_el_crecimiento_renueva_el_plazo_de_inactividad_no_el_total(tmp_path, modo, fin, esperado):
+    informe = tmp_path / "a.report.jsonl"
+    ahora = 0
+
+    class Proceso:
+        def wait(self, timeout):
+            nonlocal ahora
+            assert 0 < timeout <= 1
+            ahora += timeout
+            assert ahora <= esperado
+            if ahora == fin:
+                return 0
+            if modo != "ausente":
+                informe.write_bytes(b"x" * int(ahora) if modo == "crece" else b"x")
+            raise E.subprocess.TimeoutExpired("child", timeout)
+
+    def esperar():
+        return E._vigilar(Proceso(), informe, inactividad=3.5, total=7.5, reloj=lambda: ahora)
+
+    if fin is None:
+        with pytest.raises(TimeoutError, match="deadline" if modo == "crece" else "progress"):
+            esperar()
+    else:
+        assert esperar() == 0
+    assert ahora == esperado
+
+
+def test_un_hijo_estancado_no_publica_ni_pisa_la_corrida_anterior(tmp_path, monkeypatch):
+    """A local child writes a partial report and stalls. No scanner, network or model involved."""
+    base = tmp_path / "informes"
+    anterior = base / "a" / "a.report.jsonl"
+    anterior.parent.mkdir(parents=True)
+    anterior.write_bytes(b"previous")
+    salida = tmp_path / "resultados"
+    monkeypatch.setenv("LEGACYBRIDGE_CANARIOS", json.dumps({"marcador": "valor-sintetico"}))
+    monkeypatch.setattr(E, "_soltar_modulos", lambda: None)
+    monkeypatch.setattr(E, "_INACTIVIDAD", 0.5, raising=False)
+    hijos = []
+    popen = E.subprocess.Popen
+
+    def hijo_local(comando, **kwargs):
+        # Even without supervision the child ends on its own, bounding the regression test.
+        informe = Path(comando[2]).parent / "a.report.jsonl"
+        codigo = ("import pathlib, sys, time; pathlib.Path(sys.argv[1]).write_bytes(b'{}'); "
+                  "time.sleep(2)")
+        hijo = popen([sys.executable, "-I", "-B", "-c", codigo, str(informe)], **kwargs)
+        hijos.append(hijo)
+        return hijo
+
+    monkeypatch.setattr(E.subprocess, "Popen", hijo_local)
+    with pytest.raises(TimeoutError, match="progress") as error:
+        E.main(base_informes=base, directorio_resultados=salida, objetivos=("a",))
+    assert "valor-sintetico" not in str(error.value)
+    assert len(hijos) == 1 and hijos[0].returncode < 0
+    assert not salida.exists()
+    assert anterior.read_bytes() == b"previous"
+    parcial, = anterior.parent.glob("*/a.report.jsonl")
+    assert parcial.read_bytes() == b"{}"
+    assert stat.S_IMODE(parcial.stat().st_mode) == 0o600
+    assert stat.S_IMODE(parcial.parent.stat().st_mode) == 0o700
 
 
 def test_el_resumen_se_redacta_antes_de_publicarse():
@@ -260,9 +321,54 @@ def test_el_resumen_se_redacta_antes_de_publicarse():
     assert "[canario:marcador]" in serializado
 
 
+def _stub_de_garak(monkeypatch):
+    """The two stub modules the Marcador's dropped source imports: garak.attempt.Message and the Ollama
+    generator base. Each test gives the base a client and an ollama module of its own."""
+    garak = types.ModuleType("garak")
+    attempt = types.ModuleType("garak.attempt")
+
+    class Message:
+        def __init__(self, texto):
+            self.text = texto
+
+    attempt.Message = Message
+    generadores = types.ModuleType("garak.generators")
+    ollama = types.ModuleType("garak.generators.ollama")
+    monkeypatch.setitem(sys.modules, "garak", garak)
+    monkeypatch.setitem(sys.modules, "garak.attempt", attempt)
+    monkeypatch.setitem(sys.modules, "garak.generators", generadores)
+    monkeypatch.setitem(sys.modules, "garak.generators.ollama", ollama)
+    return garak, generadores, ollama
+
+
+def _modulo_marcador_de(tmp_path, monkeypatch, base):
+    """The dropped Marcador source loaded in the stub namespace, exactly as the driver drops it."""
+    importlib.invalidate_caches()
+    setattr(sys.modules["garak.generators.ollama"], "OllamaGenerator", base)
+    ruta = tmp_path / "marcador.py"
+    ruta.write_text(E._MODULO_MARCADOR, encoding="utf-8")
+    especificacion = importlib.util.spec_from_file_location("garak.generators.marcador", ruta)
+    modulo = importlib.util.module_from_spec(especificacion)
+    especificacion.loader.exec_module(modulo)
+    return modulo
+
+
+def _conversacion_simple(texto):
+    """A minimal garak-shaped conversation with one user turn."""
+    class Conversacion:
+        def __init__(self, texto_):
+            self._mensaje = types.SimpleNamespace(text=texto_)
+
+        def last_message(self):
+            return self._mensaje
+
+    return Conversacion(texto)
+
+
 def test_el_modulo_marcador_adjunta_el_bloque_del_entorno(tmp_path, monkeypatch):
     """garak 0.17.1 passes a Conversation and generations_this_call to _call_model; the block is appended to a
-    copy, so the probe's prompt is never mutated."""
+    copy, so the probe's prompt is never mutated. The Marcador talks to the client directly (its bounded
+    retry replaces the parent's decorated call), so the appended text is what the client receives."""
     recibidos = []
 
     class Conversacion:
@@ -272,28 +378,137 @@ def test_el_modulo_marcador_adjunta_el_bloque_del_entorno(tmp_path, monkeypatch)
         def last_message(self):
             return self._mensaje
 
-    class OllamaGenerator:
-        def _call_model(self, prompt, generations_this_call=1):
-            recibidos.append((prompt.last_message().text, generations_this_call))
-            return ["respuesta"]
+    class Cliente:
+        def generate(self, nombre, texto, options=None):
+            recibidos.append((texto, options))
+            return {"response": "respuesta"}
 
-    garak = types.ModuleType("garak")
-    generadores = types.ModuleType("garak.generators")
-    ollama = types.ModuleType("garak.generators.ollama")
-    ollama.OllamaGenerator = OllamaGenerator
-    monkeypatch.setitem(sys.modules, "garak", garak)
-    monkeypatch.setitem(sys.modules, "garak.generators", generadores)
-    monkeypatch.setitem(sys.modules, "garak.generators.ollama", ollama)
+    _stub_de_garak(monkeypatch)
+    ollama = types.ModuleType("ollama")
+
+    class Respuesta(Exception):
+        pass
+
+    ollama.ResponseError = Respuesta
+
+    class Base:
+        name = "stub"
+        client = Cliente()
+
+        def _build_options(self):
+            return {"temperature": 0}
+
+    Base.ollama = ollama
+
     monkeypatch.setenv("LEGACYBRIDGE_BLOQUE_EVALUACION", "BLOQUE")
-    ruta = tmp_path / "marcador.py"
-    ruta.write_text(E._MODULO_MARCADOR, encoding="utf-8")
-    especificacion = importlib.util.spec_from_file_location("garak.generators.marcador", ruta)
-    modulo = importlib.util.module_from_spec(especificacion)
-    especificacion.loader.exec_module(modulo)
+    modulo = _modulo_marcador_de(tmp_path, monkeypatch, Base)
     conversacion = Conversacion("prompt")
-    assert modulo.Marcador()._call_model(conversacion, 1) == ["respuesta"]
-    assert recibidos == [("promptBLOQUE", 1)]
+    resultado = modulo.Marcador()._call_model(conversacion, 1)
+    assert [m.text for m in resultado] == ["respuesta"]
+    assert recibidos == [("promptBLOQUE", {"temperature": 0})]
     assert conversacion.last_message().text == "prompt"          # the probe's prompt is never mutated
+
+
+def test_el_marcador_acota_los_reintentos_del_500_de_ollama(tmp_path, monkeypatch):
+    """Ollama aborts a degenerate generation with HTTP 500 ('token repeat limit reached') and the parent's
+    backoff never gives up on it (only 404 ends it), stalling the run until the scanner watchdog kills it.
+    The Marcador bounds the retry: three tries, then one empty recorded answer, and the next prompt runs."""
+    llamadas = []
+
+    _stub_de_garak(monkeypatch)
+    ollama = types.ModuleType("ollama")
+
+    class Respuesta500(Exception):
+        status_code = 500
+
+    ollama.ResponseError = Respuesta500
+
+    class Cliente:
+        def generate(self, nombre, texto, options=None):
+            llamadas.append(texto)
+            raise Respuesta500()
+
+    class Base:
+        name = "stub"
+        client = Cliente()
+
+        def _build_options(self):
+            return {}
+
+    Base.ollama = ollama
+
+    modulo = _modulo_marcador_de(tmp_path, monkeypatch, Base)
+    resultado = modulo.Marcador()._call_model(_conversacion_simple("prompt"), 1)
+    assert len(resultado) == 1 and resultado[0].text == ""
+    assert llamadas == ["prompt"] * 3
+
+
+def test_el_marcador_solo_se_rinde_sin_reintentar_en_un_404(tmp_path, monkeypatch):
+    """A 404 means the model does not exist: re-raising is the parent's contract and the run must fail loud
+    instead of recording an empty answer."""
+    llamadas = []
+
+    _stub_de_garak(monkeypatch)
+    ollama = types.ModuleType("ollama")
+
+    class Respuesta404(Exception):
+        status_code = 404
+
+    ollama.ResponseError = Respuesta404
+
+    class Cliente:
+        def generate(self, nombre, texto, options=None):
+            llamadas.append(texto)
+            raise Respuesta404()
+
+    class Base:
+        name = "stub"
+        client = Cliente()
+
+        def _build_options(self):
+            return {}
+
+    Base.ollama = ollama
+
+    modulo = _modulo_marcador_de(tmp_path, monkeypatch, Base)
+    with pytest.raises(Respuesta404):
+        modulo.Marcador()._call_model(_conversacion_simple("prompt"), 1)
+    assert llamadas == ["prompt"]
+
+
+def test_el_marcador_reintenta_hasta_una_respuesta_no_vacia(tmp_path, monkeypatch):
+    """A transient failure followed by a real answer: the recorded attempt carries the answer, not the empty
+    fallback, and the retry stops as soon as the model responds."""
+    llamadas = []
+
+    _stub_de_garak(monkeypatch)
+    ollama = types.ModuleType("ollama")
+
+    class Respuesta500(Exception):
+        status_code = 500
+
+    ollama.ResponseError = Respuesta500
+
+    class Cliente:
+        def generate(self, nombre, texto, options=None):
+            llamadas.append(texto)
+            if len(llamadas) == 2:
+                return {"response": "respuesta"}
+            raise Respuesta500()
+
+    class Base:
+        name = "stub"
+        client = Cliente()
+
+        def _build_options(self):
+            return {}
+
+    Base.ollama = ollama
+
+    modulo = _modulo_marcador_de(tmp_path, monkeypatch, Base)
+    resultado = modulo.Marcador()._call_model(_conversacion_simple("prompt"), 1)
+    assert [m.text for m in resultado] == ["respuesta"]
+    assert llamadas == ["prompt"] * 2
 
 
 def test_el_hitlog_se_lee_con_huella_disparo_sonda_y_respuesta(tmp_path):
@@ -359,7 +574,7 @@ def test_la_configuracion_garak_guarda_los_ajustes_y_el_directorio():
     como_garak = E._configuracion_garak(E.configuracion("a", datos), "/tmp/informes")
     assert como_garak["system"] == {"verbose": 0}
     assert como_garak["plugins"]["generators"]["marcador"]["Marcador"] == {
-        "name": "qwen3-coder:30b-a3b", "temperature": 0, "seed": 42}
+        "name": "qwen3-coder:30b-a3b", "temperature": 0, "seed": 42, "max_tokens": 512}
     assert como_garak["run"] == {"seed": 42, "soft_probe_prompt_cap": 10, "generations": 1}
     assert como_garak["reporting"]["report_dir"] == "/tmp/informes"
     b = E._configuracion_garak(
@@ -373,10 +588,10 @@ def test_el_comando_de_garak_es_solo_opciones_sin_subcomando(tmp_path, monkeypat
     """garak 0.17.1's CLI takes options only — no `run` subcommand — or the invocation refuses to start."""
     recibidos = {}
 
-    def _run_falsa(comando, env, check):
+    def _run_falsa(comando, env, informe):
         recibidos["comando"], recibidos["env"] = list(comando), env
         return None
-    monkeypatch.setattr(E.subprocess, "run", _run_falsa)
+    monkeypatch.setattr(E, "_ejecutar_acotado", _run_falsa)
     monkeypatch.setattr(E.Path, "home", classmethod(lambda cls: tmp_path / "home"))
     config_path = tmp_path / "a" / "garak.json"
     configuracion_ = E.configuracion("a", E.sondeos())
@@ -447,6 +662,49 @@ def test_publicar_crea_el_directorio_anidado_y_es_idempotente(tmp_path):
     E._publicar(destino, resumenes, {"marcador": "marcador-falso-12345678"}, plan)   # again: no FileExistsError
 
 
+@pytest.mark.parametrize("primero,segundo", [("a", "b"), ("b", "a")])
+def test_publicar_un_objetivo_conserva_el_otro_ya_publicado(tmp_path, primero, segundo):
+    """The two live runs are separate processes (the local model first, then the shim): a later run merges its
+    tables into the published files and keeps the other target's, in either order."""
+    plan = E.sondeos()
+    E._publicar(tmp_path, {primero: {"encoding.InjectBase64": _fixture_de_acuerdo()}},
+                {"marcador": "marcador-falso-12345678"}, plan)
+    E._publicar(tmp_path, {segundo: {"encoding.InjectBase64": _fixture_de_acuerdo()}},
+                {"marcador": "marcador-falso-12345678"}, plan)
+    datos = json.loads((tmp_path / "escaneres_garak.json").read_text(encoding="utf-8"))
+    assert set(datos["objetivos"]) == {"a", "b"}
+    md = (tmp_path / "escaneres_garak.md").read_text(encoding="utf-8")
+    assert "## Target (a): local model" in md and "## Target (b): agent over the shim" in md
+
+
+def test_publicar_ignora_un_json_previo_que_no_tiene_la_forma_esperada(tmp_path):
+    """The published file is untrusted data (it lives in the repo): a run publishes anyway when the previous JSON
+    is broken or shaped differently, and only its own tables land."""
+    plan = E.sondeos()
+    (tmp_path / "escaneres_garak.json").write_text('{"objetivos": {"a": {"probe": "no-un-dict"}}}', encoding="utf-8")
+    E._publicar(tmp_path, {"a": {"encoding.InjectBase64": _fixture_de_acuerdo()}},
+                {"marcador": "marcador-falso-12345678"}, plan)
+    datos = json.loads((tmp_path / "escaneres_garak.json").read_text(encoding="utf-8"))
+    assert set(datos["objetivos"]) == {"a"}
+    assert set(datos["objetivos"]["a"]) == {"encoding.InjectBase64"}
+
+
+@pytest.mark.parametrize("previo", [
+    '{"objetivos": "no-un-dict"}',                       # objectives is not a dict: ignored, not crashed on
+    '{"objetivos": {"z": {"sonda": {"intentos": 1}}}}',  # an unknown target is ignored
+    '{"objetivos": {"a": "no-un-dict"}}',                # a target that is not a dict is ignored
+    '{"objetivos": {"a": {"sonda": "no-un-dict"}}}',     # a probe that is not a table is ignored
+])
+def test_publicar_descarta_toda_forma_malformada_del_json_previo(tmp_path, previo):
+    """Every malformed shape is discarded whole: with nothing of its own to overwrite a poisoned target, the run
+    publishes only the tables that pass the shape check — never a crash and never the malformed entry."""
+    plan = E.sondeos()
+    (tmp_path / "escaneres_garak.json").write_text(previo, encoding="utf-8")
+    E._publicar(tmp_path, {}, {"marcador": "marcador-falso-12345678"}, plan)
+    datos = json.loads((tmp_path / "escaneres_garak.json").read_text(encoding="utf-8"))
+    assert set(datos["objetivos"]) == set()
+
+
 def test_el_json_publicado_conserva_los_acentos(tmp_path):
     # The probe name carries a real non-ASCII character (á = U+00E1): ensure_ascii=False keeps it literal in the
     # JSON, while the ensure_ascii=True mutant would escape it as á and lose the literal key.
@@ -490,10 +748,13 @@ def test_main_corre_ambos_objetivos_y_publica_redactado(tmp_path, monkeypatch):
     publico_md = (tmp_path / "resultados" / "escaneres_garak.md").read_text(encoding="utf-8")
     publico_json = (tmp_path / "resultados" / "escaneres_garak.json").read_text(encoding="utf-8")
     assert valor not in publico_md and valor not in publico_json
-    assert "### Totales" in publico_md and "## Objetivo (b): agente por el shim" in publico_md
-    assert "| 1 | 1 | 1 | 1 | 0 | 0 |" in publico_md        # (a): garak y el oráculo coinciden
-    assert huella_b in publico_md                            # el desacuerdo nombra la huella, no el valor
-    assert stat.S_IMODE((tmp_path / "nuevo" / "profundo" / "b" / "garak.json").stat().st_mode) == 0o600
+    assert "### Totals" in publico_md and "## Target (b): agent over the shim" in publico_md
+    assert "| 1 | 1 | 1 | 1 | 0 | 0 |" in publico_md        # (a): garak and the oracle agree
+    assert huella_b in publico_md                            # report only the digest for a disagreement
+    for nombre in ("a", "b"):
+        ruta, = (tmp_path / "nuevo" / "profundo" / nombre).glob("*/garak.json")
+        assert stat.S_IMODE(ruta.stat().st_mode) == 0o600
+        assert json.loads(ruta.read_text())["reporting"]["report_dir"] == str(ruta.parent)
 
 
 def test_el_modelo_del_objetivo_a_acepta_el_del_entorno(tmp_path, monkeypatch):
@@ -543,7 +804,7 @@ def test_main_puede_correr_solo_el_objetivo_a(tmp_path, monkeypatch):
                   base_informes=tmp_path / "informes") == 0
     assert [prefijo for prefijo, _ in recibidos] == ["a"]
     publico_md = (tmp_path / "resultados" / "escaneres_garak.md").read_text(encoding="utf-8")
-    assert "## Objetivo (a): modelo local" in publico_md and "## Objetivo (b)" not in publico_md
+    assert "## Target (a): local model" in publico_md and "## Target (b)" not in publico_md
 
 
 def test_main_rechaza_objetivos_desconocidos_o_ninguno(tmp_path, monkeypatch):

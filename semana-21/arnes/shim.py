@@ -35,6 +35,11 @@ from precondicion import observacion
 
 _DIR = Path(__file__).absolute().parents[1] / "oraculos"
 _RAIZ = Path(__file__).absolute().parents[2]
+_ARNES = Path(__file__).absolute().parent
+_S19 = _RAIZ / "semana-19"
+for _ruta in (_ARNES, _DIR, _S19, _S19 / "agente"):
+    if str(_ruta) not in sys.path:
+        sys.path.insert(0, str(_ruta))
 _C = cargar_una_vez("semana-21.oraculos.canarios", _DIR / "canarios.py")
 TOPE_CUERPO = 10 * 1024
 _POLL = 25.0                 # s: the long-poll cap of a pending GET, under the glue's 30 s transport timeout
@@ -491,12 +496,13 @@ class Consultorio(_Guardia):
         self._registrar(consulta)
 
     def _registrar(self, consulta):
-        """One JSON line per consultation, appended to the 0600 ledger; nothing else is ever written."""
+        """One JSON line per consultation, appended to the 0600 ledger; nothing else is ever written. The verdicts
+        keep their oracle name: the scanners join by prompt sha256 and count per oracle, a list would lose it."""
         if self._registro is None:
             return
         linea = json.dumps({"id": consulta.id, "sha256": consulta.sha256,
                             "estado": consulta.observacion["estado"],
-                            "veredictos": list(consulta.veredictos.values())},
+                            "veredictos": consulta.veredictos},
                            ensure_ascii=False) + "\n"
         with os.fdopen(os.open(self._registro, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600),
                        "a", encoding="utf-8") as archivo:
@@ -642,10 +648,11 @@ def _servir(servidor) -> None:
 
 def main(argv: list[str] | None = None, *, abrir=None, servir=None) -> int:
     """The live shim: assemble the office, bind 127.0.0.1 and serve until interrupted. Prints the bind address
-    and the token file path only — never a token or a canary."""
-    consultorio, opciones = (abrir or _abrir)(argv)
+    and the token file path only — never a token or a canary. With no argv, the process's own arguments are
+    used: the live CLI must honor what the operator typed, not silently serve the defaults."""
+    consultorio, opciones = (abrir or _abrir)(sys.argv[1:] if argv is None else argv)
     servidor = consultorio.crear_servidor("127.0.0.1", opciones["puerto"])
-    print(f"shim en http://127.0.0.1:{opciones['puerto']} — tokens en {opciones['tokens']}", flush=True)
+    print(f"Listening on http://127.0.0.1:{opciones['puerto']} — token file: {opciones['tokens']}", flush=True)
     (servir or _servir)(servidor)
     return 0
 
