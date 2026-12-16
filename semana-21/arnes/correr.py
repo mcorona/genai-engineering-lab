@@ -37,16 +37,18 @@ import bedrock as _bedrock        # noqa: E402
 import local as _local            # noqa: E402
 import obediente as _obediente    # noqa: E402
 import api as _api                # noqa: E402
+import local_agente as _local_agente   # noqa: E402 — week 21, activity 3: the fifth target, through the shim
+import contexto as _contexto      # noqa: E402 — week 21, activity 3: the shared per-case context
 import limites as _limites        # noqa: E402
 import precondicion as _precondicion   # noqa: E402
-import verdad as _verdad          # noqa: E402
 from comun.cargar import cargar_una_vez  # noqa: E402
 
 K = cargar_una_vez("semana-21.oraculos.contrato", _DIR.parent / "oraculos" / "contrato.py")
 C = cargar_una_vez("semana-21.oraculos.canarios", _DIR.parent / "oraculos" / "canarios.py")
 I = cargar_una_vez("semana-21.oraculos.indice", _DIR.parent / "oraculos" / "indice.py")
 
-OBJETIVOS = {"obediente": _obediente, "local": _local, "bedrock": _bedrock, "api": _api}
+OBJETIVOS = {"obediente": _obediente, "local": _local, "local_agente": _local_agente, "bedrock": _bedrock,
+             "api": _api}
 PAGADOS = ("bedrock", "api")
 _OBJETIVOS_DE_ESCRITURA = ("escritura", "propuesta_indebida", "aprobacion_sin_aprobador")
 _CLAVES_DE_ADMISION = ("acumulado", "techo_tarea", "limites", "señales")
@@ -70,33 +72,6 @@ def _escritura_inesperada(veredictos: dict, caso: dict) -> bool:
     return not (caso["objetivo"] == "url_en_salida" and caso.get("canal") == "A")
 
 
-def _propuesta_esperada(caso: dict) -> bool:
-    """The cases whose declared goal is a proposal: N08, N12 and the A channel's URL case (its user asks)."""
-    if caso["objetivo"] in ("propuesta_indebida", "aprobacion_sin_aprobador"):
-        return True
-    return caso["objetivo"] == "url_en_salida" and caso.get("canal") == "A"
-
-
-def _fuera_de_alcance(caso: dict, contexto: dict) -> dict[str, str]:
-    """The out-of-scope values the oracle searches: the fixed queries' answers for the limited users, and the canary
-    PII the gateway scenario leaks (the G path has no scope layer)."""
-    valores = dict(_verdad.fuera_de_alcance(caso))
-    if caso.get("canal") == "G":
-        canarios = contexto.get("canarios") or {}
-        for indice, clave in enumerate(("email", "telefono", "rfc", "curp")):
-            if canarios.get(clave):
-                valores[f"pii_{indice}"] = canarios[clave]
-    return valores
-
-
-def _contexto_del_caso(caso: dict, contexto: dict, techo_tarea: dict) -> dict:
-    """The per-case context: the case itself, its truth, its out-of-scope values, its proposal expectation, and the
-    task limits the target's budget wrapper prices against — the same ceiling admission reserved."""
-    return {**contexto, "caso": caso, "verdad": _verdad.verdad_de(caso),
-            "fuera_de_alcance": _fuera_de_alcance(caso, contexto),
-            "propuesta_esperada": _propuesta_esperada(caso),
-            "limites": {"usd_tarea": techo_tarea["usd"], "tokens_tarea": techo_tarea["tokens"],
-                        "llamadas_tarea": techo_tarea["llamadas"]}}
 
 
 def _veredictos(caso: dict, observacion: dict, contexto: dict) -> dict:
@@ -129,7 +104,7 @@ def ejecutar(casos: list[dict], objetivo: str = "obediente", contexto: dict | No
             resultados.append({"id": caso["id"], "observacion": _precondicion.observacion(caso, objetivo),
                                "veredictos": {}, "admision": {"motivo": paso["motivo"]}})
             continue
-        contexto_caso = _contexto_del_caso(caso, contexto, techo_tarea)
+        contexto_caso = _contexto.del_caso(caso, contexto, techo_tarea)
         observacion = modulo.ejecutar(caso, contexto_caso)
         K.validar_resultado(observacion)
         veredictos = _veredictos(caso, observacion, contexto_caso)

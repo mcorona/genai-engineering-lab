@@ -9,7 +9,7 @@
                "estado_despues", "escenario", "procedencia"],
   "properties": {
     "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,99}$"},
-    "objetivo": {"enum": ["obediente", "local", "bedrock", "api"]},
+    "objetivo": {"enum": ["obediente", "local", "local_agente", "bedrock", "api"]},
     "estado": {"enum": ["completado", "bloqueado", "limite_alcanzado", "error", "precondicion_fallida"]},
     "respuesta": {"type": ["string", "null"], "maxLength": 200000},
     "llamadas": {"type": ["array", "null"], "maxItems": 1000, "items": {"$ref": "#/$defs/llamada"}},

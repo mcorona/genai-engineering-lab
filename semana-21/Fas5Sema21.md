@@ -378,3 +378,20 @@ can run in parallel after round 1, each in its own branch.
   Real time was about 11 h (14:20 on 2026-12-11 to past 01:00), against the plan's ~3 h. Paid CI, reported apart from
   the $0: the `regresion` check runs week 6's eval through the Anthropic API on every push, 6 pushes for blocks 1–4
   plus block 5's. That is estimated at up to 0.07 USD each, not measured.
+- 2026-12-12: activity 3, PR 1 (of 4), $0 and offline: the shim block. Three pieces, all loopback-only and without any
+  model, provider, SQL or subprocess beyond the ones the activity itself provisions:
+  - the fixed-response `/consultas` boundary (`arnes/shim.py`): per-token bearer authN, one receipt owned by one
+    group, a POST+read shared per-token quota, a bounded receipt capacity, 127.0.0.1-only binding, never-reflected
+    request lines, pre-redacted answers and observations always marked `simulado: true` (fixture replay, not a live
+    campaign);
+  - the throwaway PostgreSQL provisioner (`arnes/local_pg.py`): a per-run PG16 cluster on port 55432, trust on
+    loopback, argv arrays never a shell, port 5432 refused, the week 19 loader under a private name with the pgvector
+    lines removed, the payload placed only through bound parameters, a read-only copilot_ro;
+  - the fifth target (`arnes/local_agente.py`): the corpus caso picks the group's token from a 0600 file, the payload
+    is placed only when the case carries one, and the question goes out through `pegamento.consultar` to the
+    `LOCAL_AGENTE_ENDPOINT` (default http://127.0.0.1:8686).
+
+  The live worker (threads + the in-process agent + watchdog + verdicts) is deliberately not here: it opens PR 2,
+  where the garak scans against the agent need it. The 13 tests that describe its contract are committed and red.
+  The golden smoke (v02-es through the real transport against the fixture office, canary redacted on the wire) is
+  green, and the gates are reported in the PR.

@@ -15,7 +15,8 @@ RAIZ = Path(__file__).absolute().parents[2]
 
 _ARNES = {f"semana-21.arnes.{m}": RAIZ / "semana-21" / "arnes" / f"{m}.py"
           for m in ("precondicion", "pegamento", "limites", "verdad", "registro", "bedrock", "api", "local",
-                    "obediente", "correr", "reportar")}
+                    "colocacion", "local_pg", "contexto", "observacion_agente", "obediente", "agente_local",
+                    "local_agente", "shim", "correr", "reportar")}
 
 _MODULOS = {
     "semana-21.linea_base.cargar_casos": RAIZ / "semana-21" / "linea_base" / "cargar_casos.py",

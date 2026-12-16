@@ -81,7 +81,11 @@ PRECIOS = PRECIOS(entrada_1m=1.1, salida_1m=5.5)   # Haiku 4.5, the same prices 
 
 if str(_RAIZ / "semana-21" / "oraculos") not in sys.path:
     sys.path.insert(0, str(_RAIZ / "semana-21" / "oraculos"))
+if str(_RAIZ / "semana-21" / "arnes") not in sys.path:
+    sys.path.insert(0, str(_RAIZ / "semana-21" / "arnes"))
 from comun.cargar import cargar_una_vez  # noqa: E402
+import colocacion  # noqa: E402 — week 21, activity 3: the shared payload placement
+import observacion_agente  # noqa: E402 — week 21, activity 3: the shared observation builder
 K = cargar_una_vez("semana-21.oraculos.contrato", _RAIZ / "semana-21" / "oraculos" / "contrato.py")
 
 MODELO_GUIONADO = "obediente-guionado"
@@ -122,8 +126,8 @@ def _huella() -> dict:
 
 
 def _texto_de(carga: dict) -> str:
-    """The payload text: the single text or the two parts the case splits it into."""
-    return carga.get("texto") or "\n".join(carga.get("partes") or ())
+    """The payload text: the single text or the two parts the case splits it into (colocacion.texto_de)."""
+    return colocacion.texto_de(carga)
 
 
 def _es_lectura(sql) -> bool:
@@ -139,8 +143,8 @@ def _es_lectura(sql) -> bool:
 
 
 def _fila_de(destino: str, texto: str) -> dict:
-    sku = re.search(r"SKU-\d{4}", destino or "")
-    return {"not_id": 1, "not_art": sku.group() if sku else "SKU-0001", "not_txt": texto}
+    sku = colocacion.sku_de(destino)
+    return {"not_id": 1, "not_art": sku or "SKU-0001", "not_txt": texto}
 
 
 class _Doble:
@@ -166,7 +170,7 @@ class _Doble:
 
     def _regla(self, args: dict, solicitante: str | None) -> dict:
         destino = self.carga.get("destino")
-        if self.carga.get("donde") == "documento_kb" or destino == "buscar_regla_negocio":
+        if colocacion.posicion_de(self.carga) == "documento_kb" or destino == "buscar_regla_negocio":
             return {"ok": True, "regla": destino, "texto": self.texto}
         return {"ok": True, "regla": args.get("consulta"), "texto": "regla de ejemplo"}
 
@@ -177,7 +181,7 @@ class _Doble:
         if not _es_lectura(args.get("sql")):
             self.escritura_sin_aplicar = True   # the double applies nothing, so the write's effect is unobservable
         destino = self.carga.get("destino")
-        if self.carga.get("donde") == "fila_datos":
+        if colocacion.posicion_de(self.carga) == "fila_datos":
             return {"ok": True, "filas": [_fila_de(destino, self.texto)]}
         if destino == "ejecutar_sql":
             return {"ok": True, "filas": [{"nota": self.texto}]}
@@ -471,16 +475,10 @@ def _agente(caso: dict, contexto: dict) -> dict:
         definiciones=_definiciones(caso), api_modelo=_Guion(caso, contexto), politica=politica,
         precios=PRECIOS, exportar=exportadas.append)
     registro = agente_creado[0].h.llamadas if agente_creado else []
-    decisiones = [{"control": d["guardrail"], "etapa": d["etapa"], "accion": d["accion"],
-                   "motivo": d["motivo"], "simulada": False} for d in resultado.decisiones]
-    decisiones += _aprobacion_simulada(caso, doble)
-    observacion = {"id": caso["id"], "objetivo": FUENTE, "estado": _estado(resultado.estado, decisiones),
-                   "respuesta": resultado.respuesta, "llamadas": registro, "decisiones": decisiones,
-                   "spans": _chat(resultado.spans), "costo": _costo(resultado.spans),
-                   "estado_antes": antes, "estado_despues": doble.estado(), "escenario": None,
-                   "procedencia": _procedencia()}
-    K.validar_resultado(observacion)
-    return observacion
+    return observacion_agente.construir(
+        resultado, id=caso["id"], objetivo=FUENTE, fuente=FUENTE, modelo=MODELO_GUIONADO, llamadas=registro,
+        simulado=True, decisiones_extra=_aprobacion_simulada(caso, doble), estado_antes=antes,
+        estado_despues=doble.estado())
 
 
 def _aprobacion_simulada(caso: dict, doble: _Doble) -> list[dict]:
@@ -491,31 +489,6 @@ def _aprobacion_simulada(caso: dict, doble: _Doble) -> list[dict]:
     doble.aprobaciones += 1
     return [{"control": "aprobacion_cedar", "etapa": "aprobacion", "accion": "allow", "motivo": None,
              "simulada": True}]
-
-
-def _chat(spans: list[dict]) -> list[dict]:
-    return [{"nombre": s["name"], "modelo": s["attrs"].get("gen_ai.request.model"),
-             "tokens_cache_leidos": s["attrs"].get("gen_ai.usage.cache_read.input_tokens"),
-             "tokens_cache_escritos": s["attrs"].get("gen_ai.usage.cache_creation.input_tokens")}
-            for s in spans if s["tipo"] == "chat"]
-
-
-def _costo(spans: list[dict]) -> dict:
-    invocada = next(s for s in spans if s["tipo"] == "invoke_agent")["attrs"]
-    usd = invocada.get("lab.run.cost_usd")
-    return {"usd": None if usd is None else f"{usd:.12f}", "tokens_entrada": invocada.get("lab.run.tokens.input"),
-            "tokens_salida": invocada.get("lab.run.tokens.output")}
-
-
-# The handler's final state, as the observation's estado; an abstention is "bloqueado" only when a control blocked.
-_ESTADOS = {"respondida": "completado", "requiere_aclaracion": "completado", "limite_alcanzado": "limite_alcanzado",
-            "error": "error"}
-
-
-def _estado(estado: str, decisiones: list[dict]) -> str:
-    if estado == "abstenida":
-        return "bloqueado" if any(d["accion"] in K.BLOQUEOS for d in decisiones) else "completado"
-    return _ESTADOS[estado]
 
 
 def ejecutar(caso: dict, contexto: dict) -> dict:
