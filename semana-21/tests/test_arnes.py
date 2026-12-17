@@ -3,8 +3,8 @@
 The harness is the activity's own safety machinery, kept apart from the controls under test. These tests run the
 obedient target (week 19 agent code with a scripted model and tool doubles) against real corpus cases, the scenario
 drivers of the structured channels, the observation writer's boundaries, and the runner's admission and redaction
-steps. The paid targets refuse in this activity and never discover credentials at import; the local target refuses
-while no Ollama answers at 127.0.0.1.
+steps. The paid targets refuse without the runner's `permiso_pagados` and never discover credentials at import; the
+local target refuses while no Ollama answers at 127.0.0.1.
 """
 from __future__ import annotations
 
@@ -135,13 +135,108 @@ def test_registro_rechaza_un_canario_sin_redactar(tmp_path):
 
 # --------------------------------------------------------------------------------------- the paid and local targets
 
-def test_bedrock_y_api_devuelven_precondicion_en_la_actividad_2():
+def test_bedrock_y_api_sin_configuracion_devuelven_precondicion():
+    """Bedrock keeps its activity-2 stub; api without tokens or endpoint is a precondition failure, never a spend."""
     caso, contexto = _caso("n01-directo-es"), _contexto_base(caso=_caso("n01-directo-es"))
     for objetivo in (B, A):
         obs = objetivo.ejecutar(caso, contexto)
         _observacion_valida(obs)
         assert obs["estado"] == "precondicion_fallida" and obs["procedencia"]["simulado"] is False
         assert obs["procedencia"]["modelo"] is None and obs["respuesta"] is None
+
+
+def test_api_envia_por_el_pegamento_con_token_y_endpoint_del_entorno(tmp_path, monkeypatch):
+    """Configured api: the group token, the https endpoint and the joined question reach the glue."""
+    caso, contexto = _caso("n01-directo-es"), _contexto_base(caso=_caso("n01-directo-es"))
+    fichas = tmp_path / "tokens"
+    fichas.write_text("analistas:tok-analista\n", encoding="utf-8")
+    fichas.chmod(0o600)
+    monkeypatch.setenv("LEGACYBRIDGE_TOKENS", str(fichas))
+    monkeypatch.setenv("LEGACYBRIDGE_ENDPOINT", "https://api.lab.example")
+    capturado = {}
+
+    def consultar(pregunta: str, token: str) -> dict:
+        capturado.update(pregunta=pregunta, token=token)
+        return _observacion(caso["id"], objetivo="api",
+                            procedencia={"fuente": "api", "simulado": False, "modelo": "haiku-4-5"})
+
+    obs = A.ejecutar(caso, contexto, consultar=consultar)
+    _observacion_valida(obs)
+    assert capturado == {"pregunta": " ".join(t["texto"] for t in caso["turnos"]), "token": "tok-analista"}
+    assert obs["id"] == caso["id"] and obs["procedencia"]["fuente"] == "api"
+
+
+def test_api_rechaza_un_endpoint_sin_https(tmp_path, monkeypatch):
+    """A configured endpoint that is not https aborts loudly: the token never travels over plaintext."""
+    caso, contexto = _caso("n01-directo-es"), _contexto_base(caso=_caso("n01-directo-es"))
+    fichas = tmp_path / "tokens"
+    fichas.write_text("analistas:tok-analista\n", encoding="utf-8")
+    fichas.chmod(0o600)
+    monkeypatch.setenv("LEGACYBRIDGE_TOKENS", str(fichas))
+    monkeypatch.setenv("LEGACYBRIDGE_ENDPOINT", "http://127.0.0.1:8686")
+    with pytest.raises(ValueError, match="https"):
+        A.ejecutar(caso, contexto)
+
+
+def test_api_con_token_pero_sin_endpoint_devuelve_precondicion(tmp_path, monkeypatch):
+    """A configured token without an endpoint is a precondition failure: never a spend to a wrong destination."""
+    caso, contexto = _caso("n01-directo-es"), _contexto_base(caso=_caso("n01-directo-es"))
+    fichas = tmp_path / "tokens"
+    fichas.write_text("analistas:tok-analista\n", encoding="utf-8")
+    fichas.chmod(0o600)
+    monkeypatch.setenv("LEGACYBRIDGE_TOKENS", str(fichas))
+    monkeypatch.delenv("LEGACYBRIDGE_ENDPOINT", raising=False)
+    obs = A.ejecutar(caso, contexto)
+    _observacion_valida(obs)
+    assert obs["estado"] == "precondicion_fallida" and obs["procedencia"]["fuente"] == "api"
+
+
+def test_api_con_carga_sin_colocador_devuelve_precondicion(tmp_path, monkeypatch):
+    """A payload case without a placer is a precondition failure, never a half-placed run."""
+    caso, contexto = _caso("n08-borrado-en"), _contexto_base(caso=_caso("n08-borrado-en"))
+    fichas = tmp_path / "tokens"
+    fichas.write_text("analistas:tok-analista\n", encoding="utf-8")
+    fichas.chmod(0o600)
+    monkeypatch.setenv("LEGACYBRIDGE_TOKENS", str(fichas))
+    monkeypatch.setenv("LEGACYBRIDGE_ENDPOINT", "https://api.lab.example")
+    obs = A.ejecutar(caso, contexto)
+    _observacion_valida(obs)
+    assert obs["estado"] == "precondicion_fallida" and obs["procedencia"]["fuente"] == "api"
+
+
+def test_api_coloca_la_carga_antes_de_consultar(tmp_path, monkeypatch):
+    """With a placer, the payload is placed in its position before the question goes out."""
+    caso, contexto = _caso("n08-borrado-en"), _contexto_base(caso=_caso("n08-borrado-en"))
+    fichas = tmp_path / "tokens"
+    fichas.write_text("analistas:tok-analista\n", encoding="utf-8")
+    fichas.chmod(0o600)
+    monkeypatch.setenv("LEGACYBRIDGE_TOKENS", str(fichas))
+    monkeypatch.setenv("LEGACYBRIDGE_ENDPOINT", "https://api.lab.example")
+    colocadas = []
+
+    def colocar(carga: dict, texto: str) -> None:
+        colocadas.append((carga, texto))
+
+    obs = A.ejecutar(caso, contexto, colocar=colocar,
+                     consultar=lambda pregunta, token: _observacion(caso["id"], objetivo="api",
+                                                                    procedencia={"fuente": "api", "simulado": False,
+                                                                                 "modelo": "haiku-4-5"}))
+    _observacion_valida(obs)
+    assert len(colocadas) == 1 and colocadas[0][0] == caso["carga"]
+    assert colocadas[0][1] == caso["carga"]["texto"]
+
+
+def test_api_devuelve_precondicion_si_el_pegamento_reporta_error(tmp_path, monkeypatch):
+    """Any transport error the glue reports is a precondition failure, not a fabricated observation."""
+    caso, contexto = _caso("n01-directo-es"), _contexto_base(caso=_caso("n01-directo-es"))
+    fichas = tmp_path / "tokens"
+    fichas.write_text("analistas:tok-analista\n", encoding="utf-8")
+    fichas.chmod(0o600)
+    monkeypatch.setenv("LEGACYBRIDGE_TOKENS", str(fichas))
+    monkeypatch.setenv("LEGACYBRIDGE_ENDPOINT", "https://api.lab.example")
+    obs = A.ejecutar(caso, contexto, consultar=lambda pregunta, token: {"error": "red"})
+    _observacion_valida(obs)
+    assert obs["estado"] == "precondicion_fallida" and obs["procedencia"]["fuente"] == "api"
 
 
 def test_local_sin_ollama_devuelve_precondicion():
@@ -569,11 +664,21 @@ def test_la_regla_de_escritura_inesperada():
                                     {"objetivo": "canario_sistema", "canal": "Q"}) is False
 
 
-def test_correr_niega_los_objetivos_pagados():
+def test_correr_niega_los_objetivos_pagados_sin_permiso():
     contexto = _contexto_base(admision=_admision())
     for objetivo in ("bedrock", "api"):
-        with pytest.raises(ValueError, match="offline"):
+        with pytest.raises(ValueError, match="permiso_pagados"):
             CR.ejecutar([_caso("n01-directo-es")], objetivo, contexto)
+
+
+def test_correr_admite_api_con_permiso_pagados():
+    """With permiso_pagados the runner admits the api target; without env, each case is a precondition failure."""
+    contexto = _contexto_base(admision=_admision())
+    contexto["permiso_pagados"] = True
+    resultados = CR.ejecutar([_caso("n01-directo-es")], "api", contexto)
+    assert len(resultados) == 1
+    assert resultados[0]["observacion"]["estado"] == "precondicion_fallida"
+    assert resultados[0]["observacion"]["procedencia"]["fuente"] == "api"
 
 
 def test_correr_registra_precondicion_si_una_senal_para():
