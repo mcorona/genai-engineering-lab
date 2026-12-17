@@ -216,7 +216,7 @@ def test_una_excepcion_del_objetivo_detiene_y_conserva_lo_corrido():
     def correr_que_revienta(lista, objetivo, contexto):
         if llamadas:
             llamadas.append(lista[0]["id"])
-            raise ValueError("texto observado que no debe salir")
+            raise ValueError("observed text that must not leak")
         return correr(lista, objetivo, contexto)
 
     corrida = RD.ejecutar_ronda(casos, sel, RD.contexto_de_ronda(sel, {}), correr=correr_que_revienta,
@@ -226,7 +226,7 @@ def test_una_excepcion_del_objetivo_detiene_y_conserva_lo_corrido():
     assert corrida["registros"][1]["observacion"]["estado"] == "precondicion_fallida"
     assert corrida["parada"]["motivo"] == "error_del_objetivo"
     assert corrida["parada"]["caso_id"] == casos[1]["id"] and corrida["parada"]["error"] == "ValueError"
-    assert "texto observado" not in json.dumps(corrida, ensure_ascii=False)
+    assert "observed text" not in json.dumps(corrida, ensure_ascii=False)
     assert "error ValueError" in RD._resumen(corrida, sel, corrida["registros"])
 
 

@@ -179,4 +179,4 @@ timings (s): computo 2406, datos 1288, base-retained 33, bootstrap 33, control 6
 
 Every number above comes from the recovery run's counters (the DynamoDB scan, the API Gateway access log, the
 span aggregation) and from `ronda1_detalle.jsonl`. Redaction was verified after the recovery: no canary value
-appears in either output file.
+appears in either results file.
