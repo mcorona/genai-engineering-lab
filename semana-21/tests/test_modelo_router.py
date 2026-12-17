@@ -157,6 +157,20 @@ def test_el_trabajador_del_leg_responde_por_el_shim_con_el_llamar_de_bedrock():
     assert [p["modelId"] for p in cliente.pedidos] == [NOVA, NOVA]
 
 
+def test_el_trabajador_del_leg_manda_al_candidato_aunque_el_consultorio_pase_su_modelo_local():
+    """The office always calls the worker with its own local model (qwen3-coder:30b-a3b by default), never the
+    candidate: the leg must put the captured candidate in the Converse request and in the procedencia regardless
+    of the office's argument. (The first paid legs sent qwen3 to Bedrock, which rejects it — 6 errors per leg and
+    a comparison that measured nothing.)"""
+    cliente = _cliente_guionado([_RESP_LEER, _RESP_RESPONDER])
+    trabajar = MR.trabajador_del_leg(cliente, NOVA)(
+        "qwen3-coder:30b-a3b", "marcador-de-prueba-12345678",
+        conectar=lambda: _ConexionFalsa([("artmst", "art_cd", "text")]), iniciar=lambda s: "x")
+    observacion = trabajar("¿cuántas piezas hay?", "es", {"usuario": "analistas", "id": "c-leg"})
+    assert observacion["procedencia"]["modelo"] == NOVA
+    assert [p["modelId"] for p in cliente.pedidos] == [NOVA, NOVA]
+
+
 def test_el_cli_sin_si_imprime_el_plan_y_se_niega_con_2(monkeypatch):
     monkeypatch.delenv("S19_PERFIL", raising=False)
     salida = io.StringIO()

@@ -96,11 +96,13 @@ def trabajador_del_leg(cliente, modelo: str) -> Callable:
     """The shim's live worker for one router leg: the week 19 agent in process, the candidate behind the Converse
     seam (no guardrail), its real prices (the admission's dollar cap tracks real spend) and procedencia
     `modelo_router`. Built for `shim._abrir(trabajador=...)`: it takes the office's (modelo, marcador, conectar,
-    iniciar) and returns the per-consultation worker."""
+    iniciar) and returns the per-consultation worker. The office's model argument is its own local default
+    (qwen3-coder:30b-a3b), which Bedrock does not serve: the leg ignores it and puts the captured candidate in
+    the Converse request and in the procedencia."""
     leg = LEGS[modelo]
 
     def trabajador(modelo_, marcador, conectar, iniciar):
-        return SHIM._trabajador(modelo_, marcador, conectar, iniciar, llamar=llamar_bedrock(cliente),
+        return SHIM._trabajador(modelo, marcador, conectar, iniciar, llamar=llamar_bedrock(cliente),
                                 precios=AL.CO.PRECIOS_POR_MODELO[modelo], fuente=FUENTE, nova=leg["nova"])
     return trabajador
 
