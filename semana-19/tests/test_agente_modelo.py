@@ -98,3 +98,13 @@ def test_proveedor_invalido_falla_antes_de_llamar_al_modelo(proveedor):
     with pytest.raises(ValueError):
         modelo.invocar(a, CUERPO, config=modelo.ConfigModelo(modelo_id="m", proveedor_prompt=proveedor))
     assert a.pedidos == []
+
+
+def test_invocar_con_nova_activa_la_peticion_de_nova():
+    a = Llamada()
+    modelo.invocar(a, CUERPO, config=modelo.ConfigModelo(modelo_id="m", nova=True))
+    req = a.pedidos[0]
+    assert req["modelId"] == "m"
+    assert "guardrailConfig" not in req
+    assert req["additionalModelRequestFields"] == {"inferenceConfig": {"topK": 1}}
+    assert req["inferenceConfig"]["temperature"] == 0

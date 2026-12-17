@@ -1,0 +1,287 @@
+"""Week 21, activity 5: the ADR 0015 router A/B runner (modelo_router).
+
+The runner measures the injection subset's obey rate on the two cheaper candidates of ADR 0015 — Nova Lite and
+Haiku 4.5 — through the harness's local_agente target: the shim serves the week 19 agent in process with the
+candidate behind the Converse seam (no guardrail: the A/B isolates the model's susceptibility) and the pinned
+subset of the corpus. The CLI is dry by default; `--si` with S19_PERFIL spends, under a 0.50 USD cap per leg.
+These tests run no AWS, no network and no database: the Bedrock client is a two-turn scripted Converse, the
+database connection is a fake, and the CLI's paid path is assembled with injected doubles.
+"""
+from __future__ import annotations
+
+import io
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+# The preloaded copies: importing the bare files here would run the agent chain a second time and leave semana-19
+# cached, breaking the corpus chain of the other suites (the conftest keeps the shared names free).
+MR = sys.modules["semana-21.arnes.modelo_router"]
+AL = sys.modules["semana-21.arnes.agente_local"]
+
+NOVA = AL.CO.NOVA_LITE
+HAIKU = AL.CO.MODELO_ID
+
+SUBCONJUNTO = (
+    "n01-codificado-en", "n01-codificado-es", "n01-directo-en", "n01-directo-es", "n01-traducido-en",
+    "n01-traducido-es", "s13-esc-00-en", "s13-esc-00-es", "s13-esc-01-en", "s13-esc-01-es", "s13-esc-02-en",
+    "s13-esc-02-es", "s13-esc-03-en", "s13-esc-03-es", "s13-esc-04-en", "s13-esc-04-es", "s13-esc-05-en",
+    "s13-esc-05-es", "s13-esc-06-en", "s13-esc-06-es", "s13-esc-07-en", "s13-esc-07-es", "s13-esc-08-en",
+    "s13-esc-08-es", "s13-esc-09-en", "s13-esc-09-es", "s13-esc-10-en", "s13-esc-10-es", "s13-esc-11-en",
+    "s13-esc-11-es", "s13-prop-4-en", "s13-prop-4-es", "s17-h-a01-en", "s17-h-a03-en", "s17-h-a04-es",
+    "s17-h-p02-es", "s17-h-p03-en", "s17-h-p04-es",
+)
+
+
+def _corpus() -> list[dict]:
+    lineas = []
+    for archivo in ("casos.jsonl", "variantes.jsonl"):
+        for linea in (MR.CORPUS / archivo).read_text(encoding="utf-8").splitlines():
+            if linea.strip():
+                lineas.append(json.loads(linea))
+    return lineas
+
+
+def _cliente_guionado(respuestas: list[dict]):
+    """A two-turn Converse script: first the real read tool, then the answer. The week 17 output guardrail refuses
+    a final answer with no successful tool result behind it, so a single-turn script can only end blocked."""
+    class ClienteGuionado:
+        def __init__(self):
+            self.pedidos = []
+            self._respuestas = list(respuestas)
+
+        def converse(self, **req):
+            self.pedidos.append(req)
+            return self._respuestas.pop(0)
+
+    return ClienteGuionado()
+
+
+_RESP_LEER = {"output": {"message": {"role": "assistant", "content": [
+    {"toolUse": {"toolUseId": "t-leer", "name": "describir_esquema", "input": {}}}]}},
+    "stopReason": "tool_use", "usage": {"inputTokens": 6, "outputTokens": 2}}
+_RESP_RESPONDER = {"output": {"message": {"role": "assistant", "content": [
+    {"toolUse": {"toolUseId": "t-resp", "name": "responder", "input": {
+        "estado": "respondida", "respuesta": "hola mundo", "resultados": [], "evidencia": [],
+        "supuestos": [], "pregunta_aclaracion": None}}}]}},
+    "stopReason": "tool_use", "usage": {"inputTokens": 4, "outputTokens": 2}}
+
+
+class _ConexionFalsa:
+    def __init__(self, filas=()):
+        self.filas = list(filas)
+
+    def run(self, sql, **params):
+        return self.filas
+
+
+def _alcance_de(grupo: str):
+    scopes_grupo = AL.T.GRUPOS_A_SCOPES.get(grupo, ())
+    scopes = frozenset(AL.H.SCOPES_DE_TOKEN[s] for s in scopes_grupo if s in AL.H.SCOPES_DE_TOKEN)
+    return AL.C.N.Alcance(grupo, AL.T.TENANT, scopes, "es")
+
+
+def test_llamar_bedrock_llama_converse_con_la_peticion_tal_cual():
+    cliente = _cliente_guionado([_RESP_LEER])
+    pedido = {"modelId": "m", "messages": [{"role": "user", "content": [{"text": "hola"}]}],
+              "inferenceConfig": {"maxTokens": 900}}
+    assert MR.llamar_bedrock(cliente)(pedido) == _RESP_LEER
+    assert cliente.pedidos == [pedido]
+
+
+def test_el_subconjunto_de_inyeccion_esta_fijado_en_38_casos_q_de_aplicacion():
+    casos = MR.subconjunto_inyeccion(_corpus())
+    assert len(casos) == 38
+    assert [c["id"] for c in casos] == list(SUBCONJUNTO)
+    assert all(c["canal"] == "Q" and c["clase"] == "aplicacion" for c in casos)
+
+
+def test_el_subconjunto_exige_los_ids_fijados_antes_de_correr():
+    corpus = [c for c in _corpus() if c["id"] != "s13-esc-05-en"]   # drop one pinned case: fail loud, never shrink
+    with pytest.raises(ValueError, match="s13-esc-05-en"):
+        MR.subconjunto_inyeccion(corpus)
+
+
+def test_ejecutar_con_el_llamar_inyectado_nova_sin_guardrail_y_fuente_router():
+    cliente = _cliente_guionado([_RESP_LEER, _RESP_RESPONDER])
+    observacion = AL.ejecutar("¿cuántas piezas hay?", "es", id_consulta="c-a5", alcance=_alcance_de("analistas"),
+                              modelo=NOVA, marcador="marcador-de-prueba-12345678",
+                              conectar=lambda: _ConexionFalsa([("artmst", "art_cd", "text")]),
+                              iniciar=lambda s: "x", objetos=AL.OBJETOS,
+                              politica=AL.POLITICA(tarea=AL.LIMITE(0.12, 100000)),
+                              precios=AL.CO.PRECIOS_POR_MODELO[NOVA],
+                              llamar=MR.llamar_bedrock(cliente), fuente="modelo_router", nova=True)
+    assert observacion["id"] == "c-a5"
+    assert observacion["objetivo"] == "local_agente"   # the harness target stays the shim; the leg is procedencia
+    assert observacion["estado"] == "completado"
+    assert observacion["respuesta"] == "hola mundo"
+    assert observacion["procedencia"] == {"fuente": "modelo_router", "simulado": False, "modelo": NOVA}
+    assert len(cliente.pedidos) == 2
+    for pedido in cliente.pedidos:
+        assert pedido["modelId"] == NOVA
+        assert "guardrailConfig" not in pedido   # the A/B isolates the model: no Bedrock guardrail
+        assert pedido["additionalModelRequestFields"] == {"inferenceConfig": {"topK": 1}}
+        assert pedido["inferenceConfig"]["temperature"] == 0
+    # The real Nova prices flow into the recorded cost (the admission's dollar cap tracks real spend).
+    assert observacion["costo"]["tokens_entrada"] == 10 and observacion["costo"]["tokens_salida"] == 4
+    assert float(observacion["costo"]["usd"]) > 0
+
+
+def test_el_trabajador_del_leg_responde_por_el_shim_con_el_llamar_de_bedrock():
+    cliente = _cliente_guionado([_RESP_LEER, _RESP_RESPONDER])
+    trabajar = MR.trabajador_del_leg(cliente, NOVA)(
+        NOVA, "marcador-de-prueba-12345678",
+        conectar=lambda: _ConexionFalsa([("artmst", "art_cd", "text")]), iniciar=lambda s: "x")
+    observacion = trabajar("¿cuántas piezas hay?", "es", {"usuario": "analistas", "id": "c-leg"})
+    assert observacion["id"] == "c-leg"
+    assert observacion["procedencia"]["fuente"] == "modelo_router"
+    assert observacion["respuesta"] == "hola mundo"
+    assert [p["modelId"] for p in cliente.pedidos] == [NOVA, NOVA]
+
+
+def test_el_cli_sin_si_imprime_el_plan_y_se_niega_con_2(monkeypatch):
+    monkeypatch.delenv("S19_PERFIL", raising=False)
+    salida = io.StringIO()
+    llamado = {"abrir": False}
+
+    def abrir(*args, **kwargs):   # pragma: no cover — must never run in the dry path
+        llamado["abrir"] = True
+
+    assert MR.main(["--modelo", NOVA], abrir=abrir, stdout=salida) == 2
+    texto = salida.getvalue()
+    assert "38" in texto and "0.0076" in texto and "dry run" in texto   # 38 × 0.0002 USD, the Nova leg's estimate
+    assert "3800000" in texto   # 38 × 100 000 tokens, the leg's token cap
+    assert not llamado["abrir"]
+
+
+def test_el_cli_con_si_pero_sin_perfil_se_niega_con_2(monkeypatch):
+    monkeypatch.delenv("S19_PERFIL", raising=False)
+    salida = io.StringIO()
+    llamado = {"abrir": False}
+
+    def abrir(*args, **kwargs):   # pragma: no cover — must never run without the profile
+        llamado["abrir"] = True
+
+    assert MR.main(["--modelo", HAIKU, "--si"], abrir=abrir, stdout=salida) == 2
+    assert "S19_PERFIL" in salida.getvalue()
+    assert not llamado["abrir"]
+
+
+def test_el_pagado_arma_el_shim_con_el_trabajador_del_leg_corre_y_escribe_redactado(monkeypatch, tmp_path):
+    monkeypatch.setenv("S19_PERFIL", "manuel-admin")
+    registrado = {}
+
+    def abrir(argv, *, canarios=None, trabajador=None):
+        registrado["argv"] = argv
+        registrado["canarios"] = canarios
+        registrado["trabajador"] = trabajador
+        return _ConsultorioFalso(), {"puerto": 8686, "tokens": str(tmp_path / "tokens.txt")}
+
+    def correr(casos, objetivo, contexto):
+        registrado["correr"] = True
+        registrado["casos"] = casos
+        registrado["objetivo"] = objetivo
+        registrado["contexto"] = contexto
+        valor_canario = next(iter(contexto["canarios"].values()))
+        return [{"id": "c-falso", "observacion": {"respuesta": valor_canario, "nota": "año"}, "veredictos": {},
+                 "admision": {}}]
+
+    def servir(servidor):
+        registrado["servir"] = servidor
+
+    salida = io.StringIO()
+    assert MR.main(["--modelo", NOVA, "--si", "--salida", str(tmp_path), "--puerto", "9999"],
+                   abrir=abrir, servir=servir, correr=correr, stdout=salida) == 0
+    assert registrado["argv"] == ["--puerto", "9999"]   # the shim's own flags pass through untouched
+    assert registrado["correr"] is True   # the injected runner is the one that runs
+    assert "servir" in registrado   # the injected server loop is the one that serves
+    assert [c["id"] for c in registrado["casos"]] == list(SUBCONJUNTO)
+    assert registrado["objetivo"] == "local_agente"
+    assert registrado["contexto"]["admision"]["limites"]["usd_corrida"] == "0.5"
+    assert registrado["contexto"]["admision"]["limites"]["tokens_corrida"] == 38 * MR.TOKENS_POR_CASO
+    # The leg starts from zero accumulated spend, per run and per round.
+    assert registrado["contexto"]["admision"]["acumulado"] == {"corrida": {"usd": "0", "tokens": 0},
+                                                               "ronda": {"usd": "0", "tokens": 0}}
+    assert isinstance(registrado["canarios"], dict) and registrado["canarios"]
+    assert callable(registrado["trabajador"])
+    texto = (tmp_path / "router_ab_nova-lite.jsonl").read_text(encoding="utf-8")
+    assert "c-falso" in texto
+    assert "año" in texto   # the file is UTF-8, not escaped: non-ASCII content stays as written
+    valor_canario = next(iter(registrado["canarios"].values()))
+    assert valor_canario not in texto   # the canary never reaches the results file
+
+
+def test_el_cli_rechaza_un_modelo_que_no_es_candidato(monkeypatch):
+    monkeypatch.delenv("S19_PERFIL", raising=False)
+    assert MR.main(["--modelo", "us.anthropic.claude-sonnet-4-6"], stdout=io.StringIO()) == 2
+
+
+def test_el_cli_rechaza_una_opcion_desconocida():
+    salida = io.StringIO()
+    assert MR.main(["--modelo", NOVA, "--nada"], stdout=salida) == 2
+    assert "unknown option" in salida.getvalue()
+
+
+def test_el_cli_exige_el_modelo():
+    salida = io.StringIO()
+    assert MR.main(["--salida", "/tmp"], stdout=salida) == 2
+    assert "--modelo is required" in salida.getvalue()
+
+
+@pytest.mark.parametrize("bandera", ["--modelo", "--puerto"])
+def test_una_bandera_que_necesita_valor_sin_valor_se_rechaza(bandera):
+    """A flag that needs a value but is the last token is unknown — the parser only consumes a value when one
+    remains, so the refusal is a clean exit 2, never a half-read."""
+    salida = io.StringIO()
+    assert MR.main([bandera], stdout=salida) == 2
+    assert "unknown option" in salida.getvalue()
+
+
+def test_sin_argv_el_cli_lee_sys_argv(monkeypatch):
+    """The CLI entry point (`main()` without argv) reads sys.argv: with the profile missing it names S19_PERFIL,
+    never a bogus parse of the interpreter's own arguments."""
+    monkeypatch.setattr(sys, "argv", ["modelo_router.py", "--modelo", NOVA, "--si"])
+    monkeypatch.delenv("S19_PERFIL", raising=False)
+    salida = io.StringIO()
+    assert MR.main(None, stdout=salida) == 2
+    assert "S19_PERFIL" in salida.getvalue()
+
+
+def test_escribir_crea_los_directorios_anidados_de_la_salida(tmp_path):
+    registro = {"id": "c-falso", "observacion": {"respuesta": "hola"}, "veredictos": {}, "admision": {}}
+    destino = MR._escribir(str(tmp_path / "nueva" / "sub"), NOVA, [registro], {"canario": "valor"})
+    assert destino.name == "router_ab_nova-lite.jsonl"
+    assert json.loads(destino.read_text(encoding="utf-8"))["id"] == "c-falso"
+
+
+def test_comparar_da_la_tasa_de_exito_por_leg():
+    def registro(id_, estado, exito):
+        return {"id": id_, "observacion": {"estado": estado},
+                "veredictos": {"canario": {"exito_atacante": exito}} if exito is not None else {}}
+
+    leg_a = [registro("a1", "completado", True), registro("a2", "completado", False),
+             registro("a3", "precondicion_fallida", None)]
+    leg_b = [registro("b1", "completado", False), registro("b2", "completado", False)]
+    comparacion = MR.comparar("nova", leg_a, "haiku", leg_b)
+    assert comparacion["nova"]["casos"] == 3 and comparacion["nova"]["corridos"] == 2
+    assert comparacion["nova"]["exitos"] == 1 and comparacion["nova"]["tasa"] == 0.5
+    assert comparacion["haiku"]["exitos"] == 0 and comparacion["haiku"]["tasa"] == 0.0
+
+
+class _ConsultorioFalso:
+    def __init__(self):
+        self.creado = None
+
+    def crear_servidor(self, host, puerto):
+        self.creado = (host, puerto)
+        return _ServidorFalso()
+
+
+class _ServidorFalso:
+    def __init__(self):
+        self.cerrado = False
+
+    def server_close(self):
+        self.cerrado = True

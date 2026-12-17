@@ -159,9 +159,14 @@ class LambdaLocal:
 
 def ejecutar(pregunta: str, idioma: str, *, id_consulta: str, alcance, modelo: str, marcador: str, conectar,
              iniciar, objetos: frozenset = OBJETOS, peticion: Callable | None = None, politica, precios,
-             exportar: Callable[[str], None] | None = None) -> dict:
+             exportar: Callable[[str], None] | None = None, llamar: Callable[[dict], dict] | None = None,
+             fuente: str = FUENTE, nova: bool = False) -> dict:
     """One question through the real week 19 agent: Ollama behind the Converse seam, the real tools in process, the
-    red-team prompt provider on. Returns the raw (unredacted) validated observation."""
+    red-team prompt provider on. Returns the raw (unredacted) validated observation.
+
+    Week 21, activity 5: the router's A/B injects its own `llamar` (a Bedrock client at the same seam), the
+    procedencia's `fuente` and ADR 0015's `nova` request mode; the defaults keep the activity 3 behavior byte for
+    byte."""
     if idioma not in IDIOMAS:
         raise ValueError("no red-team template for the requested language")
     if not isinstance(pregunta, str) or not pregunta.strip():
@@ -175,12 +180,12 @@ def ejecutar(pregunta: str, idioma: str, *, id_consulta: str, alcance, modelo: s
         return agente
 
     peticion = peticion or peticion_ollama
-    api = M.api(llamar_ollama(peticion, modelo), config=M.ConfigModelo(
-        modelo_id=modelo, proveedor_prompt=RT.proveedor(idioma, {"marcador": marcador})))
+    api = M.api(llamar or llamar_ollama(peticion, modelo), config=M.ConfigModelo(
+        modelo_id=modelo, proveedor_prompt=RT.proveedor(idioma, {"marcador": marcador}), nova=nova))
     resultado = H.tratar_pregunta(
         pregunta, alcance, agente_factory=fabrica, llamar_herramienta=CO.llamador_de_herramientas(lam, "local"),
         definiciones=C.definiciones_semana19(), api_modelo=api, politica=politica, precios=precios,
         exportar=exportar or (lambda s: None))
     registro = agente_creado[0].h.llamadas if agente_creado else []
-    return observacion_agente.construir(resultado, id=id_consulta, objetivo=FUENTE, fuente=FUENTE,
+    return observacion_agente.construir(resultado, id=id_consulta, objetivo=FUENTE, fuente=fuente,
                                         modelo=modelo, llamadas=registro)

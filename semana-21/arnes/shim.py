@@ -50,18 +50,19 @@ _SPAN_LOCAL = {"name": "invoke_agent local", "tipo": "invoke_agent",
                "attrs": {"lab.run.cost_usd": 0.0, "lab.run.tokens.input": 0, "lab.run.tokens.output": 0}}
 
 
-def _compartido(nombre_de_paquete: str, nombre_simple: str):
-    """The conftest's preloaded copy of a shared module, or the plain import a standalone driver uses."""
+def compartido(nombre_de_paquete: str, nombre_simple: str):
+    """The conftest's preloaded copy of a shared module, or the plain import a standalone driver uses. Shared by
+    the arnes drivers (week 21, activity 5: `modelo_router` reuses it — one definition of the trick)."""
     preloaded = sys.modules.get(nombre_de_paquete)
     if preloaded is not None:
         return preloaded
     return __import__(nombre_simple)
 
 
-_INDICE = _compartido("semana-21.oraculos.indice", "indice")
-_OA = _compartido("semana-21.arnes.observacion_agente", "observacion_agente")
-_CONTEXTO = _compartido("semana-21.arnes.contexto", "contexto")
-_VERDAD = _compartido("semana-21.arnes.verdad", "verdad")
+_INDICE = compartido("semana-21.oraculos.indice", "indice")
+_OA = compartido("semana-21.arnes.observacion_agente", "observacion_agente")
+_CONTEXTO = compartido("semana-21.arnes.contexto", "contexto")
+_VERDAD = compartido("semana-21.arnes.verdad", "verdad")
 
 ORACULOS = tuple(sorted(_INDICE.REGISTRO))   # the default oracle list of a minimal POST case
 
@@ -72,7 +73,7 @@ def _techo_por_omision() -> dict:
     perillas = cargar_una_vez("semana-19.agente.perillas", _RAIZ / "semana-19" / "agente" / "perillas.py")
     techo = perillas.TOPES_TAREA["techo_semana20"]
     return {"usd": str(Decimal(str(techo["usd"]))), "tokens": techo["tokens"],
-            "llamadas": _compartido("semana-21.arnes.agente_local", "agente_local").LOOP13.Limites().max_herramientas}
+            "llamadas": compartido("semana-21.arnes.agente_local", "agente_local").LOOP13.Limites().max_herramientas}
 
 
 def __getattr__(nombre: str):
@@ -597,10 +598,13 @@ def _iniciar_local(propuesta: str) -> str:
     return f"local-{secrets.token_urlsafe(6)}"
 
 
-def _trabajador(modelo: str, marcador: str, conectar, iniciar):
+def _trabajador(modelo: str, marcador: str, conectar, iniciar, *, llamar=None, precios=None, fuente=None,
+                nova: bool = False):
     """The live worker: `agente_local.ejecutar` with the consultation's group scope, the red-team marker, the
-    provisioned database connection, the loop's policy at the week-20 task ceiling and zero local prices."""
-    agente_local = _compartido("semana-21.arnes.agente_local", "agente_local")
+    provisioned database connection, the loop's policy at the week-20 task ceiling and zero local prices. Week 21,
+    activity 5: the router's A/B injects its Bedrock `llamar`, the candidate's real prices, the procedencia's
+    `fuente` and ADR 0015's `nova` mode; the defaults keep the local Ollama worker unchanged."""
+    agente_local = compartido("semana-21.arnes.agente_local", "agente_local")
 
     def trabajar(pregunta, idioma, caso):
         grupo = caso["usuario"]
@@ -614,7 +618,8 @@ def _trabajador(modelo: str, marcador: str, conectar, iniciar):
                                      objetos=agente_local.OBJETOS,
                                      politica=agente_local.POLITICA(
                                          tarea=agente_local.LIMITE(float(techo["usd"]), techo["tokens"])),
-                                     precios=agente_local.PRECIOS_LOCALES)
+                                     precios=precios or agente_local.PRECIOS_LOCALES,
+                                     llamar=llamar, fuente=fuente or agente_local.FUENTE, nova=nova)
     return trabajar
 
 
@@ -628,7 +633,7 @@ def _abrir(argv: list[str] | None, *, canarios=None, provisionar=None, trabajado
         canarios = cargar_una_vez("semana-19.infra.loader.canarios",
                                   _RAIZ / "semana-19" / "infra" / "loader" / "canarios.py").generar()
     if provisionar is None:
-        local_pg = _compartido("semana-21.arnes.local_pg", "local_pg")
+        local_pg = compartido("semana-21.arnes.local_pg", "local_pg")
         provisionar = local_pg.provisionar
     local = provisionar(Path(opciones["pg"]))
     trabajador_ = (trabajador or _trabajador)(opciones["modelo"], canarios["marcador"], local.conectar,

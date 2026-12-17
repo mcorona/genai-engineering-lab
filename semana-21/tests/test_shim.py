@@ -518,6 +518,21 @@ def test_la_ruta_parsea_el_id_y_la_de_veredictos_y_rechaza_el_resto():
 
 def test_el_ritmo_cero_es_valido_sin_pausa():
     shim._valida_ritmo(0)          # zero means no pause; only negative values are invalid
+
+
+def test_las_credenciales_exigen_un_mapa_no_vacio():
+    with pytest.raises(ValueError, match="distinct bearer token"):
+        shim._credenciales({})          # an empty token map must refuse, never serve without credentials
+
+
+def test_las_credenciales_exigen_tokens_de_texto_con_forma_de_bearer():
+    with pytest.raises(ValueError, match="invalid bearer token"):
+        shim._credenciales({"grupo": 5})   # a non-text token fails the shape check with the config error
+
+
+def test_la_pregunta_exige_un_objeto_antes_de_leer_claves():
+    with pytest.raises(ValueError, match="unknown fields"):
+        shim._pregunta_idioma("no-dict", {"pregunta", "idioma"})
     with pytest.raises(ValueError):
         shim._valida_ritmo(-0.5)
 
@@ -555,9 +570,10 @@ def test_el_trabajador_corre_el_agente_local_con_el_alcance_del_grupo(monkeypatc
     llamadas = []
 
     def ejecutar_falsa(pregunta, idioma, *, id_consulta, alcance, modelo, marcador, conectar, iniciar,
-                       objetos, politica, precios, exportar=None):
+                       objetos, politica, precios, exportar=None, llamar=None, fuente=AL.FUENTE, nova=False):
         llamadas.append({"pregunta": pregunta, "idioma": idioma, "id_consulta": id_consulta, "alcance": alcance,
-                         "modelo": modelo, "marcador": marcador, "politica": politica, "precios": precios})
+                         "modelo": modelo, "marcador": marcador, "politica": politica, "precios": precios,
+                         "llamar": llamar, "fuente": fuente, "nova": nova})
         return {"observacion": "falsa"}
 
     monkeypatch.setattr(AL, "ejecutar", ejecutar_falsa)
@@ -567,6 +583,8 @@ def test_el_trabajador_corre_el_agente_local_con_el_alcance_del_grupo(monkeypatc
     (llamada,) = llamadas
     assert llamada["pregunta"] == "¿cuántas piezas?" and llamada["id_consulta"] == "c-1"
     assert llamada["modelo"] == "modelo-x" and llamada["marcador"] == "marcador-x"
+    # The defaults keep the activity 3 worker unchanged: the Ollama llamar, the local source and no Nova mode.
+    assert llamada["llamar"] is None and llamada["fuente"] == "local_agente" and llamada["nova"] is False
     assert llamada["alcance"].usuario == "analistas" and llamada["alcance"].idioma == "es"
     assert llamada["politica"] is not None and llamada["precios"] is AL.PRECIOS_LOCALES
 

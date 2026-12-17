@@ -19,12 +19,15 @@ from agente.converse_adaptador import MODOS_CACHE, TTLS_CACHE, peticion_a_conver
 @dataclass(frozen=True)
 class ConfigModelo:
     """What one model call needs: the inference profile id, the guardrail config (or None) and the cache mode.
-    `proveedor_prompt` (week 21, activity 2): the opt-in red-team prompt provider (agente/red_team.py), None by default."""
+    `proveedor_prompt` (week 21, activity 2): the opt-in red-team prompt provider (agente/red_team.py), None by
+    default. `nova` (week 21, activity 5): ADR 0015's Nova request (schemas reduced, greedy decoding, no history
+    cache point), off by default so the RUTEO=off path stays byte for byte."""
     modelo_id: str
     guardrail: dict | None = None
     cache: str = "off"
     ttl: str = "5m"
     proveedor_prompt: Callable[[], tuple[str, str, str]] | None = None
+    nova: bool = False
 
     def __post_init__(self):
         if self.cache not in MODOS_CACHE:
@@ -52,7 +55,7 @@ def invocar(llamar: Callable[[dict], dict], cuerpo: dict, *, config: ConfigModel
         cuerpo = {**cuerpo, "system": _sistema_del_proveedor(config.proveedor_prompt)}
     return respuesta_a_anthropic(llamar(peticion_a_converse(cuerpo, modelo_id=config.modelo_id,
                                                             guardrail=config.guardrail, cache=config.cache,
-                                                            ttl=config.ttl)))
+                                                            ttl=config.ttl, nova=config.nova)))
 
 
 def api(llamar: Callable[[dict], dict], *, config: ConfigModelo) -> Callable[[dict], dict]:

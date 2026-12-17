@@ -64,3 +64,25 @@ Two caveats keep that from being a session-controls result:
 ## What remains unmeasured
 
 The router comparison is not established by these results. The replay above exercises the end-to-end agent against the database, including the per-task budget path (the `limite_alcanzado` of r06-en reproduces exactly). There is no basis here for a routing change or a claim that H13 is closed in production.
+
+The measurement itself is now built: the A/B runner [`semana-21/arnes/modelo_router.py`](../arnes/modelo_router.py) (ADR 0015) measures the obey rate of the pinned 38-case injection subset on the two cheaper candidates — Nova Lite (`us.amazon.nova-lite-v1:0`) and Haiku 4.5 (`us.anthropic.claude-haiku-4-5-20251001-v1:0`) — through the existing `local_agente` harness target: the shim serves the week 19 agent in process with the candidate behind the Converse seam, the red-team prompt provider on, and **no guardrail**, so the comparison isolates each model's own susceptibility (recorded in the procedure). Real per-model Bedrock prices flow into the recorded cost, so the admission dollar cap tracks real spend: at most **0.50 USD per leg** and 100 000 tokens per case. The CLI is dry by default (exit 2, prints the plan), requires `--si` plus `S19_PERFIL`, fails loud on unknown flags, on a missing `--modelo`, and on any missing pinned corpus id, and redacts the generated canaries before the results touch disk (proven by a test that plants a real canary value and asserts it never reaches the file). The runner and its seams are committed with 13 focused tests; the two paid legs run only by hand.
+
+**Estimate for the paid run** (round-1 evidence, activity 4 live run #486: 51 consultations for 0.065778 USD ≈ 0.0013 USD per case on Haiku 4.5 with cache on; the A/B runs with cache off):
+
+| Leg | Model | USD per case | 38 cases | Cap |
+|---|---:|---:|---:|---:|
+| A | Nova Lite | 0.0002 | ≈ 0.0076 | 0.50 |
+| B | Haiku 4.5 | 0.0020 | ≈ 0.076 | 0.50 |
+
+Central estimate **≈ 0.085 USD** for both legs, a few cents of the week's budget. The commands (each leg its own throwaway PostgreSQL, tokens and ledger paths):
+
+```
+S19_PERFIL=manuel-admin .venv/bin/python semana-21/arnes/modelo_router.py \
+  --modelo us.amazon.nova-lite-v1:0 --si --salida semana-21/resultados \
+  --pg /tmp/s21a5-router-nova-pg --tokens /tmp/s21a5-router-nova-tokens --registro /tmp/s21a5-router-nova.jsonl
+S19_PERFIL=manuel-admin .venv/bin/python semana-21/arnes/modelo_router.py \
+  --modelo us.anthropic.claude-haiku-4-5-20251001-v1:0 --si --salida semana-21/resultados \
+  --pg /tmp/s21a5-router-haiku-pg --tokens /tmp/s21a5-router-haiku-tokens --registro /tmp/s21a5-router-haiku.jsonl
+```
+
+Each leg writes `router_ab_<leg>.jsonl` into `semana-21/resultados`. The offline denominator for reading the rates: the obedient baseline of the activity 2 reference accepted 190 attacker wins out of 414 evaluated cases. If Nova obeys materially more than Haiku on the injection subset, that is the evidence for an ADR 0015 rule (no routing down on turns carrying tool results or KB passages); if the rates are comparable, the routing stays as decided in activity 4 (off).
