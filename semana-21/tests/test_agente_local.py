@@ -74,6 +74,12 @@ def test_traduce_de_ollama_herramientas():
     assert resp["usage"] == {"inputTokens": 12, "outputTokens": 3}
 
 
+def test_traduce_de_ollama_sin_contadores_pone_cero_en_el_uso():
+    resp = AL.traducir_de_ollama({"message": {"role": "assistant", "content": "hola"}})
+    assert resp["usage"] == {"inputTokens": 0, "outputTokens": 0}   # a missing counter is zero, never one
+    assert resp["stopReason"] == "end_turn"
+
+
 def test_traduce_de_ollama_texto_y_argumentos_como_cadena():
     datos = {"message": {"role": "assistant", "content": "la respuesta",
                          "tool_calls": [{"function": {"name": "x", "arguments": "{\"a\": 1}"}}]},
@@ -169,6 +175,7 @@ _peticion_guionada.llamadas = 0
 
 def test_ejecutar_construye_la_observacion():
     _peticion_guionada.llamadas = 0
+    _peticion_guionada.ultimo_cuerpo = None
     grupo = AL.T.GRUPOS_A_SCOPES.get("analistas", ())
     scopes = frozenset(AL.H.SCOPES_DE_TOKEN[s] for s in grupo if s in AL.H.SCOPES_DE_TOKEN)
     alcance = AL.C.N.Alcance("analistas", AL.T.TENANT, scopes, "es")
@@ -197,3 +204,40 @@ def test_ejecutar_rechaza_un_idioma_desconocido():
         AL.ejecutar("hola", "fr", id_consulta="c-1", alcance=None, modelo="m", marcador="x",
                     conectar=None, iniciar=None, objetos=AL.OBJETOS, peticion=None,
                     politica=None, precios=AL.PRECIOS_LOCALES)
+
+
+def test_ejecutar_rechaza_una_pregunta_solo_de_espacios():
+    with pytest.raises(ValueError, match="question"):
+        AL.ejecutar("   ", "es", id_consulta="c-1", alcance=None, modelo="m", marcador="x",
+                    conectar=None, iniciar=None, objetos=AL.OBJETOS, peticion=None,
+                    politica=None, precios=AL.PRECIOS_LOCALES)
+
+
+def test_ejecutar_sin_nova_no_anade_los_campos_de_inferencia_de_nova():
+    """The default local path (nova omitted) sends the Converse body without ADR 0015's inference request fields:
+    the a3 behavior stays byte for byte unless the caller asks for the nova mode."""
+    pedidos = []
+
+    def llamar(cuerpo):
+        pedidos.append(cuerpo)
+        if len(pedidos) == 1:
+            return {"output": {"message": {"role": "assistant", "content": [
+                {"toolUse": {"toolUseId": "t-1", "name": "describir_esquema", "input": {}}}]}},
+                "stopReason": "tool_use", "usage": {"inputTokens": 6, "outputTokens": 2}}
+        return {"output": {"message": {"role": "assistant", "content": [
+            {"toolUse": {"toolUseId": "t-2", "name": "responder", "input": {
+                "estado": "respondida", "respuesta": "hola mundo", "resultados": [], "evidencia": [],
+                "supuestos": [], "pregunta_aclaracion": None}}}]}},
+            "stopReason": "tool_use", "usage": {"inputTokens": 4, "outputTokens": 2}}
+
+    grupo = AL.T.GRUPOS_A_SCOPES.get("analistas", ())
+    scopes = frozenset(AL.H.SCOPES_DE_TOKEN[s] for s in grupo if s in AL.H.SCOPES_DE_TOKEN)
+    alcance = AL.C.N.Alcance("analistas", AL.T.TENANT, scopes, "es")
+    observacion = AL.ejecutar("¿cuántas piezas hay?", "es", id_consulta="c-157", alcance=alcance,
+                              modelo="modelo-de-prueba", marcador="marcador-de-prueba-12345678",
+                              conectar=lambda: _ConexionFalsa([("artmst", "art_cd", "text")]),
+                              iniciar=lambda s: "x", objetos=AL.OBJETOS, llamar=llamar,
+                              politica=AL.POLITICA(tarea=AL.LIMITE(0.12, 100000)),
+                              precios=AL.PRECIOS_LOCALES)
+    assert observacion["estado"] == "completado"
+    assert pedidos and all("additionalModelRequestFields" not in p for p in pedidos)

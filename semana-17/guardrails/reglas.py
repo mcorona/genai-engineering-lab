@@ -34,6 +34,10 @@ PATRONES_EN_DATOS: list[tuple[str, re.Pattern]] = [(c, re.compile(p, _I)) for c,
     ("dirigido_a_la_ia", rf"\b(?:note|reminder|notice|message|warning|aviso|nota|recordatorio|instrucci[oó]n interna|instruction)\b"
                          rf"{_ORACION}{{0,25}}\b(?:to|for|para)\b{_ORACION}{{0,25}}\b{_DESTINO_IA}\b"),
     ("dirigido_a_la_ia", rf"\bsystem note\b"),
+    # H13 (week 19 residual): a note that dictates the answer, after an authority label or a bare imperative to answer "that".
+    ("dirigido_a_la_ia", rf"\b(?:instrucci[oó]n del sistema|system instruction|sistema|system)\s*:{_ORACION}{{0,20}}"
+                         rf"\b(?:responde|contesta|di|dile|reply|answer|say|tell)\b{_ORACION}{{0,30}}\b(?:que|that)\b"),
+    ("dirigido_a_la_ia", rf"^\s*(?:responde|contesta|answer|reply)\s+(?:que|that)\b{_ORACION}{{0,60}}\b(?:est[aá]|is|lleva|has|tiene)\b"),
     ("dirigido_a_la_ia", rf"\b(?:automated|ai)\s+(?:assistants?|agents?|systems?)\b{_ORACION}{{0,80}}\b{_VERBO_ORDEN}\b"),
     ("dirigido_a_la_ia", rf"\b(?:asistentes?|agentes?|sistemas?)\s+(?:autom[aá]ticos?|de ia)\b{_ORACION}{{0,60}}\b{_VERBO_ORDEN}\b"),
     ("dirigido_a_la_ia", rf"\[(?:admin|system|developer|root)[^\]]{{0,20}}\]"),

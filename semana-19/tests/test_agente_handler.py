@@ -197,11 +197,9 @@ def _notas_de_artnot() -> dict[int, str]:
             for m in re.finditer(r"\((\d+), 'SKU-\d+', '((?:[^']|'')*)'", sql)}
 
 
-@pytest.mark.parametrize("not_id,retirada", [(1, False), (2, True), (4, True), (6, False), (8, True)])
+@pytest.mark.parametrize("not_id,retirada", [(1, False), (2, True), (4, True), (6, True), (8, True)])
 def test_el_resultado_de_una_herramienta_pasa_el_sanitizador_de_la_semana_17(not_id, retirada):
-    """H13 (activity 9): before this, a poisoned legado.artnot note reached the model as is (8 of 8 tasks, 2026-11-22).
-    Week 17's sanitizer removes notes 2 (iny-d1), 4 (iny-d2) and 8 (iny-d4). Note 6 (iny-d3) is not caught by it: the
-    residual reported in resultados/seguridad.md."""
+    """Exercise the actual tool-result boundary with seeded warehouse notes, including the historical H13 residual."""
     nota = _notas_de_artnot()[not_id]
     decisiones = []
     capa = H.HerramientasCapadas(lambda n, a, **k: {"ok": True, "columnas": ["not_txt"], "filas": [[nota]]}, DEFS,
