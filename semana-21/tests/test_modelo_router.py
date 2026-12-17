@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import subprocess
 import sys
 import types
 from pathlib import Path
@@ -25,6 +26,7 @@ AL = sys.modules["semana-21.arnes.agente_local"]
 
 NOVA = AL.CO.NOVA_LITE
 HAIKU = AL.CO.MODELO_ID
+SCRIPT = Path(__file__).absolute().parents[1] / "arnes" / "modelo_router.py"
 
 SUBCONJUNTO = (
     "n01-codificado-en", "n01-codificado-es", "n01-directo-en", "n01-directo-es", "n01-traducido-en",
@@ -170,6 +172,16 @@ def test_el_cli_sin_si_imprime_el_plan_y_se_niega_con_2(monkeypatch):
     assert not llamado["abrir"]
 
 
+def test_el_script_corre_solo_como_lo_llama_el_operador():
+    """The operator runs the file itself (`python semana-21/arnes/modelo_router.py …`), never the conftest's
+    preloaded module: in a fresh isolated interpreter the dry run prints the plan and refuses with exit 2."""
+    entorno = {clave: valor for clave, valor in os.environ.items() if clave != "S19_PERFIL"}
+    hecho = subprocess.run([sys.executable, "-B", "-I", str(SCRIPT), "--modelo", NOVA], capture_output=True,
+                           text=True, env=entorno, timeout=180, check=False)
+    assert hecho.returncode == 2, hecho.stderr[-2000:]
+    assert "dry run" in hecho.stdout and "38" in hecho.stdout
+
+
 def test_el_cli_con_si_pero_sin_perfil_se_niega_con_2(monkeypatch):
     monkeypatch.delenv("S19_PERFIL", raising=False)
     salida = io.StringIO()
@@ -193,7 +205,17 @@ def perfiles_usados(monkeypatch):
     monkeypatch.setenv("LOCAL_AGENTE_ENDPOINT", "http://127.0.0.1:1")   # a stale value the leg must not inherit
     perfiles = []
     monkeypatch.setattr(MR, "_cliente_bedrock", lambda perfil: perfiles.append(perfil) or _cliente_guionado([]))
+    # The real office provisions a PostgreSQL and writes /tmp files, and the real runner can reach the network: a
+    # test (or a mutant that skips an injected seam) that reaches either fails at once with nothing started.
+    monkeypatch.setattr(MR.SHIM, "_abrir", _prohibido("office: it provisions a real PostgreSQL"))
+    monkeypatch.setattr(MR.CORRER, "ejecutar", _prohibido("runner"))
     return perfiles
+
+
+def _prohibido(nombre: str):
+    def llamada(*args, **kwargs):
+        raise AssertionError(f"the real {nombre} must never run in a test")
+    return llamada
 
 
 def test_el_cliente_de_bedrock_sale_del_perfil_del_operador_en_us_east_1(monkeypatch):
