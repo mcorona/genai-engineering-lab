@@ -32,7 +32,9 @@ _DIR = Path(__file__).absolute().parent
 if str(_DIR) not in sys.path:
     sys.path.insert(0, str(_DIR))
 
-from comun.cargar import cargar_una_vez  # noqa: E402
+# The shared loader comes through pegamento, which puts semana-19 (home of `comun`) on the path — the same rule as
+# shim; importing `comun` first worked only where the conftest had already loaded pegamento, never as a script.
+from pegamento import cargar_una_vez  # noqa: E402
 
 
 # One definition of the preloaded-or-import trick: shim.compartido, shared by the arnes drivers. The first lookup
