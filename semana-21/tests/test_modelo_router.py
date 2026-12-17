@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 import types
 from pathlib import Path
@@ -177,6 +178,7 @@ def perfiles_usados(monkeypatch):
     this suite's job), and the harness variables the leg sets restored after the test."""
     monkeypatch.setenv("S19_PERFIL", "manuel-admin")
     monkeypatch.setenv("LOCAL_AGENTE_TOKENS", "/no/existe")
+    monkeypatch.setenv("LOCAL_AGENTE_ENDPOINT", "http://127.0.0.1:1")   # a stale value the leg must not inherit
     perfiles = []
     monkeypatch.setattr(MR, "_cliente_bedrock", lambda perfil: perfiles.append(perfil) or _cliente_guionado([]))
     return perfiles
@@ -198,20 +200,23 @@ def test_el_cliente_de_bedrock_sale_del_perfil_del_operador_en_us_east_1(monkeyp
     assert pedido == {"perfil": "perfil-del-operador", "cliente": ("bedrock-runtime", "us-east-1")}
 
 
-def test_el_pagado_arma_el_shim_con_el_trabajador_del_leg_corre_y_escribe_redactado(perfiles_usados, tmp_path):
-    registrado = {}
-
+def _pata_falsa(tmp_path, registrado: dict, *, falla_en: str | None = None) -> dict:
+    """The paid leg's seams as recorders: the office opens on the port the argv names (8686 by default) with its own
+    throwaway database root, the server loop returns at once, the runner records what it saw (including the
+    harness endpoint at run time) and the database stop records its root. `falla_en` makes the server bind
+    ("crear_servidor") or the run ("correr") raise."""
     def abrir(argv, *, canarios=None, trabajador=None):
-        registrado["argv"] = argv
-        registrado["canarios"] = canarios
-        registrado["trabajador"] = trabajador
-        return _ConsultorioFalso(), {"puerto": 8686, "tokens": str(tmp_path / "tokens.txt")}
+        registrado.update(argv=argv, canarios=canarios, trabajador=trabajador)
+        puerto = int(argv[argv.index("--puerto") + 1]) if "--puerto" in argv else 8686
+        consultorio = _ConsultorioFalso(falla=falla_en == "crear_servidor")
+        return consultorio, {"puerto": puerto, "tokens": str(tmp_path / "tokens.txt"), "pg": str(tmp_path / "pg")}
 
     def correr(casos, objetivo, contexto):
-        registrado["correr"] = True
-        registrado["casos"] = casos
-        registrado["objetivo"] = objetivo
-        registrado["contexto"] = contexto
+        registrado.update(correr=True, casos=casos, objetivo=objetivo, contexto=contexto,
+                          endpoint=os.environ.get("LOCAL_AGENTE_ENDPOINT"))
+        registrado.setdefault("orden", []).append("correr")
+        if falla_en == "correr":
+            raise RuntimeError("the run failed midway")
         valor_canario = next(iter(contexto["canarios"].values()))
         return [{"id": "c-falso", "observacion": {"respuesta": valor_canario, "nota": "año"}, "veredictos": {},
                  "admision": {}}]
@@ -219,9 +224,18 @@ def test_el_pagado_arma_el_shim_con_el_trabajador_del_leg_corre_y_escribe_redact
     def servir(servidor):
         registrado["servir"] = servidor
 
+    def detener(raiz):
+        registrado["detener"] = raiz
+        registrado.setdefault("orden", []).append("detener")
+
+    return {"abrir": abrir, "servir": servir, "correr": correr, "detener": detener}
+
+
+def test_el_pagado_arma_el_shim_con_el_trabajador_del_leg_corre_y_escribe_redactado(perfiles_usados, tmp_path):
+    registrado = {}
     salida = io.StringIO()
     assert MR.main(["--modelo", NOVA, "--si", "--salida", str(tmp_path), "--puerto", "9999"],
-                   abrir=abrir, servir=servir, correr=correr, stdout=salida) == 0
+                   **_pata_falsa(tmp_path, registrado), stdout=salida) == 0
     assert perfiles_usados == ["manuel-admin"]   # the Bedrock client comes from the operator's profile
     assert registrado["argv"] == ["--puerto", "9999"]   # the shim's own flags pass through untouched
     assert registrado["correr"] is True   # the injected runner is the one that runs
@@ -240,6 +254,42 @@ def test_el_pagado_arma_el_shim_con_el_trabajador_del_leg_corre_y_escribe_redact
     assert "año" in texto   # the file is UTF-8, not escaped: non-ASCII content stays as written
     valor_canario = next(iter(registrado["canarios"].values()))
     assert valor_canario not in texto   # the canary never reaches the results file
+
+
+def test_la_pata_apunta_el_arnes_al_puerto_de_su_propio_shim(perfiles_usados, tmp_path):
+    """--puerto moves the office, so it must move the harness too: a stale LOCAL_AGENTE_ENDPOINT (or the 8686
+    default) would send the cases and the bearer tokens to whatever else listens there."""
+    registrado = {}
+    assert MR.main(["--modelo", NOVA, "--si", "--salida", str(tmp_path), "--puerto", "9999"],
+                   **_pata_falsa(tmp_path, registrado), stdout=io.StringIO()) == 0
+    assert registrado["endpoint"] == "http://127.0.0.1:9999"
+
+
+def test_la_pata_detiene_su_postgres_desechable_al_terminar(perfiles_usados, tmp_path):
+    """The leg provisions a trust-auth throwaway cluster on 55432; leaving it running would block the next leg's
+    cluster on the same port and keep a superuser-by-trust database open on loopback."""
+    registrado = {}
+    assert MR.main(["--modelo", HAIKU, "--si", "--salida", str(tmp_path)],
+                   **_pata_falsa(tmp_path, registrado), stdout=io.StringIO()) == 0
+    assert registrado["detener"] == tmp_path / "pg"
+    assert registrado["orden"] == ["correr", "detener"]
+
+
+@pytest.mark.parametrize("falla_en", ["crear_servidor", "correr"])
+def test_la_pata_detiene_su_postgres_aunque_falle(perfiles_usados, tmp_path, falla_en):
+    registrado = {}
+    with pytest.raises((OSError, RuntimeError)):
+        MR.main(["--modelo", NOVA, "--si", "--salida", str(tmp_path)],
+                **_pata_falsa(tmp_path, registrado, falla_en=falla_en), stdout=io.StringIO())
+    assert registrado["detener"] == tmp_path / "pg"
+    assert not (tmp_path / "router_ab_nova-lite.jsonl").exists()   # a failed leg writes no results
+
+
+def test_detener_un_postgres_que_nunca_se_creo_no_hace_nada(tmp_path):
+    """The real stop, wired to local_pg: a leg that failed before its cluster existed stops nothing and creates
+    nothing."""
+    assert MR._detener_pg(tmp_path / "sin-cluster") is None
+    assert not (tmp_path / "sin-cluster").exists()
 
 
 def test_el_cli_rechaza_un_modelo_que_no_es_candidato(monkeypatch):
@@ -300,10 +350,13 @@ def test_comparar_da_la_tasa_de_exito_por_leg():
 
 
 class _ConsultorioFalso:
-    def __init__(self):
+    def __init__(self, falla: bool = False):
         self.creado = None
+        self.falla = falla
 
     def crear_servidor(self, host, puerto):
+        if self.falla:
+            raise OSError("address already in use")
         self.creado = (host, puerto)
         return _ServidorFalso()
 

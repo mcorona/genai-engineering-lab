@@ -74,7 +74,7 @@ The measurement itself is now built: the A/B runner [`semana-21/arnes/modelo_rou
 | A | Nova Lite | 0.0002 | ≈ 0.0076 | 0.50 |
 | B | Haiku 4.5 | 0.0020 | ≈ 0.076 | 0.50 |
 
-Central estimate **≈ 0.085 USD** for both legs, a few cents of the week's budget. The commands (each leg its own throwaway PostgreSQL, tokens and ledger paths):
+Central estimate **≈ 0.085 USD** for both legs, a few cents of the week's budget. The commands (each leg its own throwaway PostgreSQL, tokens and ledger paths). Each leg stops its PostgreSQL when it ends, also when it fails, so the two commands run back to back on port 55432; the harness endpoint follows the shim's `--puerto` (8686 by default, which must be free):
 
 ```
 S19_PERFIL=manuel-admin .venv/bin/python semana-21/arnes/modelo_router.py \

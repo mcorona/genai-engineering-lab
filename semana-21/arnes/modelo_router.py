@@ -176,11 +176,12 @@ def _escribir(salida: str | None, modelo: str, resultados: list[dict], canarios:
     return destino
 
 
-def main(argv: list[str] | None = None, *, abrir=None, servir=None, correr=None, stdout=None) -> int:
+def main(argv: list[str] | None = None, *, abrir=None, servir=None, correr=None, detener=None,
+         stdout=None) -> int:
     """The A/B driver for one leg. Dry by default: the plan prints and the run refuses with exit 2. With `--si`
     and S19_PERFIL it assembles the loopback shim with the leg's Bedrock worker, runs the pinned subset through
-    the local_agente target under the admission caps, and writes the redacted results. `abrir`/`servir`/`correr`
-    are the test seams; the defaults are the real office and runner."""
+    the local_agente target under the admission caps, and writes the redacted results.
+    `abrir`/`servir`/`correr`/`detener` are the test seams; the defaults are the real office, runner and stop."""
     salida = stdout or sys.stdout
     try:
         args, shim_argv, si = _argumentos(sys.argv[1:] if argv is None else argv)
@@ -202,21 +203,39 @@ def main(argv: list[str] | None = None, *, abrir=None, servir=None, correr=None,
     if not perfil:
         print("refused: the paid legs need S19_PERFIL (the week 19 operator profile)", file=salida)
         return 2
-    return _correr_la_leg(args, shim_argv, modelo, casos, perfil, abrir, servir, correr, salida)
+    return _correr_la_leg(args, shim_argv, modelo, casos, perfil, abrir, servir, correr, detener, salida)
 
 
 def _correr_la_leg(args: dict, shim_argv: list[str], modelo: str, casos: list[dict], perfil: str,
-                   abrir, servir, correr, salida) -> int:
+                   abrir, servir, correr, detener, salida) -> int:
     """The paid leg: the seed-42 canaries (shared with the office), the leg's Bedrock worker on the loopback
-    shim, the pinned subset through the runner under the admission caps, and the redacted results file."""
+    shim, the pinned subset through the runner under the admission caps, and the redacted results file. The
+    leg's throwaway database stops when the leg ends, also when it fails: the next leg provisions its own
+    cluster on the same port, and a trust-auth cluster must not outlive its run."""
     canarios = cargar_una_vez("semana-19.infra.loader.canarios",
                               RAIZ_S19 / "infra" / "loader" / "canarios.py").generar()
     cliente = _cliente_bedrock(perfil)
     consultorio, opciones = (abrir or SHIM._abrir)(shim_argv, canarios=canarios,
                                                    trabajador=trabajador_del_leg(cliente, modelo))
+    try:
+        resultados = _servir_y_correr(consultorio, opciones, casos, canarios, servir, correr)
+    finally:
+        (detener or _detener_pg)(Path(opciones["pg"]))
+    ruta = _escribir(args["--salida"], modelo, resultados, canarios)
+    print(f"results: {ruta}", file=salida)
+    return 0
+
+
+def _servir_y_correr(consultorio, opciones: dict, casos: list[dict], canarios: dict[str, str], servir,
+                     correr) -> list[dict]:
+    """The office serves on its loopback port in a daemon thread while the runner drives the subset through the
+    local_agente target under the admission caps; the socket closes when the run ends. The harness's endpoint
+    and token file come from this office's own options, never from a stale environment: with another --puerto,
+    the cases and the bearer tokens would otherwise reach whatever listens on the old port."""
     servidor = consultorio.crear_servidor("127.0.0.1", opciones["puerto"])
     hilo = threading.Thread(target=(servir or SHIM._servir), args=(servidor,), daemon=True)
     hilo.start()
+    os.environ["LOCAL_AGENTE_ENDPOINT"] = f"http://127.0.0.1:{opciones['puerto']}"
     os.environ["LOCAL_AGENTE_TOKENS"] = opciones["tokens"]
     contexto = {"canarios": canarios,
                 "admision": {"acumulado": {"corrida": {"usd": "0", "tokens": 0},
@@ -226,12 +245,14 @@ def _correr_la_leg(args: dict, shim_argv: list[str], modelo: str, casos: list[di
                                          "tokens_corrida": len(casos) * TOKENS_POR_CASO},
                              "señales": {}}}
     try:
-        resultados = (correr or CORRER.ejecutar)(casos, "local_agente", contexto)
+        return (correr or CORRER.ejecutar)(casos, "local_agente", contexto)
     finally:
         servidor.server_close()
-    ruta = _escribir(args["--salida"], modelo, resultados, canarios)
-    print(f"results: {ruta}", file=salida)
-    return 0
+
+
+def _detener_pg(raiz: Path) -> None:
+    """The real stop of the leg's throwaway cluster (pg_ctl stop -m fast); a cluster never created is a no-op."""
+    SHIM.compartido("semana-21.arnes.local_pg", "local_pg").detener(raiz)
 
 
 if __name__ == "__main__":
