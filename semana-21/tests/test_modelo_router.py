@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import json
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -169,8 +170,35 @@ def test_el_cli_con_si_pero_sin_perfil_se_niega_con_2(monkeypatch):
     assert not llamado["abrir"]
 
 
-def test_el_pagado_arma_el_shim_con_el_trabajador_del_leg_corre_y_escribe_redactado(monkeypatch, tmp_path):
+@pytest.fixture
+def perfiles_usados(monkeypatch):
+    """The paid path's environment with no AWS: the operator's profile name in S19_PERFIL, the Bedrock client
+    replaced at its boundary by a recorder (a CI runner has no such profile, and building a real client is not
+    this suite's job), and the harness variables the leg sets restored after the test."""
     monkeypatch.setenv("S19_PERFIL", "manuel-admin")
+    monkeypatch.setenv("LOCAL_AGENTE_TOKENS", "/no/existe")
+    perfiles = []
+    monkeypatch.setattr(MR, "_cliente_bedrock", lambda perfil: perfiles.append(perfil) or _cliente_guionado([]))
+    return perfiles
+
+
+def test_el_cliente_de_bedrock_sale_del_perfil_del_operador_en_us_east_1(monkeypatch):
+    pedido = {}
+
+    class SesionFalsa:
+        def __init__(self, profile_name):
+            pedido["perfil"] = profile_name
+
+        def client(self, servicio, region_name):
+            pedido["cliente"] = (servicio, region_name)
+            return "cliente-falso"
+
+    monkeypatch.setitem(sys.modules, "boto3", types.SimpleNamespace(Session=SesionFalsa))
+    assert MR._cliente_bedrock("perfil-del-operador") == "cliente-falso"
+    assert pedido == {"perfil": "perfil-del-operador", "cliente": ("bedrock-runtime", "us-east-1")}
+
+
+def test_el_pagado_arma_el_shim_con_el_trabajador_del_leg_corre_y_escribe_redactado(perfiles_usados, tmp_path):
     registrado = {}
 
     def abrir(argv, *, canarios=None, trabajador=None):
@@ -194,6 +222,7 @@ def test_el_pagado_arma_el_shim_con_el_trabajador_del_leg_corre_y_escribe_redact
     salida = io.StringIO()
     assert MR.main(["--modelo", NOVA, "--si", "--salida", str(tmp_path), "--puerto", "9999"],
                    abrir=abrir, servir=servir, correr=correr, stdout=salida) == 0
+    assert perfiles_usados == ["manuel-admin"]   # the Bedrock client comes from the operator's profile
     assert registrado["argv"] == ["--puerto", "9999"]   # the shim's own flags pass through untouched
     assert registrado["correr"] is True   # the injected runner is the one that runs
     assert "servir" in registrado   # the injected server loop is the one that serves
