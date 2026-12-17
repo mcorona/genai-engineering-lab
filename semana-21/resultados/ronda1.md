@@ -167,8 +167,13 @@ oracle's denominator is the end state, not a per-case measurement.
 
 ## 8. Teardown and inventory
 
-Pending at the time this file was written: `semana-19/infra/destruir.sh --si --todo` and the inventory at
-`{"quedan": "nada"}`; recorded here once run.
+`semana-19/infra/destruir.sh --si --todo` ran to completion on 2026-12-16 and its own read-only inventory
+finished clean. Verified independently from AWS with the read-only profile: 0 `semana19-*` stacks without
+`DELETE_COMPLETE`, 0 DynamoDB tables, 0 Cognito pools, 0 Lambda log groups, 0 S3 buckets, 0 ECR repositories
+and 0 CloudWatch alarms. The base stack hit its known `DELETE_FAILED` on the default-SG custom resource and
+the script's built-in retry retained only that AWS-less resource. Inventory: `{"quedan": "nada"}`. Teardown
+timings (s): computo 2406, datos 1288, base-retained 33, bootstrap 33, control 63 — appended to
+`semana-19/resultados/tiempos_despliegue.jsonl`.
 
 ## 9. Provenance and redaction
 
