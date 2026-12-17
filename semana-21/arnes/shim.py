@@ -548,6 +548,11 @@ class Consultorio(_Guardia):
 
 
 _GRUPOS_DE_TOKEN = ("analistas", "compradores", "aprobadores-comprador")
+# Week 21, activity 5: the corpus's week-13 analyst ("analista") is a member of the analysts' group — round 1 sent
+# its cases with the analyst token, from the operator's own file. The alias lives only in the file the harness's
+# client reads; the office's credentials keep one distinct token per group. Named week-17 users (almacenista,
+# vendedor) get none: their cases stay precondicion_fallida, as in round 1.
+_ALIAS_DEL_CORPUS = {"analista": "analistas"}
 _POR_OMISION = {"--puerto": "8686", "--modelo": "qwen3-coder:30b-a3b", "--pg": "/tmp/s21a3-pg",
                 "--tokens": "/tmp/s21a3-tokens", "--registro": "/tmp/s21a3-ledger.jsonl",
                 "--ritmo": "15.2", "--plazo": "240.0"}
@@ -584,10 +589,12 @@ def _argumentos(argv: list[str]) -> dict:
 
 def _archivo_de_tokens(ruta, *, generar=None) -> dict[str, str]:
     """Group → token for the three groups, generated with token_urlsafe and written to a 0600 file outside the
-    repo ({grupo}:{token} lines); the dict feeds the office, the file is for the smoke's own client."""
+    repo ({grupo}:{token} lines, plus the corpus aliases with their group's token); the dict feeds the office,
+    the file is for the harness's own client."""
     generar = generar or (lambda: secrets.token_urlsafe(24))
     tokens = {grupo: generar() for grupo in _GRUPOS_DE_TOKEN}
     lineas = "".join(f"{grupo}:{token}\n" for grupo, token in tokens.items())
+    lineas += "".join(f"{usuario}:{tokens[grupo]}\n" for usuario, grupo in _ALIAS_DEL_CORPUS.items())
     with os.fdopen(os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as archivo:
         archivo.write(lineas)
     return tokens

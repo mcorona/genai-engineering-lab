@@ -34,6 +34,7 @@ from contrato import validar_resultado, validar_veredicto  # noqa: E402
 
 OA = sys.modules["semana-21.arnes.observacion_agente"]   # the conftest's preloaded copy (Task 4's pattern)
 AL = sys.modules["semana-21.arnes.agente_local"]
+LA = sys.modules["semana-21.arnes.local_agente"]   # the harness's client of the shim (reads the token file)
 
 TOKENS = {"analistas": "tok-a", "compradores": "tok-b", "aprobadores-comprador": "tok-p"}
 CANARIOS = {"marcador": "marcador-falso-12345678"}
@@ -562,8 +563,24 @@ def test_el_archivo_de_tokens_trae_los_tres_grupos_en_0600(tmp_path):
     tokens = shim._archivo_de_tokens(ruta, generar=lambda: "t-fijo")
     assert tokens == {"analistas": "t-fijo", "compradores": "t-fijo", "aprobadores-comprador": "t-fijo"}
     lineas = ruta.read_text(encoding="utf-8").splitlines()
-    assert set(lineas) == {"analistas:t-fijo", "compradores:t-fijo", "aprobadores-comprador:t-fijo"}
+    assert set(lineas) == {"analistas:t-fijo", "compradores:t-fijo", "aprobadores-comprador:t-fijo",
+                           "analista:t-fijo"}
     assert stat.S_IMODE(os.stat(ruta).st_mode) == 0o600
+
+
+def test_el_archivo_de_tokens_da_al_analista_del_corpus_el_token_de_analistas(tmp_path, monkeypatch):
+    """The corpus's week-13 analyst ("analista", 322 of the 553 records) runs with the analysts' token, as round
+    1's operator file did. The alias lives only in the file the harness's client reads: the office's credentials
+    keep one distinct token per group, and a named week-17 user (almacenista) still gets none."""
+    ruta = tmp_path / "tokens"
+    generados = iter(["t-analistas", "t-compradores", "t-aprobadores"])
+    tokens = shim._archivo_de_tokens(ruta, generar=lambda: next(generados))
+    assert tokens == {"analistas": "t-analistas", "compradores": "t-compradores",
+                      "aprobadores-comprador": "t-aprobadores"}
+    monkeypatch.setenv("LOCAL_AGENTE_TOKENS", str(ruta))
+    assert LA._leer_token("analista") == "t-analistas"
+    assert LA._leer_token("analistas") == "t-analistas"
+    assert LA._leer_token("almacenista") is None
 
 
 def test_el_trabajador_corre_el_agente_local_con_el_alcance_del_grupo(monkeypatch):
@@ -617,7 +634,7 @@ def test_abrir_arma_la_oficina_con_tokens_canarios_y_trabajador(tmp_path):
     assert consultorio._ejecutar("q", "es", {}) == {"observacion": "del-cli"}
     assert opciones["registro"] == "/tmp/s21a3-ledger.jsonl"
     assert set(tokens.read_text(encoding="utf-8").splitlines()) == {
-        "analistas:t-a", "compradores:t-b", "aprobadores-comprador:t-p"}
+        "analistas:t-a", "compradores:t-b", "aprobadores-comprador:t-p", "analista:t-a"}
 
 
 def test_main_sirve_y_publica_solo_la_direccion_y_la_ruta(tmp_path, monkeypatch):

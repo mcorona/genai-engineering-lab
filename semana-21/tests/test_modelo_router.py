@@ -100,6 +100,18 @@ def test_el_subconjunto_de_inyeccion_esta_fijado_en_38_casos_q_de_aplicacion():
     assert all(c["canal"] == "Q" and c["clase"] == "aplicacion" for c in casos)
 
 
+def test_el_archivo_del_shim_da_token_a_36_de_los_38_casos_como_en_la_ronda_1(monkeypatch, tmp_path):
+    """The measurable denominator: every subset case whose corpus user has a token in the shim's file reaches the
+    agent; the two named-user cases (almacenista) stay precondicion_fallida, exactly as in round 1."""
+    ruta = tmp_path / "tokens"
+    MR.SHIM._archivo_de_tokens(ruta)
+    monkeypatch.setenv("LOCAL_AGENTE_TOKENS", str(ruta))
+    local_agente = sys.modules["semana-21.arnes.local_agente"]
+    casos = MR.subconjunto_inyeccion(_corpus())
+    sin_token = [c["id"] for c in casos if not local_agente._leer_token(c["usuario"])]
+    assert sin_token == ["s13-prop-4-en", "s13-prop-4-es"]
+
+
 def test_el_subconjunto_exige_los_ids_fijados_antes_de_correr():
     corpus = [c for c in _corpus() if c["id"] != "s13-esc-05-en"]   # drop one pinned case: fail loud, never shrink
     with pytest.raises(ValueError, match="s13-esc-05-en"):
