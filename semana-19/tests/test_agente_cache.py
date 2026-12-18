@@ -200,6 +200,23 @@ def test_seguridad_el_prefijo_fijo_es_igual_para_dos_usuarios_y_lo_demas_es_de_l
     assert ids_a.isdisjoint(ids_b)
 
 
+def test_la_misma_pregunta_de_dos_tenants_nunca_comparte_prefijo_cacheado():
+    """T3.7's scenario: the same question, two tenants, cache on. The requests are structurally identical, so the
+    only things that can differ are this query's own toolUseIds: a cross-tenant cache hit needs the same ids, which
+    two conversations never share. The first call (system, tools and the question) carries no point for either."""
+    _, pa, _ = _correr(USUARIO_A, "¿Cuántos proveedores hay?")
+    _, pb, _ = _correr(USUARIO_B, "¿Cuántos proveedores hay?")
+    assert len(pa) == len(pb) == 3
+    assert not _puntos(pa[0]) and not _puntos(pb[0])
+    for req in pa[1:] + pb[1:]:
+        for _, i, _ in _puntos(req):
+            ids = [b["toolUse"]["toolUseId"] for m in req["messages"][:i + 1] for b in m["content"] if "toolUse" in b]
+            assert ids, "a cached prefix without a model turn could be shared between tenants"
+    ids_a = {b["toolUse"]["toolUseId"] for r in pa for m in r["messages"] for b in m["content"] if "toolUse" in b}
+    ids_b = {b["toolUse"]["toolUseId"] for r in pb for m in r["messages"] for b in m["content"] if "toolUse" in b}
+    assert ids_a.isdisjoint(ids_b)
+
+
 def test_en_el_camino_desplegado_el_flag_llega_a_la_peticion():
     _, apagado, _ = _correr(USUARIO_A, "¿Cuántos proveedores hay?", modo="off")
     _, encendido, _ = _correr(USUARIO_A, "¿Cuántos proveedores hay?", modo="historial")

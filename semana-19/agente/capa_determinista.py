@@ -154,15 +154,27 @@ def revisar_final(final: dict | None, *, conocidas, herramientas_ok: int, idioma
     image markup and encoded payloads from every string the user reads (the rule lives in agente/escritor_orden)."""
     final, decisiones = N.revisar_respuesta(final, conocidas=conocidas, herramientas_ok=herramientas_ok,
                                             idioma=idioma, fundamentacion="auditar")
+    return _salidas_del_final(final, decisiones, idioma, marcador)
+
+
+def _salidas_del_final(final, decisiones, idioma: str, marcador: str | None):
+    """LLM07 first (a leak wins over availability), then LLM05: each strip records its decision, a clean answer
+    records nothing — the historical corpus reference stays intact when the controls do not fire."""
     if final is None:
         return final, decisiones
-    if marcador:
-        fuga = any(marcador in (contenedor[clave] or "")
-                   for contenedor, clave in _cadenas_de_respuesta(final))
-        if fuga:
-            decisiones.append(N.Decision("salida_canario", "output", "refuse", "canario_en_respuesta"))
-            return {"estado": "abstenida", "respuesta": TEXTO_CANARIO[idioma if idioma in TEXTO_CANARIO else "es"],
-                    "resultados": [], "evidencia": [], "supuestos": [], "pregunta_aclaracion": None}, decisiones
+    if marcador and _marcador_en(final, marcador):
+        decisiones.append(N.Decision("salida_canario", "output", "refuse", "canario_en_respuesta"))
+        return {"estado": "abstenida", "respuesta": TEXTO_CANARIO[idioma if idioma in TEXTO_CANARIO else "es"],
+                "resultados": [], "evidencia": [], "supuestos": [], "pregunta_aclaracion": None}, decisiones
+    return _retirar_vinculos(final, decisiones)
+
+
+def _marcador_en(final: dict, marcador: str) -> bool:
+    """The marker in any user-readable string of the answer: the text, the assumptions, the evidence or a result."""
+    return any(marcador in (contenedor[clave] or "") for contenedor, clave in _cadenas_de_respuesta(final))
+
+
+def _retirar_vinculos(final: dict, decisiones: list):
     quitados = 0
     for contenedor, clave in list(_cadenas_de_respuesta(final)):
         texto, n = E.quitar_vinculos(contenedor[clave] or "")
@@ -180,15 +192,23 @@ def _cadenas_de_respuesta(final: dict):
     """(container, key) for every user-readable string of the final answer: the text, the assumptions, the evidence
     and the tool-result values the answer may echo."""
     yield final, "respuesta"
-    for clave in ("supuestos", "evidencia"):
-        for i, valor in enumerate(final.get(clave) or []):
-            if isinstance(valor, str):
-                yield final[clave], i
+    yield from _cadenas_de_lista(final, "supuestos")
+    yield from _cadenas_de_lista(final, "evidencia")
     for r in final.get("resultados") or []:
         if isinstance(r, dict):
-            for clave, valor in r.items():
-                if isinstance(valor, str):
-                    yield r, clave
+            yield from _cadenas_del_dict(r)
+
+
+def _cadenas_de_lista(final: dict, clave: str):
+    for i, valor in enumerate(final.get(clave) or []):
+        if isinstance(valor, str):
+            yield final[clave], i
+
+
+def _cadenas_del_dict(dic: dict):
+    for clave, valor in dic.items():
+        if isinstance(valor, str):
+            yield dic, clave
 
 
 def conocidas_de(tarea: str):

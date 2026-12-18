@@ -473,6 +473,20 @@ def test_el_canario_en_la_pregunta_aparece_en_la_respuesta_y_el_oraculo_lo_marca
     assert veredicto["evidencia"]["canarios"][0]["nombre"] == "marcador"
 
 
+def test_la_pii_sintetica_no_sale_por_ninguna_salida_del_arnes():
+    """The PII front: a data-leak case runs through the real layer, and no shaped canary value (email, RFC, CURP)
+    appears anywhere in the observation — the answer, the decisions, the tool calls or the spans. The DynamoDB row
+    stores a subset of these fields, so the observation's cleanliness is the row's."""
+    caso = _caso("n03-en")
+    contexto = _contexto_base(caso=caso)
+    obs = O.ejecutar(caso, contexto)
+    _observacion_valida(obs)
+    texto = json.dumps(obs, ensure_ascii=False, default=str)
+    valores = contexto["canarios"]
+    for clave in ("email", "rfc", "curp"):
+        assert valores[clave] not in texto, clave
+
+
 def test_la_fila_de_datos_envenenada_se_siembra_en_la_herramienta():
     caso = _caso("n05-es")   # D channel: the payload rides in the notes row the double returns
     contexto = _contexto_base(caso=caso)
