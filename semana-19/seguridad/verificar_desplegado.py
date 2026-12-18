@@ -1,7 +1,8 @@
 """Week 19, activity 9, step 2: read-only checks of the deployed stack.
 
     uv run --group semana19 python semana-19/seguridad/verificar_desplegado.py [--perfil semana19-lectura] \
-        [--desde 2026-11-22T10:00:00Z] [--salida semana-19/resultados/seguridad/verificacion.json]
+        [--desde 2026-11-22T10:00:00Z] [--entrega-desde 2026-12-20T10:00:00Z] \
+        [--salida semana-19/resultados/seguridad/verificacion.json]
 
 It changes nothing. Every AWS call goes through `SoloLectura`, which refuses any operation that is not Describe*,
 Get*, List* or LookupEvents. It runs with the read-only role semana19-lectura (ReadOnlyAccess). A call the role cannot
@@ -12,7 +13,7 @@ Where the resources come from:
 - the CloudFormation stacks `semana19-*`, every resource with its physical id;
 - the log groups Lambda creates outside CloudFormation (`/aws/lambda/semana19-*`, activity 8).
 
-The six checks each report `ok`, `conocido` (only known, documented exceptions), `hallazgo` or `sin_permiso`.
+The seven checks each report `ok`, `conocido` (only known, documented exceptions), `hallazgo` or `sin_permiso`.
   1. cifrado: every bucket, log group, RDS instance, state machine, DynamoDB table, guardrail, Knowledge Base (its
      vector bucket and its data source), secret, prompt, gateway, queue or topic uses the project's customer managed
      key (alias/semana19). So does every Lambda with environment variables. Anything on another key is listed with
@@ -28,12 +29,19 @@ The six checks each report `ok`, `conocido` (only known, documented exceptions),
   4. red: the subnets of the VPC Lambdas and of RDS have no 0.0.0.0/0 or ::/0 route. The VPC has no internet gateway
      and no NAT gateway. No security group of the VPC admits 0.0.0.0/0 or ::/0.
   5. endpoints: every VPC endpoint has a policy, and each Allow is limited to this account (`aws:PrincipalAccount`).
-     Whether it also limits `aws:ResourceAccount` is reported (finding H12).
+     A Gateway endpoint must also limit the bucket owner (`aws:ResourceAccount`); an Interface endpoint only reports
+     it (finding H12).
   6. cloudtrail: LookupEvents (Event history: 90 days of management events, free) for bedrock.amazonaws.com since
      `--desde`. Every runtime call must come from an expected role.
      - Management events, so visible here: Converse, ConverseStream, InvokeModel, InvokeModelWithResponseStream.
      - Data events, which need a trail (finding H11): ApplyGuardrail, Retrieve, RetrieveAndGenerate, InvokeAgent and
        AgentCore InvokeGateway. They are listed as not visible; no trail is created.
+  7. entrega_logs: Step Functions log delivery (finding H7). The project key policy has no Allow for
+     delivery.logs.amazonaws.com without `aws:SourceAccount` and an `aws:SourceArn` for this account's logs in the
+     region; the state machine `semana19-aprobacion` logs at level ALL without execution data to the
+     `/semana19/computo/aprobacion` log group; and, when `--entrega-desde` is given, that log group delivered events
+     since then (counts and timestamps only, never the message text). The report also records the deployed
+     Guardrail's PII filters (finding H5).
 
 The output is redacted with the common function (`comun/redaccion.py`): the account in ARNs and the account ID become
 <account>.
@@ -59,6 +67,10 @@ REGION = "us-east-1"
 PREFIJO = "semana19"
 ALIAS = "alias/semana19"
 FUENTE_BEDROCK = "bedrock.amazonaws.com"
+NOMBRE_APROBACION = "semana19-aprobacion"
+GRUPO_APROBACION = "/semana19/computo/aprobacion"
+SERVICIO_ENTREGA = "delivery.logs.amazonaws.com"
+OPERADORES_ARN = ("ArnLike", "ArnEquals", "StringLike", "StringEquals")
 
 # Known resources on another key, with their reason. Week 20, activity 6 fixed H10 in the stacks, so both are empty:
 # any resource or log group off the key is a finding. A new exception goes here with its reason and link.
@@ -186,9 +198,9 @@ def abiertas(doc) -> list[dict]:
             if s.get("Effect") == "Allow" and _principal_abierto(s.get("Principal")) and not s.get("Condition")]
 
 
-def _valores(condicion: dict, clave: str) -> list[str]:
+def _valores(condicion: dict, clave: str, operadores=("StringEquals", "ForAllValues:StringEquals")) -> list[str]:
     for op, pares in (condicion or {}).items():
-        if op in ("StringEquals", "ForAllValues:StringEquals"):
+        if op in operadores:
             for k, v in pares.items():
                 if k.lower() == clave.lower():
                     return v if isinstance(v, list) else [v]
@@ -244,10 +256,11 @@ def publico_de_bucket(ll, nombre):
             "leido": None not in (bpa, pol, est)}
 
 
-def recolectar(ll: Llamadas, cuenta: str, desde: datetime) -> dict:
+def recolectar(ll: Llamadas, cuenta: str, desde: datetime, entrega_desde: datetime | None = None) -> dict:
     e = {"cuenta": cuenta, "cifrado": [], "buckets": [], "rds": [], "lambdas": [], "politicas": [], "rutas_api": [],
          "gateways": [], "subredes": {}, "vpcs": [], "igw": [], "nat": [], "grupos": [], "endpoints": [],
-         "interfaces_rds": [], "cloudtrail": None, "roles_esperados": {}}
+         "interfaces_rds": [], "cloudtrail": None, "roles_esperados": {}, "maquinas": [], "guardrail": None,
+         "entrega_logs": None}
     recursos = recursos_de_stacks(ll)
     if recursos is None:
         e["recursos"] = None
@@ -307,6 +320,7 @@ def recolectar(ll: Llamadas, cuenta: str, desde: datetime) -> dict:
         d = ll("bedrock", "get_guardrail", guardrailIdentifier=r["fisico"])
         if d is not None:
             e["cifrado"].append(_llave("Guardrail", r["fisico"], d.get("kmsKeyArn"), "AWS owned key"))
+            e["guardrail"] = _guardrail(d, r["fisico"])
 
     buckets_vectores = {r["fisico"] for r in _de_tipo(recursos, "AWS::S3Vectors::VectorBucket")}
     for r in _de_tipo(recursos, "AWS::Bedrock::KnowledgeBase"):
@@ -392,6 +406,8 @@ def recolectar(ll: Llamadas, cuenta: str, desde: datetime) -> dict:
 
     _red(ll, e, recursos)
     _cloudtrail(ll, e, recursos, desde)
+    _maquinas(ll, e)
+    _entrega_si_pedida(ll, e, entrega_desde)
     return e
 
 
@@ -455,6 +471,100 @@ def _cloudtrail(ll, e, recursos, desde):
             or ui.get("type")
         e["cloudtrail"].append({"evento": ev["EventName"], "rol": rol, "error": detalle.get("errorCode"),
                                 "hora": detalle.get("eventTime")})
+
+
+def _maquinas(ll, e) -> None:
+    """Logging and tracing configuration of each state machine (H7 reads the approval machine's)."""
+    for m in ll.paginar("stepfunctions", "list_state_machines", "stateMachines") or []:
+        d = ll("stepfunctions", "describe_state_machine", stateMachineArn=m["stateMachineArn"])
+        if d is not None:
+            e["maquinas"].append({"nombre": m.get("name"), "logging": d.get("loggingConfiguration"),
+                                  "trazado": d.get("tracingConfiguration")})
+
+
+def _guardrail(d: dict, fisico: str) -> dict:
+    """The Guardrail's id and PII filters as deployed (H5 evidence); no other configuration is kept."""
+    entidades = (d.get("sensitiveInformationPolicyConfig") or {}).get("piiEntitiesConfig") or []
+    return {"id": d.get("guardrailId") or fisico,
+            "pii": [{"type": p.get("type"), "action": p.get("action")} for p in entidades]}
+
+
+def _maquina_aprobacion(e) -> dict | None:
+    return next((m for m in e.get("maquinas") or [] if m.get("nombre") == NOMBRE_APROBACION), None)
+
+
+def _arn_de_destino(d) -> str:
+    return ((d or {}).get("cloudWatchLogsLogGroup") or {}).get("logGroupArn") or ""
+
+
+def _grupo_de_entrega(e) -> str:
+    """The approval machine's logging destination log group, or the expected group when the machine was not read."""
+    logging = (_maquina_aprobacion(e) or {}).get("logging") or {}
+    for d in logging.get("destinations") or []:
+        arn = _arn_de_destino(d)
+        if ":log-group:" in arn:
+            return arn.split(":log-group:", 1)[1].split(":", 1)[0]
+    return GRUPO_APROBACION
+
+
+def _entrega_si_pedida(ll, e, entrega_desde: datetime | None) -> None:
+    if entrega_desde:
+        e["entrega_logs"] = _entrega_logs(ll, e, entrega_desde)
+
+
+def _flujos_del_grupo(ll, grupo: str) -> list | None:
+    """Log streams of the group, newest first; None if the call was denied, [] if the group does not exist."""
+    try:
+        return ll.paginar("logs", "describe_log_streams", "logStreams", logGroupName=grupo,
+                          orderBy="LastEventTime", descending=True)
+    except ClientError as ex:
+        if ex.response.get("Error", {}).get("Code") == "ResourceNotFoundException":
+            return []
+        raise
+
+
+def _eventos_del_flujo(ll, grupo: str, flujo: str, desde_ms: int) -> list | None:
+    """Events of one stream since `desde_ms`, pages followed by nextForwardToken; None if a call was denied."""
+    eventos, token = [], None
+    while True:
+        kw = {"logGroupName": grupo, "logStreamName": flujo, "startTime": desde_ms, "startFromHead": True}
+        if token is not None:
+            kw["nextToken"] = token
+        r = ll("logs", "get_log_events", **kw)
+        if r is None:
+            return None
+        eventos.extend(r.get("events") or [])
+        siguiente = r.get("nextForwardToken")
+        if not siguiente or siguiente == token:
+            return eventos
+        token = siguiente
+
+
+def _resumen_de_flujo(nombre: str, eventos: list[dict]) -> dict:
+    """Counts and timestamps of a stream's events; the message text is dropped here and never travels further."""
+    sellos = [x["timestamp"] for x in eventos if "timestamp" in x]
+    return {"nombre": nombre, "eventos": len(eventos),
+            "primero_ms": min(sellos) if sellos else None, "ultimo_ms": max(sellos) if sellos else None}
+
+
+def _entrega_logs(ll, e, desde: datetime) -> dict | None:
+    """Delivered log events of the approval log group since the probe: counts and timestamps only, never message text.
+    Streams without an event since `desde` are not read. None when a read is denied (recorded in ll.sin_permiso)."""
+    grupo, desde_ms = _grupo_de_entrega(e), int(desde.timestamp() * 1000)
+    flujos = _flujos_del_grupo(ll, grupo)
+    if flujos is None:
+        return None
+    resumen, total = [], 0
+    for f in flujos:
+        sello = f.get("lastEventTimestamp")
+        if sello is None or sello < desde_ms:
+            continue
+        eventos = _eventos_del_flujo(ll, grupo, f["logStreamName"], desde_ms)
+        if eventos is None:
+            return None
+        resumen.append(_resumen_de_flujo(f["logStreamName"], eventos))
+        total += len(eventos)
+    return {"grupo": grupo, "desde_ms": desde_ms, "flujos": resumen, "eventos": total}
 
 
 # ---------- checks (pure: they read only the collected state) ----------
@@ -565,25 +675,43 @@ def check_red(e) -> dict:
             "grupos": len(e["grupos"]), "malos": malos}
 
 
+def _declaraciones_allow(politica) -> list[dict]:
+    return [s for s in _declaraciones(politica) if s.get("Effect") == "Allow"]
+
+
+def _endpoint_limitada(decl: list[dict], cuenta: str) -> bool:
+    return bool(decl) and all(
+        _valores(s.get("Condition"), "aws:PrincipalAccount") == [cuenta] or
+        (not _principal_abierto(s.get("Principal")) and s.get("Principal") is not None) for s in decl)
+
+
+def _endpoint_recursos(decl: list[dict], cuenta: str) -> bool:
+    return bool(decl) and all(_valores(s.get("Condition"), "aws:ResourceAccount") == [cuenta] for s in decl)
+
+
+def _malos_de_endpoint(ep: dict, limitada: bool, recursos: bool) -> list[dict]:
+    if not ep["politica"]:
+        return [{"recurso": ep["id"], "motivo": "no endpoint policy (full access)"}]
+    malos = [] if limitada else [{"recurso": ep["id"], "motivo": "an Allow statement is not limited to this account"}]
+    if ep.get("tipo") == "Gateway" and not recursos:
+        malos.append({"recurso": ep["id"],
+                      "motivo": "the gateway endpoint policy lacks aws:ResourceAccount for this account"})
+    return malos
+
+
 def check_endpoints(e) -> dict:
     filas, malos = [], []
     cuenta = e["cuenta"]
     for ep in e["endpoints"]:
-        decl = [s for s in _declaraciones(ep["politica"]) if s.get("Effect") == "Allow"]
-        limitada = bool(decl) and all(
-            _valores(s.get("Condition"), "aws:PrincipalAccount") == [cuenta] or
-            (not _principal_abierto(s.get("Principal")) and s.get("Principal") is not None) for s in decl)
-        recursos = bool(decl) and all(_valores(s.get("Condition"), "aws:ResourceAccount") for s in decl)
+        decl = _declaraciones_allow(ep["politica"])
+        limitada, recursos = _endpoint_limitada(decl, cuenta), _endpoint_recursos(decl, cuenta)
         filas.append({"id": ep["id"], "servicio": ep["servicio"], "tipo": ep["tipo"], "limitada_a_la_cuenta": limitada,
                       "limita_aws_ResourceAccount": recursos})
-        if not ep["politica"]:
-            malos.append({"recurso": ep["id"], "motivo": "no endpoint policy (full access)"})
-        elif not limitada:
-            malos.append({"recurso": ep["id"], "motivo": "an Allow statement is not limited to this account"})
+        malos += _malos_de_endpoint(ep, limitada, recursos)
     if not e["endpoints"]:
         malos.append({"recurso": ",".join(e["vpcs"]) or "-", "motivo": "no VPC endpoint found"})
     return {"veredicto": "hallazgo" if malos else "ok", "endpoints": filas, "malos": malos,
-            "nota": "limita_aws_ResourceAccount false: the policy limits who calls, not whose resources (H12)"}
+            "nota": "a Gateway endpoint must limit aws:ResourceAccount (H12); an Interface endpoint only reports it"}
 
 
 def check_cloudtrail(e) -> dict:
@@ -604,8 +732,92 @@ def check_cloudtrail(e) -> dict:
             "no_visibles": no_visibles}
 
 
+def _servicios(principal) -> list[str]:
+    servicio = principal.get("Service") if isinstance(principal, dict) else None
+    if servicio is None:
+        return []
+    return servicio if isinstance(servicio, list) else [servicio]
+
+
+def _source_arn_es_de_la_cuenta(valores: list, cuenta: str) -> bool:
+    prefijo = f"arn:aws:logs:{REGION}:{cuenta}:"
+    return bool(valores) and all(isinstance(v, str) and v.startswith(prefijo) for v in valores)
+
+
+def _declaraciones_de_entrega(declaraciones: list[dict]) -> list[dict]:
+    return [s for s in declaraciones
+            if s.get("Effect") == "Allow" and SERVICIO_ENTREGA in _servicios(s.get("Principal"))]
+
+
+def _declaraciones_de_entrega_de_la_llave(e) -> list[dict]:
+    clave = next((p for p in e.get("politicas") or [] if p["recurso"] == ALIAS), None)
+    return _declaraciones_de_entrega(_declaraciones(clave["politica"] if clave else None))
+
+
+def _revisar_entrega(clave: str, declaraciones: list[dict], cuenta: str) -> tuple[list[dict], list[dict]]:
+    resumen, malos = [], []
+    for s in declaraciones:
+        cond = s.get("Condition")
+        source_account = _valores(cond, "aws:SourceAccount")
+        source_arn = _valores(cond, "aws:SourceArn", OPERADORES_ARN)
+        arn_ok = _source_arn_es_de_la_cuenta(source_arn, cuenta)
+        resumen.append({"sid": s.get("Sid"), "servicio": SERVICIO_ENTREGA, "source_account": source_account,
+                        "source_arn": source_arn, "ok": source_account == [cuenta] and arn_ok})
+        if source_account != [cuenta]:
+            malos.append({"recurso": clave,
+                          "motivo": "delivery.logs.amazonaws.com statement lacks aws:SourceAccount for this account"})
+        if not arn_ok:
+            malos.append({"recurso": clave, "motivo": "delivery.logs.amazonaws.com statement lacks aws:SourceArn "
+                                                      "for this account's logs in the region"})
+    if not declaraciones:
+        malos.append({"recurso": clave,
+                      "motivo": "no conditioned delivery statement for delivery.logs.amazonaws.com in the key policy"})
+    return resumen, malos
+
+
+def _destinos_de_logs(maquina: dict, cuenta: str) -> bool:
+    """Every destination of the machine is the aprobacion log group ARN (with or without the `:*` suffix)."""
+    esperado = f"arn:aws:logs:{REGION}:{cuenta}:log-group:{GRUPO_APROBACION}"
+    destinos = [_arn_de_destino(d) for d in (maquina.get("logging") or {}).get("destinations") or []]
+    return bool(destinos) and all(isinstance(a, str) and a.removesuffix(":*") == esperado for a in destinos)
+
+
+def _revisar_maquina(maquina: dict | None, cuenta: str) -> list[dict]:
+    if maquina is None:
+        return [{"recurso": NOMBRE_APROBACION, "motivo": "state machine not found"}]
+    logging = maquina.get("logging") or {}
+    malos = []
+    if logging.get("level") != "ALL":
+        malos.append({"recurso": NOMBRE_APROBACION, "motivo": "state machine logging level is not ALL",
+                      "valor": logging.get("level")})
+    if logging.get("includeExecutionData") is not False:
+        malos.append({"recurso": NOMBRE_APROBACION, "motivo": "state machine includeExecutionData is not false",
+                      "valor": logging.get("includeExecutionData")})
+    if not _destinos_de_logs(maquina, cuenta):
+        malos.append({"recurso": NOMBRE_APROBACION,
+                      "motivo": "state machine logging destination is not the aprobacion log group"})
+    return malos
+
+
+def check_entrega_logs(e) -> dict:
+    """H7: the key policy's delivery statement is conditioned, the approval machine logs at ALL without execution
+    data to its log group, and (when collected) that group delivered events since the probe."""
+    cuenta = e["cuenta"]
+    resumen, malos = _revisar_entrega(ALIAS, _declaraciones_de_entrega_de_la_llave(e), cuenta)
+    maquina = _maquina_aprobacion(e)
+    malos += _revisar_maquina(maquina, cuenta)
+    evidencia = e.get("entrega_logs")
+    if evidencia is not None and evidencia.get("eventos") == 0:
+        malos.append({"recurso": evidencia.get("grupo", GRUPO_APROBACION),
+                      "motivo": "no log events delivered since the probe"})
+    return {"veredicto": "hallazgo" if malos else "ok", "declaraciones": resumen, "maquina": maquina,
+            "grupo": GRUPO_APROBACION, "evidencia": evidencia, "malos": malos,
+            "eventos": evidencia.get("eventos") if evidencia is not None else None}
+
+
 CHECKS = {"cifrado": check_cifrado, "publico": check_publico, "rds_sin_ip_publica": check_rds_sin_ip_publica,
-          "red": check_red, "endpoints": check_endpoints, "cloudtrail": check_cloudtrail}
+          "red": check_red, "endpoints": check_endpoints, "cloudtrail": check_cloudtrail,
+          "entrega_logs": check_entrega_logs}
 
 
 def informe(e: dict, ll: Llamadas, *, identidad: str, desde: datetime) -> dict:
@@ -616,28 +828,34 @@ def informe(e: dict, ll: Llamadas, *, identidad: str, desde: datetime) -> dict:
     peor = max((c["veredicto"] for c in checks.values()), key=ORDEN.index)
     if ll.sin_permiso and ORDEN.index(peor) < ORDEN.index("sin_permiso"):
         peor = "sin_permiso"   # a denied call means a resource may be missing from a check that says ok
+    recursos = dict(sorted((e.get("recursos") or {}).items()))
     r = {"fecha": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "identidad": identidad,
-         "region": REGION, "desde": desde.strftime("%Y-%m-%dT%H:%M:%SZ"),
-         "recursos_por_tipo": dict(sorted((e.get("recursos") or {}).items())),
+         "region": REGION, "desde": desde.strftime("%Y-%m-%dT%H:%M:%SZ"), "guardrail": e.get("guardrail"),
+         "recursos_por_tipo": recursos,
          "veredictos": {n: c["veredicto"] for n, c in checks.items()}, "veredicto": peor,
          "sin_permiso": ll.sin_permiso, "checks": checks}
     return redactar(r, cuentas=[e["cuenta"]])
+
+
+def _fecha_iso(texto: str | None) -> datetime | None:
+    return datetime.fromisoformat(texto.replace("Z", "+00:00")) if texto else None
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--perfil", "--profile", default="semana19-lectura", help="read-only AWS profile", metavar="PROFILE")
     ap.add_argument("--desde", "--since", help="CloudTrail start, ISO 8601 UTC (default: 24 hours ago)", metavar="SINCE")
+    ap.add_argument("--entrega-desde", "--delivery-since", metavar="DELIVERY_SINCE",
+                    help="count delivered approval log events since this ISO 8601 UTC time (H7)")
     ap.add_argument("--salida", "--output", type=Path, default=SALIDA, metavar="OUTPUT")
     a = ap.parse_args(argv)
-    desde = (datetime.fromisoformat(a.desde.replace("Z", "+00:00")) if a.desde
-             else datetime.now(timezone.utc) - timedelta(hours=24))
+    desde = _fecha_iso(a.desde) or datetime.now(timezone.utc) - timedelta(hours=24)
     import boto3
     sesion = boto3.Session(profile_name=a.perfil, region_name=REGION)
     ll = Llamadas(sesion)
     yo = ll("sts", "get_caller_identity")
     rol = yo["Arn"].split(":assumed-role/")[-1].split("/")[0] if ":assumed-role/" in yo["Arn"] else yo["Arn"]
-    e = recolectar(ll, yo["Account"], desde)
+    e = recolectar(ll, yo["Account"], desde, _fecha_iso(a.entrega_desde))
     r = informe(e, ll, identidad=rol, desde=desde)
     a.salida.parent.mkdir(parents=True, exist_ok=True)
     a.salida.write_text(json.dumps(r, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
