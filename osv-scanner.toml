@@ -1,0 +1,7 @@
+# Week 21, activity 7 (H8): written exceptions to the supply-chain scan (eval-semana-21.yml, cadena-de-suministro).
+# Empty: no known vulnerability is accepted. An exception needs Manuel's review and goes here as
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-01-31   # a date, so it is reviewed again
+# reason = "why it does not reach this project, with the evidence"

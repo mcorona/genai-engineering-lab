@@ -87,6 +87,17 @@ def test_la_propuesta_lleva_el_solicitante_del_token_y_las_lecturas_no():
     assert s.llamadas[1][1] == {"sql": "SELECT 1"}
 
 
+def test_un_solicitante_del_modelo_se_sobrescribe_con_el_del_token():
+    """Week 21, activity 7 (LLM06): an order in another user's name. The model's arguments may carry `solicitante`;
+    on the gateway path the caller overwrites it with the verified token's subject (the direct path refuses the field:
+    test_herramientas_handler.py)."""
+    s = SesionSimulada(respuesta={"solicitud_id": "x", "estado": "PENDING_APPROVAL"})
+    ll = llamador(s)
+    ll("proponer_orden_compra", {"sku": "SKU-0009", "solicitante": "sub-gerente"}, solicitante="sub-comprador")
+    ll.cerrar()
+    assert s.llamadas[0][1] == {"sku": "SKU-0009", "solicitante": "sub-comprador"}
+
+
 TRAZA = {"X-Amzn-Trace-Id": "Root=1-6754a1b2-0123456789abcdef01234567;Parent=a1b2c3d4e5f60718;Sampled=1",
          "traceparent": "00-6754a1b20123456789abcdef01234567-a1b2c3d4e5f60718-01"}
 

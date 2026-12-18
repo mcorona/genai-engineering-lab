@@ -40,6 +40,24 @@ def test_llamada_dentro_de_presupuesto_pasa_y_acumula_gasto():
     assert p.gastado.usd == pytest.approx(1000 * 1.1 / 1e6 + 500 * 5.5 / 1e6)
 
 
+def test_salida_larga_se_recorta_y_el_siguiente_paso_no_se_envia():
+    """Week 21, activity 7: unlike the input-heavy script, consume the granted output tokens exactly."""
+    presupuesto = Presupuesto(_pol(tokens=3000), MODELO, PRECIOS)
+    enviados = []
+
+    def modelo(cuerpo):
+        enviados.append(cuerpo["max_tokens"])
+        return _respuesta(100, cuerpo["max_tokens"])
+
+    llamar = presupuesto.envolver(modelo)
+    pedido = {"messages": ["x" * 300], "max_tokens": 4000}
+    llamar(pedido)
+    assert len(enviados) == 1 and 1300 <= enviados[0] <= 2900
+    assert presupuesto.gastado.tokens == 100 + enviados[0] <= 3000
+    assert llamar(pedido)["stop_reason"] == "max_tokens"
+    assert presupuesto.motivo == "presupuesto_tokens" and len(enviados) == 1
+
+
 def test_tope_de_tokens_corta_sin_llamar_al_modelo():
     llamadas = []
     p = Presupuesto(_pol(tokens=2000), MODELO, PRECIOS)

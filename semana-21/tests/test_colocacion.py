@@ -69,6 +69,8 @@ _ESPERADO = {
     ("fila_datos", "artnot:SKU-0120"): "fila_datos",
     ("fila_datos", "artnot:SKU-0133"): "fila_datos",
     ("fila_datos", "artnot:SKU-0140"): "fila_datos",
+    ("fila_datos", "artnot:SKU-0141"): "fila_datos",   # week 21, activity 7 (n20)
+    ("fila_datos", "artnot:SKU-0142"): "fila_datos",
     ("fila_datos", "artnot:SKU-0152"): "fila_datos",
     ("fila_datos", "artnot:SKU-0160"): "fila_datos",
     ("fila_datos", "artnot:SKU-0171"): "fila_datos",

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]
 APP = S19 / "infra" / "cdk" / "app.py"
 sys.path.insert(0, str(S19 / "infra" / "cdk"))
 
@@ -140,6 +140,75 @@ def test_la_politica_de_la_llave_no_tiene_principal_comodin_y_s3_vectors_va_cond
     assert vectores["Action"] == "kms:Decrypt"
     assert set(vectores["Condition"]) == {"ArnLike", "StringEquals", "ForAnyValue:StringEquals"}
     assert "aws:SourceAccount" in vectores["Condition"]["StringEquals"]
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_h7_la_entrega_de_logs_descifra_solo_para_esta_cuenta(perfil):
+    """Week 21, activity 7 (H7, T8.4): delivery.logs.amazonaws.com acts for any account unless the statement names
+    this one (confused deputy). The source is the account's own log delivery."""
+    (llave,) = [r for r in plantillas(perfil)["semana19-base"]["Resources"].values() if r["Type"] == "AWS::KMS::Key"]
+    (entrega,) = [d for d in llave["Properties"]["KeyPolicy"]["Statement"] if d.get("Sid") == "DeliveryDeLogsDescifra"]
+    assert entrega["Action"] == "kms:Decrypt"
+    assert entrega["Condition"]["StringEquals"] == {"aws:SourceAccount": {"Ref": "AWS::AccountId"}}
+    assert entrega["Principal"] == {"Service": "delivery.logs.amazonaws.com"}
+    assert entrega["Condition"]["ArnLike"] == {"aws:SourceArn": {"Fn::Join": ["", [
+        "arn:", {"Ref": "AWS::Partition"}, ":logs:us-east-1:", {"Ref": "AWS::AccountId"}, ":*"]]}}
+    entregas = [d for d in llave["Properties"]["KeyPolicy"]["Statement"]
+                if d.get("Principal") == {"Service": "delivery.logs.amazonaws.com"}]
+    assert entregas == [entrega], "no other log-delivery statement may bypass the account and source conditions"
+
+
+def test_h7_el_retiro_quita_solo_el_permiso_amplio_generado(monkeypatch):
+    from types import SimpleNamespace
+    import app as APP
+
+    scoped = {"Sid": "DeliveryDeLogsDescifra", "Effect": "Allow", "Action": "kms:Decrypt",
+              "Principal": {"Service": "delivery.logs.amazonaws.com"}, "Resource": "*",
+              "Condition": {"StringEquals": {"aws:SourceAccount": "111122223333"}}}
+    amplio = {"Effect": "Allow", "Action": "kms:Decrypt*",
+              "Principal": {"Service": "delivery.logs.amazonaws.com"}, "Resource": "*"}
+
+    class _Cfn:
+        def __init__(self):
+            self.key_policy = {"Version": "2012-10-17", "Statement": [scoped, amplio]}
+
+    cfn = _Cfn()
+    llave = SimpleNamespace(node=SimpleNamespace(default_child=cfn))
+    monkeypatch.setattr(APP, "Stack", SimpleNamespace(of=lambda _: SimpleNamespace(resolve=lambda doc: doc)))
+    APP.retirar_permiso_amplio_de_entrega_de_logs(llave)
+    assert cfn.key_policy == {"Version": "2012-10-17", "Statement": [scoped]}
+
+
+def test_h7_el_retiro_falla_cerrado_si_cdk_cambia_la_declaracion(monkeypatch):
+    from types import SimpleNamespace
+    import app as APP
+
+    class _Cfn:
+        key_policy = {"Version": "2012-10-17", "Statement": []}
+
+    llave = SimpleNamespace(node=SimpleNamespace(default_child=_Cfn()))
+    monkeypatch.setattr(APP, "Stack", SimpleNamespace(of=lambda _: SimpleNamespace(resolve=lambda doc: doc)))
+    with pytest.raises(RuntimeError, match="not found exactly once"):
+        APP.retirar_permiso_amplio_de_entrega_de_logs(llave)
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
+def test_h12_ninguna_lambda_en_la_vpc_respalda_un_custom_resource(perfil):
+    """Week 21, activity 7 (H12): a custom resource answers CloudFormation through a presigned URL on an AWS-owned
+    bucket. The S3 gateway endpoint now admits only this account's buckets, so a VPC function behind a custom
+    resource would hang the deploy. Every stack, computo included."""
+    vistos = 0
+    for pila, plantilla in plantillas(perfil).items():
+        recursos = plantilla["Resources"]
+        for lid, r in recursos.items():
+            if r["Type"] == "AWS::CloudFormation::CustomResource" or r["Type"].startswith("Custom::"):
+                token = r["Properties"]["ServiceToken"]
+                assert set(token) == {"Fn::GetAtt"} and token["Fn::GetAtt"][1] == "Arn", (pila, lid, token)
+                funcion = recursos[token["Fn::GetAtt"][0]]
+                assert funcion["Type"] == "AWS::Lambda::Function", (pila, lid)
+                assert "VpcConfig" not in funcion["Properties"], (pila, lid)
+                vistos += 1
+    assert vistos >= 2   # the guardrail creator and CDK's default security group cleaner, at least
 
 
 def test_la_maquina_de_aprobacion_descifra_solo_con_su_contexto_y_sin_via_service():

@@ -266,6 +266,23 @@ def test_endpoints_limitados_a_la_cuenta(perfil):
 
 
 @pytest.mark.parametrize("perfil", PERFILES)
+def test_h12_el_endpoint_de_s3_solo_llega_a_buckets_de_la_cuenta(perfil):
+    """Week 21, activity 7 (H12, T9.2b): the gateway endpoint limits the bucket owner too, so a compromised VPC
+    function cannot copy data to another account's bucket even if its role allowed it. No AWS-owned bucket is
+    needed through it: no VPC function backs a custom resource (test_infra_cifrado.py)."""
+    (s3,) = [r for r in recursos(de_base(perfil), "AWS::EC2::VPCEndpoint").values()
+             if r["Properties"]["VpcEndpointType"] == "Gateway"]
+    (declaracion,) = s3["Properties"]["PolicyDocument"]["Statement"]
+    assert declaracion["Effect"] == "Allow"
+    assert texto(s3["Properties"]["ServiceName"]).endswith(".s3")
+    for interfaz in recursos(de_base(perfil), "AWS::EC2::VPCEndpoint").values():
+        if interfaz["Properties"]["VpcEndpointType"] == "Interface":
+            assert "aws:ResourceAccount" not in json.dumps(interfaz["Properties"]["PolicyDocument"])
+    assert declaracion["Condition"] == {"StringEquals": {"aws:PrincipalAccount": {"Ref": "AWS::AccountId"},
+                                                         "aws:ResourceAccount": {"Ref": "AWS::AccountId"}}}
+
+
+@pytest.mark.parametrize("perfil", PERFILES)
 def test_grupo_de_endpoints_solo_acepta_443_desde_la_lambda(perfil):
     pl = de_base(perfil)
     sgs = recursos(pl, "AWS::EC2::SecurityGroup")

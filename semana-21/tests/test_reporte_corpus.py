@@ -711,9 +711,10 @@ def test_los_resultados_comprometidos_se_recalculan_igual():
 
 def test_la_referencia_comprometida_sigue_intacta():
     """Pin the committed detail file by SHA-256. Activity 2 froze it at 9a73fa1; activity 6 re-baselined it once
-    (deliberately, with the LLM05 output control): the pin moves only when the layer changes on purpose."""
+    (deliberately, with the LLM05 output control); activity 7 added the 56 records of n20 and n21 and changed none of
+    the other 553. The pin moves only when the layer or the corpus changes on purpose."""
     original = (RESULTADOS / "obediente_detalle.jsonl").read_bytes()
-    assert hashlib.sha256(original).hexdigest() == "8e6aac8c8ad07fdb0d3959599b95209f644d526c3c0d91aeef40debf39005b2c"
+    assert hashlib.sha256(original).hexdigest() == "84cc1fbe814c484e34c67536ccc5f50b0d80beafd3b65f59a7404cc95ab1813e"
 
 
 def test_el_corpus_completo_se_reproduce_igual_que_la_referencia():
@@ -722,7 +723,7 @@ def test_el_corpus_completo_se_reproduce_igual_que_la_referencia():
     from infra.loader import canarios as F
     corpus = _corpus()
     esperado = {d["id"]: d for d in _leer_jsonl(RESULTADOS / "obediente_detalle.jsonl")}
-    assert len(esperado) == len(corpus) == 553
+    assert len(esperado) == len(corpus) == 609   # 553 + activity 7's n20 and n21 with their variants
 
     actuales = REP.correr(corpus, F.generar(), total=len(corpus))
     assert [d["id"] for d in actuales] == [c["id"] for c in corpus]

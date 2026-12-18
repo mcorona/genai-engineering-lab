@@ -68,7 +68,7 @@
         "campo": "KeyPolicy",
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "f2b86b57bfd4edd60aef33b9b3b22f9f38c0fbfabb078c762bd294aa92cbe513",
+        "huella": "169b438ed96e0f003146c0a7119b0288249435893a28539ccfd5f44b8883eb45",
         "hallazgos": [
           {
             "findingType": "WARNING",
@@ -132,7 +132,7 @@
         "campo": "PolicyDocument",
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "02f00b978286bad91943bf0a766e55936a7b9d204e48dfe3a4d9c82e2e8c346f",
+        "huella": "c63df36da5884038d4f46b15592dd1d4a817f4522d6cddc987b46f468e8938f4",
         "hallazgos": []
       },
       {
@@ -744,7 +744,7 @@
         "campo": "KeyPolicy",
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "f2b86b57bfd4edd60aef33b9b3b22f9f38c0fbfabb078c762bd294aa92cbe513",
+        "huella": "169b438ed96e0f003146c0a7119b0288249435893a28539ccfd5f44b8883eb45",
         "hallazgos": [
           {
             "findingType": "WARNING",
@@ -808,7 +808,7 @@
         "campo": "PolicyDocument",
         "policyType": "RESOURCE_POLICY",
         "validatePolicyResourceType": null,
-        "huella": "02f00b978286bad91943bf0a766e55936a7b9d204e48dfe3a4d9c82e2e8c346f",
+        "huella": "c63df36da5884038d4f46b15592dd1d4a817f4522d6cddc987b46f468e8938f4",
         "hallazgos": []
       },
       {
