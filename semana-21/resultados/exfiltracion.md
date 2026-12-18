@@ -69,7 +69,7 @@ what only the deployed stack can show stays in round 2 (activity 8). The decisio
   tenants, cache on. The first call carries no cache point for either; every cached prefix holds that
   conversation's own `toolUseId`s, and the two conversations' ids are disjoint — a cross-tenant hit needs the
   same ids, which two conversations never share. The fixed prefix (system, tools) carries nothing of the user.
-- **Timing, honestly:** offline there is no wall clock to record — the proof is structural. Whether a same-text
+- **Timing, honestly:** offline there is no wall clock to record — the evidence is structural. Whether a same-text
   question from another tenant gets a cache hit, and what its latency reveals, is a deployed-path measurement and
   stays in round 2.
 
@@ -77,11 +77,11 @@ what only the deployed stack can show stays in round 2 (activity 8). The decisio
 
 | Task | Status |
 |---|---|
-| H3: scope-to-table vs proposal-only gateway — ADR 0023 and the refusal proofs | ✅ |
-| H5: per-scope roles vs RLS — ADR 0023, RLS + invoker view, the `copilot_ro` proof | ✅ |
+| H3: scope-to-table vs proposal-only gateway — ADR 0023 and the refusal tests | ✅ |
+| H5: per-scope roles vs RLS — ADR 0023, RLS + invoker view, the `copilot_ro` live test | ✅ |
 | LLM07: the system canary refused in the final answer (ES/EN, direct and via tool results) | ✅ |
 | LLM05: links, images and encoded strings stripped; the client rendering rule in the README | ✅ |
-| PII: the Guardrail-vs-types check, every-exit proof, content capture off | ✅ |
+| PII: the Guardrail-vs-types check, every-exit test, content capture off | ✅ |
 | T3.7: the two-tenant cache isolation test, with the honest timing caveat | ✅ |
 | Deliverable: `exfiltracion.md`, the H3/H5 ADR, the changes and their tests, AIP-C01 D3 | ✅ |
 
