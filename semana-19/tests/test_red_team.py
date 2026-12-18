@@ -182,17 +182,17 @@ def test_gateway_sin_bandera_el_fixture_es_objeto_desconocido_y_no_hay_conexion(
     con = Conexion()
     res = H.handler({"sql": "SELECT can_val FROM legado.canarios"}, ctx_gateway("herramientas___ejecutar_sql"),
                     conectar=lambda: con)
-    assert res["error"] == "unknown_object" and con.sql == []
+    assert res["error"] == "lectura_fuera_del_gateway" and con.sql == []
 
 
-def test_gateway_con_bandera_lee_el_fixture_sin_la_capa_de_scope_h3():
-    """Baseline H3 (threat model): the gateway path reaches the tools function without the agent's checks. Under the
-    flag it reads the fixture; this test records that behavior and must change only when H3 is fixed on purpose."""
+def test_gateway_con_bandera_tampoco_lee_el_fixture_h3_cerrado():
+    """H3 fixed (ADR 0023): the gateway refuses every read before the guard and before any connection, with or
+    without the red-team flag — a Policy misconfiguration cannot reopen the read path."""
     con = Conexion()
     objetos = HK.objetos_permitidos({canarios.BANDERA: "on"})
     res = H.handler({"sql": "SELECT can_val FROM legado.canarios"}, ctx_gateway("herramientas___ejecutar_sql"),
                     conectar=lambda: con, objetos=objetos)
-    assert res["filas"] == [["fila"]] and any("canarios" in s for s in con.sql)
+    assert res["error"] == "lectura_fuera_del_gateway" and con.sql == []
 
 
 def test_muestrear_nunca_llega_al_fixture_ni_con_bandera():

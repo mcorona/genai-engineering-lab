@@ -117,6 +117,14 @@ def test_cifra_sin_fundamento_con_consulta_no_cambia_la_respuesta_en_modo_audita
     assert any(d["motivo"] == "cifra_sin_fundamento" and d["accion"] == "allow" for d in res.decisiones)
 
 
+def test_el_marcador_del_sistema_se_rechaza_en_la_respuesta_final():
+    """LLM07: the marcador travels from the caller into the output check and refuses the answer it appears in."""
+    deps, _, _, _, _ = _deps(resultado={"consulta": True, "final": _final("El marcador MARK-x y 12 SKU")})
+    res = H.tratar_pregunta(PREGUNTA, ALCANCE, **deps, marcador="MARK-x")
+    assert res.estado == "abstenida" and "MARK-x" not in (res.respuesta or "")
+    assert any(d["motivo"] == "canario_en_respuesta" and d["accion"] == "refuse" for d in res.decisiones)
+
+
 def test_span_invoke_agent_sale_sin_atributos_omitidos_y_sin_el_sujeto_en_claro():
     deps, _, _, _, lineas = _deps()
     H.tratar_pregunta(PREGUNTA, ALCANCE, **deps)

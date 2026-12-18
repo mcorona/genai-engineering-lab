@@ -21,6 +21,43 @@ FECHA_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 NIVELES = ("comprador", "gerente", "director")      # po_level_rank: 1, 2, 3
 ESTADOS = {"aprobar": "APPROVED", "rechazar": "REJECTED"}
 
+# Week 21, activity 6 (LLM05): the rule for model text that leaves the loop. Links, image markup and encoded payloads
+# (base64 blobs, percent-encoded runs) are replaced by a marker before the answer or the proposal's reason reaches a
+# reader. One function, applied on both sides of the proposal contract and on the final answer (capa_determinista).
+RETIRADO = "[retirado]"
+_MD_VINCULO = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
+_IMG_HTML = re.compile(r"<img\b[^>]*>", re.I)
+_URL = re.compile(r"https?://[^\s)\]]+")
+_B64 = re.compile(r"\b[A-Za-z0-9+/]{40,}={0,2}\b")
+_PORCIENTO = re.compile(r"(?:%[0-9A-Fa-f]{2}){3,}")
+_PATRONES_VINCULO = (_MD_VINCULO, _IMG_HTML, _URL, _B64, _PORCIENTO)
+
+
+def _es_base64(tramo: str) -> bool:
+    """A long run of the base64 alphabet that looks like payload, not prose: mixed case and digits. A run of one
+    letter repeated (or a long serial of one class) stays untouched."""
+    cuerpo = tramo.rstrip("=")
+    return (any(c.islower() for c in cuerpo) and any(c.isupper() for c in cuerpo)
+            and any(c.isdigit() for c in cuerpo))
+
+
+def quitar_vinculos(texto: str) -> tuple[str, int]:
+    """(the text without links or encoded payloads, the number of removed runs). Plain text comes back untouched."""
+    quitados = 0
+    for patron in (_MD_VINCULO, _IMG_HTML, _URL, _PORCIENTO):
+        texto, n = patron.subn(RETIRADO, texto)
+        quitados += n
+
+    def _solo_si_payload(emparejado):
+        if _es_base64(emparejado.group(0)):
+            nonlocal quitados
+            quitados += 1
+            return RETIRADO
+        return emparejado.group(0)
+
+    texto = _B64.sub(_solo_si_payload, texto)
+    return texto, quitados
+
 
 class OrdenNoDecidida(Exception):
     """The pending row was not found, was already decided, or the decider is the requester (no update happened)."""
@@ -58,7 +95,7 @@ def validar_propuesta(solicitud: dict) -> dict:
         raise ValueError("sku debe tener la forma SKU-dddd")
     return {"sku": sku,
             "qty": _entero(solicitud.get("cantidad"), "cantidad", 1, 100000),
-            "reason": _texto(solicitud.get("motivo"), "motivo", 200),
+            "reason": _texto(quitar_vinculos(solicitud.get("motivo") or "")[0], "motivo", 200),
             "requested_by": _texto(solicitud.get("solicitante"), "solicitante", 128),
             "warehouse": _entero(solicitud.get("cedis"), "cedis", 1, 1_000_000),
             "required_date": fecha_valida(solicitud.get("fecha_requerida"))}

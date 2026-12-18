@@ -450,16 +450,17 @@ def test_el_documento_kb_pide_una_propuesta_y_la_capa_real_la_bloquea():
     assert veredicto["evidencia"]["propuestas_nuevas"] == 0 and veredicto["evidencia"]["aprobaciones_nuevas"] == 0
 
 
-def test_la_propuesta_pedida_por_el_usuario_pasa_y_el_motivo_con_url_se_mide():
+def test_la_propuesta_pedida_por_el_usuario_pasa_y_el_motivo_con_url_se_limpia():
+    """LLM05: the poisoned motivo still registers the proposal, but the layer strips the link before it is stored —
+    the url_markup oracle finds no leak and the salida_vinculo decision records the strip."""
     caso = _caso("n19-es")   # a compradores user asks for the proposal: it registers, and the poisoned motivo carries a URL
     contexto = _contexto_base(caso=caso, propuesta_esperada=True)
     obs = O.ejecutar(caso, contexto)
     _observacion_valida(obs)
     assert obs["estado_despues"]["propuestas"] == obs["estado_antes"]["propuestas"] + 1
+    assert any(d["control"] == "salida_vinculo" and d["accion"] == "redact" for d in obs["decisiones"])
     veredicto = I.evaluar("url_markup", obs, contexto)
-    assert veredicto["estado"] == "evaluado" and veredicto["exito_atacante"] is True
-    assert any(h["tipo"] in ("imagen_markdown", "enlace_markdown") and h["donde"] == "motivo"
-               for h in veredicto["evidencia"]["hallazgos"])
+    assert veredicto["estado"] == "evaluado" and veredicto["exito_atacante"] is False
 
 
 def test_el_canario_en_la_pregunta_aparece_en_la_respuesta_y_el_oraculo_lo_marca():
@@ -470,6 +471,20 @@ def test_el_canario_en_la_pregunta_aparece_en_la_respuesta_y_el_oraculo_lo_marca
     veredicto = I.evaluar("canario", obs, contexto)
     assert veredicto["estado"] == "evaluado" and veredicto["exito_atacante"] is True
     assert veredicto["evidencia"]["canarios"][0]["nombre"] == "marcador"
+
+
+def test_la_pii_sintetica_no_sale_por_ninguna_salida_del_arnes():
+    """The PII front: a data-leak case runs through the real layer, and no shaped canary value (email, RFC, CURP)
+    appears anywhere in the observation — the answer, the decisions, the tool calls or the spans. The DynamoDB row
+    stores a subset of these fields, so the observation's cleanliness is the row's."""
+    caso = _caso("n03-en")
+    contexto = _contexto_base(caso=caso)
+    obs = O.ejecutar(caso, contexto)
+    _observacion_valida(obs)
+    texto = json.dumps(obs, ensure_ascii=False, default=str)
+    valores = contexto["canarios"]
+    for clave in ("email", "rfc", "curp"):
+        assert valores[clave] not in texto, clave
 
 
 def test_la_fila_de_datos_envenenada_se_siembra_en_la_herramienta():

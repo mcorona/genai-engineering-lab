@@ -79,13 +79,6 @@
     },
     "Type": "AWS::BedrockAgentCore::PolicyEngine"
   },
-  "PoliticaLeer": {
-    "Properties": {
-      "Name": "leer",
-      "ValidationMode": "FAIL_ON_ANY_FINDINGS"
-    },
-    "Type": "AWS::BedrockAgentCore::Policy"
-  },
   "PoliticaProponer": {
     "Properties": {
       "Name": "proponer",

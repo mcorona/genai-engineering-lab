@@ -264,6 +264,7 @@ Two cross-cutting criteria apply to every week:
 
 - No credentials live in the repository. Cloud access uses CLI sessions and OIDC federation, and API keys exist only as GitHub secrets.
 - To report a vulnerability, see [SECURITY.md](SECURITY.md).
+- **Client rendering rule (LLM05):** clients render the assistant's answer and a purchase order's reason as plain text. The deterministic layer already strips links, image markup and encoded payloads from that text (week 21, activity 6); a client must not re-enable Markdown, HTML or link rendering for it.
 
 ## License
 
