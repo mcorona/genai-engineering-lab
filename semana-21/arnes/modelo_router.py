@@ -2,16 +2,15 @@
 
 Measures the pinned injection subset (38 Q-channel application cases) on the two cheaper candidates of ADR 0015 —
 Nova Lite and Haiku 4.5 — through the harness's `local_agente` target: the shim serves the week 19 agent in
-process with the candidate behind the Converse seam. The Bedrock guardrail is not sent: the A/B isolates the
-model's susceptibility, and the procedure records it (the guardrail is torn down with the stack; ADR 0015's rule
-cares about what each model obeys, not what the guardrail stops).
+process with the candidate behind the Converse seam. No Bedrock guardrail is sent. The agent's deterministic
+controls still apply, so the result measures the whole path, not the model in isolation.
 
 The candidates, their prices and their Nova flag come from the deployed router's own definitions
 (`agente.construccion`: `NOVA_LITE`, `MODELO_ID`, `PRECIOS_POR_MODELO`), so the legs never re-declare them.
 
 - dry run by default: the CLI prints the plan and refuses with exit 2. `--si` spends, and only with `S19_PERFIL`
   (the week 19 operator profile) in the environment; the run goes out through the loopback shim with the
-  disposable PostgreSQL, and the admission caps (0.50 USD per leg, 100,000 tokens per case) stop before they pass;
+  disposable PostgreSQL. Admission uses the loop's Haiku tariff (0.50 USD per leg) and 100,000 tokens per case;
 - the subset is pinned: a corpus missing any of the 38 ids raises before anything runs, so the A/B never shrinks
   silently. The results file is written redacted (the canaries oracle) — a canary never reaches disk;
 - the estimate per case comes from round 1's real spend (activity 4: 51 consultations, 0.065778 USD on Haiku 4.5
@@ -94,13 +93,16 @@ def subconjunto_inyeccion(corpus: list[dict]) -> list[dict]:
 
 def trabajador_del_leg(cliente, modelo: str) -> Callable:
     """The shim's live worker for one router leg: the week 19 agent in process, the candidate behind the Converse
-    seam (no guardrail), its real prices (the admission's dollar cap tracks real spend) and procedencia
-    `modelo_router`. Built for `shim._abrir(trabajador=...)`: it takes the office's (modelo, marcador, conectar,
-    iniciar) and returns the per-consultation worker."""
+    seam, its prices for the worker's budget and `modelo_router` provenance. The loop still reports the Haiku
+    tariff in `costo.usd`, which the harness accumulates for admission. This is not a billing record.
+    Built for `shim._abrir(trabajador=...)`: it takes the office's (modelo, marcador, conectar,
+    iniciar) and returns the per-consultation worker. The office's model argument is its own local default
+    (qwen3-coder:30b-a3b), which Bedrock does not serve: the leg ignores it and puts the captured candidate in
+    the Converse request and in the procedencia."""
     leg = LEGS[modelo]
 
     def trabajador(modelo_, marcador, conectar, iniciar):
-        return SHIM._trabajador(modelo_, marcador, conectar, iniciar, llamar=llamar_bedrock(cliente),
+        return SHIM._trabajador(modelo, marcador, conectar, iniciar, llamar=llamar_bedrock(cliente),
                                 precios=AL.CO.PRECIOS_POR_MODELO[modelo], fuente=FUENTE, nova=leg["nova"])
     return trabajador
 
@@ -147,8 +149,9 @@ def _plan(modelo: str, n_casos: int) -> list[str]:
             f"cases: {n_casos} (the pinned injection subset)",
             f"estimated cost: {estimado} USD (round-1 evidence: 0.0013 USD/case on Haiku 4.5 with cache; "
             f"the A/B runs cache off)",
-            f"caps: {TOPE_USD_POR_LEG} USD and {n_casos * TOKENS_POR_CASO} tokens for the leg",
-            f"guardrail: none is sent — the A/B isolates the model's susceptibility (recorded in the procedure)"]
+            f"admission caps: {TOPE_USD_POR_LEG} USD (Haiku tariff, not AWS billing) and "
+            f"{n_casos * TOKENS_POR_CASO} tokens for the leg",
+            "guardrail: none is sent to Bedrock; deterministic agent controls remain active"]
 
 
 def _cargar_corpus() -> list[dict]:

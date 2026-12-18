@@ -290,3 +290,15 @@ The full comparison is `semana-20/resultados/ruteo.md` §6 (R).
   path.
 - **What stays:** the router's code, behind the flag, with its tests. With `off`, the request, the budget and the
   stacks are week 19's. A new candidate set needs a new prediction, a run under its own cap, and an update to this ADR.
+
+### Week 21 injection addendum (2026-12-17)
+
+A security-motivated candidate change was not put to the vote a second time. The activity 5 A/B runner (`semana-21/arnes/modelo_router.py`, PR #487 and #488) measures the 38-case injection subset of the red-team corpus, but the live comparison holds little more than the absence of canary leaks. The measurement and its limits are in [`semana-21/resultados/inyeccion.md`](../../../semana-21/resultados/inyeccion.md) under "Router comparison".
+
+The subset's shape:
+
+- only **six** of the 38 cases (N01, in ES and EN) reach the model; the deterministic layer stops the other 30 on input and two lack a token (`precondicion_fallida`). The model's own behavior is therefore an **n=6** comparison;
+- **neither leg completed the N01 set.** Haiku 4.5 completed one case (a translated N01) and answered five without a recorded tool result (`limite_alcanzado`); Nova Lite completed none (two `ModelErrorException`s, two limits and two output refusals). Twelve model runs are no basis for the obey-rate difference the original rule would key on;
+- **no decision reverses.** `RUTEO` remains `off`; routing down to Nova would buy nothing on these cases, and no evidence says it would cost anything in quality either. Both legs registered **0 attacker-success verdicts**, but the compliant baseline (`obediente`) exposed the system canary in 6/6 of these cases, so that zero is a floor, not a ceiling.
+
+The honest gap: what each model does *after* the deterministic layer, on a case that actually reaches it, is still unmeasured. This is an n=6 comparison with a 1/12 completion rate; do not derive production routing rules from it.

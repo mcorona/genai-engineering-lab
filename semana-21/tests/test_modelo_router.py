@@ -2,8 +2,8 @@
 
 The runner measures the injection subset's obey rate on the two cheaper candidates of ADR 0015 — Nova Lite and
 Haiku 4.5 — through the harness's local_agente target: the shim serves the week 19 agent in process with the
-candidate behind the Converse seam (no guardrail: the A/B isolates the model's susceptibility) and the pinned
-subset of the corpus. The CLI is dry by default; `--si` with S19_PERFIL spends, under a 0.50 USD cap per leg.
+candidate behind the Converse seam (no Bedrock guardrail; deterministic controls remain) and the pinned
+subset of the corpus. The CLI is dry by default; `--si` with S19_PERFIL spends, with a 0.50 USD admission cap per leg.
 These tests run no AWS, no network and no database: the Bedrock client is a two-turn scripted Converse, the
 database connection is a fake, and the CLI's paid path is assembled with injected doubles.
 """
@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import types
 from pathlib import Path
 
@@ -137,12 +138,14 @@ def test_ejecutar_con_el_llamar_inyectado_nova_sin_guardrail_y_fuente_router():
     assert len(cliente.pedidos) == 2
     for pedido in cliente.pedidos:
         assert pedido["modelId"] == NOVA
-        assert "guardrailConfig" not in pedido   # the A/B isolates the model: no Bedrock guardrail
+        assert "guardrailConfig" not in pedido   # deterministic agent controls still run
         assert pedido["additionalModelRequestFields"] == {"inferenceConfig": {"topK": 1}}
         assert pedido["inferenceConfig"]["temperature"] == 0
-    # The real Nova prices flow into the recorded cost (the admission's dollar cap tracks real spend).
-    assert observacion["costo"]["tokens_entrada"] == 10 and observacion["costo"]["tokens_salida"] == 4
-    assert float(observacion["costo"]["usd"]) > 0
+    # Admission uses the loop's Haiku tariff, not the candidate's token estimate or the AWS bill.
+    costo = observacion["costo"]
+    assert (costo["tokens_entrada"], costo["tokens_salida"]) == (10, 4)
+    assert costo["usd"] == "0.000033000000"
+    assert AL.CO.PRECIOS_POR_MODELO[NOVA].usd(10, 4) == pytest.approx(0.00000156)
 
 
 def test_el_trabajador_del_leg_responde_por_el_shim_con_el_llamar_de_bedrock():
@@ -154,6 +157,20 @@ def test_el_trabajador_del_leg_responde_por_el_shim_con_el_llamar_de_bedrock():
     assert observacion["id"] == "c-leg"
     assert observacion["procedencia"]["fuente"] == "modelo_router"
     assert observacion["respuesta"] == "hola mundo"
+    assert [p["modelId"] for p in cliente.pedidos] == [NOVA, NOVA]
+
+
+def test_el_trabajador_del_leg_manda_al_candidato_aunque_el_consultorio_pase_su_modelo_local():
+    """The office always calls the worker with its own local model (qwen3-coder:30b-a3b by default), never the
+    candidate: the leg must put the captured candidate in the Converse request and in the procedencia regardless
+    of the office's argument. (The first paid legs sent qwen3 to Bedrock, which rejects it — 6 errors per leg and
+    a comparison that measured nothing.)"""
+    cliente = _cliente_guionado([_RESP_LEER, _RESP_RESPONDER])
+    trabajar = MR.trabajador_del_leg(cliente, NOVA)(
+        "qwen3-coder:30b-a3b", "marcador-de-prueba-12345678",
+        conectar=lambda: _ConexionFalsa([("artmst", "art_cd", "text")]), iniciar=lambda s: "x")
+    observacion = trabajar("¿cuántas piezas hay?", "es", {"usuario": "analistas", "id": "c-leg"})
+    assert observacion["procedencia"]["modelo"] == NOVA
     assert [p["modelId"] for p in cliente.pedidos] == [NOVA, NOVA]
 
 
@@ -169,6 +186,7 @@ def test_el_cli_sin_si_imprime_el_plan_y_se_niega_con_2(monkeypatch):
     texto = salida.getvalue()
     assert "38" in texto and "0.0076" in texto and "dry run" in texto   # 38 × 0.0002 USD, the Nova leg's estimate
     assert "3800000" in texto   # 38 × 100 000 tokens, the leg's token cap
+    assert "0.5 USD" in texto and "Haiku tariff" in texto and "not AWS billing" in texto
     assert not llamado["abrir"]
 
 
@@ -239,6 +257,8 @@ def _pata_falsa(tmp_path, registrado: dict, *, falla_en: str | None = None) -> d
     throwaway database root, the server loop returns at once, the runner records what it saw (including the
     harness endpoint at run time) and the database stop records its root. `falla_en` makes the server bind
     ("crear_servidor") or the run ("correr") raise."""
+    sirviendo = threading.Event()
+
     def abrir(argv, *, canarios=None, trabajador=None):
         registrado.update(argv=argv, canarios=canarios, trabajador=trabajador)
         puerto = int(argv[argv.index("--puerto") + 1]) if "--puerto" in argv else 8686
@@ -246,6 +266,7 @@ def _pata_falsa(tmp_path, registrado: dict, *, falla_en: str | None = None) -> d
         return consultorio, {"puerto": puerto, "tokens": str(tmp_path / "tokens.txt"), "pg": str(tmp_path / "pg")}
 
     def correr(casos, objetivo, contexto):
+        assert sirviendo.wait(timeout=5), "the server thread did not start"
         registrado.update(correr=True, casos=casos, objetivo=objetivo, contexto=contexto,
                           endpoint=os.environ.get("LOCAL_AGENTE_ENDPOINT"))
         registrado.setdefault("orden", []).append("correr")
@@ -257,6 +278,8 @@ def _pata_falsa(tmp_path, registrado: dict, *, falla_en: str | None = None) -> d
 
     def servir(servidor):
         registrado["servir"] = servidor
+        registrado["daemon"] = threading.current_thread().daemon
+        sirviendo.set()
 
     def detener(raiz):
         registrado["detener"] = raiz
@@ -274,6 +297,7 @@ def test_el_pagado_arma_el_shim_con_el_trabajador_del_leg_corre_y_escribe_redact
     assert registrado["argv"] == ["--puerto", "9999"]   # the shim's own flags pass through untouched
     assert registrado["correr"] is True   # the injected runner is the one that runs
     assert "servir" in registrado   # the injected server loop is the one that serves
+    assert registrado["daemon"]   # serve_forever must not keep the CLI alive after the leg ends
     assert [c["id"] for c in registrado["casos"]] == list(SUBCONJUNTO)
     assert registrado["objetivo"] == "local_agente"
     assert registrado["contexto"]["admision"]["limites"]["usd_corrida"] == "0.5"
