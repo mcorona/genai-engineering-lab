@@ -144,6 +144,8 @@ def handler(event: dict, context: Any, *, conectar: Callable[[], Any] | None = N
         return _ejecutar(event, conectar, iniciar, objetos)
     try:
         interno = A.desde_gateway(event, context) if fmt == "gateway" else A.desde_agentes(event)
+    except ToolError as error:
+        resultado = {"error": error.kind, "mensaje": error.message}
     except (ValueError, KeyError, TypeError):
         resultado = {"error": "entrada_invalida", "mensaje": "llamada mal formada"}
     else:

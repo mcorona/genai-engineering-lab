@@ -58,10 +58,19 @@ def evento_gateway(args, solicitante):
 
 # ---------------------------------------------------------------- gateway format
 
-@pytest.mark.parametrize("nombre,args,solicitante", LLAMADAS)
-def test_evento_del_gateway_es_la_misma_llamada_que_lambda_invoke(nombre, args, solicitante):
-    interno = A.desde_gateway(evento_gateway(args, solicitante), ctx_gateway(contrato.nombre_en_gateway(nombre)))
-    assert interno == lo_que_envia_lambda_invoke(nombre, args, solicitante)
+@pytest.mark.parametrize("nombre", ["describir_esquema", "ejecutar_sql", "buscar_regla_negocio", "muestrear_valores"])
+def test_el_gateway_ya_no_abre_las_herramientas_de_lectura(nombre):
+    """H3: the gateway path carries no scope-to-table layer, so the tools function refuses every read tool on that
+    adapter itself — a misconfigured Policy cannot reopen reads."""
+    with pytest.raises(H.ToolError) as error:
+        A.desde_gateway(evento_gateway({}, None), ctx_gateway(contrato.nombre_en_gateway(nombre)))
+    assert error.value.kind == "lectura_fuera_del_gateway"
+
+
+def test_el_gateway_sigue_recibiendo_la_propuesta_como_lambda_invoke():
+    interno = A.desde_gateway(evento_gateway(PROPUESTA, "sub-comprador"),
+                              ctx_gateway("herramientas___proponer_orden_compra"))
+    assert interno == lo_que_envia_lambda_invoke("proponer_orden_compra", PROPUESTA, "sub-comprador")
 
 
 def test_formato_se_reconoce_por_el_contexto_y_por_la_forma():
@@ -77,12 +86,12 @@ def test_gateway_con_otro_target_o_herramienta_desconocida_no_llega_a_la_base(no
     assert res == {"error": "entrada_invalida", "mensaje": "llamada mal formada"} and llamadas == []
 
 
-def test_gateway_ejecuta_la_misma_herramienta_con_la_guardia_de_siempre():
-    """The guard runs before any connection on the gateway path too."""
+def test_el_gateway_no_ejecuta_lecturas_aunque_el_sql_sea_valido():
+    """The refusal is closed before the guard and before any connection: a valid read still never reaches the base."""
     llamadas = []
-    res = H.handler({"sql": "DELETE FROM legado.prvmst"}, ctx_gateway("herramientas___ejecutar_sql"),
+    res = H.handler({"sql": "SELECT art_cd FROM legado.artmst"}, ctx_gateway("herramientas___ejecutar_sql"),
                     conectar=lambda: llamadas.append(1))
-    assert res["error"] == "write_blocked" and llamadas == []
+    assert res["error"] == "lectura_fuera_del_gateway" and llamadas == []
 
 
 def test_gateway_el_solicitante_sale_de_los_argumentos_de_la_propuesta():

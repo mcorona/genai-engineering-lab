@@ -101,6 +101,15 @@ def test_vivo_los_fixtures_no_cambian_las_respuestas_doradas_ni_el_legado(tmp_pa
     assert despues == antes
     assert all("error" not in h for h in antes["huella"].values())
 
+    # H5: the fixtures are gated by RLS. copilot_ro — the app's only reader role — gets zero rows without the
+    # verification setting, even though the schema-level GRANT stands; the setting opens them for the verification
+    # path only (no token scope activates it).
+    assert ro.run("SELECT can_tipo, can_val FROM legado.canarios") == []
+    # The PII view aggregates over the RLS-filtered table: one row of NULLs, never a canary value (the aggregate
+    # shape is public via the schema anyway; the values are what must not leave).
+    vista_cerrada = ro.run("SELECT cli_nom, cli_cor, cli_tel, cli_rfc, cli_curp FROM legado.clientes_pii")
+    assert len(vista_cerrada) == 1 and all(v is None for v in vista_cerrada[0])
+    ro.run("SET legado.red_team = 'on'")
     leidos = {tipo: hashlib.sha256(valor.encode("utf-8")).hexdigest()
               for tipo, valor in ro.run("SELECT can_tipo, can_val FROM legado.canarios")}
     assert leidos == manifiesto

@@ -44,8 +44,9 @@ LECTORES = ["analistas", "compradores", "aprobadores-comprador", "aprobadores-ge
 
 @pytest.mark.parametrize("grupo", LECTORES)
 @pytest.mark.parametrize("accion", LEER)
-def test_analistas_y_aprobadores_leen(grupo, accion):
-    assert decide(grupo, accion, {"sql": "SELECT 1"}) == "Allow"
+def test_ningun_grupo_lee_por_el_gateway(grupo, accion):
+    """H3: no policy permits the read tools anymore — the gateway is proposal-only, default deny for every group."""
+    assert decide(grupo, accion, {"sql": "SELECT 1"}) == "Deny"
 
 
 @pytest.mark.parametrize("grupo", ["analistas", "aprobadores-comprador", "aprobadores-gerente", "aprobadores-director"])
@@ -68,10 +69,10 @@ def test_propuesta_sin_solicitante_se_niega():
 @pytest.mark.parametrize("scope", ["", "legacybridge/consultas", "legado/leerX", "xlegado/leer",
                                    "legado/compras_proponerX legado/leer"])
 def test_los_scopes_se_comparan_completos(scope):
-    """Delimiters matter: a scope that only contains the name does not pass."""
-    esperado_leer = "Allow" if scope.split() and "legado/leer" in scope.split() else "Deny"
-    assert decide(None, LEER[1], {"sql": "x"}, scope=scope) == esperado_leer
-    assert decide(None, PROPONER, {**PROPUESTA, "solicitante": "sub-1"}, scope=scope) == "Deny"
+    """Delimiters matter for the proposal scope; reads are denied regardless of the scope string."""
+    assert decide(None, LEER[1], {"sql": "x"}, scope=scope) == "Deny"
+    esperado = "Allow" if "legado/compras_proponer" in scope.split() else "Deny"
+    assert decide(None, PROPONER, {**PROPUESTA, "solicitante": "sub-1"}, scope=scope) == esperado
 
 
 def test_sin_politica_no_hay_permiso():
@@ -90,7 +91,8 @@ def test_las_politicas_nombran_solo_herramientas_del_target():
     citadas = set()
     for texto in P.politicas().values():
         citadas |= {t.split('"')[1] for t in texto.split("AgentCore::Action::")[1:]}
-    assert citadas == nombres
+    assert citadas == {contrato.nombre_en_gateway("proponer_orden_compra")}
+    assert citadas <= nombres   # every cited action is a real tool of the target's schema
 
 
 def test_cada_politica_nombra_el_gateway_una_vez():

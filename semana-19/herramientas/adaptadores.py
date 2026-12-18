@@ -12,6 +12,9 @@ Every adapter returns the internal call of herramientas/contrato.py. The request
 gateway's arguments (the agent Lambda puts the token's subject there and the gateway's Cedar policy checks it is the
 caller's `sub`) or, for Bedrock Agents, from the session attributes set by the caller of InvokeAgent (the action group
 receives no user token: a gap the comparison documents).
+
+Week 21, activity 6 (H3, ADR 0023): the gateway path carries no scope-to-table layer, so the gateway adapter refuses
+every read tool itself — the gateway is proposal-only, and a misconfigured Policy cannot reopen reads.
 """
 from __future__ import annotations
 
@@ -19,8 +22,10 @@ import json
 from typing import Any
 
 from herramientas import contrato
+from herramientas.guardia_sql import ToolError
 
 CLAVE_NOMBRE_GATEWAY = "bedrockAgentCoreToolName"
+LECTURAS = ("describir_esquema", "ejecutar_sql", "buscar_regla_negocio", "muestrear_valores")
 
 
 def _custom(context: Any) -> dict:
@@ -39,6 +44,9 @@ def formato(event: Any, context: Any) -> str:
 
 def desde_gateway(event: dict, context: Any) -> dict:
     nombre = contrato.nombre_local(_custom(context)[CLAVE_NOMBRE_GATEWAY])
+    if nombre in LECTURAS:
+        raise ToolError("lectura_fuera_del_gateway",
+                        "El gateway solo expone proponer_orden_compra; las lecturas van por el camino directo.")
     args = dict(event or {})
     solicitante = args.pop(contrato.SOLICITANTE, None) if nombre == "proponer_orden_compra" else None
     return contrato.entrada_de_herramienta(nombre, args, solicitante)
