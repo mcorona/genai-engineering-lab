@@ -143,11 +143,12 @@ def tratar_pregunta(pregunta: str, alcance, *, agente_factory: Callable, llamar_
                     run_id: str | None = None, camino: str = "directo", cerrar: Callable | None = None,
                     precios_por_modelo: dict[str, Precios] | None = None, ruta: str = RUTA,
                     buscar_significados: Callable | None = None, envio_trazas=None,
-                    trazado: Trazado | None = None) -> Resultado:
+                    trazado: Trazado | None = None, marcador: str | None = None) -> Resultado:
     """Week 20, activity 7 (ADR 0019): with `envio_trazas` (agente/otlp.EnvioOtlp), the spans also go to X-Ray, in
     `trazado`'s trace (the question's, from the event); without one, in a new trace. `cerrar` ends the tools session (the gateway's MCP session) when the question ends, whatever the outcome.
     Week 20, activity 4: with the router as `api_modelo`, `precios_por_modelo` prices each call at its own model and
-    `ruta` ("r1") is the metrics' route."""
+    `ruta` ("r1") is the metrics' route. Week 21, activity 6: `marcador` (the red-team system marker, opt-in) feeds the
+    LLM07 output check; production runs without it."""
     trazar = None
     if envio_trazas is not None:
         trazar = (trazado or Trazado.desde_evento(None)).exportador(envio_trazas, recurso=RECURSO_TRAZAS)
@@ -156,7 +157,7 @@ def tratar_pregunta(pregunta: str, alcance, *, agente_factory: Callable, llamar_
                        definiciones=definiciones, api_modelo=api_modelo, politica=politica, precios=precios,
                        exportar=exportar, run_id=run_id or uuid.uuid4().hex[:12], camino=camino,
                        inicio=time.monotonic(), precios_por_modelo=precios_por_modelo, ruta=ruta,
-                       buscar_significados=buscar_significados, trazar=trazar)
+                       buscar_significados=buscar_significados, trazar=trazar, marcador=marcador)
     finally:
         if cerrar is not None:
             cerrar()
@@ -164,7 +165,7 @@ def tratar_pregunta(pregunta: str, alcance, *, agente_factory: Callable, llamar_
 
 def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definiciones, api_modelo, politica, precios,
             exportar, run_id, camino, inicio, precios_por_modelo, ruta, buscar_significados=None,
-            trazar=None) -> Resultado:
+            trazar=None, marcador=None) -> Resultado:
     decisiones: list = []
     motivo, de_entrada = C.revisar_entrada(pregunta)
     decisiones.extend(de_entrada)
@@ -187,7 +188,7 @@ def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definicion
     final = r.final
     if final is not None:
         final, de_salida = C.revisar_final(final, conocidas=C.conocidas_de(pregunta),
-                                           herramientas_ok=herramientas.llamadas)
+                                           herramientas_ok=herramientas.llamadas, marcador=marcador)
         decisiones.extend(de_salida)
     estado = r.estado if final is None else final["estado"]
     texto = (final or {}).get("respuesta", "")

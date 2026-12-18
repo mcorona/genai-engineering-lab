@@ -185,7 +185,7 @@ def ejecutar(pregunta: str, idioma: str, *, id_consulta: str, alcance, modelo: s
     resultado = H.tratar_pregunta(
         pregunta, alcance, agente_factory=fabrica, llamar_herramienta=CO.llamador_de_herramientas(lam, "local"),
         definiciones=C.definiciones_semana19(), api_modelo=api, politica=politica, precios=precios,
-        exportar=exportar or (lambda s: None))
+        exportar=exportar or (lambda s: None), marcador=marcador)
     registro = agente_creado[0].h.llamadas if agente_creado else []
     return observacion_agente.construir(resultado, id=id_consulta, objetivo=FUENTE, fuente=fuente,
                                         modelo=modelo, llamadas=registro)

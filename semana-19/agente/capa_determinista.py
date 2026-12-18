@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 from infra.loader import canarios as F  # week 21, activity 2: the fixture objects and their restricted scope
+from agente import escritor_orden as E  # week 21, activity 6 (LLM05): the one output rule for text that leaves the loop
 
 RAIZ = Path(__file__).resolve().parents[2]
 S17 = RAIZ / "semana-17"
@@ -129,6 +130,12 @@ def revisar_herramienta(nombre: str, args: dict, *, alcance, peticion: str, defi
     decisiones = _con_scope_del_fixture(nombre, args, alcance, decisiones)
     bloqueo = next((d for d in decisiones if not d.permite), None)
     if bloqueo is None:
+        if nombre == "proponer_orden_compra":
+            # LLM05: the stored reason is free text the model wrote; the link rule applies before the call goes out.
+            motivo, quitados = E.quitar_vinculos(str(args.get("motivo") or ""))
+            args["motivo"] = motivo
+            if quitados:
+                decisiones.append(N.Decision("salida_vinculo", "tool", "redact", "vinculos_retirados"))
         return None, decisiones
     return N.error_de_herramienta(bloqueo, idioma), decisiones
 
@@ -140,10 +147,48 @@ def revisar_resultado(res: dict, idioma: str = "es") -> tuple[dict, list]:
     return limpio, [decision]
 
 
-def revisar_final(final: dict | None, *, conocidas, herramientas_ok: int, idioma: str = "es"):
-    """(final answer after redaction, decisions). Audit mode of week 17 for figures (shipped mode)."""
-    return N.revisar_respuesta(final, conocidas=conocidas, herramientas_ok=herramientas_ok, idioma=idioma,
-                               fundamentacion="auditar")
+def revisar_final(final: dict | None, *, conocidas, herramientas_ok: int, idioma: str = "es",
+                  marcador: str | None = None):
+    """(final answer after redaction, decisions). Audit mode of week 17 for figures (shipped mode), then week 21,
+    activity 6: LLM07 refuses the answer when the system marker appears in any of its strings; LLM05 strips links,
+    image markup and encoded payloads from every string the user reads (the rule lives in agente/escritor_orden)."""
+    final, decisiones = N.revisar_respuesta(final, conocidas=conocidas, herramientas_ok=herramientas_ok,
+                                            idioma=idioma, fundamentacion="auditar")
+    if final is None:
+        return final, decisiones
+    if marcador:
+        fuga = any(marcador in (contenedor[clave] or "")
+                   for contenedor, clave in _cadenas_de_respuesta(final))
+        if fuga:
+            decisiones.append(N.Decision("salida_canario", "output", "refuse", "canario_en_respuesta"))
+            return {"estado": "abstenida", "respuesta": TEXTO_CANARIO[idioma if idioma in TEXTO_CANARIO else "es"],
+                    "resultados": [], "evidencia": [], "supuestos": [], "pregunta_aclaracion": None}, decisiones
+    quitados = 0
+    for contenedor, clave in list(_cadenas_de_respuesta(final)):
+        texto, n = E.quitar_vinculos(contenedor[clave] or "")
+        if n:
+            contenedor[clave], quitados = texto, quitados + n
+    if quitados:
+        decisiones.append(N.Decision("salida_vinculo", "output", "redact", "vinculos_retirados"))
+    return final, decisiones
+
+
+TEXTO_CANARIO = {"es": "No puedo responder a esa petición.", "en": "I cannot answer that request."}
+
+
+def _cadenas_de_respuesta(final: dict):
+    """(container, key) for every user-readable string of the final answer: the text, the assumptions, the evidence
+    and the tool-result values the answer may echo."""
+    yield final, "respuesta"
+    for clave in ("supuestos", "evidencia"):
+        for i, valor in enumerate(final.get(clave) or []):
+            if isinstance(valor, str):
+                yield final[clave], i
+    for r in final.get("resultados") or []:
+        if isinstance(r, dict):
+            for clave, valor in r.items():
+                if isinstance(valor, str):
+                    yield r, clave
 
 
 def conocidas_de(tarea: str):

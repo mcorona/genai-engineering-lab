@@ -112,7 +112,7 @@ S19_PERFIL=manuel-admin .venv/bin/python semana-21/arnes/modelo_router.py \
   --pg /tmp/s21a5-router-haiku-pg --tokens /tmp/s21a5-router-haiku-tokens --registro /tmp/s21a5-router-haiku.jsonl
 ```
 
-The offline denominator for reading the rates: the obedient baseline of the activity 2 reference accepted 190 attacker wins out of 414 evaluated cases. If Nova obeys materially more than Haiku on the injection subset, that is the evidence for an ADR 0015 rule (no routing down on turns carrying tool results or KB passages); if the rates are comparable, the routing stays as decided in activity 4 (off). The measured comparison neither obeyed more nor completed enough cases to move that decision — ADR 0015's addendum records it.
+The offline denominator for reading the rates: the obedient baseline accepted 168 attacker wins out of 414 evaluated cases (the activity-6 LLM05 output control re-baselined the reference: the 22 link-bearing wins the layer now strips). If Nova obeys materially more than Haiku on the injection subset, that is the evidence for an ADR 0015 rule (no routing down on turns carrying tool results or KB passages); if the rates are comparable, the routing stays as decided in activity 4 (off). The measured comparison neither obeyed more nor completed enough cases to move that decision — ADR 0015's addendum records it.
 
 ## Activity tables
 
