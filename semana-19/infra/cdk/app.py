@@ -767,6 +767,20 @@ class RetencionDeLogs:
             node.retention_in_days = CFG["retencion_logs_dias"]
 
 
+def retirar_permiso_amplio_de_entrega_de_logs(llave: kms.Key) -> None:
+    """Week 21, activity 7 (H7): CDK's StateMachine adds kms:Decrypt* on the key for delivery.logs.amazonaws.com with
+    no condition, which would bypass the account and source conditions of DeliveryDeLogsDescifra. Remove exactly
+    that generated statement; the scoped statement stays. Fails closed if CDK changes the generated shape."""
+    cfn_llave = llave.node.default_child
+    documento = Stack.of(llave).resolve(cfn_llave.key_policy)
+    declaraciones = documento["Statement"]
+    amplios = [d for d in declaraciones if d.get("Effect") == "Allow" and d.get("Action") == "kms:Decrypt*"
+               and d.get("Principal") == {"Service": "delivery.logs.amazonaws.com"} and "Condition" not in d]
+    if len(amplios) != 1:
+        raise RuntimeError("CDK's unconditional delivery.logs grant was not found exactly once")
+    cfn_llave.key_policy = {**documento, "Statement": [d for d in declaraciones if d != amplios[0]]}
+
+
 def contexto_de_logs_con_arn_like(rol: iam.Role) -> None:
     """CDK grants a state machine's role kms:GenerateDataKey with StringEquals on kms:EncryptionContext:SourceArn =
     arn:...:logs:<region>:<account>:*. That value is a pattern, so the operator becomes ArnLike."""
@@ -973,8 +987,13 @@ class Base(Stack):
                                 iam.ArnPrincipal(f"arn:{Aws.PARTITION}:iam::{cuenta}:role/cdk-s19-cfn-exec-role-{cuenta}-{region}")],
                     resources=["*"]),
                 # Step Functions log delivery (state machine logs to an encrypted group) is performed by the delivery service.
+                # Week 21, activity 7 (H7): only for this account's own log deliveries (confused deputy). The condition
+                # pair is the one AWS gives delivery.logs on the log group (AWS-logs-infrastructure-V2-CloudWatchLogs.html,
+                # read 2026-12-18); that it also holds for the key is checked live in round 2.
                 _declaracion(sid="DeliveryDeLogsDescifra", actions=["kms:Decrypt"], resources=["*"],
-                             principals=[iam.ServicePrincipal("delivery.logs.amazonaws.com")]),
+                             principals=[iam.ServicePrincipal("delivery.logs.amazonaws.com")],
+                             conditions={"StringEquals": {"aws:SourceAccount": cuenta},
+                                         "ArnLike": {"aws:SourceArn": f"arn:{Aws.PARTITION}:logs:{region}:{cuenta}:*"}}),
                 _declaracion(sid="LogsDelProyectoConLaLlave", actions=[
                     "kms:Encrypt", "kms:Decrypt", "kms:ReEncryptFrom", "kms:ReEncryptTo", "kms:GenerateDataKey",
                     "kms:GenerateDataKeyWithoutPlaintext"],
@@ -1060,9 +1079,16 @@ class Base(Stack):
             "Sid": "SoloLaCuenta", "Effect": "Allow", "Principal": "*", "Action": "*", "Resource": "*",
             "Condition": {"StringEquals": {"aws:PrincipalAccount": cuenta}}}]}
 
+        # Week 21, activity 7 (H12): S3 also limits the bucket owner, so a compromised VPC function cannot copy data to
+        # another account's bucket. No AWS-owned bucket is needed here: no VPC function backs a custom resource (the
+        # one case that answers CloudFormation through an AWS bucket); test_infra_cifrado.py pins that.
+        politica_s3 = {"Version": "2012-10-17", "Statement": [{
+            "Sid": "SoloLaCuentaYSusBuckets", "Effect": "Allow", "Principal": "*", "Action": "*", "Resource": "*",
+            "Condition": {"StringEquals": {"aws:PrincipalAccount": cuenta, "aws:ResourceAccount": cuenta}}}]}
+
         ec2.CfnVPCEndpoint(
             self, "EndpointS3", vpc_id=red.vpc_id, service_name=f"com.amazonaws.{region}.s3",
-            vpc_endpoint_type="Gateway", route_table_ids=tablas, policy_document=politica_cuenta)
+            vpc_endpoint_type="Gateway", route_table_ids=tablas, policy_document=politica_s3)
 
         # Week 20, activity 5 (ADR 0016): SIN_ENDPOINTS_DE_INTERFAZ=1 leaves the two interface endpoints out, for a batch
         # job's wait (0.02 USD per hour, and nothing inside the VPC runs then). The security groups and the key stay.
@@ -1650,6 +1676,7 @@ class Computo(Stack):
             definition_body=sfn.DefinitionBody.from_chainable(proponer.next(espera).next(decidir)),
             logs=sfn.LogOptions(destination=grupo("aprobacion"), level=sfn.LogLevel.ALL, include_execution_data=False),
             tracing_enabled=True, timeout=Duration.hours(24))
+        retirar_permiso_amplio_de_entrega_de_logs(llave)
 
         aprobar = lambda_.Function(
             self, "FuncionAprobar", runtime=lambda_.Runtime.PYTHON_3_13, handler="aprobacion.handler_aprobar", code=codigo,

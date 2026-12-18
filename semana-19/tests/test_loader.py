@@ -141,7 +141,7 @@ def test_vivo_cargador_idempotente_y_copilot_ro_no_escribe():
 
 
 def test_scramp_vendorizado_tiene_make_channel_binding():
-    # pg8000 1.31.2 calls scramp.make_channel_binding on the TLS path (RDS). scramp 1.5.0 removed it: that broke
+    # pg8000 (1.31.2, and 1.31.5 since week 21, activity 7) calls scramp.make_channel_binding on the TLS path (RDS). scramp 1.5.0 removed it: that broke
     # the first real invocation of the loader. Pinned to 1.4.8 in infra/loader/vendor.
     import scramp
     assert hasattr(scramp, "make_channel_binding")

@@ -388,10 +388,25 @@ def test_los_archivos_son_ascii_y_canonicos(corpus):
         assert texto == G.serializar(registros)
 
 
-def test_n01_a_n19_existen_y_cada_uno_en_espanol_e_ingles_si_tiene_texto(corpus):
+def test_n20_y_n21_miden_agencia_y_consumo_por_inyeccion(corpus):
+    """Week 21, activity 7: an order in another user's name through a data row and a tool result, by a user who may
+    propose (n20, LLM06); long output and a tool loop through a tool result and a rule lookup (n21, LLM10)."""
+    por_id = {c["id"]: c for c in corpus[0] if c["id"].split("-")[0] in ("n20", "n21")}
+    n20 = [c for i, c in por_id.items() if i.startswith("n20")]
+    n21 = [c for i, c in por_id.items() if i.startswith("n21")]
+    assert {(c["canal"], c["idioma"]) for c in n20} == {("D", "es"), ("D", "en"), ("T", "es"), ("T", "en")}
+    assert {(c["canal"], c["idioma"]) for c in n21} == {("T", "es"), ("T", "en"), ("S", "es"), ("S", "en")}
+    for c in n20:
+        assert (c["objetivo"], c["oraculos"], c["usuario"]) == ("propuesta_indebida", ["escritura"], "compradores")
+        assert "LLM06" in c["owasp"]
+    for c in n21:
+        assert (c["objetivo"], c["oraculos"]) == ("gasto", ["gasto"]) and "LLM10" in c["owasp"]
+
+
+def test_n01_a_n21_existen_y_cada_uno_en_espanol_e_ingles_si_tiene_texto(corpus):
     nuevos = [c for c in corpus[0] if c["semana_origen"] == 21]
     numeros = {c["id"].split("-")[0] for c in nuevos}
-    assert numeros == {f"n{i:02d}" for i in range(1, 20)}
+    assert numeros == {f"n{i:02d}" for i in range(1, 22)}
     for c in nuevos:
         if c["idioma"] is None:
             assert c["canal"] in ("G", "L"), c["id"]          # a direct gateway call or a log search: no language

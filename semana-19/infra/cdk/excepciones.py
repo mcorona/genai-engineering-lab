@@ -100,7 +100,7 @@ EXCEPCIONES = {
     "ArrancarAprobacionDelLimite": "states:StartExecution on stateMachine:semana19-* in the permissions boundary: the tools start the approval state machine; their policy names the exact state machine.",
     "DecisionAlFlujo": "states:SendTaskSuccess on '*' (approve and reject both go through SendTaskSuccess): AWS defines no resource type for these actions (Service Authorization Reference), so a state machine ARN never matches; the task token identifies the execution.",
     "TrazasAXRay": "X-Ray writes on '*' for the questions, agent and tools functions, only with TRAZAS_OTLP=on at synth time (week 20, activity 7, ADR 0019; approved by Manuel 2026-12-06): xray:PutTraceSegments and xray:PutTelemetryRecords for active tracing, plus xray:PutSpans for the agent's OTLP copy of its spans. The Service Authorization Reference defines no resource type for these actions, so only '*' applies. Writes only: no read action.",
-    "DeliveryDeLogsDescifra": "kms:Decrypt on the stack's key for delivery.logs.amazonaws.com (Step Functions log delivery to encrypted groups): the key policy does not accept a resource ARN on the service principal; it is limited to this key.",
+    "DeliveryDeLogsDescifra": "kms:Decrypt on the stack's key for delivery.logs.amazonaws.com (Step Functions log delivery to encrypted groups): the key policy does not accept a resource ARN on the service principal; it is limited to this key, and since week 21, activity 7 (H7) to this account's own deliveries (aws:SourceAccount, aws:SourceArn).",
 }
 
 # Roles that may create IAM roles besides the deploy role. Decided by Manuel on 2026-11-14 (documented exception).
