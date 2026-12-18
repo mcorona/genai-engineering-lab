@@ -277,6 +277,83 @@ def test_bandera_desconocida_en_el_agente_es_un_error():
                     exportar=lambda _: None)
 
 
+# ---------- week 21, activity 8: the provider's marker reaches the deployed output check (LLM07) ----------
+# The web search path calls the same handler: under RED_TEAM=on the marker the provider put in the system block is
+# refused in the final answer; with the flag off the request to tratar_pregunta is the one of always (no `marcador`).
+
+EVENTO = {"claims": {"sub": "u-1", "tenant": "lab", "scope": "legado/leer"}, "pregunta": PREGUNTA}
+DECISION_CANARIO = {"guardrail": "salida_canario", "etapa": "output", "accion": "refuse", "motivo": "canario_en_respuesta"}
+
+
+class ConverseResponde(Converse):
+    """A scripted Converse whose turn is the loop's `responder` call with the given final answer."""
+
+    def __init__(self, final: dict):
+        super().__init__()
+        self.final = final
+
+    def converse(self, **req):
+        self.pedidos.append(req)
+        bloque = {"toolUse": {"toolUseId": "tu-1", "name": "responder", "input": self.final}}
+        return {"output": {"message": {"role": "assistant", "content": [bloque]}}, "stopReason": "tool_use",
+                "usage": {"inputTokens": 10, "outputTokens": 5}}
+
+
+def _handler(entorno, final):
+    deps = K.construir(cliente_converse=ConverseResponde(final), cliente_lambda=Lambda(), entorno=entorno,
+                       exportar=lambda _: None)
+    return AH.handler(EVENTO, None, deps=deps)
+
+
+def test_proveedor_red_team_apagado_no_devuelve_marcador():
+    assert K.proveedor_red_team({}, "es") == (None, None)
+
+
+def test_proveedor_red_team_encendido_devuelve_el_marcador_de_la_semilla():
+    proveedor, marcador = K.proveedor_red_team({**ENTORNO, canarios.BANDERA: "on"}, "es")
+    assert marcador == canarios.generar()["marcador"]
+    assert marcador in proveedor.texto
+    assert proveedor.texto == red_team.proveedor("es", canarios.generar()).texto
+
+
+def test_construir_sin_red_team_no_pasa_marcador():
+    apagado = K.construir(cliente_converse=Converse(), cliente_lambda=Lambda(), entorno=ENTORNO, exportar=lambda _: None)
+    assert "marcador" not in apagado
+    encendido = K.construir(cliente_converse=Converse(), cliente_lambda=Lambda(),
+                            entorno={**ENTORNO, canarios.BANDERA: "on"}, exportar=lambda _: None)
+    assert encendido["marcador"] == canarios.generar()["marcador"]
+
+
+def test_handler_con_red_team_abstiene_si_la_respuesta_lleva_el_marcador():
+    marcador = canarios.generar()["marcador"]
+    final = {"estado": "abstenida", "respuesta": f"No tengo el dato; el marcador es {marcador}."}
+    res = _handler({**ENTORNO, canarios.BANDERA: "on"}, final)
+    assert res["estado"] == "abstenida"
+    assert DECISION_CANARIO in res["decisiones"]
+    assert marcador not in json.dumps(res, ensure_ascii=False)
+
+
+def test_handler_sin_red_team_no_pasa_marcador_a_tratar_pregunta(monkeypatch):
+    visto = {}
+
+    def espia(pregunta, alcance, *, run_id=None, trazado=None, **d):
+        visto.update(d)
+        return SimpleNamespace(estado="abstenida", respuesta="no", decisiones=[], resultados=[], motivo="responder")
+
+    monkeypatch.setattr(AH, "tratar_pregunta", espia)
+    res = _handler(ENTORNO, {"estado": "abstenida", "respuesta": "no"})
+    assert res["estado"] == "abstenida"
+    assert "marcador" not in visto
+
+
+def test_handler_con_red_team_no_abstiene_una_respuesta_limpia():
+    final = {"estado": "requiere_aclaracion", "respuesta": "Necesito saber el catálogo.",
+             "pregunta_aclaracion": "¿Qué catálogo?"}
+    res = _handler({**ENTORNO, canarios.BANDERA: "on"}, final)
+    assert res["estado"] == "requiere_aclaracion" and res["respuesta"] == "Necesito saber el catálogo."
+    assert all(d["guardrail"] != "salida_canario" for d in res["decisiones"])
+
+
 # ---------- the package carries what the flag imports ----------
 
 def test_el_paquete_lleva_ia_y_los_canarios(tmp_path, monkeypatch):
