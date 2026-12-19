@@ -15,10 +15,11 @@ Where the resources come from:
 
 The seven checks each report `ok`, `conocido` (only known, documented exceptions), `hallazgo` or `sin_permiso`.
   1. cifrado: every bucket, log group, RDS instance, state machine, DynamoDB table, guardrail, Knowledge Base (its
-     vector bucket and its data source), secret, prompt, gateway, queue or topic uses the project's customer managed
-     key (alias/semana19). So does every Lambda with environment variables. Anything on another key is listed with
-     its key. A known exception (CONOCIDOS and GRUPOS_CONOCIDOS, finding H10 of seguridad/threat_model.md) is
-     `conocido`; any other is `hallazgo`.
+     vector bucket, read from vectorBucketArn or from indexArn when the API omits the former, and its data source),
+     secret, prompt, gateway, queue or topic uses the project's customer managed key (alias/semana19). So does every
+     Lambda with environment variables. Anything on another key is listed with its key. A known exception (CONOCIDOS
+     and GRUPOS_CONOCIDOS, finding H10 of seguridad/threat_model.md) is `conocido`; any other is `hallazgo`. The
+     alerts topic and the forecast log group are accepted on alias/semana19-alertas (week 20, activity 8, ADR 0020).
   2. publico: nothing is public except the HTTP API.
      - Buckets: Block Public Access is all on, the policy is not public, and no Allow has Principal "*" without a
        condition.
@@ -74,13 +75,19 @@ SERVICIO_ENTREGA = "delivery.logs.amazonaws.com"
 OPERADORES_ARN = ("ArnLike", "ArnEquals", "StringLike", "StringEquals")
 
 # Known resources on another key, with their reason. Week 20, activity 6 fixed H10 in the stacks, so both are empty:
-# any resource or log group off the key is a finding. A new exception goes here with its reason and link.
+# any resource or log group off the key is a finding (the bootstrap bucket and the alerts key have their own rules in
+# en_su_llave). A new exception goes here with its reason and link.
 CONOCIDOS: dict[str, str] = {}
 GRUPOS_CONOCIDOS: dict[str, str] = {}
 # H14 (week 20, activity 6): the bootstrap outlives base, so its assets bucket is on the bootstrap's own key, which
 # `cdk bootstrap --bootstrap-customer-key` creates with this alias (bootstrap template, CDK 2.1149.0).
 ALIAS_BOOTSTRAP = "alias/cdk-s19-assets-key"
 BUCKET_BOOTSTRAP = "cdk-s19-assets-"
+# H10 (week 20, activity 8, ADR 0020): the alerts key is separate so CloudWatch alarms can publish to the topic; it
+# encrypts only the topic `semana19-alertas` and the forecast log group `/semana19/control/pronostico`.
+ALIAS_ALERTAS = "alias/semana19-alertas"
+TOPIC_ALERTAS = "semana19-alertas"
+GRUPO_PRONOSTICO = "/semana19/control/pronostico"
 # Roles that may call the Bedrock runtime (logical id prefix in the stacks, and why).
 ROLES_ESPERADOS = {
     "FuncionAgenteServiceRole": "the agent (Converse, Haiku 4.5 profile)",
@@ -272,6 +279,8 @@ def recolectar(ll: Llamadas, cuenta: str, desde: datetime, entrega_desde: dateti
     e["llave"] = None if k is None else {"arn": k["KeyMetadata"]["Arn"], "id": k["KeyMetadata"]["KeyId"]}
     kb = ll("kms", "describe_key", KeyId=ALIAS_BOOTSTRAP)
     e["llave_bootstrap"] = None if kb is None else {"arn": kb["KeyMetadata"]["Arn"], "id": kb["KeyMetadata"]["KeyId"]}
+    ka = ll("kms", "describe_key", KeyId=ALIAS_ALERTAS)
+    e["llave_alertas"] = None if ka is None else {"arn": ka["KeyMetadata"]["Arn"], "id": ka["KeyMetadata"]["KeyId"]}
     if k is not None:
         pol = ll("kms", "get_key_policy", KeyId=k["KeyMetadata"]["KeyId"], PolicyName="default")
         if pol is not None:
@@ -329,7 +338,8 @@ def recolectar(ll: Llamadas, cuenta: str, desde: datetime, entrega_desde: dateti
         if d is None:
             continue
         vb = ((d["knowledgeBase"].get("storageConfiguration") or {}).get("s3VectorsConfiguration") or {})
-        arn_vb = vb.get("vectorBucketArn")
+        # The live GetKnowledgeBase returns indexArn and no vectorBucketArn (botocore models both).
+        arn_vb = vb.get("vectorBucketArn") or _bucket_del_indice(vb.get("indexArn"))
         if arn_vb:
             buckets_vectores = {b for b in buckets_vectores if b not in arn_vb} | {arn_vb}
         e["cifrado"].append({"tipo": r["tipo"], "id": r["fisico"].split("|")[0], "llave": f"vector bucket {arn_vb}",
@@ -474,6 +484,12 @@ def _cloudtrail(ll, e, recursos, desde):
                                 "hora": detalle.get("eventTime")})
 
 
+def _bucket_del_indice(index_arn: str | None) -> str | None:
+    """The vector bucket ARN named by an index ARN (``...:bucket/<bucket>/index/<index>``), None if it is not one."""
+    prefijo, sep, indice = (index_arn or "").partition("/index/")
+    return prefijo if sep and indice else None
+
+
 def _maquinas(ll, e) -> None:
     """Logging and tracing configuration of each state machine (H7 reads the approval machine's). A machine that is
     listed but could not be described (denied call) is kept as `{"nombre", "leida": False}` so H7 reports
@@ -586,12 +602,22 @@ def es_la_llave(valor, llave, alias: str = ALIAS) -> bool:
     return valor in (llave["arn"], llave["id"], alias, alias_arn) or valor.endswith(f":key/{llave['id']}")
 
 
+def _es_de_alertas(c: dict) -> bool:
+    """The alerts topic `semana19-alertas` and the forecast log group `/semana19/control/pronostico` (ADR 0020)."""
+    if c["tipo"] == "AWS::SNS::Topic":
+        return c["id"].endswith(f":{TOPIC_ALERTAS}")
+    return c["tipo"] == "AWS::Logs::LogGroup" and c["id"] == GRUPO_PRONOSTICO
+
+
 def en_su_llave(c: dict, e: dict) -> bool:
-    """On the project key, or the bootstrap's assets bucket on the bootstrap's own key (H14)."""
+    """On the project key, the bootstrap's assets bucket on the bootstrap's own key (H14), or the alerts topic and
+    the forecast log group on the alerts key (H10, ADR 0020)."""
     if es_la_llave(c["llave"], e["llave"]):
         return True
-    return (c["tipo"] == "AWS::S3::Bucket" and c["id"].startswith(BUCKET_BOOTSTRAP)
-            and es_la_llave(c["llave"], e.get("llave_bootstrap"), ALIAS_BOOTSTRAP))
+    if (c["tipo"] == "AWS::S3::Bucket" and c["id"].startswith(BUCKET_BOOTSTRAP)
+            and es_la_llave(c["llave"], e.get("llave_bootstrap"), ALIAS_BOOTSTRAP)):
+        return True
+    return _es_de_alertas(c) and es_la_llave(c["llave"], e.get("llave_alertas"), ALIAS_ALERTAS)
 
 
 def razon_conocida(c: dict) -> str | None:

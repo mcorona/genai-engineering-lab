@@ -279,6 +279,35 @@ def test_h14_el_bucket_del_bootstrap_va_en_su_propia_llave_y_solo_el(bucket, lla
     assert V.check_cifrado(e)["veredicto"] == veredicto
 
 
+LLAVE_ALERTAS = f"arn:aws:kms:us-east-1:{CUENTA}:key/1111bbbb-cccc-dddd-eeee-ffff00001111"
+LLAVE_ALERTAS_ID = LLAVE_ALERTAS.rsplit("/", 1)[1]
+TOPIC_ALERTAS = f"arn:aws:sns:us-east-1:{CUENTA}:semana19-alertas"
+
+
+@pytest.mark.parametrize("tipo,ident,llave,veredicto", [
+    ("AWS::SNS::Topic", TOPIC_ALERTAS, LLAVE_ALERTAS, "ok"),
+    ("AWS::Logs::LogGroup", "/semana19/control/pronostico", LLAVE_ALERTAS, "ok"),
+    ("AWS::SNS::Topic", TOPIC_ALERTAS, LLAVE, "ok"),
+    ("AWS::SNS::Topic", TOPIC_ALERTAS, LLAVE_BOOTSTRAP, "hallazgo"),
+    ("AWS::SNS::Topic", f"arn:aws:sns:us-east-1:{CUENTA}:otro-tema", LLAVE_ALERTAS, "hallazgo"),
+    ("AWS::Logs::LogGroup", "/semana19/agente", LLAVE_ALERTAS, "hallazgo"),
+    ("AWS::Logs::LogGroup", "/semana19/control/pronostico", "CloudWatch Logs default", "hallazgo"),
+    ("AWS::RDS::DBInstance", "semana19-bd", LLAVE_ALERTAS, "hallazgo"),
+])
+def test_h10_la_llave_de_alertas_solo_cubre_el_topic_y_el_grupo_del_pronostico(tipo, ident, llave, veredicto):
+    """Week 20, activity 8 (ADR 0020): the alerts key alias/semana19-alertas encrypts the topic semana19-alertas and
+    the forecast log group /semana19/control/pronostico. On any other resource or key it is a finding."""
+    e = estado_bueno()
+    e["llave_alertas"] = {"arn": LLAVE_ALERTAS, "id": LLAVE_ALERTAS_ID}
+    e["cifrado"].append({"tipo": tipo, "id": ident, "llave": llave})
+    assert V.check_cifrado(e)["veredicto"] == veredicto
+
+
+def test_recolectar_lee_la_llave_de_alertas_de_su_alias():
+    e = V.recolectar(V.Llamadas(clientes=_clientes()), CUENTA, DESDE)
+    assert e["llave_alertas"] == {"arn": LLAVE_ALERTAS, "id": LLAVE_ALERTAS_ID}
+
+
 def test_la_llave_se_reconoce_por_arn_id_alias_y_arn_del_alias():
     llave = {"arn": LLAVE, "id": LLAVE_ID}
     for valor in (LLAVE, LLAVE_ID, "alias/semana19", f"arn:aws:kms:us-east-1:{CUENTA}:alias/semana19"):
@@ -855,6 +884,15 @@ RECURSOS = [
 ]
 
 
+LLAVES_POR_ALIAS = {"alias/semana19": (LLAVE, LLAVE_ID), "alias/cdk-s19-assets-key": (LLAVE_BOOTSTRAP, "b"),
+                    "alias/semana19-alertas": (LLAVE_ALERTAS, LLAVE_ALERTAS_ID)}
+
+
+def _describe_key(KeyId):
+    arn, kid = LLAVES_POR_ALIAS[KeyId]
+    return {"KeyMetadata": {"Arn": arn, "KeyId": kid}}
+
+
 def _clientes():
     kms = {"Encryption": {"SSEAlgorithm": "aws:kms", "KMSMasterKeyID": LLAVE}}
     return {
@@ -865,8 +903,7 @@ def _clientes():
             "list_stack_resources": lambda StackName: {"StackResourceSummaries": [
                 {"LogicalResourceId": lo, "ResourceType": t, "PhysicalResourceId": f} for s, lo, t, f in RECURSOS
                 if s == StackName]}}),
-        "kms": _Falso({"describe_key": lambda KeyId: {"KeyMetadata": {"Arn": LLAVE, "KeyId": LLAVE_ID}}
-                       if KeyId == "alias/semana19" else {"KeyMetadata": {"Arn": LLAVE_BOOTSTRAP, "KeyId": "b"}},
+        "kms": _Falso({"describe_key": _describe_key,
                        "get_key_policy": {"Policy": json.dumps(POLITICA_DE_LLAVE)}}),
         "s3": _Falso({
             "get_bucket_encryption": {"ServerSideEncryptionConfiguration": {"Rules": [
@@ -978,6 +1015,39 @@ def test_recolectar_con_describe_state_machine_denegado_por_kms_lo_cuenta_como_s
     assert r["checks"]["entrega_logs"]["malos"] == []
     assert "AWS::StepFunctions::StateMachine" not in r["checks"]["cifrado"]["por_tipo"]
     assert CUENTA not in json.dumps(r)
+
+
+def _clientes_kb(s3_vectors_config: dict) -> dict:
+    clientes = _clientes()
+    clientes["bedrock-agent"] = _Falso({
+        "get_knowledge_base": {"knowledgeBase": {"storageConfiguration": {
+            "type": "S3_VECTORS", "s3VectorsConfiguration": s3_vectors_config}}},
+        "list_data_sources": {"dataSourceSummaries": [{"dataSourceId": "DS1"}]},
+        "get_data_source": {"dataSource": {}},
+        "get_prompt": {"customerEncryptionKeyArn": LLAVE}})
+    clientes["s3vectors"] = _Falso({"get_vector_bucket": {"vectorBucket": {
+        "encryptionConfiguration": {"sseType": "aws:kms", "kmsKeyArn": LLAVE}}}})
+    return clientes
+
+
+def test_la_kb_resuelve_su_vector_bucket_por_index_arn_cuando_la_api_no_da_vector_bucket_arn():
+    """The real GetKnowledgeBase returns indexArn and no vectorBucketArn: the bucket is the part before /index/."""
+    ll = V.Llamadas(clientes=_clientes_kb({"indexArn": f"{VB_ARN}/index/legado-kb"}))
+    e = V.recolectar(ll, CUENTA, DESDE)
+    kb = next(c for c in e["cifrado"] if c["tipo"] == "AWS::Bedrock::KnowledgeBase")
+    assert kb["via"] == VB_ARN
+    assert kb["llave"] == LLAVE
+
+
+@pytest.mark.parametrize("config", [{}, {"indexArn": VB_ARN}, {"indexArn": f"{VB_ARN}/index/"}],
+                         ids=["sin_arn", "sin_indice", "indice_sin_nombre"])
+def test_la_kb_sin_vector_bucket_arn_ni_indice_valido_no_se_resuelve_por_adivinanza(config):
+    ll = V.Llamadas(clientes=_clientes_kb(config))
+    e = V.recolectar(ll, CUENTA, DESDE)
+    kb = next(c for c in e["cifrado"] if c["tipo"] == "AWS::Bedrock::KnowledgeBase")
+    assert kb["via"] is None
+    assert kb["llave"] == "vector bucket not read"
+    assert V.check_cifrado(e)["veredicto"] == "hallazgo"
 
 
 def test_recolectar_con_entrega_desde_guarda_la_evidencia_y_pasa_h7():
