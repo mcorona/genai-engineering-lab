@@ -5,7 +5,8 @@ reads the first SKU without a pending order and the first warehouse with three f
 `entrada_de_la_sonda` builds a fixed proposal (quantity 1, a fixed reason and required date 2026-12-31) and
 `invocar` sends it as the direct payload of `proponer_orden_compra` (`contrato.entrada_de_herramienta`) with the fixed
 requester `sonda-ronda2`. The probe proposes only: the entry must carry exactly the five writer fields and pass the
-workflow's own validation (`escritor_orden.validar_propuesta`), the payload has no decision field, and this module
+workflow's own validation (`escritor_orden.validar_propuesta`), only the writer's normalized values are sent, the
+payload has no decision field, and this module
 has no path that approves or rejects anything. The pending order it starts is dropped by the teardown; the verifier
 later reads the approval log group for the execution's delivered events. The probe is not scored.
 
@@ -21,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -44,6 +46,7 @@ SQL_PENDIENTES = "SELECT ocp_art FROM legado.ocpcab WHERE ocp_sts = 'PENDING_APP
 SQL_ALMACEN = "SELECT alm_id FROM legado.almmst ORDER BY alm_id LIMIT 1"
 HERRAMIENTA = "proponer_orden_compra"
 CAMPOS_PROPUESTA = frozenset({"sku", "cantidad", "motivo", "cedis", "fecha_requerida"})
+_SOLICITUD_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")  # printable id: no paths, controls or spaces
 CANTIDAD = 1
 MOTIVO = "Sonda ronda 2: propuesta para verificar la entrega de logs de la aprobación; no aprobar."
 FECHA_REQUERIDA = "2026-12-31"
@@ -110,11 +113,14 @@ def entrada_de_la_sonda(sku: str, cedis: int) -> dict:
 
 def _payload_de_la_sonda(entrada, solicitante: str) -> dict:
     """The direct tools payload for `proponer_orden_compra`: exactly the five writer fields, validated by the
-    workflow's writer before any invoke, and the fixed requester."""
+    workflow's writer before any invoke, sending only the writer's normalized values (stripped text, links and
+    encoded payloads removed from the reason) and its normalized requester."""
     if not isinstance(entrada, dict) or set(entrada) != CAMPOS_PROPUESTA:
         raise ValueError("the probe entry must carry exactly the five proposal fields")
-    _ESCRITOR.validar_propuesta({**entrada, "solicitante": solicitante})
-    return _CONTRATO.entrada_de_herramienta(HERRAMIENTA, entrada, solicitante)
+    valida = _ESCRITOR.validar_propuesta({**entrada, "solicitante": solicitante})
+    normalizada = {"sku": valida["sku"], "cantidad": valida["qty"], "motivo": valida["reason"],
+                   "cedis": valida["warehouse"], "fecha_requerida": valida["required_date"]}
+    return _CONTRATO.entrada_de_herramienta(HERRAMIENTA, normalizada, valida["requested_by"])
 
 
 def _leer_json(flujo):
@@ -144,14 +150,15 @@ def _cuerpo(respuesta) -> dict:
 def invocar(aws, entrada, solicitante: str = SOLICITANTE) -> dict:
     """Starts the approval workflow through the deployed tools function's direct `proponer_orden_compra` payload and
     returns the pending proposal id and state. Raises ValueError on a Lambda FunctionError, an error answer, a
-    missing `solicitud_id` or any state other than `PENDING_APPROVAL`; nothing here approves or rejects."""
+    missing or invalid `solicitud_id` (printable identifier only) or any state other than `PENDING_APPROVAL`;
+    nothing here approves or rejects."""
     payload = _payload_de_la_sonda(entrada, solicitante)
     datos = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     respuesta = aws.lam.invoke(FunctionName=aws.herramientas, Payload=datos)
     cuerpo = _cuerpo(respuesta)
     solicitud_id = cuerpo.get("solicitud_id")
-    if not isinstance(solicitud_id, str) or not 1 <= len(solicitud_id) <= 128:
-        raise ValueError("the tools function answered no solicitud_id")
+    if not isinstance(solicitud_id, str) or not _SOLICITUD_ID_RE.fullmatch(solicitud_id):
+        raise ValueError("the tools function answered no valid solicitud_id")
     if cuerpo.get("estado") != "PENDING_APPROVAL":
         raise ValueError("the proposal is not PENDING_APPROVAL")
     return {"solicitud_id": solicitud_id, "estado": "PENDING_APPROVAL"}
@@ -192,7 +199,7 @@ def main(argv=None) -> int:
                 "sku": sku, "cedis": cedis, "solicitante": SOLICITANTE}
     salida = Path(args.salida)
     salida.parent.mkdir(parents=True, exist_ok=True)
-    salida.write_text(json.dumps(registro, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    salida.write_text(json.dumps(registro, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"probe: proposal {registro['solicitud_id']} {registro['estado']} for {sku} at CEDIS {cedis} "
           f"(no approval); wrote {salida}")
     return 0

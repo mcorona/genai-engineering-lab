@@ -13,6 +13,9 @@ expected to reach the model; any `invoke_agent` span cost is counted, never hidd
   `codigos_inesperados`, `ninguna_admitida`, `admitidas_sobre_el_burst`, `admitidas_sin_terminal`,
   `estado_invalido`) and `ok`.
 - `costo_de_rafaga`: `{"usd", "invoke_agent"}` over the `invoke_agent` spans only (chat and tool spans excluded).
+- `_spans_de_la_rafaga`: the burst's span window read up to `INTENTOS_SPANS` times, `ESPERA_SPANS_S` apart, and the
+  last read counted (span log delivery lags the handler, so one immediate read can hide a paid call at the burst's
+  end; fixed attempts, no early stop, so a first span cannot hide other admitted questions' spans).
 
 Simulation by default (`--si` sends the burst and refuses without `--perfil` or `S19_PERFIL`). The artifact
 `rafaga_ronda2.json` carries `{"fecha_utc", "caso_id", "resultado", "juicio", "costo"}` (ruling R6) under
@@ -31,6 +34,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 
 _DIR = Path(__file__).absolute().parent
 _RAIZ = _DIR.parents[1]
@@ -51,6 +55,8 @@ ESPERA_S = 2.0
 PLAZO_S = 120.0
 CASO_DE_LA_PREGUNTA = "s17-h-p02-es"
 MARGEN_SPANS_S = 5.0    # the span window ends this long after the burst, for clock skew and log delivery delay
+INTENTOS_SPANS = 6      # reads of the span window after the burst (weeks 19-20's traer_spans budget)
+ESPERA_SPANS_S = 5.0    # seconds between two span window reads, for log delivery after the handler flushes
 _ESTADOS_TERMINALES = _desplegado.ESTADOS_DESPLEGADOS
 
 
@@ -158,7 +164,7 @@ def _esperar(http, token: str, ids: list[str], *, dormir, reloj, fin: float, pla
     while len(finales) < len(ids) and _queda_tiempo(reloj, fin, plazo_s):
         for id_consulta in ids:
             if id_consulta not in finales:
-                status, vista = http("GET", f"/consultas/{id_consulta}", token, None)
+                status, vista = http("GET", f"/consultas/{quote(id_consulta, safe='')}", token, None)
                 estado = _estado_terminal(status, vista)
                 if estado is not None:
                     finales[id_consulta] = estado
@@ -277,13 +283,28 @@ def costo_de_rafaga(spans) -> dict:
     return {"usd": sum(costos, 0.0), "invoke_agent": len(costos)}
 
 
+def _spans_de_la_rafaga(aws, inicio_s: float, fin_s: float, *, dormir=time.sleep, intentos: int = INTENTOS_SPANS,
+                        espera_s: float = ESPERA_SPANS_S) -> list:
+    """The burst's span window `[inicio_s, fin_s + MARGEN_SPANS_S]` read up to `intentos` times, `espera_s` apart,
+    returning the last read: the span log is ingested after the handler flushes, so one immediate read can miss an
+    `invoke_agent` span emitted at the burst's end. Fixed attempts, no early stop: a first span must not hide other
+    admitted questions' spans."""
+    spans = []
+    for intento in range(intentos):
+        spans = aws.spans_entre(inicio_s, fin_s + MARGEN_SPANS_S)
+        if intento < intentos - 1:
+            dormir(espera_s)
+    return spans
+
+
 def _ahora() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def main(argv=None) -> int:
-    """The CLI: dry run by default (prints the plan, no AWS call); `--si` sends the burst and writes the R6 artifact.
-    Exit 0 when the burst is ok, 1 when it is not, 2 on a refusal (unknown case, malformed profile, no profile)."""
+def main(argv=None, *, dormir=time.sleep) -> int:
+    """The CLI: dry run by default (prints the plan, no AWS call); `--si` sends the burst, polls the span window
+    (`dormir` paces the reads) and writes the R6 artifact. Exit 0 when the burst is ok, 1 when it is not, 2 on a
+    refusal (unknown case, malformed profile, no profile)."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     parser.add_argument("--si", action="store_true", help="send the burst (by default it only prints the plan)")
     parser.add_argument("--perfil", help="AWS profile (default: S19_PERFIL)")
@@ -313,7 +334,7 @@ def main(argv=None) -> int:
     inicio_s = time.time()
     resultado = correr(aws.http, token, pregunta=pregunta)
     fin_s = time.time()
-    spans = aws.spans_entre(inicio_s, fin_s + MARGEN_SPANS_S)
+    spans = _spans_de_la_rafaga(aws, inicio_s, fin_s, dormir=dormir)
     juicio = juzgar(resultado, limites)
     registro = {"fecha_utc": _ahora(), "caso_id": args.pregunta_caso, "resultado": resultado,
                 "juicio": juicio, "costo": costo_de_rafaga(spans)}

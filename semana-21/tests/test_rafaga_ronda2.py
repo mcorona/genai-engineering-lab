@@ -14,6 +14,7 @@ import re
 import sys
 import threading
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 
@@ -85,7 +86,7 @@ class _HttpConcurrente:
                     self.llamadas.append(("POST", None))
                 return 429, {"mensaje": "Too Many Requests"}
             if metodo == "GET":
-                id_consulta = ruta.rsplit("/", 1)[-1]
+                id_consulta = unquote(ruta.rsplit("/", 1)[-1])
                 with self.lock:
                     self.llamadas.append(("GET", id_consulta))
                     estado = self.finales.get(id_consulta)
@@ -115,11 +116,15 @@ class _Lam:
 
 
 class _AwsRafaga:
+    """The deployed Aws double: every `spans_entre` call is recorded; with `lecturas` the n-th read answers the
+    n-th list (the last one repeats, so a span can appear only on a later read); otherwise `spans` every time."""
+
     herramientas = "fn-herramientas"
 
-    def __init__(self, http, spans):
+    def __init__(self, http, spans, lecturas=None):
         self.http = http
         self.spans = spans
+        self.lecturas = None if lecturas is None else list(lecturas)
         self.tokens = []
         self.ventanas = []
         self.lam = _Lam({"StatusCode": 200, "Payload": None})
@@ -130,7 +135,9 @@ class _AwsRafaga:
 
     def spans_entre(self, desde_s, hasta_s):
         self.ventanas.append((desde_s, hasta_s))
-        return list(self.spans)
+        if self.lecturas is None:
+            return list(self.spans)
+        return list(self.lecturas[min(len(self.ventanas), len(self.lecturas)) - 1])
 
 
 def _prohibido(*args, **kwargs):
@@ -270,9 +277,37 @@ def test_la_pregunta_es_la_del_caso_de_la_ronda():
 
 
 def test_constantes_limites_y_salida():
-    assert (R.SOLICITUDES, R.ESPERA_S, R.PLAZO_S) == (12, 2.0, 120.0)
+    assert (R.SOLICITUDES, R.ESPERA_S, R.PLAZO_S, R.INTENTOS_SPANS, R.ESPERA_SPANS_S) == (12, 2.0, 120.0, 6, 5.0)
     assert R.SALIDA == RAIZ / "semana-21" / "resultados" / "rafaga_ronda2.json"
     assert R.limites_de_throttling() == LIMITES
+
+
+def test_los_spans_de_la_rafaga_se_releen_hasta_el_ultimo_intento():
+    span = {"tipo": "invoke_agent", "attrs": {"lab.run.cost_usd": 0.002}}
+    aws = _AwsRafaga(None, [], lecturas=[[], [], [span]])
+    dormidas = []
+    assert R._spans_de_la_rafaga(aws, 10.0, 20.0, dormir=dormidas.append) == [span]
+    assert aws.ventanas == [(10.0, 25.0)] * R.INTENTOS_SPANS
+    assert dormidas == [R.ESPERA_SPANS_S] * (R.INTENTOS_SPANS - 1)
+    vacio = _AwsRafaga(None, [])
+    dormidas = []
+    assert R._spans_de_la_rafaga(vacio, 10.0, 20.0, dormir=dormidas.append) == []
+    assert vacio.ventanas == [(10.0, 25.0)] * R.INTENTOS_SPANS
+    assert dormidas == [R.ESPERA_SPANS_S] * (R.INTENTOS_SPANS - 1)
+
+
+def test_el_get_codifica_el_id_que_devuelve_la_api():
+    rutas = []
+
+    def http(metodo, ruta, token, cuerpo):
+        rutas.append((metodo, ruta))
+        if metodo == "POST":
+            return 202, {"id": "a/b c?d", "estado": "en_curso"}
+        return 200, {"id": "a/b c?d", "estado": "abstenida"}
+
+    resultado = R.correr(http, TOKEN, pregunta=PREGUNTA, solicitudes=1, reloj=_Reloj(), dormir=lambda s: None)
+    assert rutas == [("POST", "/consultas"), ("GET", "/consultas/a%2Fb%20c%3Fd")]
+    assert resultado["finales"] == {"a/b c?d": "abstenida"}
 
 
 @pytest.mark.parametrize("contenido", [None, "{", "{}", json.dumps({"lab": {"capacidad": {}}})])
@@ -472,12 +507,13 @@ def test_main_si_escribe_el_artefacto_de_la_rafaga(tmp_path, monkeypatch, capsys
     http = _HttpConcurrente(solicitudes=12, admitidas=4, finales=finales, reloj=reloj, avanzar=0.05, prefijo="q-é-")
     spans = [{"tipo": "chat", "attrs": {"lab.run.cost_usd": 7.0}},
              {"tipo": "invoke_agent", "attrs": {"lab.run.cost_usd": 0.0004}}]
-    aws = _AwsRafaga(http, spans)
+    aws = _AwsRafaga(http, spans, lecturas=[[], [], spans])   # the span arrives only on the third read
     perfiles = []
+    dormidas = []
     monkeypatch.setenv("S19_PERFIL", "perfil-de-prueba")
     monkeypatch.setattr(R, "_aws_de", lambda perfil: perfiles.append(perfil) or aws)
     salida = tmp_path / "a" / "b" / "rafaga_ronda2.json"
-    assert R.main(["--si", "--salida", str(salida)]) == 0
+    assert R.main(["--si", "--salida", str(salida)], dormir=dormidas.append) == 0
     assert not http.errores
     assert perfiles == ["perfil-de-prueba"]
     assert aws.tokens == ["analista"]
@@ -492,9 +528,11 @@ def test_main_si_escribe_el_artefacto_de_la_rafaga(tmp_path, monkeypatch, capsys
     assert registro["juicio"]["ok"] is True
     assert registro["costo"] == {"usd": pytest.approx(0.0004), "invoke_agent": 1}
     assert texto == json.dumps(registro, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-    assert len(aws.ventanas) == 1
+    assert len(aws.ventanas) == R.INTENTOS_SPANS
+    assert all(ventana == aws.ventanas[0] for ventana in aws.ventanas)
     desde_s, hasta_s = aws.ventanas[0]
     assert 5.0 <= hasta_s - desde_s < 60.0
+    assert dormidas == [R.ESPERA_SPANS_S] * (R.INTENTOS_SPANS - 1)
     assert TOKEN not in texto
     assert "burst: 4 admitted, 8 throttled (429), ok=True" in capsys.readouterr().out
 
@@ -506,10 +544,11 @@ def test_main_si_el_flag_perfil_gana_a_s19_perfil_y_fuera_de_verde_devuelve_1(tm
     monkeypatch.setenv("S19_PERFIL", "perfil-del-entorno")
     monkeypatch.setattr(R, "_aws_de", lambda perfil: perfiles.append(perfil) or aws)
     salida = tmp_path / "rafaga_ronda2.json"
-    assert R.main(["--si", "--perfil", "perfil-del-flag", "--salida", str(salida)]) == 1
+    assert R.main(["--si", "--perfil", "perfil-del-flag", "--salida", str(salida)], dormir=lambda s: None) == 1
     assert not http.errores
     assert perfiles == ["perfil-del-flag"]
     registro = json.loads(salida.read_text(encoding="utf-8"))
     assert registro["juicio"]["ok"] is False
     assert registro["juicio"]["fallas"] == ["ninguna_admitida"]
     assert registro["costo"] == {"usd": 0.0, "invoke_agent": 0}
+    assert len(aws.ventanas) == R.INTENTOS_SPANS

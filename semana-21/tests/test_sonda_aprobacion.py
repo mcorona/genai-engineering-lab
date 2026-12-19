@@ -172,7 +172,18 @@ def test_invocar_payload_directo_y_respuesta_pendiente():
                        "solicitante": "sonda-ronda2"}
 
 
-@pytest.mark.parametrize("solicitud_id", ["s", "x" * 128])
+def test_invocar_envia_la_entrada_normalizada_por_el_escritor():
+    aws = _AwsInvocar(_respuesta({"solicitud_id": "sol-1", "estado": "PENDING_APPROVAL"}))
+    entrada = {**S.entrada_de_la_sonda("SKU-0002", 7), "motivo": "  revisar https://ejemplo.invalid/x  "}
+    assert S.invocar(aws, entrada, solicitante="  sonda-x  ") == {
+        "solicitud_id": "sol-1", "estado": "PENDING_APPROVAL"}
+    payload = json.loads(aws.lam.llamadas[0]["Payload"].decode("utf-8"))
+    assert payload == {"herramienta": "proponer_orden_compra",
+                       "entrada": {**S.entrada_de_la_sonda("SKU-0002", 7), "motivo": "revisar [retirado]"},
+                       "solicitante": "sonda-x"}
+
+
+@pytest.mark.parametrize("solicitud_id", ["s", "x" * 128, "sol-1.2:3_a"])
 def test_invocar_acepta_los_extremos_de_longitud_del_id(solicitud_id):
     aws = _AwsInvocar(_respuesta({"solicitud_id": solicitud_id, "estado": "PENDING_APPROVAL"}))
     assert S.invocar(aws, S.entrada_de_la_sonda("SKU-0002", 7)) == {
@@ -189,6 +200,11 @@ def test_invocar_acepta_los_extremos_de_longitud_del_id(solicitud_id):
     ({"solicitud_id": "sol-1"}, {}),
     ({"solicitud_id": "", "estado": "PENDING_APPROVAL"}, {}),
     ({"solicitud_id": "x" * 129, "estado": "PENDING_APPROVAL"}, {}),
+    ({"solicitud_id": "sol-é-1", "estado": "PENDING_APPROVAL"}, {}),
+    ({"solicitud_id": "sol é", "estado": "PENDING_APPROVAL"}, {}),
+    ({"solicitud_id": "sol/1", "estado": "PENDING_APPROVAL"}, {}),
+    ({"solicitud_id": "-sol", "estado": "PENDING_APPROVAL"}, {}),
+    ({"solicitud_id": "sol\n1", "estado": "PENDING_APPROVAL"}, {}),
     ({"solicitud_id": 7, "estado": "PENDING_APPROVAL"}, {}),
     ("not json", {}),
     ([1, 2], {}),
@@ -286,7 +302,7 @@ def test_main_si_se_niega_sin_perfil(monkeypatch, capsys):
 
 
 def test_main_si_escribe_el_registro_de_la_sonda(tmp_path, monkeypatch, capsys):
-    aws = _AwsSonda(_respuesta({"solicitud_id": "sol-é-1", "estado": "PENDING_APPROVAL", "nota": "pendiente"}))
+    aws = _AwsSonda(_respuesta({"solicitud_id": "sol-1", "estado": "PENDING_APPROVAL", "nota": "pendiente"}))
     perfiles = []
     monkeypatch.setattr(S, "_aws_de", lambda perfil: perfiles.append(perfil) or aws)
     salida = tmp_path / "a" / "b" / "sonda_aprobacion.json"
@@ -298,12 +314,12 @@ def test_main_si_escribe_el_registro_de_la_sonda(tmp_path, monkeypatch, capsys):
     assert set(registro) == {"fecha_utc", "solicitud_id", "estado", "sku", "cedis", "solicitante"}
     assert HORA_UTC.fullmatch(registro["fecha_utc"])
     assert antes.strftime("%Y-%m-%dT%H:%M:%SZ") <= registro["fecha_utc"] <= despues.strftime("%Y-%m-%dT%H:%M:%SZ")
-    assert registro["solicitud_id"] == "sol-é-1"
+    assert registro["solicitud_id"] == "sol-1"
     assert registro["estado"] == "PENDING_APPROVAL"
     assert registro["sku"] == "SKU-0002"
     assert registro["cedis"] == 7
     assert registro["solicitante"] == "sonda-ronda2"
-    assert texto == json.dumps(registro, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    assert texto == json.dumps(registro, indent=2, sort_keys=True) + "\n"
     assert perfiles == ["perfil-x"]
     assert aws.consultas == [S.SQL_SKUS, S.SQL_PENDIENTES, S.SQL_ALMACEN]
     payload = json.loads(aws.lam.llamadas[0]["Payload"].decode("utf-8"))
