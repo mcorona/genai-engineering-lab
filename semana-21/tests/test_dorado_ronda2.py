@@ -166,7 +166,7 @@ def test_rechaza_la_linea_base_incompleta(datos):
 
 
 @pytest.fixture
-def offline(tmp_path, monkeypatch, evaluacion):
+def offline(tmp_path, monkeypatch, evaluacion, datos):
     lb = D.linea_base()
     for key in ('SALIDA', 'DETALLE', 'COMPARACION'):
         monkeypatch.setattr(D, key, tmp_path / getattr(D, key).name)
@@ -177,6 +177,8 @@ def offline(tmp_path, monkeypatch, evaluacion):
     def delegate(argv, *, corrida):
         assert corrida.salida == D.SALIDA and corrida.detalle == D.DETALLE
         calls.append(argv)
+        if argv:
+            D.DETALLE.write_text(''.join(json.dumps(row) + '\n' for row in datos[0]), encoding='utf-8')
         return 0
 
     monkeypatch.setattr(lb, 'main', delegate)
@@ -186,7 +188,6 @@ def offline(tmp_path, monkeypatch, evaluacion):
 @pytest.mark.parametrize('flag', ['--informe', '--si'])
 def test_main_informe_escribe_la_comparacion_sin_gastar(datos, offline, flag):
     datos[0][2]['respuesta'] = 'not-for-publication'
-    D.DETALLE.write_text(''.join(json.dumps(row) + '\n' for row in datos[0]), encoding='utf-8')
     assert D.main([flag]) == 0
     assert offline == [[flag]]
     assert json.loads(D.COMPARACION.read_text(encoding='utf-8')) == D.comparar(*datos)
@@ -199,6 +200,83 @@ def test_ayuda_explica_la_simulacion_por_omision(offline, capsys):
     assert result.value.code == 0
     assert 'simulate unless' in capsys.readouterr().out
     assert not offline
+
+
+def test_error_api_conserva_la_tarea_y_expone_las_mediciones_ausentes(datos, evaluacion, offline):
+    rows = datos[0]
+    task = rows[-1]['id']
+    rows[-1] = evaluacion.linea_detalle({'id_tarea': task, 'idioma': 'en', 'estado': 'error_api',
+                                         'camino': 'directo', 'http': 500}, 'principal')
+    rows[-2]['bloqueos_capa'] = 1
+    assert rows[-1]['bloqueos_capa'] is rows[-1]['bloqueos_guardrail'] is rows[-1]['costo_usd'] is None
+    assert D.main(['--informe']) == 0
+    assert offline == [['--informe']]
+    result = json.loads(D.COMPARACION.read_text(encoding='utf-8'))
+    assert result['calidad']['exito'] == {'ronda2': 19, 'optimizado': 16, 'tareas': 20}
+    assert result['tareas'][-1]['despues'] is False
+    assert result['cortes_por_presupuesto']['ronda2'] == 0
+    assert result['falsos_positivos']['sin_medicion'] == [task]
+    assert result['falsos_positivos']['total'] == 1  # only observed blocks
+    assert result['costo']['modelo_ronda2_usd'] is None
+    assert result['costo']['modelo_optimizado_usd'] == 0.490253
+
+
+def _gasto(usd, tokens, suffix=''):
+    D.SALIDA.mkdir(exist_ok=True)
+    (D.SALIDA / f'crudo_eval{suffix}.json').write_text(
+        json.dumps({'gasto': {'usd': usd, 'tokens': tokens}}), encoding='utf-8')
+
+
+@pytest.mark.parametrize('usd,tokens', [(1.600001, 0), (0, 2_000_001), (1.72, 2_100_000)])
+def test_exige_reserva_para_todo_el_calentamiento(offline, usd, tokens):
+    _gasto(0.1, 25_000, '_descartada_1')
+    _gasto(max(0, usd - 0.1), max(0, tokens - 25_000))
+    with pytest.raises(SystemExit, match='warm-up'):
+        D.main(['--si'])
+    assert not offline
+
+
+@pytest.mark.parametrize('usd,tokens', [(-0.01, 0), (False, 1), (None, 1), ('0', 1), (float('nan'), 0),
+                                         (float('inf'), 1), (0, -1), (0, True), (0, 1.5), (0, None)])
+def test_no_se_admite_un_gasto_previo_invalido(usd, tokens, offline):
+    _gasto(usd, tokens, '_descartada_1')
+    with pytest.raises(SystemExit, match='spend'):
+        D.main(['--si'])
+    assert not offline
+
+
+def test_no_se_admite_un_archivo_de_gasto_incompleto(offline):
+    D.SALIDA.mkdir()
+    (D.SALIDA / 'crudo_eval.json').write_text('{}', encoding='utf-8')
+    with pytest.raises(SystemExit, match='spend'):
+        D.main(['--si'])
+    assert not offline
+
+
+def test_tope_exacto_con_gasto_cero_descartado(offline):
+    _gasto(0, 0, '_descartada_1')
+    _gasto(1.60, 2_000_000)
+    (D.SALIDA / 'other.json').write_text('{}', encoding='utf-8')
+    assert D.main(['--si']) == 0
+    assert offline == [['--si']]
+
+
+def test_la_reserva_admite_el_limite_exacto_y_usa_los_topes_del_evaluador(offline, evaluacion, monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setattr(evaluacion, 'tareas_de_calentamiento', lambda: [{}, {}, {}])
+    monkeypatch.setattr(evaluacion.C, 'limite_de_tarea', lambda: SimpleNamespace(usd=0.2, tokens=200_000))
+    _gasto(0.24, 100_000, '_descartada_1')
+    _gasto(1.0, 1_500_000)
+    assert D.main(['--si']) == 0
+    _gasto(1.000001, 1_500_000)
+    with pytest.raises(SystemExit, match='warm-up'):
+        D.main(['--si'])
+    _gasto(1, 1_500_001)
+    with pytest.raises(SystemExit, match='warm-up'):
+        D.main(['--si'])
+    assert D.main(['--informe']) == 0
+    assert D.main([]) == 0
+    assert offline == [['--si'], ['--informe'], []]
 
 
 def test_simulacion_no_lee_un_detalle_viejo(offline):

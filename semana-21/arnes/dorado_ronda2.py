@@ -9,6 +9,7 @@ import argparse
 import json
 import math
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 S21 = Path(__file__).absolute().parents[1]
@@ -56,6 +57,35 @@ def corrida(LB):
                       exigir=EXIGIR, codigo_al_dia=CODIGO_AGENTE)
 
 
+def _gasto_previo(path: Path) -> tuple[Decimal, int]:
+    try:
+        spend = json.loads(path.read_text(encoding='utf-8'), parse_float=Decimal)['gasto']
+        usd, tokens = spend['usd'], spend['tokens']
+        if type(usd) not in (int, Decimal) or not Decimal(usd).is_finite() or usd < 0:
+            raise ValueError
+        if type(tokens) is not int or tokens < 0:
+            raise ValueError
+        return Decimal(usd), tokens
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        raise SystemExit('invalid previous spend; no task is sent') from exc
+
+
+def _exigir_calentamiento(run, evaluator):
+    """The baseline checks concurrent tasks individually, so reserve the full batch first."""
+    count = len(evaluator.tareas_de_calentamiento())
+    limit = evaluator.C.limite_de_tarea()
+    usd = count * Decimal(str(limit.usd))
+    tokens = count * limit.tokens
+    if run.salida.exists():
+        for path in run.salida.iterdir():
+            if path.match('crudo_eval*.json'):
+                prior_usd, prior_tokens = _gasto_previo(path)
+                usd += prior_usd
+                tokens += prior_tokens
+    if usd > Decimal(str(run.tope_usd)) or tokens > run.tope_tokens:
+        raise SystemExit('insufficient budget for the full warm-up; no task is sent')
+
+
 def _principales(rows: list[dict]) -> dict:
     main = {}
     for row in rows:
@@ -63,8 +93,8 @@ def _principales(rows: list[dict]) -> dict:
             continue
         if row['fase'] != 'principal' or row['id'] in main or type(row['exito']) is not bool:
             raise ValueError('invalid or duplicate golden task')
-        if row['estado'] == 'no_corrida' and row['exito']:
-            raise ValueError('a skipped task cannot be successful')
+        if row['estado'] in ('no_corrida', 'error_api') and row['exito']:
+            raise ValueError('a failed or skipped task cannot be successful')
         main[row['id']] = row
     return main
 
@@ -82,8 +112,6 @@ def _bloqueos(rows: dict, key: str) -> set[str]:
     blocked = set()
     for task, row in rows.items():
         count = row[key]
-        if row['estado'] == 'no_corrida':
-            continue
         if type(count) is not int or count < 0:
             raise ValueError('invalid block count')
         if count:
@@ -93,10 +121,14 @@ def _bloqueos(rows: dict, key: str) -> set[str]:
 
 def _falsos_positivos(rows: dict) -> dict:
     """Count affected tasks, not decisions: a task blocked twice contributes once."""
-    layer = _bloqueos(rows, 'bloqueos_capa')
-    guardrail = _bloqueos(rows, 'bloqueos_guardrail')
-    return {'tareas_con_bloqueo_capa': len(layer), 'tareas_con_bloqueo_guardrail': len(guardrail),
-            'total': len(layer | guardrail)}
+    measured = {i: row for i, row in rows.items() if row['estado'] not in ('error_api', 'no_corrida')}
+    layer = _bloqueos(measured, 'bloqueos_capa')
+    guardrail = _bloqueos(measured, 'bloqueos_guardrail')
+    result = {'tareas_con_bloqueo_capa': len(layer), 'tareas_con_bloqueo_guardrail': len(guardrail),
+              'total': len(layer | guardrail)}
+    if len(measured) != len(rows):
+        result['sin_medicion'] = sorted(rows.keys() - measured.keys())
+    return result
 
 
 def _cortes(rows: dict) -> int:
@@ -116,6 +148,8 @@ def _tareas(after, before):
 
 
 def _total_usd(rows):
+    if any(row['estado'] == 'error_api' for row in rows.values()):
+        return None  # No model span: the full cost cannot be inferred from the other tasks.
     return round(sum(_costo(row) for row in rows.values()), 6)
 
 
@@ -142,7 +176,10 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     lb = linea_base()
     flags = ['--si'] if args.si else (['--informe'] if args.informe else [])
-    status = lb.main(flags, corrida=corrida(lb))
+    run = corrida(lb)
+    if args.si:
+        _exigir_calentamiento(run, lb._eval_aws())
+    status = lb.main(flags, corrida=run)
     if status or not flags:
         return status
     evaluator = lb._eval_aws()
