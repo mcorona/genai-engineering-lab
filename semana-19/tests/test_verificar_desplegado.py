@@ -15,6 +15,7 @@ from pathlib import Path
 
 import boto3
 import pytest
+from botocore.exceptions import ClientError
 from botocore.stub import Stubber
 
 S19 = Path(__file__).absolute().parents[1]
@@ -385,6 +386,34 @@ def test_h7_la_maquina_sin_logs_all_es_hallazgo(dano):
     assert V.check_entrega_logs(e)["veredicto"] == "hallazgo"
 
 
+def test_h7_la_maquina_que_no_se_pudo_describir_es_sin_permiso_y_no_hallazgo():
+    e = estado_bueno()
+    e["maquinas"] = [{"nombre": "semana19-aprobacion", "leida": False}]
+    r = V.check_entrega_logs(e)
+    assert r["veredicto"] == "sin_permiso" and r["malos"] == []
+    assert r["maquina"] == {"nombre": "semana19-aprobacion", "leida": False}
+    assert r["declaraciones"][0]["ok"] is True
+    e["politicas"] = []
+    assert V.check_entrega_logs(e)["veredicto"] == "hallazgo"
+
+
+def test_h7_con_la_lista_de_maquinas_denegada_es_sin_permiso():
+    e = estado_bueno()
+    e["maquinas"] = None
+    r = V.check_entrega_logs(e)
+    assert r["veredicto"] == "sin_permiso" and r["malos"] == []
+
+
+def test_h7_maquina_no_leida_en_el_informe_queda_en_sin_permiso():
+    e = estado_bueno()
+    e["maquinas"] = [{"nombre": "semana19-aprobacion", "leida": False}]
+    ll = V.Llamadas(clientes={})
+    ll.sin_permiso.append("states:DescribeStateMachine")
+    r = V.informe(e, ll, identidad="semana19-lectura", desde=DESDE)
+    assert r["veredictos"]["entrega_logs"] == "sin_permiso"
+    assert r["veredicto"] == "sin_permiso"
+
+
 def test_h7_con_eventos_entregados_da_evidencia():
     e = estado_bueno()
     e["entrega_logs"] = {"grupo": "/semana19/computo/aprobacion", "desde_ms": 1000, "eventos": 3,
@@ -516,6 +545,29 @@ def test_maquinas_toma_el_nombre_del_listado_y_no_guarda_otra_configuracion():
     assert e["maquinas"] == [{"nombre": "m1", "logging": {"level": "ALL"}, "trazado": {"enabled": False}}]
 
 
+def test_maquinas_con_descripcion_denegada_por_kms_se_marca_como_no_leida():
+    c, s = _stub("stepfunctions")
+    s.add_response("list_state_machines", {"stateMachines": [
+        {"stateMachineArn": "arn:sm", "name": "m1", "type": "STANDARD", "creationDate": DESDE}]})
+    s.add_client_error("describe_state_machine", service_error_code="KmsAccessDeniedException",
+                       http_status_code=400, expected_params={"stateMachineArn": "arn:sm"})
+    ll = V.Llamadas(clientes={"stepfunctions": c})
+    e = {"maquinas": []}
+    V._maquinas(ll, e)
+    assert e["maquinas"] == [{"nombre": "m1", "leida": False}]
+    assert ll.sin_permiso == ["states:DescribeStateMachine"]
+
+
+def test_maquinas_con_el_listado_denegado_queda_en_none():
+    c, s = _stub("stepfunctions")
+    s.add_client_error("list_state_machines", service_error_code="AccessDeniedException", http_status_code=400)
+    ll = V.Llamadas(clientes={"stepfunctions": c})
+    e = {"maquinas": []}
+    V._maquinas(ll, e)
+    assert e["maquinas"] is None
+    assert ll.sin_permiso == ["states:ListStateMachines"]
+
+
 def test_main_pasa_entrega_desde_a_recolectar_y_escribe_el_informe(tmp_path, monkeypatch):
     class _Sts:
         def get_caller_identity(self, **kw):
@@ -601,6 +653,25 @@ def test_un_error_que_no_es_permiso_ni_ausencia_se_propaga():
     s.add_client_error("get_bucket_encryption", service_error_code="InternalError", http_status_code=500)
     with pytest.raises(Exception):
         V.cifrado_de_bucket(V.Llamadas(clientes={"s3": c}), "b")
+
+
+def test_una_llamada_denegada_por_kms_queda_como_sin_permiso():
+    c, s = _stub("stepfunctions")
+    s.add_client_error("describe_state_machine", service_error_code="KmsAccessDeniedException",
+                       http_status_code=400, expected_params={"stateMachineArn": "arn:sm"})
+    ll = V.Llamadas(clientes={"stepfunctions": c})
+    assert ll("stepfunctions", "describe_state_machine", stateMachineArn="arn:sm") is None
+    assert ll.sin_permiso == ["states:DescribeStateMachine"]
+
+
+@pytest.mark.parametrize("codigo", ["KmsInvalidStateException", "KmsThrottlingException", "InternalError"])
+def test_un_error_de_kms_que_no_es_denegado_se_propaga(codigo):
+    c, s = _stub("stepfunctions")
+    s.add_client_error("describe_state_machine", service_error_code=codigo, http_status_code=400)
+    ll = V.Llamadas(clientes={"stepfunctions": c})
+    with pytest.raises(ClientError):
+        ll("stepfunctions", "describe_state_machine", stateMachineArn="arn:sm")
+    assert ll.sin_permiso == []
 
 
 def test_el_informe_redacta_la_cuenta_y_baja_el_veredicto_si_hubo_llamadas_denegadas():
@@ -886,6 +957,27 @@ def test_recolectar_guarda_los_filtros_pii_del_guardrail():
     assert e["guardrail"] == {"id": "gr1", "pii": [{"type": "EMAIL", "action": "ANONYMIZE"},
                                                    {"type": "US_SOCIAL_SECURITY_NUMBER", "action": "BLOCK"}]}
     assert V.informe(e, ll, identidad="semana19-lectura", desde=DESDE)["guardrail"] == e["guardrail"]
+
+
+def test_recolectar_con_describe_state_machine_denegado_por_kms_lo_cuenta_como_sin_permiso():
+    c, s = _stub("stepfunctions")
+    s.add_client_error("describe_state_machine", service_error_code="KmsAccessDeniedException",
+                       http_status_code=400, expected_params={"stateMachineArn": "arn:sm"})
+    s.add_response("list_state_machines", {"stateMachines": [
+        {"stateMachineArn": "arn:sm", "name": "semana19-aprobacion", "type": "STANDARD", "creationDate": DESDE}]})
+    s.add_client_error("describe_state_machine", service_error_code="KmsAccessDeniedException",
+                       http_status_code=400, expected_params={"stateMachineArn": "arn:sm"})
+    clientes = _clientes()
+    clientes["stepfunctions"] = c
+    ll = V.Llamadas(clientes=clientes)
+    e = V.recolectar(ll, CUENTA, DESDE)
+    r = V.informe(e, ll, identidad="semana19-lectura", desde=DESDE)
+    s.assert_no_pending_responses()
+    assert r["veredictos"]["entrega_logs"] == "sin_permiso"
+    assert r["sin_permiso"] == ["states:DescribeStateMachine"]
+    assert r["checks"]["entrega_logs"]["malos"] == []
+    assert "AWS::StepFunctions::StateMachine" not in r["checks"]["cifrado"]["por_tipo"]
+    assert CUENTA not in json.dumps(r)
 
 
 def test_recolectar_con_entrega_desde_guarda_la_evidencia_y_pasa_h7():

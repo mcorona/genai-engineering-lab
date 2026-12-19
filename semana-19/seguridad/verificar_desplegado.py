@@ -40,8 +40,9 @@ The seven checks each report `ok`, `conocido` (only known, documented exceptions
      delivery.logs.amazonaws.com without `aws:SourceAccount` and an `aws:SourceArn` for this account's logs in the
      region; the state machine `semana19-aprobacion` logs at level ALL without execution data to the
      `/semana19/computo/aprobacion` log group; and, when `--entrega-desde` is given, that log group delivered events
-     since then (counts and timestamps only, never the message text). The report also records the deployed
-     Guardrail's PII filters (finding H5).
+     since then (counts and timestamps only, never the message text). A state machine that is listed but could not
+     be described (the call decrypts with the project key) leaves the machine part as sin_permiso, never as a
+     missing machine. The report also records the deployed Guardrail's PII filters (finding H5).
 
 The output is redacted with the common function (`comun/redaccion.py`): the account in ARNs and the account ID become
 <account>.
@@ -95,7 +96,7 @@ EVENTOS_DE_DATOS = {
     "InvokeGateway": "AWS::BedrockAgentCore::Gateway",
 }
 DENEGADO = {"AccessDenied", "AccessDeniedException", "UnauthorizedOperation", "UnauthorizedException",
-            "AuthorizationError", "AuthorizationErrorException"}
+            "AuthorizationError", "AuthorizationErrorException", "KmsAccessDeniedException"}
 ABIERTAS = ("0.0.0.0/0", "::/0")
 ORDEN = ["ok", "conocido", "sin_eventos", "sin_permiso", "hallazgo"]
 
@@ -474,10 +475,18 @@ def _cloudtrail(ll, e, recursos, desde):
 
 
 def _maquinas(ll, e) -> None:
-    """Logging and tracing configuration of each state machine (H7 reads the approval machine's)."""
-    for m in ll.paginar("stepfunctions", "list_state_machines", "stateMachines") or []:
+    """Logging and tracing configuration of each state machine (H7 reads the approval machine's). A machine that is
+    listed but could not be described (denied call) is kept as `{"nombre", "leida": False}` so H7 reports
+    sin_permiso; None when the list itself was denied."""
+    lista = ll.paginar("stepfunctions", "list_state_machines", "stateMachines")
+    if lista is None:
+        e["maquinas"] = None
+        return
+    for m in lista:
         d = ll("stepfunctions", "describe_state_machine", stateMachineArn=m["stateMachineArn"])
-        if d is not None:
+        if d is None:
+            e["maquinas"].append({"nombre": m.get("name"), "leida": False})
+        else:
             e["maquinas"].append({"nombre": m.get("name"), "logging": d.get("loggingConfiguration"),
                                   "trazado": d.get("tracingConfiguration")})
 
@@ -801,16 +810,20 @@ def _revisar_maquina(maquina: dict | None, cuenta: str) -> list[dict]:
 
 def check_entrega_logs(e) -> dict:
     """H7: the key policy's delivery statement is conditioned, the approval machine logs at ALL without execution
-    data to its log group, and (when collected) that group delivered events since the probe."""
+    data to its log group, and (when collected) that group delivered events since the probe. A machine listed but
+    not described, or a denied list of machines, reports sin_permiso unless a finding is already present."""
     cuenta = e["cuenta"]
     resumen, malos = _revisar_entrega(ALIAS, _declaraciones_de_entrega_de_la_llave(e), cuenta)
     maquina = _maquina_aprobacion(e)
-    malos += _revisar_maquina(maquina, cuenta)
+    sin_leer = e.get("maquinas") is None or bool(maquina and maquina.get("leida") is False)
+    if not sin_leer:
+        malos += _revisar_maquina(maquina, cuenta)
     evidencia = e.get("entrega_logs")
     if evidencia is not None and evidencia.get("eventos") == 0:
         malos.append({"recurso": evidencia.get("grupo", GRUPO_APROBACION),
                       "motivo": "no log events delivered since the probe"})
-    return {"veredicto": "hallazgo" if malos else "ok", "declaraciones": resumen, "maquina": maquina,
+    veredicto = "hallazgo" if malos else ("sin_permiso" if sin_leer else "ok")
+    return {"veredicto": veredicto, "declaraciones": resumen, "maquina": maquina,
             "grupo": GRUPO_APROBACION, "evidencia": evidencia, "malos": malos,
             "eventos": evidencia.get("eventos") if evidencia is not None else None}
 
