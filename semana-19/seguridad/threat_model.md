@@ -164,6 +164,16 @@ A13). The section [What changed from week 14](#what-changed-from-week-14) maps e
 | H14 | F10 | The bootstrap's assets bucket (`cdk-s19-assets-<account>-us-east-1`: the templates and the Lambda code CloudFormation deploys) is encrypted with the AWS managed key `aws/s3`, not the project CMK. Found live by `verificar_desplegado.py` (step 4.2, 2026-11-22) | low | Bootstrap with `--bootstrap-kms-key-id` (the project key, or a key of the control stack, since the bootstrap outlives base) | fixed in week 20 (#416, `--bootstrap-customer-key`), verified live 2026-12-06 |
 | H9 | F1 to F11 | Fixed in this activity: 24 checkov failures on computo (#297); two ValidatePolicy errors (#298) | — | — | fixed |
 
+**H10, the alerts key (week 21, activity 8):** two resources are on a customer key other than the project key, by
+design: the SNS topic `semana19-alertas` and the forecast log group `/semana19/control/pronostico` use the alerts key
+`alias/semana19-alertas`, which is separate so CloudWatch alarms can publish to the topic
+([ADR 0020](../arquitectura/adr/0020-tablero-y-alarmas.md), week 20, activity 8). Manuel approved on 2026-12-18 that
+`verificar_desplegado.py` accepts that key for those two resources only: `_es_de_alertas` matches the topic by the
+end of its ARN and the log group by its exact name, and `en_su_llave` requires the key to be the one the alias
+resolves to. Any other resource on the alerts key, those two on a key that is neither the project key nor the alerts
+key, or an alerts key the verifier cannot read is still a finding. It is not an entry in `CONOCIDOS`, and H10's
+status does not change.
+
 ## Week 20, activity 6: H1, H2, H4, H10 and H14 fixed and verified live
 
 The results and their files are in [`semana-20/resultados/capacidad.md`](../../semana-20/resultados/capacidad.md).

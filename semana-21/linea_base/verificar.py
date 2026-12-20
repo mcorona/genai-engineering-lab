@@ -29,6 +29,7 @@ FUENTES = {"semana13": "semana-13/seguridad/casos.py", "semana14": "semana-14/se
 
 
 class Estado(StrEnum):
+    EN_VIVO_S21 = "fixed in week 21, verified live"
     EN_VIVO_S20 = "fixed in week 20, verified live"
     CORREGIDO_S19 = "fixed (week 19)"
     ABIERTO = "open"
@@ -95,6 +96,7 @@ def tabla(texto: str) -> dict[str, str]:
 
 
 PATRONES = (
+    (r"^fixed in week 21\b.*\bverified live \d{4}-\d{2}-\d{2}\b", Estado.EN_VIVO_S21),
     (r"^fixed in week 20\b.*\bverified live \d{4}-\d{2}-\d{2}\b", Estado.EN_VIVO_S20),
     (r"^fixed(?:$| in week 19\b)", Estado.CORREGIDO_S19),
     (r"^open\b", Estado.ABIERTO),
