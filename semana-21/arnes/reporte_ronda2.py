@@ -909,7 +909,7 @@ def _argumentos(argv):
                                             "(offline, $0).")
     p.add_argument("--resultados", type=Path, default=_DIR.parent / "resultados",
                    help="folder with the round-2 artifacts")
-    p.add_argument("--salida", type=Path, default=_DIR.parent / "resultados" / "ronda2.md",
+    p.add_argument("--salida", "--output", type=Path, default=_DIR.parent / "resultados" / "ronda2.md",
                    help="output Markdown file (default: semana-21/resultados/ronda2.md)")
     p.add_argument("--horas-lab", type=float, required=True, help="lab hours of the session, at v4's hourly rate")
     p.add_argument("--cost-explorer", action="store_true",

@@ -339,7 +339,7 @@ def correr_reproduccion(salida_tmp, puerto: int = PUERTO_POR_OMISION) -> dict:
 def main(argv=None) -> int:
     """Write the compact summary of both reruns to `--salida`; 0 when the replay's ok holds, 1 otherwise."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
-    parser.add_argument("--salida", default=str(SALIDA),
+    parser.add_argument("--salida", "--output", default=str(SALIDA),
                         help="output JSON (default: semana-21/resultados/falsos_positivos_ronda2.json)")
     args = parser.parse_args(argv)
     try:

@@ -171,8 +171,8 @@ def comparar(ronda2, optimizado, semana17, regla) -> dict:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument('--si', action='store_true', help='run the golden tasks')
-    modes.add_argument('--informe', action='store_true', help='rebuild locally from saved results')
+    modes.add_argument('--si', '--yes', action='store_true', help='run the golden tasks')
+    modes.add_argument('--informe', '--report', action='store_true', help='rebuild locally from saved results')
     args = parser.parse_args(argv)
     lb = linea_base()
     flags = ['--si'] if args.si else (['--informe'] if args.informe else [])

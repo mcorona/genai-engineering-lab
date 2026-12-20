@@ -306,9 +306,9 @@ def main(argv=None, *, dormir=time.sleep) -> int:
     (`dormir` paces the reads) and writes the R6 artifact. Exit 0 when the burst is ok, 1 when it is not, 2 on a
     refusal (unknown case, malformed profile, no profile)."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
-    parser.add_argument("--si", action="store_true", help="send the burst (by default it only prints the plan)")
-    parser.add_argument("--perfil", help="AWS profile (default: S19_PERFIL)")
-    parser.add_argument("--salida", default=str(SALIDA),
+    parser.add_argument("--si", "--yes", action="store_true", help="send the burst (by default it only prints the plan)")
+    parser.add_argument("--perfil", "--profile", help="AWS profile (default: S19_PERFIL)")
+    parser.add_argument("--salida", "--output", default=str(SALIDA),
                         help="output JSON (default: semana-21/resultados/rafaga_ronda2.json)")
     parser.add_argument("--pregunta-caso", default=CASO_DE_LA_PREGUNTA,
                         help="corpus case whose question is sent (default: the round's own)")

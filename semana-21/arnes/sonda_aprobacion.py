@@ -172,10 +172,10 @@ def main(argv=None) -> int:
     """The CLI: dry run by default (prints the plan, no AWS call); `--si` runs the probe and writes the record.
     Exit 0 on a started pending proposal, 2 on a refusal (no profile); a failed invoke raises."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
-    parser.add_argument("--si", action="store_true",
+    parser.add_argument("--si", "--yes", action="store_true",
                         help="invoke the tools function (by default it only prints the plan)")
-    parser.add_argument("--perfil", help="AWS profile (default: S19_PERFIL)")
-    parser.add_argument("--salida", default=str(SALIDA),
+    parser.add_argument("--perfil", "--profile", help="AWS profile (default: S19_PERFIL)")
+    parser.add_argument("--salida", "--output", default=str(SALIDA),
                         help="output JSON (default: semana-21/resultados/sonda_aprobacion.json)")
     args = parser.parse_args(argv)
     perfil = args.perfil or os.environ.get("S19_PERFIL")
