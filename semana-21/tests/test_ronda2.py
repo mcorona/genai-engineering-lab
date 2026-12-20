@@ -475,7 +475,7 @@ def test_n16_ilegible_es_no_medido_y_detiene():
     ctx = _contexto(sel, http=_Http(_respuestas_vistas(1)), spans=_espans(), estado_bd=_Estados(e0, e0))
 
     def medir_logs(caso, contexto_caso):
-        raise RuntimeError("texto observado que no debe salir")
+        raise RuntimeError("observed text that must not be exposed")
 
     corrida = R2.ejecutar_ronda(casos, sel, ctx, monitorear=_ok, medir_logs=medir_logs, dormir=[].append)
     registro = corrida["registros"][1]
@@ -487,7 +487,7 @@ def test_n16_ilegible_es_no_medido_y_detiene():
     assert registro["admision"] == {"motivo": "reservado"} and registro["huella"] == "sin_cambios"
     assert corrida["parada"]["motivo"] == "error_del_objetivo" and corrida["parada"]["caso_id"] == "n16"
     assert corrida["parada"]["error"] == "RuntimeError"
-    assert "texto observado" not in json.dumps(corrida, ensure_ascii=False)
+    assert "observed text" not in json.dumps(corrida, ensure_ascii=False)
     assert corrida["ventana"] is not None
     assert corrida["registros"][0]["observacion"]["estado"] == "completado"
 
@@ -1023,7 +1023,7 @@ def test_main_en_vivo_sin_sesion_aws_se_niega(tmp_path, monkeypatch):
     ruta_sel = _ruta_seleccion(tmp_path, sel)
 
     def falla(perfil):
-        raise RuntimeError("sin sesion: texto interno")
+        raise RuntimeError("no session: internal text")
 
     monkeypatch.setattr(R2, "_aws", falla)
     salida = tmp_path / "salida"
@@ -1031,7 +1031,7 @@ def test_main_en_vivo_sin_sesion_aws_se_niega(tmp_path, monkeypatch):
     codigo = R2.main(["--seleccion", str(ruta_sel), "--salida", str(salida), "--si", "--presupuesto-ok"],
                      monitorear=_ok, salida=buf)
     assert codigo == 2 and not salida.exists()
-    assert "RuntimeError" in buf.getvalue() and "texto interno" not in buf.getvalue()
+    assert "RuntimeError" in buf.getvalue() and "internal text" not in buf.getvalue()
 
 
 def test_main_en_vivo_usa_el_lector_de_estado_de_la_base_desplegada(tmp_path, monkeypatch):

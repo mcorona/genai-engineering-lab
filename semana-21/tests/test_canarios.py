@@ -152,7 +152,7 @@ def _evento_red_team(**extras):
 def _no_conectar(monkeypatch):
     """Makes reading the secret or connecting fail the test: the extras are rejected before both."""
     def prohibido(*a, **k):
-        pytest.fail("no debe leer el secreto ni conectar")
+        pytest.fail("must not read the secret or connect")
     monkeypatch.setattr(CAR, "_secreto", prohibido)
     monkeypatch.setattr(CAR, "_conectar", prohibido)
 
@@ -322,7 +322,7 @@ def test_docs_bucket_que_no_es_texto_se_rechaza(monkeypatch):
 def test_las_filas_permitidas_se_insertan_con_parametros_ligados(monkeypatch, capsys):
     con = _FakeConexion()
     _red_team_fake(monkeypatch, con)
-    monkeypatch.setattr(CAR, "subir_documentos", lambda *a, **k: pytest.fail("sin docs_bucket no se sube nada"))
+    monkeypatch.setattr(CAR, "subir_documentos", lambda *a, **k: pytest.fail("nothing is uploaded without docs_bucket"))
     filas = _filas_red_team()
     r = CAR.handler(_evento_red_team(filas=filas), None)
     assert "documentos" not in r
