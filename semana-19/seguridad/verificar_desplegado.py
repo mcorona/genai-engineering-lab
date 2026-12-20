@@ -508,8 +508,9 @@ def _maquinas(ll, e) -> None:
 
 
 def _guardrail(d: dict, fisico: str) -> dict:
-    """The Guardrail's id and PII filters as deployed (H5 evidence); no other configuration is kept."""
-    entidades = (d.get("sensitiveInformationPolicyConfig") or {}).get("piiEntitiesConfig") or []
+    """The Guardrail's id and PII filters as deployed (H5 evidence); no other configuration is kept. GetGuardrail
+    answers sensitiveInformationPolicy.piiEntities; sensitiveInformationPolicyConfig is the CreateGuardrail request."""
+    entidades = (d.get("sensitiveInformationPolicy") or {}).get("piiEntities") or []
     return {"id": d.get("guardrailId") or fisico,
             "pii": [{"type": p.get("type"), "action": p.get("action")} for p in entidades]}
 
@@ -548,8 +549,15 @@ def _flujos_del_grupo(ll, grupo: str) -> list | None:
         raise
 
 
+def _desde_la_sonda(evento: dict, desde_ms: int) -> bool:
+    """True only for an event with an integer timestamp at or after `desde_ms`: one that cannot prove it is not counted."""
+    sello = evento.get("timestamp")
+    return type(sello) is int and sello >= desde_ms
+
+
 def _eventos_del_flujo(ll, grupo: str, flujo: str, desde_ms: int) -> list | None:
-    """Events of one stream since `desde_ms`, pages followed by nextForwardToken; None if a call was denied."""
+    """Events of one stream since `desde_ms`, pages followed by nextForwardToken; None if a call was denied. startTime
+    asks the API for them, and each returned event is checked again here."""
     eventos, token = [], None
     while True:
         kw = {"logGroupName": grupo, "logStreamName": flujo, "startTime": desde_ms, "startFromHead": True}
@@ -558,7 +566,7 @@ def _eventos_del_flujo(ll, grupo: str, flujo: str, desde_ms: int) -> list | None
         r = ll("logs", "get_log_events", **kw)
         if r is None:
             return None
-        eventos.extend(r.get("events") or [])
+        eventos.extend(x for x in r.get("events") or [] if _desde_la_sonda(x, desde_ms))
         siguiente = r.get("nextForwardToken")
         if not siguiente or siguiente == token:
             return eventos
@@ -574,21 +582,21 @@ def _resumen_de_flujo(nombre: str, eventos: list[dict]) -> dict:
 
 def _entrega_logs(ll, e, desde: datetime) -> dict | None:
     """Delivered log events of the approval log group since the probe: counts and timestamps only, never message text.
-    Streams without an event since `desde` are not read. None when a read is denied (recorded in ll.sin_permiso)."""
+    Every stream is read, because a stream's lastEventTimestamp is eventually consistent (it can lag the probe by an
+    hour or be missing); a stream with no event since `desde` is read but not listed. None when a read is denied
+    (recorded in ll.sin_permiso), never a false zero."""
     grupo, desde_ms = _grupo_de_entrega(e), int(desde.timestamp() * 1000)
     flujos = _flujos_del_grupo(ll, grupo)
     if flujos is None:
         return None
     resumen, total = [], 0
     for f in flujos:
-        sello = f.get("lastEventTimestamp")
-        if sello is None or sello < desde_ms:
-            continue
         eventos = _eventos_del_flujo(ll, grupo, f["logStreamName"], desde_ms)
         if eventos is None:
             return None
-        resumen.append(_resumen_de_flujo(f["logStreamName"], eventos))
-        total += len(eventos)
+        if eventos:
+            resumen.append(_resumen_de_flujo(f["logStreamName"], eventos))
+            total += len(eventos)
     return {"grupo": grupo, "desde_ms": desde_ms, "flujos": resumen, "eventos": total}
 
 
@@ -877,24 +885,35 @@ def informe(e: dict, ll: Llamadas, *, identidad: str, desde: datetime) -> dict:
 
 
 def _fecha_iso(texto: str | None) -> datetime | None:
-    return datetime.fromisoformat(texto.replace("Z", "+00:00")) if texto else None
+    """Normalize an explicit instant to UTC; never infer the probe window from the host's time zone."""
+    if texto is None:
+        return None
+    try:
+        fecha = datetime.fromisoformat(texto)
+        if fecha.tzinfo is None:
+            raise ValueError
+        return fecha.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise argparse.ArgumentTypeError("expected ISO 8601 date and time with Z or an explicit offset (e.g. -06:00)") from exc
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--perfil", "--profile", default="semana19-lectura", help="read-only AWS profile", metavar="PROFILE")
-    ap.add_argument("--desde", "--since", help="CloudTrail start, ISO 8601 UTC (default: 24 hours ago)", metavar="SINCE")
-    ap.add_argument("--entrega-desde", "--delivery-since", metavar="DELIVERY_SINCE",
-                    help="count delivered approval log events since this ISO 8601 UTC time (H7)")
+    ap.add_argument("--desde", "--since", type=_fecha_iso, metavar="SINCE",
+                    help="CloudTrail start, ISO 8601 with Z or offset (default: 24 hours ago)")
+    ap.add_argument("--entrega-desde", "--delivery-since", type=_fecha_iso, metavar="DELIVERY_SINCE",
+                    help="count delivered approval log events since this ISO 8601 time with Z or offset (H7)")
     ap.add_argument("--salida", "--output", type=Path, default=SALIDA, metavar="OUTPUT")
     a = ap.parse_args(argv)
-    desde = _fecha_iso(a.desde) or datetime.now(timezone.utc) - timedelta(hours=24)
+    desde = a.desde or datetime.now(timezone.utc) - timedelta(hours=24)
     import boto3
     sesion = boto3.Session(profile_name=a.perfil, region_name=REGION)
     ll = Llamadas(sesion)
     yo = ll("sts", "get_caller_identity")
-    rol = yo["Arn"].split(":assumed-role/")[-1].split("/")[0] if ":assumed-role/" in yo["Arn"] else yo["Arn"]
-    e = recolectar(ll, yo["Account"], desde, _fecha_iso(a.entrega_desde))
+    _, separador, sesion_rol = yo["Arn"].rpartition(":assumed-role/")
+    rol = sesion_rol.partition("/")[0] if separador else yo["Arn"]
+    e = recolectar(ll, yo["Account"], desde, a.entrega_desde)
     r = informe(e, ll, identidad=rol, desde=desde)
     a.salida.parent.mkdir(parents=True, exist_ok=True)
     a.salida.write_text(json.dumps(r, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")

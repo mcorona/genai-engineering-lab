@@ -470,11 +470,22 @@ def test_h7_sin_eventos_desde_la_sonda_es_hallazgo():
                            "motivo": "no log events delivered since the probe"}]
 
 
-def test_entrega_logs_lee_solo_flujos_recientes_y_no_guarda_el_texto():
+def test_entrega_logs_lee_todos_los_flujos_y_no_guarda_el_texto():
+    """lastEventTimestamp is eventually consistent (CloudWatch updates it within about an hour), so it cannot pick the
+    streams: a stale or missing value still has its events read and counted; only events since the probe count (one
+    without an integer timestamp cannot prove it, so it does not), and a stream with none is read but not listed."""
     desde = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
     desde_ms = int(desde.timestamp() * 1000)
     secreto = "texto-de-log-que-no-debe-salir"
     consultas, llamadas, paginas = [], [], [
+        {"events": [{"timestamp": desde_ms + 50, "message": secreto}], "nextForwardToken": "token-viejo"},
+        {"events": [], "nextForwardToken": "token-viejo"},
+        {"events": [{"timestamp": desde_ms - 1, "message": secreto}, {"message": secreto},
+                    {"timestamp": str(desde_ms + 60), "message": secreto},
+                    {"timestamp": desde_ms + 70, "message": secreto}], "nextForwardToken": "token-sin"},
+        {"events": [], "nextForwardToken": "token-sin"},
+        {"events": [], "nextForwardToken": "token-vacio"},
+        {"events": [], "nextForwardToken": "token-vacio"},
         {"events": [{"timestamp": desde_ms, "message": secreto}], "nextForwardToken": "token-justo"},
         {"events": [], "nextForwardToken": "token-justo"},
         {"events": [{"timestamp": desde_ms + 100, "message": secreto},
@@ -490,6 +501,7 @@ def test_entrega_logs_lee_solo_flujos_recientes_y_no_guarda_el_texto():
                 consultas.append(kw)
                 return {"logStreams": [{"logStreamName": "viejo", "lastEventTimestamp": desde_ms - 60_000},
                                        {"logStreamName": "sin-sello"},
+                                       {"logStreamName": "vacio", "lastEventTimestamp": desde_ms - 1},
                                        {"logStreamName": "justo", "lastEventTimestamp": desde_ms},
                                        {"logStreamName": "reciente", "lastEventTimestamp": desde_ms + 5_000}]}
             return _Paginador(describir)
@@ -499,15 +511,22 @@ def test_entrega_logs_lee_solo_flujos_recientes_y_no_guarda_el_texto():
             return paginas.pop(0)
 
     r = V._entrega_logs(V.Llamadas(clientes={"logs": _Logs()}), estado_bueno(), desde)
-    assert r == {"grupo": "/semana19/computo/aprobacion", "desde_ms": desde_ms, "eventos": 4,
-                 "flujos": [{"nombre": "justo", "eventos": 1, "primero_ms": desde_ms, "ultimo_ms": desde_ms},
+    assert r == {"grupo": "/semana19/computo/aprobacion", "desde_ms": desde_ms, "eventos": 6,
+                 "flujos": [{"nombre": "viejo", "eventos": 1, "primero_ms": desde_ms + 50,
+                             "ultimo_ms": desde_ms + 50},
+                            {"nombre": "sin-sello", "eventos": 1, "primero_ms": desde_ms + 70,
+                             "ultimo_ms": desde_ms + 70},
+                            {"nombre": "justo", "eventos": 1, "primero_ms": desde_ms, "ultimo_ms": desde_ms},
                             {"nombre": "reciente", "eventos": 3, "primero_ms": desde_ms + 100,
                              "ultimo_ms": desde_ms + 300}]}
+    assert paginas == []
     assert consultas == [{"logGroupName": "/semana19/computo/aprobacion", "orderBy": "LastEventTime",
                           "descending": True}]
-    assert [c["logStreamName"] for c in llamadas] == ["justo", "justo", "reciente", "reciente"]
-    assert llamadas[0]["startTime"] == desde_ms and llamadas[0]["startFromHead"] is True
-    assert llamadas[1]["nextToken"] == "token-justo" and llamadas[3]["nextToken"] == "token-1"
+    assert [c["logStreamName"] for c in llamadas] == ["viejo", "viejo", "sin-sello", "sin-sello", "vacio", "vacio",
+                                                      "justo", "justo", "reciente", "reciente"]
+    assert all(c["startTime"] == desde_ms and c["startFromHead"] is True for c in llamadas)
+    assert "nextToken" not in llamadas[0] and llamadas[1]["nextToken"] == "token-viejo"
+    assert llamadas[9]["nextToken"] == "token-1"
     assert secreto not in json.dumps(r)
     otro = estado_bueno()
     otro["maquinas"][0]["logging"]["destinations"][0]["cloudWatchLogsLogGroup"]["logGroupArn"] = \
@@ -525,6 +544,10 @@ def test_entrega_logs_lee_solo_flujos_recientes_y_no_guarda_el_texto():
         "nombre": "sin-sellos", "eventos": 1, "primero_ms": None, "ultimo_ms": None}
 
 
+def test_un_booleano_no_es_un_sello_de_entrega():
+    assert not V._desde_la_sonda({"timestamp": True}, 0)
+
+
 def test_entrega_logs_denegado_no_finge_cero_eventos():
     c, s = _stub("logs")
     s.add_client_error("describe_log_streams", service_error_code="AccessDenied", http_status_code=403)
@@ -538,6 +561,12 @@ def test_entrega_logs_denegado_no_finge_cero_eventos():
     ll2 = V.Llamadas(clientes={"logs": c2})
     assert V._entrega_logs(ll2, estado_bueno(), DESDE) is None
     assert ll2.sin_permiso == ["logs:GetLogEvents"]
+    c3, s3 = _stub("logs")
+    s3.add_response("describe_log_streams", {"logStreams": [{"logStreamName": "sin-sello"}]})
+    s3.add_client_error("get_log_events", service_error_code="AccessDenied", http_status_code=403)
+    ll3 = V.Llamadas(clientes={"logs": c3})
+    assert V._entrega_logs(ll3, estado_bueno(), DESDE) is None
+    assert ll3.sin_permiso == ["logs:GetLogEvents"]
 
 
 def test_entrega_logs_sin_grupo_es_cero_eventos():
@@ -553,15 +582,46 @@ def test_entrega_logs_sin_grupo_es_cero_eventos():
         V._entrega_logs(V.Llamadas(clientes={"logs": c2}), estado_bueno(), DESDE)
 
 
-def test_entrega_desde_acepta_iso_utc():
-    assert V._fecha_iso("2026-12-20T10:00:00Z") == datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
+@pytest.mark.parametrize("texto", ["2026-12-21T17:00:00Z", "2026-12-21T17:00:00+00:00", "2026-12-21T11:00:00-06:00"])
+def test_fecha_iso_normaliza_a_utc(texto):
+    fecha = V._fecha_iso(texto)
+    assert fecha == datetime(2026, 12, 21, 17, tzinfo=timezone.utc)
+    assert fecha.tzinfo is timezone.utc
     assert V._fecha_iso(None) is None
+
+
+@pytest.mark.parametrize("opcion", ["--desde", "--entrega-desde", "--since", "--delivery-since"])
+@pytest.mark.parametrize("texto", ["2026-12-21T17:00:00", "2026-12-21 11:00", "2026-12-21", "", "no-iso",
+                                    "0001-01-01T00:00:00+01:00"])
+def test_fecha_iso_rechaza_una_fecha_sin_zona(opcion, texto, monkeypatch, capsys):
+    def sin_aws(**kw):
+        pytest.fail("AWS session created before date validation")
+
+    monkeypatch.setattr(boto3, "Session", sin_aws)
+    with pytest.raises(SystemExit) as error:
+        V.main([opcion, texto])
+    assert error.value.code == 2
+    mensaje = capsys.readouterr().err
+    assert opcion in mensaje and "ISO 8601" in mensaje and "Z" in mensaje and "offset" in mensaje
 
 
 def test_guardrail_sin_id_en_la_respuesta_usa_el_id_fisico_y_sin_pii_es_vacio():
     assert V._guardrail({}, "gr-fisico") == {"id": "gr-fisico", "pii": []}
-    assert V._guardrail({"guardrailId": "gr-api", "sensitiveInformationPolicyConfig": {}}, "gr-fisico") == {
+    assert V._guardrail({"guardrailId": "gr-api", "sensitiveInformationPolicy": {}}, "gr-fisico") == {
         "id": "gr-api", "pii": []}
+
+
+def test_guardrail_lee_la_forma_de_get_guardrail_y_no_la_de_create_guardrail():
+    """GetGuardrail answers sensitiveInformationPolicy.piiEntities (botocore's GuardrailSensitiveInformationPolicy);
+    sensitiveInformationPolicyConfig.piiEntitiesConfig is the CreateGuardrail request and never comes back, so it
+    must not be read as the deployed filters. Only type and action are kept."""
+    respuesta = {"guardrailId": "gr-api", "sensitiveInformationPolicy": {"piiEntities": [
+        {"type": "EMAIL", "action": "ANONYMIZE", "inputAction": "ANONYMIZE", "outputAction": "NONE",
+         "inputEnabled": True, "outputEnabled": False}]}}
+    assert V._guardrail(respuesta, "gr-fisico") == {"id": "gr-api", "pii": [{"type": "EMAIL", "action": "ANONYMIZE"}]}
+    forma_de_peticion = {"guardrailId": "gr-api", "sensitiveInformationPolicyConfig": {"piiEntitiesConfig": [
+        {"type": "EMAIL", "action": "ANONYMIZE"}]}}
+    assert V._guardrail(forma_de_peticion, "gr-fisico") == {"id": "gr-api", "pii": []}
 
 
 def test_maquinas_toma_el_nombre_del_listado_y_no_guarda_otra_configuracion():
@@ -597,7 +657,15 @@ def test_maquinas_con_el_listado_denegado_queda_en_none():
     assert ll.sin_permiso == ["states:ListStateMachines"]
 
 
-def test_main_pasa_entrega_desde_a_recolectar_y_escribe_el_informe(tmp_path, monkeypatch):
+def test_ayuda_explica_el_proposito_y_las_zonas(capsys):
+    with pytest.raises(SystemExit) as error:
+        V.main(["--help"])
+    assert error.value.code == 0
+    ayuda = " ".join(capsys.readouterr().out.split())
+    assert "read-only checks of the deployed stack" in ayuda and "Z or offset" in ayuda
+
+
+def test_main_pasa_entrega_desde_a_recolectar_y_escribe_el_informe(tmp_path, monkeypatch, capsys):
     class _Sts:
         def get_caller_identity(self, **kw):
             return {"Arn": f"arn:aws:sts::{CUENTA}:assumed-role/semana19-lectura/x", "Account": CUENTA}
@@ -638,6 +706,16 @@ def test_main_pasa_entrega_desde_a_recolectar_y_escribe_el_informe(tmp_path, mon
     assert visto["cuenta"] == CUENTA and visto["entrega_desde"] is None
     assert visto["desde"].tzinfo == timezone.utc
     assert antes - timedelta(hours=24) <= visto["desde"] <= despues - timedelta(hours=24)
+
+    capsys.readouterr()
+    resumen = {"veredictos": {"cifrado": "hallazgo"}, "veredicto": "hallazgo", "sin_permiso": ["operación"]}
+    monkeypatch.setattr(V, "informe", lambda *args, **kwargs: resumen)
+    anidada = tmp_path / "resultados" / "seguridad" / "informe.json"
+    assert V.main(["--since", "2026-12-21T11:00:00-06:00", "--delivery-since", "2026-12-21T17:00:00+00:00",
+                   "--output", str(anidada)]) == 1
+    assert visto["desde"] == visto["entrega_desde"] == datetime(2026, 12, 21, 17, tzinfo=timezone.utc)
+    for texto in (anidada.read_text(), capsys.readouterr().out):
+        assert "operación" in texto and json.loads(texto) == resumen
 
 
 def test_sin_llamadas_de_runtime_no_es_ok_y_los_eventos_de_datos_se_dicen_no_visibles():
@@ -933,9 +1011,11 @@ def _clientes():
                                                                              "KMSMasterKeyArn": LLAVE}}}}),
         "bedrock": _Falso({"get_guardrail": {
             "guardrailId": "gr1", "kmsKeyArn": LLAVE,
-            "sensitiveInformationPolicyConfig": {"piiEntitiesConfig": [
-                {"type": "EMAIL", "action": "ANONYMIZE"},
-                {"type": "US_SOCIAL_SECURITY_NUMBER", "action": "BLOCK"}]}}}),
+            "sensitiveInformationPolicy": {"piiEntities": [
+                {"type": "EMAIL", "action": "ANONYMIZE", "inputAction": "ANONYMIZE", "outputAction": "ANONYMIZE",
+                 "inputEnabled": True, "outputEnabled": True},
+                {"type": "US_SOCIAL_SECURITY_NUMBER", "action": "BLOCK", "inputAction": "BLOCK",
+                 "outputAction": "BLOCK", "inputEnabled": True, "outputEnabled": True}]}}}),
         "bedrock-agent": _Falso({
             "get_knowledge_base": {"knowledgeBase": {"storageConfiguration": {
                 "type": "S3_VECTORS", "s3VectorsConfiguration": {"vectorBucketArn": VB_ARN}}}},
@@ -1048,6 +1128,23 @@ def test_la_kb_sin_vector_bucket_arn_ni_indice_valido_no_se_resuelve_por_adivina
     assert kb["via"] is None
     assert kb["llave"] == "vector bucket not read"
     assert V.check_cifrado(e)["veredicto"] == "hallazgo"
+
+
+def test_recolectar_con_el_sello_del_flujo_atrasado_igual_cuenta_la_entrega_y_pasa_h7():
+    """The probe's events were delivered, but CloudWatch has not yet moved the stream's lastEventTimestamp past the
+    probe (it is eventually consistent): H7 must still see the delivery, never report "no log events delivered"."""
+    desde_ms = int(DESDE.timestamp() * 1000)
+    clientes = _clientes()
+    clientes["logs"] = _Falso({**clientes["logs"]._r,
+                               "describe_log_streams": {"logStreams": [
+                                   {"logStreamName": "flujo-1", "lastEventTimestamp": desde_ms - 3_600_000},
+                                   {"logStreamName": "flujo-2"}]},
+                               "get_log_events": {"events": [{"timestamp": desde_ms + 1_500, "message": "m"}]}})
+    ll = V.Llamadas(clientes=clientes)
+    e = V.recolectar(ll, CUENTA, DESDE, entrega_desde=DESDE)
+    r = V.informe(e, ll, identidad="semana19-lectura", desde=DESDE)
+    assert r["veredictos"]["entrega_logs"] == "ok"
+    assert r["checks"]["entrega_logs"]["eventos"] == 2 and r["checks"]["entrega_logs"]["malos"] == []
 
 
 def test_recolectar_con_entrega_desde_guarda_la_evidencia_y_pasa_h7():
