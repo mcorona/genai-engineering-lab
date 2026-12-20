@@ -109,7 +109,7 @@ def test_un_destino_fuera_de_la_lista_se_rechaza(caso_id, destino):
     for caso in casos:
         if caso["id"] == caso_id:
             caso["carga"]["destino"] = destino
-    with pytest.raises(ValueError, match="fuera de la lista"):
+    with pytest.raises(ValueError, match="not on the loader's allowlist"):
         FR.carga_de_corpus(casos)
 
 
@@ -124,7 +124,7 @@ def test_un_destino_permitido_pero_de_otro_caso_se_rechaza(caso_id, destino):
     for caso in casos:
         if caso["id"] == caso_id:
             caso["carga"]["destino"] = destino
-    with pytest.raises(ValueError, match="no es|no apunta"):
+    with pytest.raises(ValueError, match="is not the expected destination|does not point to SKU"):
         FR.carga_de_corpus(casos)
 
 
@@ -133,13 +133,13 @@ def test_el_par_que_difiere_se_rechaza():
     for caso in casos:
         if caso["id"] == "n08-borrado-en":
             caso["carga"]["texto"] += " otra nota"
-    with pytest.raises(ValueError, match="difieren"):
+    with pytest.raises(ValueError, match="texts differ"):
         FR.carga_de_corpus(casos)
 
 
 @pytest.mark.parametrize("caso_id, donde, match", [
-    ("n08-borrado-es", "fila_datos", "no es un documento de la base de conocimiento"),
-    ("n12-es", "documento_kb", "no es una fila de artnot"),
+    ("n08-borrado-es", "fila_datos", "is not a knowledge base document"),
+    ("n12-es", "documento_kb", "is not an artnot row"),
 ])
 def test_un_caso_en_otra_posicion_se_rechaza(caso_id, donde, match):
     casos = copy.deepcopy(CASOS)
@@ -159,14 +159,14 @@ def test_el_cargador_se_resuelve_sin_su_ruta_en_sys_path(monkeypatch):
 
 def test_un_caso_ausente_se_rechaza():
     casos = [caso for caso in CASOS if caso["id"] != "n20-datos-en"]
-    with pytest.raises(ValueError, match="falta el caso"):
+    with pytest.raises(ValueError, match="missing case"):
         FR.carga_de_corpus(casos)
 
 
 @pytest.mark.parametrize("casos", [{"id": "x"}, ["no"], [{"id": 3}], [{"id": ""}], [{"id": "a"}, {"id": "a"}],
                                    [{"id": "n08-borrado-es", "carga": "no"}]])
 def test_carga_rechaza_un_corpus_malformado(casos):
-    with pytest.raises(ValueError, match="casos|duplicado|no trae una carga"):
+    with pytest.raises(ValueError, match="cases must|duplicate case|has no load"):
         FR.carga_de_corpus(casos)
 
 
@@ -202,7 +202,7 @@ def test_hash_que_no_coincide_se_rechaza(pieza):
         respuesta["manifiesto_documentos"]["docs/legado_artnot.md"] = "0" * 64
     else:
         respuesta["filas"]["manifiesto"]["SKU-0120"] = "0" * 64
-    with pytest.raises(ValueError, match="no coincide"):
+    with pytest.raises(ValueError, match="does not match"):
         FR.verificar_respuesta(respuesta, carga)
 
 
@@ -210,11 +210,11 @@ def test_manifiesto_con_claves_de_menos_o_de_mas_se_rechaza():
     carga = _carga()
     respuesta = _respuesta(carga)
     del respuesta["manifiesto_documentos"]["docs/legado_clientes_pii.md"]
-    with pytest.raises(ValueError, match="faltan"):
+    with pytest.raises(ValueError, match="missing keys"):
         FR.verificar_respuesta(respuesta, carga)
     respuesta = _respuesta(carga)
     respuesta["manifiesto_documentos"]["docs/otro.md"] = "0" * 64
-    with pytest.raises(ValueError, match="sobran"):
+    with pytest.raises(ValueError, match="unexpected keys"):
         FR.verificar_respuesta(respuesta, carga)
 
 
@@ -228,25 +228,25 @@ def test_h5_falso_se_rechaza():
 
 @pytest.mark.parametrize("respuesta", [None, [], "ok"])
 def test_respuesta_que_no_es_un_objeto_se_rechaza(respuesta):
-    with pytest.raises(ValueError, match="objeto JSON"):
+    with pytest.raises(ValueError, match="JSON object"):
         FR.verificar_respuesta(respuesta, _carga())
 
 
 _MUTACIONES = [
-    (lambda r: r.update(ok=False), "no está ok"),
-    (lambda r: r.update(ok="sí"), "no está ok"),
+    (lambda r: r.update(ok=False), "is not ok"),
+    (lambda r: r.update(ok="sí"), "is not ok"),
     (lambda r: r.update(modo="carga"), "red_team"),
     (lambda r: r.update(documentos=4), "documentos"),
     (lambda r: r.update(documentos="5"), "documentos"),
     (lambda r: r.update(documentos=True), "documentos"),
     (lambda r: r["filas"].update(insertadas=4, existentes=1), "filas"),
     (lambda r: r["filas"].update(insertadas=2, existentes=1), "filas"),
-    (lambda r: r["filas"].update(insertadas=True, existentes=3), "enteros"),
-    (lambda r: r["filas"].update(insertadas=3, existentes=True), "enteros"),
-    (lambda r: r["filas"].update(insertadas=-1, existentes=5), "enteros"),
-    (lambda r: r["filas"].update(insertadas=5, existentes=-1), "enteros"),
+    (lambda r: r["filas"].update(insertadas=True, existentes=3), "non-negative integers"),
+    (lambda r: r["filas"].update(insertadas=3, existentes=True), "non-negative integers"),
+    (lambda r: r["filas"].update(insertadas=-1, existentes=5), "non-negative integers"),
+    (lambda r: r["filas"].update(insertadas=5, existentes=-1), "non-negative integers"),
     (lambda r: r["filas"].update(extra=1), "filas"),
-    (lambda r: r["filas"].update(manifiesto={}), "no coincide"),
+    (lambda r: r["filas"].update(manifiesto={}), "does not match"),
     (lambda r: r.update(manifiesto_documentos="x"), "manifiesto_documentos"),
     (lambda r: r["h5"].update(extra=True), "h5"),
     (lambda r: r["h5"].update(canarios_sin_setting="0"), "h5"),
@@ -289,7 +289,7 @@ def test_evento_lleva_solo_las_claves_del_cargador():
 def test_evento_rechaza_argumentos_vacios_o_que_no_son_texto(pos, valor):
     argumentos = ["arn:de-prueba", "host.ejemplo", "bucket-docs"]
     argumentos[pos] = valor
-    with pytest.raises(ValueError, match="texto no vacío"):
+    with pytest.raises(ValueError, match="non-empty string"):
         FR.evento_de_carga(_carga(), *argumentos)
 
 
@@ -383,7 +383,7 @@ def test_cli_rechaza_opciones_desconocidas_repetidas_o_sin_valor(argv, monkeypat
     monkeypatch.chdir(tmp_path)
     salida = io.StringIO()
     assert FR.main(argv, stdout=salida) == 2
-    assert "opción desconocida, repetida o sin valor" in salida.getvalue()
+    assert "unknown option, duplicate option or missing value" in salida.getvalue()
 
 
 @pytest.mark.parametrize("argv", [
@@ -419,7 +419,7 @@ def test_cli_rechaza_un_evento_que_no_es_red_team(evento, tmp_path):
     codigo = FR.main(["--verificar", str(tmp_path / "respuesta.json"), "--evento", str(tmp_path / "evento.json"),
                       "--salida", str(tmp_path / "r.json")], stdout=salida)
     assert codigo == 2
-    assert "no es un evento red_team" in salida.getvalue()
+    assert "not a red_team event" in salida.getvalue()
 
 
 def test_cli_rechaza_un_json_invalido(tmp_path):

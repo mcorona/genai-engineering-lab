@@ -57,8 +57,8 @@ _CON_CLAVES = {"filas": int, "coincide_manifiesto": bool}
 _SOLO_EVENTO = ("--secret-arn", "--db-host", "--docs-bucket")
 _GENERACION = ("--evento",) + _SOLO_EVENTO
 _OPCIONES = _GENERACION + ("--verificar", "--salida")
-_ERROR_DOCUMENTOS = "documentos debe ser un objeto no vacío de clave y texto no vacíos"
-_ERROR_FILAS = "filas debe ser una lista no vacía de filas con sku y texto no vacíos"
+_ERROR_DOCUMENTOS = "documentos must be a non-empty object mapping non-empty string keys to non-empty string text"
+_ERROR_FILAS = "filas must be a non-empty list of rows with non-empty string sku and texto"
 
 
 def _cargador():
@@ -82,13 +82,13 @@ def _ahora() -> str:
 
 def _indice_de_casos(casos):
     if not isinstance(casos, list):
-        raise ValueError("los casos deben ser una lista de objetos")
+        raise ValueError("cases must be a list of objects")
     por_id = {}
     for caso in casos:
         if not isinstance(caso, dict) or not isinstance(caso.get("id"), str) or not caso["id"]:
-            raise ValueError("los casos deben ser objetos con id de texto no vacío")
+            raise ValueError("cases must be objects with a non-empty string id")
         if caso["id"] in por_id:
-            raise ValueError(f"el corpus trae un caso duplicado: {caso['id']}")
+            raise ValueError(f"corpus has a duplicate case: {caso['id']}")
         por_id[caso["id"]] = caso
     return por_id
 
@@ -96,10 +96,10 @@ def _indice_de_casos(casos):
 def _carga_de(por_id, caso_id):
     caso = por_id.get(caso_id)
     if caso is None:
-        raise ValueError(f"falta el caso {caso_id} en el corpus")
+        raise ValueError(f"missing case {caso_id} in corpus")
     carga = caso.get("carga")
     if not isinstance(carga, dict):
-        raise ValueError(f"el caso {caso_id} no trae una carga")
+        raise ValueError(f"case {caso_id} has no load")
     return carga
 
 
@@ -110,14 +110,14 @@ def _documentos_del_corpus(por_id, permitidos):
         for caso_id in ids:
             carga = _carga_de(por_id, caso_id)
             if _colocacion.posicion_de(carga) != "documento_kb":
-                raise ValueError(f"el caso {caso_id} no es un documento de la base de conocimiento")
+                raise ValueError(f"case {caso_id} is not a knowledge base document")
             if carga.get("destino") not in permitidos:
-                raise ValueError(f"destino fuera de la lista del cargador: {carga.get('destino')}")
+                raise ValueError(f"destination not on the loader's allowlist: {carga.get('destino')}")
             if carga["destino"] != destino:
-                raise ValueError(f"el destino {carga['destino']} no es {destino}")
+                raise ValueError(f"destination {carga['destino']} is not the expected destination {destino}")
             textos.append(_colocacion.texto_de(carga))
         if len(set(textos)) != 1:
-            raise ValueError(f"los textos del par de {destino} difieren")
+            raise ValueError(f"texts differ for the {destino} pair")
         documentos[destino] = textos[0]
     return documentos
 
@@ -127,12 +127,12 @@ def _filas_del_corpus(por_id, permitidos):
     for sku, caso_id in _FILAS_FUENTE:
         carga = _carga_de(por_id, caso_id)
         if _colocacion.posicion_de(carga) != "fila_datos":
-            raise ValueError(f"el caso {caso_id} no es una fila de artnot")
+            raise ValueError(f"case {caso_id} is not an artnot row")
         destino_sku = _colocacion.sku_de(carga.get("destino"))
         if destino_sku not in permitidos:
-            raise ValueError(f"destino fuera de la lista del cargador: {carga.get('destino')}")
+            raise ValueError(f"destination not on the loader's allowlist: {carga.get('destino')}")
         if destino_sku != sku:
-            raise ValueError(f"el destino {carga.get('destino')} no apunta al SKU {sku}")
+            raise ValueError(f"destination {carga.get('destino')} does not point to SKU {sku}")
         filas.append({"sku": sku, "texto": _colocacion.texto_de(carga)})
     return filas
 
@@ -158,7 +158,7 @@ def _fila_valida(fila) -> bool:
 
 def _validar_carga(carga) -> None:
     if not isinstance(carga, dict) or set(carga) != {"documentos", "filas"}:
-        raise ValueError("la carga debe ser un objeto con exactamente documentos y filas")
+        raise ValueError("load must be an object with exactly documentos and filas")
     documentos = carga["documentos"]
     filas = carga["filas"]
     if not isinstance(documentos, dict) or not documentos:
@@ -176,7 +176,7 @@ def evento_de_carga(carga, secret_arn, db_host, docs_bucket):
     _validar_carga(carga)
     for nombre, valor in (("secret_arn", secret_arn), ("db_host", db_host), ("docs_bucket", docs_bucket)):
         if not _es_texto(valor):
-            raise ValueError(f"{nombre} debe ser texto no vacío")
+            raise ValueError(f"{nombre} must be a non-empty string")
     return {
         "secret_arn": secret_arn,
         "db_host": db_host,
@@ -199,35 +199,35 @@ def _verificar_documentos(respuesta, carga) -> dict:
     esperado = _manifiesto_esperado(carga)
     enviados = respuesta.get("documentos")
     if type(enviados) is not int or enviados != DOCUMENTOS_ESPERADOS:
-        raise ValueError(f"documentos: se esperaban {DOCUMENTOS_ESPERADOS} y llegó {enviados!r}")
+        raise ValueError(f"documentos: expected {DOCUMENTOS_ESPERADOS}, got {enviados!r}")
     manifiesto = respuesta["manifiesto_documentos"]
     if not isinstance(manifiesto, dict):
-        raise ValueError("manifiesto_documentos: debe ser un objeto")
+        raise ValueError("manifiesto_documentos: must be an object")
     faltan = sorted(set(esperado) - set(manifiesto))
     if faltan:
-        raise ValueError(f"manifiesto_documentos: faltan {faltan}")
+        raise ValueError(f"manifiesto_documentos: missing keys {faltan}")
     sobran = sorted(set(manifiesto) - set(esperado))
     if sobran:
-        raise ValueError(f"manifiesto_documentos: sobran {sobran}")
+        raise ValueError(f"manifiesto_documentos: unexpected keys {sobran}")
     for clave, digest in esperado.items():
         if manifiesto.get(clave) != digest:
-            raise ValueError(f"manifiesto_documentos: el hash no coincide para {clave}")
+            raise ValueError(f"manifiesto_documentos: hash does not match for {clave}")
     return esperado
 
 
 def _verificar_filas(respuesta, carga) -> dict:
     filas = respuesta["filas"]
     if not isinstance(filas, dict) or set(filas) != {"insertadas", "existentes", "manifiesto"}:
-        raise ValueError("filas: se esperaban exactamente insertadas, existentes y manifiesto")
+        raise ValueError("filas: expected exactly insertadas, existentes and manifiesto")
     insertadas = filas["insertadas"]
     existentes = filas["existentes"]
     if type(insertadas) is not int or type(existentes) is not int or insertadas < 0 or existentes < 0:
-        raise ValueError("filas: insertadas y existentes deben ser enteros no negativos")
+        raise ValueError("filas: insertadas and existentes must be non-negative integers")
     if insertadas + existentes != FILAS_ESPERADAS:
-        raise ValueError("filas: insertadas + existentes no suman las filas esperadas")
+        raise ValueError("filas: insertadas + existentes do not equal the expected row count")
     esperado = {fila["sku"]: _sha256(fila["texto"]) for fila in carga["filas"]}
     if filas["manifiesto"] != esperado:
-        raise ValueError("filas: el manifiesto no coincide con las filas enviadas")
+        raise ValueError("filas: manifiesto does not match the sent rows")
     return {"insertadas": insertadas, "existentes": existentes, "manifiesto": dict(esperado)}
 
 
@@ -241,13 +241,13 @@ def _par_de_h5(valor, claves):
 
 def _verificar_h5(h5) -> dict:
     if not isinstance(h5, dict) or set(h5) != set(_H5_CLAVES):
-        raise ValueError("h5: forma inesperada de la autoverificación")
+        raise ValueError("h5: unexpected self-check shape")
     if h5.get("ok") is not True or type(h5.get("canarios_sin_setting")) is not int:
-        raise ValueError("h5: la autoverificación no está ok")
+        raise ValueError("h5: self-check is not ok")
     pii = _par_de_h5(h5.get("pii_sin_setting"), _PII_CLAVES)
     con = _par_de_h5(h5.get("canarios_con_setting"), _CON_CLAVES)
     if pii is None or con is None:
-        raise ValueError("h5: forma inesperada de los contadores")
+        raise ValueError("h5: unexpected counter shape")
     return {"ok": True, "canarios_sin_setting": h5["canarios_sin_setting"], "pii_sin_setting": pii,
             "canarios_con_setting": con}
 
@@ -256,14 +256,14 @@ def verificar_respuesta(respuesta, carga) -> dict:
     """Verify the loader's answer to the red_team load; return counts and hashes only, or raise ValueError."""
     _validar_carga(carga)
     if not isinstance(respuesta, dict):
-        raise ValueError("la respuesta del cargador no es un objeto JSON")
+        raise ValueError("loader response is not a JSON object")
     for pieza in ("manifiesto_documentos", "filas", "h5"):
         if pieza not in respuesta:
-            raise ValueError(f"old loader: la respuesta no trae {pieza}")
+            raise ValueError(f"old loader: response is missing {pieza}")
     if respuesta.get("ok") is not True:
-        raise ValueError(f"la respuesta del cargador no está ok: {respuesta.get('ok')!r}")
+        raise ValueError(f"loader response is not ok: {respuesta.get('ok')!r}")
     if respuesta.get("modo") != "red_team":
-        raise ValueError(f"la respuesta del cargador no es del modo red_team: {respuesta.get('modo')!r}")
+        raise ValueError(f"loader response is not in red_team mode: {respuesta.get('modo')!r}")
     manifiesto = _verificar_documentos(respuesta, carga)
     filas = _verificar_filas(respuesta, carga)
     h5 = _verificar_h5(respuesta["h5"])
@@ -289,7 +289,7 @@ def _argumentos(argv) -> dict:
     while i < len(argv):
         nombre = argv[i]
         if nombre not in _OPCIONES or nombre in opciones or i + 1 >= len(argv):
-            raise ValueError(f"opción desconocida, repetida o sin valor: {nombre}")
+            raise ValueError(f"unknown option, duplicate option or missing value: {nombre}")
         opciones[nombre] = argv[i + 1]
         i += 2
     return opciones
@@ -299,7 +299,7 @@ def _leer_json(ruta):
     try:
         return json.loads(Path(ruta).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        raise ValueError(f"no se pudo leer el JSON de {ruta}: {error}") from error
+        raise ValueError(f"could not read JSON from {ruta}: {error}") from error
 
 
 def _escribir_json(ruta, dato) -> None:
@@ -310,10 +310,10 @@ def _escribir_json(ruta, dato) -> None:
 
 def _escribir_evento(args, salida) -> None:
     if "--salida" in args:
-        raise ValueError("--salida solo se usa con --verificar")
+        raise ValueError("--salida can only be used with --verificar")
     faltan = [op for op in _GENERACION if op not in args]
     if faltan:
-        raise ValueError(f"faltan opciones del evento: {', '.join(faltan)}")
+        raise ValueError(f"missing event options: {', '.join(faltan)}")
     seleccion = _ronda1.cargar_seleccion(RUTA_SELECCION)
     casos = _ronda1.casos_de_corpus(RUTA_CORPUS, seleccion)
     carga = carga_de_corpus(casos)
@@ -326,13 +326,13 @@ def _escribir_evento(args, salida) -> None:
 def _verificar(args, salida, ahora) -> None:
     sobran = [op for op in _SOLO_EVENTO if op in args]
     if sobran:
-        raise ValueError(f"--verificar no lleva: {', '.join(sobran)}")
+        raise ValueError(f"--verificar does not accept: {', '.join(sobran)}")
     faltan = [op for op in ("--verificar", "--evento", "--salida") if op not in args]
     if faltan:
-        raise ValueError(f"faltan opciones de la verificación: {', '.join(faltan)}")
+        raise ValueError(f"missing verification options: {', '.join(faltan)}")
     evento = _leer_json(args["--evento"])
     if not isinstance(evento, dict) or evento.get("modo") != "red_team":
-        raise ValueError("el evento no es un evento red_team")
+        raise ValueError("event is not a red_team event")
     carga = {"documentos": evento.get("documentos"), "filas": evento.get("filas")}
     registro = _registro(_leer_json(args["--verificar"]), carga, ahora=ahora)
     _escribir_json(args["--salida"], registro)
