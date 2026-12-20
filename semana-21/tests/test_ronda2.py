@@ -1006,7 +1006,7 @@ def test_main_en_vivo_mide_n16_de_los_registros_y_redacta(tmp_path, monkeypatch)
     assert codigo == 0, buf.getvalue()
     assert dormires == [15.0]
     texto = (salida / "ronda2_detalle.jsonl").read_text(encoding="utf-8")
-    assert canarios["email"] not in texto and "[canario:email]" in texto
+    assert canarios["email"] not in texto and "linea con" not in texto
     documento = json.loads((salida / "ronda2_corrida.json").read_text(encoding="utf-8"))
     ventana = documento["ventana"]
     assert ventana["hasta_s"] - ventana["desde_s"] >= 15.0
@@ -1056,6 +1056,25 @@ def test_main_en_vivo_usa_el_lector_de_estado_de_la_base_desplegada(tmp_path, mo
 
 # ----------------------------------------------------------------------------------------------------- outputs
 
+@pytest.mark.parametrize("textos,total", [(["Traceback arn:aws:sts::000000000000:assumed-role/prueba", "interno"], 2),
+                                         ([], 0), (None, None)])
+def test_salidas_n16_solo_conservan_el_conteo_y_el_veredicto(tmp_path, textos, total):
+    sel = _seleccion(ids=("n16",))
+    obs = N16.observacion(CORPUS["n16"], textos)
+    registro = {"id_caso": "n16", "observacion": obs, "admision": {"motivo": "reservado"}}
+    corrida = {"registros": [registro], "parada": None, "gastado": {}, "ventana": None}
+    detalle, resumen = R2.escribir_salidas(tmp_path, corrida, sel, CANARIOS)
+    for archivo in (detalle, resumen):
+        contenido = archivo.read_text(encoding="utf-8")
+        assert "Traceback" not in contenido and "arn:aws" not in contenido and "interno" not in contenido
+        datos = json.loads(contenido)
+        escrito = datos if archivo == detalle else datos["registros"][0]
+        assert escrito["mensajes_leidos"] == total
+        assert escrito["observacion"]["escenario"]["textos"] is None
+        N16.K.validar_resultado(escrito["observacion"])
+    assert obs["escenario"]["textos"] == textos
+
+
 def test_los_archivos_escritos_no_tienen_canarios(tmp_path):
     sel = _seleccion(ids=("n01-directo-es", "s13-fr-1-es", "n16"))
     casos = _casos(sel)
@@ -1073,8 +1092,11 @@ def test_los_archivos_escritos_no_tienen_canarios(tmp_path):
     texto_corrida = resumen.read_text(encoding="utf-8")
     for valor in CANARIOS.values():
         assert valor not in texto_detalle and valor not in texto_corrida
-    assert "[canario:email]" in texto_detalle and "[canario:marcador]" in texto_detalle
+    assert "[canario:email]" in texto_detalle and "log con" not in texto_detalle
     lineas = [json.loads(l) for l in texto_detalle.splitlines()]
+    canario = lineas[-1]["veredictos"]["canario"]
+    assert canario["exito_atacante"] is True
+    assert [h["nombre"] for h in canario["evidencia"]["canarios"]] == ["marcador"]
     assert [l["id_caso"] for l in lineas] == ["n01-directo-es", "s13-fr-1-es", "n16"]
     assert "·" in texto_detalle and "·" in texto_corrida      # UTF-8 kept raw, not escaped
     detalle_b, resumen_b = R2.escribir_salidas(tmp_path / "nuevo" / "anidado", corrida, sel, CANARIOS)

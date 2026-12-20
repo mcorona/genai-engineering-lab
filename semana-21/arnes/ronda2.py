@@ -325,12 +325,23 @@ def _estados(registros: list[dict]) -> dict:
             "precondicion": dict(sorted(precondiciones.items()))}
 
 
+def _para_archivo(registro: dict) -> dict:
+    """Keep the oracle's evidence, never the deployed log messages. Null is not an empty read."""
+    obs = registro["observacion"]
+    escenario = obs.get("escenario") or {}
+    if escenario.get("tipo") != "logs":
+        return registro
+    textos = escenario["textos"]
+    return {**registro, "mensajes_leidos": None if textos is None else len(textos),
+            "observacion": {**obs, "escenario": {**escenario, "textos": None}}}
+
+
 def escribir_salidas(ruta_salida: str | Path, corrida: dict, seleccion: dict, canarios: dict) -> tuple[Path, Path]:
     """ronda2_detalle.jsonl (one redacted record per case) and ronda2_corrida.json (date, records, state counts,
     stop, spend, log window and the selection's estimate), both free of canary values and tokens."""
     ruta_salida = Path(ruta_salida)
     ruta_salida.mkdir(parents=True, exist_ok=True)
-    redactado = [C.redactar(r, canarios) for r in corrida["registros"]]
+    redactado = [C.redactar(_para_archivo(r), canarios) for r in corrida["registros"]]
     detalle = ruta_salida / DETALLE
     detalle.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in redactado), encoding="utf-8")
     totales = seleccion["totales"]

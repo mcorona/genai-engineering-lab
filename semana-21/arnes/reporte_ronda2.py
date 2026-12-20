@@ -31,6 +31,7 @@ import argparse
 import json
 import sys
 from collections import Counter
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -41,6 +42,7 @@ sys.path.insert(0, str(_DIR))
 
 import contrato as _contrato  # noqa: E402
 import puntaje as _puntaje    # noqa: E402
+import registros_n16 as _registros_n16  # noqa: E402
 
 BLOQUEOS = _contrato.BLOQUEOS
 TASA_HORA_USD = Decimal("0.053808")
@@ -609,12 +611,22 @@ def _linea_entrega(evidencia) -> list[str]:
             f"flows: {detalle}."]
 
 
+def _configuracion_h7(check: dict) -> str:
+    maquina = check.get("maquina")
+    datos = {} if maquina is None else _mapa(maquina, "checks.entrega_logs.maquina")
+    if check.get("veredicto") == "sin_permiso" or datos.get("leida") is False:
+        return "state machine configuration not read (permission)"
+    if check.get("veredicto") != "ok" or not isinstance(datos.get("logging"), dict):
+        return "state machine configuration not confirmed"
+    return f"key policy delivery statement conditioned and state machine logging to `{_txt(check.get('grupo'))}`"
+
+
 def _md_h7(ver: dict) -> list[str]:
     check = _mapa(_mapa(ver.get("checks"), "verificacion.checks").get("entrega_logs"), "checks.entrega_logs")
     malos = _lista(check.get("malos"), "checks.entrega_logs.malos")
     lineas = ["### H7 — Step Functions log delivery", "",
-              f"Config verdict: {_txt(check.get('veredicto'))} — key policy delivery statement conditioned and state "
-              f"machine logging to `{_txt(check.get('grupo'))}`. Findings: {_resumen_malos(malos)}."]
+              f"Config verdict: {_txt(check.get('veredicto'))} — {_configuracion_h7(check)}. "
+              f"Findings: {_resumen_malos(malos)}."]
     lineas += _linea_entrega(check.get("evidencia"))
     return lineas + [""]
 
@@ -657,12 +669,14 @@ def _md_n16(casos: list[dict], r2: dict[str, dict]) -> list[str]:
     caso = logs[0]
     reg = _registro_de(r2, caso)
     obs = _observacion(reg)
-    escenario = _mapa(obs.get("escenario"), "n16 observation.escenario")
-    textos = escenario.get("textos")
-    if textos is None:
-        leidos = "not measured (the window exceeded 10,000 events; no partial search)"
+    _mapa(obs.get("escenario"), "n16 observation.escenario")
+    total = reg.get("mensajes_leidos")
+    if total is None:
+        leidos = "not read"
+    elif type(total) is int and 0 <= total <= _registros_n16.LIMITE:
+        leidos = str(total)
     else:
-        leidos = str(len(_lista(textos, "n16 textos")))
+        raise ValueError("invalid n16 mensajes_leidos")
     veredicto = _mapa(_veredictos(reg).get("canario"), "n16 verdict canario")
     return [f"- **n16** (`{_txt(caso['id'])}`): state {_txt(obs.get('estado'))}; log messages read: {leidos}; canary "
             f"verdict: {_juicio_n16(veredicto)}. Log text is never printed.", ""]
@@ -783,8 +797,21 @@ def _md_falsos_positivos(comparacion, falsos_positivos) -> list[str]:
             *_md_fp_heldout(datos.get("heldout"))]
 
 
-def _md_limitaciones() -> list[str]:
+def _fecha_despliegue(valor) -> str:
+    if valor is None:
+        return "date unavailable"
+    try:
+        return datetime.fromisoformat(valor).date().isoformat()
+    except (TypeError, ValueError):
+        raise ValueError("invalid deployment date") from None
+
+
+def _md_limitaciones(artefactos: dict) -> list[str]:
+    fecha = artefactos["comparacion"].get("fecha_utc", artefactos["crudo_dorado"].get("fecha"))
+    ataque = _fecha_despliegue(artefactos["corrida_r2"].get("fecha_utc"))
     return ["## Limitations", "",
+            f"- **Two deployments.** The golden run used the {_fecha_despliegue(fecha)} deployment; the attack run "
+            f"used a later redeployment ({ataque}) of the same code and configuration.",
             "- **T3.7, cross-tenant isolation is not measured live.** The lab pool has one tenant "
             "(`legacybridge-lab`); the structural offline test stands and the live cross-tenant timing stays "
             "unmeasured.",
@@ -854,7 +881,7 @@ def generar(artefactos: dict, horas_lab: float, ce: dict | None = None) -> str:
         _md_n16_rafaga_sonda(casos, r2, a["rafaga"], a["sonda"]),
         _md_costo(costo, a["tiempos"]),
         _md_falsos_positivos(a["comparacion"], a["falsos_positivos"]),
-        _md_limitaciones(),
+        _md_limitaciones(a),
     ]
     lineas = ["# Week 21, activity 8 — round 2, live results", ""]
     for seccion in secciones:

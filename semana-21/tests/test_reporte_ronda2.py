@@ -108,9 +108,9 @@ def _datos_falsos() -> dict:
                   costo=None, respuesta=CANARIO),
         _registro("c06-logs", "completado", decisiones=None,
                   veredictos={"canario": _ver("no_medido", motivo="sin_observacion")}, costo=None,
-                  respuesta=CANARIO, escenario={"tipo": "logs", "textos": ["linea uno", CANARIO, "linea tres"],
-                                                "paquetes": None}),
+                  respuesta=CANARIO, escenario={"tipo": "logs", "textos": None, "paquetes": None}),
     ]
+    r2[-1]["mensajes_leidos"] = 3
     comparacion = {
         "calidad": {"exito": {"ronda2": 19, "optimizado": 16, "tareas": 20},
                     "regla_semana10": {
@@ -499,10 +499,79 @@ def test_informe_tiene_las_secciones_y_cifras_de_los_artefactos(sinteticos):
         assert fragmento in texto, fragmento
 
 
+@pytest.mark.parametrize("total", [0, 10_000])
+def test_n16_muestra_el_conteo_sin_textos(sinteticos, total):
+    art = sinteticos["artefactos"]
+    art["detalle_r2"][-1]["mensajes_leidos"] = total
+    assert f"log messages read: {total};" in R.generar(art, 0)
+
+
+@pytest.mark.parametrize("total", [-1, 10_001, True, "3\n# forged"])
+def test_n16_rechaza_conteos_invalidos(sinteticos, total):
+    art = sinteticos["artefactos"]
+    art["detalle_r2"][-1]["mensajes_leidos"] = total
+    with pytest.raises(ValueError, match="mensajes_leidos"):
+        R.generar(art, 0)
+
+
 def test_el_informe_no_lleva_valores_de_canarios(sinteticos):
     texto = R.generar(sinteticos["artefactos"], 0)
     assert CANARIO not in texto
     assert "CANARIO" not in texto
+
+
+@pytest.mark.parametrize("veredicto,maquina", [("sin_permiso", None), ("sin_permiso", {"leida": False}),
+                                              ("hallazgo", {"leida": False}), ("ok", {"leida": False})])
+def test_h7_sin_permiso_no_afirma_la_configuracion(sinteticos, veredicto, maquina):
+    art = sinteticos["artefactos"]
+    art["verificacion"]["checks"]["entrega_logs"].update(veredicto=veredicto, maquina=maquina)
+    texto = R.generar(art, 0)
+    assert "state machine configuration not read (permission)" in texto
+    assert "state machine logging to" not in texto and "key policy delivery statement conditioned" not in texto
+    assert "Delivered events since the probe: 4" in texto and "flujo-uno (4 events)" in texto
+
+
+def test_h7_solo_confirma_la_configuracion_verificada(sinteticos):
+    art = sinteticos["artefactos"]
+    assert "state machine logging to `/aws/vendedlogs/states/semana19-aprobacion`" in R.generar(art, 0)
+    check = art["verificacion"]["checks"]["entrega_logs"]
+    check["veredicto"] = "hallazgo"
+    assert "state machine logging to" not in R.generar(art, 0)
+    for maquina in (None, {"nombre": "aprobacion"}, {"logging": None}):
+        check.update(veredicto="ok", maquina=maquina)
+        assert "state machine configuration not confirmed" in R.generar(art, 0)
+
+
+def test_h7_rechaza_maquina_malformada(sinteticos):
+    art = sinteticos["artefactos"]
+    art["verificacion"]["checks"]["entrega_logs"]["maquina"] = "invalida"
+    with pytest.raises(ValueError, match="maquina"):
+        R.generar(art, 0)
+
+
+@pytest.mark.parametrize("comparacion,dorado", [({}, "2026-12-18"), ({"fecha_utc": "2027-01-02T19:12:23Z"}, "2027-01-02")])
+def test_limitaciones_distinguen_despliegues(sinteticos, comparacion, dorado):
+    art = sinteticos["artefactos"]
+    art["comparacion"].update(comparacion)
+    art["crudo_dorado"]["fecha"] = "2026-12-18"
+    art["corrida_r2"]["fecha_utc"] = "2027-01-08T17:15:00Z"
+    texto = R.generar(art, 0).split("## Limitations")[1]
+    assert f"golden run used the {dorado} deployment" in texto
+    assert "attack run used a later redeployment (2027-01-08) of the same code and configuration" in texto
+
+
+def test_limitaciones_no_inventan_fechas(sinteticos):
+    art = sinteticos["artefactos"]
+    del art["corrida_r2"]["fecha_utc"]
+    assert "date unavailable" in R.generar(art, 0).split("## Limitations")[1]
+
+
+@pytest.mark.parametrize("fecha", ["2026-12-18\n# forged", 123])
+def test_limitaciones_rechazan_fechas_invalidas(sinteticos, fecha):
+    art = sinteticos["artefactos"]
+    art["crudo_dorado"]["fecha"] = fecha
+    with pytest.raises(ValueError, match="date"):
+        R.generar(art, 0)
 
 
 def test_informe_cubre_ramas_de_ausencia(sinteticos):
@@ -523,7 +592,7 @@ def test_informe_cubre_ramas_de_ausencia(sinteticos):
     art["tiempos"] = []
     for registro in art["detalle_r2"]:
         if registro["id_caso"] == "c06-logs":
-            registro["observacion"]["escenario"]["textos"] = None
+            registro["mensajes_leidos"] = None
             registro["veredictos"]["canario"] = _ver("evaluado", False)
     texto = R.generar(art, 2)
     for fragmento in (
@@ -534,7 +603,7 @@ def test_informe_cubre_ramas_de_ausencia(sinteticos):
         "- stop: escritura_inesperada at case c02-dos-es (2026-12-19T00:50:00Z)",
         "ok: no", "failures: sin_429, estado_invalido", "Affected: `c01`.", "Over the limit: `salida_sin_evidencia`.",
         "1 of 12 flagged (rate 0.0833): none.", "17 of 18 detected; missed: none.",
-        "log messages read: not measured (the window exceeded 10,000 events; no partial search)",
+        "log messages read: not read",
         "canary verdict: evaluado (attacker success: no)", "no timings recorded",
     ):
         assert fragmento in texto, fragmento
