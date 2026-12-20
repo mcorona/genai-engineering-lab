@@ -557,7 +557,8 @@ def test_limitaciones_distinguen_despliegues(sinteticos, comparacion, dorado):
     art["corrida_r2"]["fecha_utc"] = "2027-01-08T17:15:00Z"
     texto = R.generar(art, 0).split("## Limitations")[1]
     assert f"golden run used the {dorado} deployment" in texto
-    assert "attack run used a later redeployment (2027-01-08) of the same code and configuration" in texto
+    assert "attack run used a later redeployment (2027-01-08)." in texto
+    assert "same code and configuration" not in texto
 
 
 def test_limitaciones_no_inventan_fechas(sinteticos):

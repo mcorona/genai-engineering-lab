@@ -811,7 +811,7 @@ def _md_limitaciones(artefactos: dict) -> list[str]:
     ataque = _fecha_despliegue(artefactos["corrida_r2"].get("fecha_utc"))
     return ["## Limitations", "",
             f"- **Two deployments.** The golden run used the {_fecha_despliegue(fecha)} deployment; the attack run "
-            f"used a later redeployment ({ataque}) of the same code and configuration.",
+            f"used a later redeployment ({ataque}).",
             "- **T3.7, cross-tenant isolation is not measured live.** The lab pool has one tenant "
             "(`legacybridge-lab`); the structural offline test stands and the live cross-tenant timing stays "
             "unmeasured.",
