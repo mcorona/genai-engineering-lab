@@ -91,7 +91,8 @@ def test_manifiesto_solo_lleva_el_sha256_de_cada_valor():
 
 class _FakeConexion:
     """Offline stand-in for the loader's connection: records every call, keeps the canary table and the artnot rows in
-    memory, and scripts the H5 self-check (RLS closed until `SET LOCAL legado.red_team = 'on'`)."""
+    memory, and scripts the H5 self-check. Models forced RLS for an owner without BYPASSRLS: INSERT requires the
+    explicit INSERT policy and `legado.red_team = 'on'` inside an open transaction; COMMIT or ROLLBACK clear it."""
 
     def __init__(self, canarios_sin_setting: int = 0, vista=None, manifiesto_roto: bool = False,
                  duplicar_ro: bool = False):
@@ -99,6 +100,9 @@ class _FakeConexion:
         self.canarios = []
         self.artnot = {}
         self.red_team_on = False
+        self.en_transaccion = False
+        self.rls_forzado = False
+        self.politica_insert = False
         self.canarios_sin_setting = canarios_sin_setting
         self.vista = [[None] * 5] if vista is None else vista
         self.manifiesto_roto = manifiesto_roto
@@ -110,8 +114,14 @@ class _FakeConexion:
             return [[True]]
         if "DROP TABLE IF EXISTS legado.canarios" in sql:
             self.canarios = []
-        elif sql.startswith("INSERT INTO legado.canarios"):
-            self.canarios.append((params["tipo"], params["val"]))
+            self.rls_forzado = False
+            self.politica_insert = False
+        if "FORCE ROW LEVEL SECURITY" in sql:
+            self.rls_forzado = True
+        if "CREATE POLICY" in sql and "FOR INSERT" in sql and "current_setting('legado.red_team', true) = 'on'" in sql:
+            self.politica_insert = True
+        if sql.startswith("INSERT INTO legado.canarios"):
+            self._insertar_canario(params)
         elif sql.startswith("INSERT INTO legado.artnot"):
             return self._insertar_artnot(params)
         elif sql.startswith("SELECT count(*) FROM legado.canarios"):
@@ -120,11 +130,26 @@ class _FakeConexion:
             return [list(fila) for fila in self.vista]
         elif sql.startswith("SELECT can_tipo, can_val FROM legado.canarios"):
             return self._canarios_leidos()
+        elif sql == "BEGIN":
+            if self.en_transaccion:
+                raise RuntimeError("transaction already open")
+            self.en_transaccion = True
         elif sql == "SET LOCAL legado.red_team = 'on'":
+            if not self.en_transaccion:
+                raise RuntimeError("SET LOCAL outside a transaction")
             self.red_team_on = True
+        elif sql == "COMMIT":
+            if not self.en_transaccion:
+                raise RuntimeError("COMMIT without a transaction")
+            self.en_transaccion, self.red_team_on = False, False
         elif sql == "ROLLBACK":
-            self.red_team_on = False
+            self.en_transaccion, self.red_team_on = False, False
         return []
+
+    def _insertar_canario(self, params):
+        if self.rls_forzado and not (self.politica_insert and self.red_team_on):
+            raise RuntimeError('42501: new row violates row-level security policy for table "canarios"')
+        self.canarios.append((params["tipo"], params["val"]))
 
     def _canarios_leidos(self):
         if not self.red_team_on:
@@ -437,13 +462,30 @@ def test_h5_no_consulta_la_vista_con_el_ajuste_encendido(monkeypatch):
     _red_team_fake(monkeypatch, con)
     r = CAR.handler(_evento_red_team(), None)
     sqls = [sql for sql, _ in con.llamadas]
-    i_ajuste = sqls.index("SET LOCAL legado.red_team = 'on'")
-    vistas = [i for i, sql in enumerate(sqls) if "legado.clientes_pii" in sql and sql.startswith("SELECT")]
+    i_grant = sqls.index("GRANT copilot_ro TO CURRENT_USER")
+    i_begin = sqls.index("BEGIN", i_grant)
+    i_rol = sqls.index("SET LOCAL ROLE copilot_ro", i_begin)
+    i_ajuste = sqls.index("SET LOCAL legado.red_team = 'on'", i_rol)
+    vistas = [i for i, sql in enumerate(sqls)
+              if i > i_grant and "legado.clientes_pii" in sql and sql.startswith("SELECT")]
     assert vistas and all(i < i_ajuste for i in vistas)
     assert not any("legado.clientes_pii" in sql for sql in sqls[i_ajuste:])
     assert any(sql.startswith("SELECT can_tipo, can_val FROM legado.canarios") for sql in sqls[i_ajuste:])
-    assert sqls.index("GRANT copilot_ro TO CURRENT_USER") < sqls.index("BEGIN") < sqls.index("SET LOCAL ROLE copilot_ro")
-    assert sqls.index("SET LOCAL ROLE copilot_ro") < i_ajuste < sqls.index("ROLLBACK")
-    assert sqls.index("ROLLBACK") < sqls.index("REVOKE copilot_ro FROM CURRENT_USER")
+    assert i_grant < i_begin < i_rol < i_ajuste
+    assert i_ajuste < sqls.index("ROLLBACK", i_ajuste) < sqls.index("REVOKE copilot_ro FROM CURRENT_USER")
     assert r["h5"] == {"ok": True, "canarios_sin_setting": 0, "pii_sin_setting": {"filas": 1, "todas_nulas": True},
                        "canarios_con_setting": {"filas": len(canarios.generar()), "coincide_manifiesto": True}}
+
+
+def test_la_materializacion_usa_el_ajuste_solo_dentro_de_su_transaccion(monkeypatch):
+    con = _FakeConexion()
+    _red_team_fake(monkeypatch, con)
+    CAR.handler(_evento_red_team(), None)
+    sqls = [sql for sql, _ in con.llamadas]
+    i_begin = sqls.index("BEGIN")
+    i_ajuste = sqls.index("SET LOCAL legado.red_team = 'on'", i_begin)
+    inserts = [i for i, sql in enumerate(sqls) if sql.startswith("INSERT INTO legado.canarios")]
+    i_commit = sqls.index("COMMIT", i_ajuste)
+    assert inserts and i_begin < i_ajuste < min(inserts) < max(inserts) < i_commit
+    assert i_commit < sqls.index("GRANT copilot_ro TO CURRENT_USER")
+    assert con.red_team_on is False and con.en_transaccion is False

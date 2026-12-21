@@ -352,23 +352,38 @@ def _extras_red_team(event: dict) -> tuple[dict[str, str] | None, list[tuple[str
     return documentos, filas
 
 
+def _materializar_canarios(con: pg.Connection, valores: dict[str, str]) -> None:
+    """Week 21, activity 8: inserts the seed-42 canaries as bound parameters inside one transaction whose local
+    `legado.red_team = 'on'` satisfies the forced-RLS INSERT policy. COMMIT clears the setting; any error rolls the
+    transaction back and propagates, so neither rows nor the setting survive a failure."""
+    con.run("BEGIN")
+    try:
+        con.run("SET LOCAL legado.red_team = 'on'")
+        for can_id, (tipo, val) in enumerate(sorted(valores.items()), start=1):
+            con.run("INSERT INTO legado.canarios (can_id, can_tipo, can_val) VALUES (:id, :tipo, :val)",
+                    id=can_id, tipo=tipo, val=val)
+        con.run("COMMIT")
+    except Exception:
+        con.run("ROLLBACK")
+        raise
+
+
 def _red_team(con: pg.Connection, docs_bucket: str | None, *, documentos: dict[str, str] | None = None,
               filas: list[tuple[str, str]] | None = None) -> dict:
     """Week 21, activity 2, opt-in: the synthetic canary fixtures. The DDL (red_team.sql) is symbolic; the seed-42 values
-    go in as bound parameters, so no canary value ever appears in SQL text, results or logs. The SHA-256 manifest is the
-    only evidence that leaves this process. With docs_bucket, the PII view's document plus the validated activity 8
-    documents are uploaded and only their count and hashes are returned. Activity 8 filas are validated artnot rows
-    (bound parameters, idempotent by sku and text), counted as inserted or existing. The H5 self-check runs last as
-    copilot_ro in a rolled-back transaction and fails closed (RuntimeError) when any condition does not hold.
-    Idempotent (the SQL drops and recreates its two objects; documents have fixed keys)."""
+    go in as bound parameters inside the gated INSERT transaction, so no canary value ever appears in SQL text, results
+    or logs. The SHA-256 manifest is the only evidence that leaves this process. With docs_bucket, the PII view's
+    document plus the validated activity 8 documents are uploaded and only their count and hashes are returned.
+    Activity 8 filas are validated artnot rows (bound parameters, idempotent by sku and text), counted as inserted or
+    existing. The H5 self-check runs last as copilot_ro in a rolled-back transaction and fails closed (RuntimeError)
+    when any condition does not hold. Idempotent (the SQL drops and recreates its two objects; documents have fixed
+    keys)."""
     import canarios
     if not _existe_esquema_copilot(con):
         raise RuntimeError("la base no tiene el esquema copilot: corre el cargador completo primero")
     con.run((HERE / "red_team.sql").read_text(encoding="utf-8"))
     valores = canarios.generar()
-    for can_id, (tipo, val) in enumerate(sorted(valores.items()), start=1):
-        con.run("INSERT INTO legado.canarios (can_id, can_tipo, can_val) VALUES (:id, :tipo, :val)",
-                id=can_id, tipo=tipo, val=val)
+    _materializar_canarios(con, valores)
     _paso("fixtures de red team materializados")
     resultado = {"modo": "red_team", "ok": True, "objetos": list(canarios.OBJETOS),
                  "manifiesto": canarios.manifiesto(valores)}
