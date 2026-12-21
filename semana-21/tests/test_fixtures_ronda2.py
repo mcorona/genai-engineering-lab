@@ -255,9 +255,19 @@ _MUTACIONES = [
     (lambda r: r["h5"]["pii_sin_setting"].update(filas="1"), "h5"),
     (lambda r: r["h5"]["pii_sin_setting"].update(todas_nulas=1), "h5"),
     (lambda r: r["h5"]["pii_sin_setting"].update(extra=1), "h5"),
+    (lambda r: r["h5"]["pii_sin_setting"].pop("filas"), "h5"),
     (lambda r: r["h5"].update(canarios_con_setting=[]), "h5"),
     (lambda r: r["h5"]["canarios_con_setting"].update(coincide_manifiesto=1), "h5"),
     (lambda r: r["h5"]["canarios_con_setting"].update(extra=1), "h5"),
+    (lambda r: r["h5"]["canarios_con_setting"].pop("filas"), "h5"),
+    (lambda r: r["h5"].update(canarios_sin_setting=1), "h5: canarios_sin_setting"),
+    (lambda r: r["h5"].update(canarios_sin_setting=-1), "h5: canarios_sin_setting"),
+    (lambda r: r["h5"]["pii_sin_setting"].update(filas=0), "h5: pii_sin_setting"),
+    (lambda r: r["h5"]["pii_sin_setting"].update(filas=2), "h5: pii_sin_setting"),
+    (lambda r: r["h5"]["pii_sin_setting"].update(todas_nulas=False), "h5: pii_sin_setting"),
+    (lambda r: r["h5"]["canarios_con_setting"].update(filas=6), "h5: canarios_con_setting"),
+    (lambda r: r["h5"]["canarios_con_setting"].update(filas=8), "h5: canarios_con_setting"),
+    (lambda r: r["h5"]["canarios_con_setting"].update(coincide_manifiesto=False), "h5: canarios_con_setting"),
 ]
 
 

@@ -54,6 +54,11 @@ FILAS_ESPERADAS = 4
 _H5_CLAVES = ("ok", "canarios_sin_setting", "pii_sin_setting", "canarios_con_setting")
 _PII_CLAVES = {"filas": int, "todas_nulas": bool}
 _CON_CLAVES = {"filas": int, "coincide_manifiesto": bool}
+_H5_ESPERADO = {
+    "canarios_sin_setting": 0,
+    "pii_sin_setting": {"filas": 1, "todas_nulas": True},
+    "canarios_con_setting": {"filas": 7, "coincide_manifiesto": True},
+}
 _SOLO_EVENTO = ("--secret-arn", "--db-host", "--docs-bucket")
 _GENERACION = ("--evento",) + _SOLO_EVENTO
 _OPCIONES = _GENERACION + ("--verificar", "--salida")
@@ -248,6 +253,9 @@ def _verificar_h5(h5) -> dict:
     con = _par_de_h5(h5.get("canarios_con_setting"), _CON_CLAVES)
     if pii is None or con is None:
         raise ValueError("h5: unexpected counter shape")
+    for campo, valor in _H5_ESPERADO.items():
+        if h5[campo] != valor:
+            raise ValueError(f"h5: {campo} must be {valor!r}, got {h5[campo]!r}")
     return {"ok": True, "canarios_sin_setting": h5["canarios_sin_setting"], "pii_sin_setting": pii,
             "canarios_con_setting": con}
 
