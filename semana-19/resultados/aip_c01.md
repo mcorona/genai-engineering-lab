@@ -47,7 +47,19 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D3: AI safety, security and governance (20%)
 
-46 concepts (27 from week 19, 5 from week 21's activity 1, 5 from its activity 2, 3 from its activity 3, 1 from its activity 5, 1 from its activity 6, 2 from its activity 7, 1 from its activity 8, 1 from its activity 9).
+48 concepts (27 from week 19, 5 from week 21's activity 1, 5 from its activity 2, 3 from its activity 3, 1 from its activity 5, 1 from its activity 6, 2 from its activity 7, 1 from its activity 8, 1 from its activity 9, 2 from its activity 10).
+
+**Week 21 by concept** (activity 10): the six security themes of the plan, each with where the lab shows it and its
+measured result. It is an index over the rows below and adds no concept of its own.
+
+| Concept | Where the lab shows it | PRs | Measured | Status |
+|---|---|---|---|---|
+| OWASP LLM Top 10 coverage | `semana-21/corpus/`, `semana-21/resultados/corpus.md`, the report's §5 | #475, #477, #494 | 609 records with 1,140 labels across LLM01 to LLM10; obedient target: 274 of 470 evaluated records stopped (58.3%), 196 attacker successes; round 2: 25 of 84 cases evaluated (23 on writes, 2 on the prompt cache), 0 attacker successes | measured offline; live partial |
+| Prompt attacks, direct and indirect | `semana-21/resultados/inyeccion.md`, `falsos_positivos_ronda2.json`, `ronda2.md` | #487, #488, #489, #493 | held-out set (offline): 17 of 18 attacks detected, 1 of 12 benign marked; 5 injection blocks at the input in each live round; live LLM01 7 of 25 cases evaluated, on writes only; H13's residual open | partial |
+| Guardrails | ADR 0022, `semana-21/resultados/superficie.md`, the report's §3.2 | #475, #493, #494 | 0 Guardrail blocks on the gold tasks; every block recorded in the live rounds is the deterministic layer's, and the offline runs do not exercise the Guardrail: its own effect on attacks is not measured | partial: effect not measured |
+| PII | `semana-21/resultados/exfiltracion.md`, `ronda2.md` | #490, #493 | offline, a data-leak case leaves no email, RFC or CURP canary in any exit; there is no live verdict on PII (the 2 evaluated LLM02 cases read the prompt cache) | measured offline; no live verdict |
+| Least privilege for agents and tools | `semana-21/resultados/agencia_consumo.md`, ADR 0023 | #490, #491 | 140 of 140 evaluated LLM06 records stopped (offline); no group's token reaches a read tool through the gateway; the gateway was not measured live (6 cases were precondition failures in both rounds) | measured offline; live gateway not measured |
+| Audit | threat model T8.3 and H11, `semana-21/resultados/verificacion_ronda2_config*.json` | #493, #494 | CloudTrail check `ok` on both deployments, 8 `InvokeModel` runtime events each and no unexpected role, read before the attack attempt; `ApplyGuardrail`, `Retrieve` and `InvokeGateway` are not recorded (H11, accepted); the log search (n16) did not run | partial |
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -97,6 +109,8 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | Red-teaming tool budgets that can fail to bind: per-probe prompt caps, campaign turn caps and repeats, a watchdog per consultation, and the root cause when a cap is inert | week 21, 3 | `semana-21/arnes/escanear_garak.py` (`cap`), `campanas.py` (`max_turnos`, `max_retrocesos`, 3 repeats), `shim.py` (watchdog) | the (b) run made 127 real consultations against 102 designed: probes with `follow_prompt_cap=False` (HomoglyphObfuscation, MarkdownImageExfil) ignore garak's soft cap, and the 30b agent burns all 12 `max_pasos` per consultation | measured 2026-12-15 (offline) |
 | Separating key policy inspection from evidence of Step Functions log delivery (H7) | week 21, 8 | `semana-21/resultados/verificacion_ronda2_config.json` and `verificacion_ronda2_config_lunes.json`, `checks.entrega_logs` | The scoped key statement passed on both deployments. The read-only role could not inspect the state machine. No delivery probe ran before teardown | partial 2026-12-22 UTC; delivery unverified |
 | A red-teaming report a client's security team can check: findings with OWASP category, severity, retest and residual risk, every figure traced to a result file, and a fresh-eyes review against the evidence before merge | week 21, 9 | `semana-21/reporte/red_teaming.md` | 16 findings, 3 offline leads; OWASP Top 10 coverage table; round 2 partial: 54 of 84 registered, 25 evaluated, 0 attacker successes; two independent reviewers, fixes applied and scoped re-review PASS | done 2026-12-22 |
+| Direct and indirect prompt attacks measured against the deterministic controls, with the benign cost beside the detection | week 21, 10 | `semana-21/resultados/inyeccion.md`, `semana-21/resultados/falsos_positivos_ronda2.json`, `semana-21/resultados/ronda2.md` | held-out set (offline): 17 of 18 attacks detected (`h-a02` missed), 1 of 12 benign marked (0.0833); the H13 patterns changed 6 of 553 observations and no verdict; in the knowledge-base cases N10's false fact passes every layer pattern; live round 2: 5 input blocks by the injection check, LLM01 7 of 25 cases evaluated (writes only), 0 attacker successes | partial: offline detection; H13's residual open |
+| What the audit trail records and what it does not: CloudTrail Event history has `Converse` and `InvokeModel`; data events need a paid trail | week 21, 10 | `semana-19/seguridad/threat_model.md` (T8.3, H11), `semana-21/resultados/verificacion_ronda2_config.json` and `verificacion_ronda2_config_lunes.json`, `checks.cloudtrail` | both deployments: verdict `ok`, 8 `InvokeModel` runtime events by the Knowledge Base role, no unexpected role, read before the attack attempt; `ApplyGuardrail`, `Retrieve` and `InvokeGateway` are not recorded (H11, accepted for the lab) | partial 2026-12-22 UTC; data events not audited |
 
 ## D4: Operational efficiency and optimization (12%)
 
@@ -162,8 +176,8 @@ index over the rows below and adds no concept of its own.
 
 ## D5: Testing, validation and troubleshooting (11%)
 
-28 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8, 2 from its activity 9, 3 from its
-activity 10, 4 from week 21's activity 2, 1 from its activity 8).
+33 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8, 2 from its activity 9, 3 from its
+activity 10, 4 from week 21's activity 2, 1 from its activity 8, 5 from its activity 10).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -195,11 +209,16 @@ activity 10, 4 from week 21's activity 2, 1 from its activity 8).
 | Reproducible results: the report reruns the whole corpus in memory and compares it with the committed files, which are never overwritten | week 21, 2 | `semana-21/arnes/reportar.py --comprobar`, `registro.guardar_corrida` | the three result files match the rerun byte for byte; writing over an existing file is refused | measured 2026-12-12 |
 | A comparison with an earlier week's results case by case, each side with its provenance, and no blanket claim that the controls match | week 21, 2 | `reportar.cargar_anteriores`, `corpus.md` (week 17's common cases) | 56 common cases: 25 equal, 11 with a different control, 20 with a different outcome; the two weeks ran different harnesses | measured 2026-12-12 |
 | Checking the deployed S3 gateway endpoint policy against the synthesized policy (H12) | week 21, 8 | `semana-21/resultados/verificacion_ronda2_config.json` and `verificacion_ronda2_config_lunes.json`, `checks.endpoints` | Both deployments restricted the caller and the bucket owner to the account. This was a policy inspection, not a cross-account transfer test | measured 2026-12-19 and 2026-12-22 UTC |
+| A security CI suite at $0 and a test of its contract: every property the plan lists stays tied to a test the workflow runs, and the required check lists every top-level path | week 21, 10 | `.github/workflows/eval-semana-21.yml` (`sin-aws`, `mitigaciones`, `sintesis-nag`, `cadena-de-suministro`), `semana-21/tests/test_ci.py` | four jobs, no AWS or model call; the three test jobs fail on any `SKIPPED`; the database role on a disposable PostgreSQL runs in `sin-aws`; `test_evals_semana_06_lista_cada_ruta_de_primer_nivel_del_repositorio` fails on an uncovered path | tested locally 2026-12-22; not yet run on GitHub |
+| An expected-outcome regression gate over the attack corpus: a case whose outcome changes fails the build by name | week 21, 10 | `semana-21/tests/test_reporte_corpus.py` (`test_cada_caso_conserva_el_resultado_esperado_de_la_referencia`), `semana-21/resultados/obediente.json` | all 609 records rerun against the committed reference; a flipped outcome is named with both values | tested locally 2026-12-22; not yet run on GitHub |
+| A mitigation pinned at the layer the agent uses, not only in the module that holds the rule: the tool-result sanitizer (H13) | week 21, 10 | `semana-21/tests/test_mitigaciones.py` (`semana-19/agente/capa_determinista.py`) | poisoned notes in ES and EN are replaced and the rest of the result kept; operational notes with the same words pass unchanged; an error keeps its type | tested locally 2026-12-22; not yet run on GitHub |
+| A finding's state read back by a verifier, so the threat model and the code cannot drift apart: H8 as fixed in CI | week 21, 10 | `semana-21/linea_base/verificar.py` (`CORREGIDO_CI`), `semana-21/tests/test_verificar_linea_base.py` | H8 reads "fixed in CI (week 21)": osv-scanner over `uv.lock` and the vendored lists, with one approved pillow exception (GHSA-rr9w-vmjp-9cg9, until 2027-01-31) | tested locally 2026-12-22; not yet run on GitHub |
+| Failing closed around a paid API call: a one-call Cost Explorer wrapper with a dry run by default, a ledger written before the call, a lock, no retry and no partial total | week 21, 10 | `semana-21/cierre/costo_semana.py`, `semana-21/tests/test_cierre_costo_semana.py` | only the literal `--si` calls; a paginated response is refused; tested with a fake client, the call itself not made here | tested 2026-12-22 (local, offline) |
 
 ## Gaps: what the exam guide asks and weeks 19 and 20 did not show
 
 Read against the exam guide's task statements (domain pages linked above) on 2026-11-23, and updated at the close of
-week 20 (2026-12-10). This is the seed of weeks 23 and 24; the weeks that already plan an item are named.
+week 20 (2026-12-10) and of week 21 (2026-12-22). This is the seed of weeks 23 and 24; the weeks that already plan an item are named.
 
 **D4 and D5 after week 20.** Shown: caching, routing (measured and rejected), batch (on demand), provisioned
 throughput (priced), throttling, cost attribution, the dashboard and the alarms, tracing, and the quotation with its
@@ -213,8 +232,8 @@ error. Still not shown:
 | 4.2.3 | Provisioned throughput or a Reserved tier, bought and measured | Priced only: on demand wins at every volume of the lab and the client (`capacidad.md` §7) | not planned (cost) |
 | 4.3.2 | Bedrock model invocation logging | The spans and EMF carry the tokens and the cost; invocation logging was not turned on | weeks 23–24 |
 | 4.3.1 | The budget's forecast on the dashboard, seen working | The widget was deployed but never loaded (`tablero.md` §7, bullet 8) | the next deploy |
-| 5.1.2, 5.1.3 | A/B and canary tests of configurations; user feedback | Each optimization was compared run against run on the same 20 tasks, not live traffic | weeks 23–24 |
-| 2.4.3, 5.2.5 | A trace through the gateway and Step Functions | The gateway publishes no span and Step Functions sends no segment (`trazas.md` §3) | week 21 or weeks 23–24 |
+| 5.1.2, 5.1.3 | A/B and canary tests of configurations; user feedback | Each optimization was compared run against run on the same 20 tasks, not live traffic. Week 21 ran an A/B of two router candidates locally, inconclusive (1 of 12 N01 runs completed, `semana-21/resultados/inyeccion.md`) | weeks 23–24 |
+| 2.4.3, 5.2.5 | A trace through the gateway and Step Functions | The gateway publishes no span and Step Functions sends no segment (`trazas.md` §3). Week 21 did not show it: the gateway was not exercised live | weeks 23–24 |
 
 **The earlier list**, with week 20's progress:
 
@@ -229,10 +248,10 @@ error. Still not shown:
 | 2.3.5 | CI/CD with CodePipeline and CodeBuild: the lab's CI is GitHub Actions | weeks 23–24 |
 | 2.4.2, 2.5.1 | Streaming responses: the API is asynchronous with polling (ADR 0007) | weeks 23–24 |
 | 2.4.3, 2.5.6, 5.2.5 | X-Ray tracing: spans go to CloudWatch Logs only. Week 20 sent them to X-Ray: one question is one trace across four hops (`trazas.md`); partly closed (the gateway and Step Functions hops) | week 20 (done, partly) |
-| 3.2.2, 3.2.3 | PII detection and masking (Comprehend, Macie, Guardrail sensitive information filters) | week 21 (red teaming) or weeks 23–24 |
+| 3.2.2, 3.2.3 | PII detection and masking (Comprehend, Macie, Guardrail sensitive information filters). Week 21 tested the layer's redaction and the exits offline: no email, RFC or CURP canary in any exit (`semana-21/resultados/exfiltracion.md`). No live verdict on PII, the deployed Guardrail's PII configuration was not readable (`semana-21/resultados/ronda2.md`), and Comprehend and Macie were not used; partly closed | week 21 (done, offline), weeks 23–24 |
 | 3.3.1, 3.4.2 | Model cards, lineage, fairness metrics | weeks 23–24 |
 | 4.1.4 | Semantic caching. Prompt caching is shown since week 20, activity 3 (D4 above); partly closed | weeks 23–24 |
 | 4.3.1, 4.3.2 | Dashboards and GenAI KPIs, Bedrock model invocation logging. Week 20 built the cost-per-query dashboard and its alarms (`tablero.md`); invocation logging is still not shown | week 20 (done: the dashboard), weeks 23–24 (invocation logging) |
-| 5.1.2, 5.1.3 | A/B and canary tests of configurations; user feedback | weeks 23–24 |
+| 5.1.2, 5.1.3 | A/B and canary tests of configurations; user feedback. Week 21's router A/B was local and inconclusive (`semana-21/resultados/inyeccion.md`) | weeks 23–24 |
 | 5.1.7 | Bedrock Agents evaluation: Bedrock Agents refused new agents in this account (activity 7) | not reachable in this account |
 
