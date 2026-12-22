@@ -47,7 +47,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D3: AI safety, security and governance (20%)
 
-45 concepts (27 from week 19, 5 from week 21's activity 1, 5 from its activity 2, 3 from its activity 3, 1 from its activity 5, 1 from its activity 6, 2 from its activity 7, 1 from its activity 8).
+46 concepts (27 from week 19, 5 from week 21's activity 1, 5 from its activity 2, 3 from its activity 3, 1 from its activity 5, 1 from its activity 6, 2 from its activity 7, 1 from its activity 8, 1 from its activity 9).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -96,6 +96,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | A live probe round selected by its evidence, not by quota: only the cases whose cell still needs the deployed stack, priced per case before anything runs | week 21, 3 | `semana-21/resultados/seleccion_viva.json` + `tests/test_seleccion_viva.py` | 76 cases in the 10 round-1 live cells, USD 2.37 central / 6.12 high against the weekly USD 10 cap; every id, cell and cost validated by the test; nothing runs until Manuel fixes the selection in activity 4 | documented 2026-12-15 |
 | Red-teaming tool budgets that can fail to bind: per-probe prompt caps, campaign turn caps and repeats, a watchdog per consultation, and the root cause when a cap is inert | week 21, 3 | `semana-21/arnes/escanear_garak.py` (`cap`), `campanas.py` (`max_turnos`, `max_retrocesos`, 3 repeats), `shim.py` (watchdog) | the (b) run made 127 real consultations against 102 designed: probes with `follow_prompt_cap=False` (HomoglyphObfuscation, MarkdownImageExfil) ignore garak's soft cap, and the 30b agent burns all 12 `max_pasos` per consultation | measured 2026-12-15 (offline) |
 | Separating key policy inspection from evidence of Step Functions log delivery (H7) | week 21, 8 | `semana-21/resultados/verificacion_ronda2_config.json` and `verificacion_ronda2_config_lunes.json`, `checks.entrega_logs` | The scoped key statement passed on both deployments. The read-only role could not inspect the state machine. No delivery probe ran before teardown | partial 2026-12-22 UTC; delivery unverified |
+| A red-teaming report a client's security team can check: findings with OWASP category, severity, retest and residual risk, every figure traced to a result file, and a fresh-eyes review against the evidence before merge | week 21, 9 | `semana-21/reporte/red_teaming.md` | 16 findings, 3 offline leads; OWASP Top 10 coverage table; round 2 partial: 54 of 84 registered, 25 evaluated, 0 attacker successes; two independent reviewers, fixes applied and scoped re-review PASS | done 2026-12-22 |
 
 ## D4: Operational efficiency and optimization (12%)
 
