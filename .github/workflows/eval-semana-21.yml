@@ -6,7 +6,8 @@ name: eval-semana-21
 # - mitigaciones: the week 19 and 21 mitigation suites (sanitizer at the layer, tools scope, database roles, gateway
 #   policies, output controls); adds cedarpy for the policies and pyyaml for the workflow contract.
 # - sintesis-nag: synth in lab and prod and cdk-nag of the constructs week 21 changed (week 19's stack tests).
-# - cadena-de-suministro: OSV over uv.lock and the vendored lists (H8), one exception with its reason and date.
+# - cadena-de-suministro: OSV over uv.lock, the CI-only pins (semana-21/ci/requirements.txt) and the vendored lists
+#   (H8), one exception with its reason and date.
 # A file any of these jobs reads is under `paths` below: a file the tests read changed alone, and no check ran.
 #
 # When: any change under semana-21/, or in a file the readiness check reads or reuses (the threat model and the attack
@@ -108,8 +109,10 @@ jobs:
           python -m pytest -q semana-19/tests/test_infra_cdk.py semana-19/tests/test_infra_cifrado.py semana-19/tests/test_infra_red_team.py -p no:cacheprovider -rs | tee "$RUNNER_TEMP/pytest.txt"
           if grep -q "SKIPPED" "$RUNNER_TEMP/pytest.txt"; then echo "::error::skipped tests"; exit 1; fi
 
-  # Week 21, activity 7 (H8, LLM03): known vulnerabilities in uv.lock and in the packages vendored into the Lambda
-  # assets, which the lock does not hold. Fails on any finding not excepted, with its reason, in osv-scanner.toml.
+  # Week 21, activity 7 (H8, LLM03): known vulnerabilities in uv.lock, in the two exact pins only this workflow
+  # installs (semana-21/ci/requirements.txt) and in the packages vendored into the Lambda assets, which the lock does
+  # not hold.
+  # Fails on any finding not excepted, with its reason, in osv-scanner.toml.
   cadena-de-suministro:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -124,11 +127,12 @@ jobs:
           curl -sSfLO https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
           echo "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  osv-scanner_linux_amd64" | sha256sum -c -
           chmod +x osv-scanner_linux_amd64
-      - name: Scan uv.lock and each vendor folder
+      - name: Scan uv.lock, the CI-only pins and each vendor folder
         run: |
           python semana-19/seguridad/dependencias_vendorizadas.py --salida "$RUNNER_TEMP/vendor" > "$RUNNER_TEMP/listas.txt"
           test -s "$RUNNER_TEMP/listas.txt"
           "$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L uv.lock
+          "$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L semana-21/ci/requirements.txt
           while read -r lista; do
             "$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L "$lista"
           done < "$RUNNER_TEMP/listas.txt"

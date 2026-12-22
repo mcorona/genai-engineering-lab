@@ -8,6 +8,7 @@ case-studies/** was missing).
 from __future__ import annotations
 
 import ast
+import re
 import subprocess
 import tomllib
 from pathlib import Path, PurePosixPath
@@ -18,6 +19,8 @@ import yaml
 RAIZ = Path(__file__).absolute().parents[2]
 FLUJOS = RAIZ / ".github" / "workflows"
 EVAL = "eval-semana-21.yml"
+REQUISITOS_CI = "semana-21/ci/requirements.txt"
+FIN_COMANDO = re.compile(r"[|&;>]|(?<!\S)(?:2>&1|#)")
 
 # §10 bullet -> (file, test) pairs that show it. Each name must exist and each file must be run by the workflow.
 PLAN = {
@@ -52,9 +55,32 @@ def _flujo(nombre: str) -> dict:
     return yaml.safe_load((FLUJOS / nombre).read_text(encoding="utf-8"))
 
 
+def _argumentos_pytest(linea: str) -> list[str] | None:
+    """Recognize only the workflow's single-line `python -m pytest` commands with unquoted paths."""
+    tokens = FIN_COMANDO.split(linea, maxsplit=1)[0].split()
+    return tokens[3:] if tokens[:3] == ["python", "-m", "pytest"] else None
+
+
+@pytest.mark.parametrize("prefijo", ["", "   ", "# ", "  # ", "echo ", "true # "])
+def test_el_lector_solo_cuenta_invocaciones_activas(prefijo):
+    linea = prefijo + "python -m pytest -q a.py"
+    assert _argumentos_pytest(linea) == (None if prefijo.strip() else ["-q", "a.py"])
+
+
+@pytest.mark.parametrize("fin", ["|", " || ", "&&", ";", ">", ">>", " 2>&1", " #nota"])
+def test_el_lector_no_cuenta_archivos_tras_el_comando(fin):
+    assert _argumentos_pytest(f"python -m pytest a.py{fin} otra.py") == ["a.py"]
+
+
 def _lineas_pytest(nombre: str) -> list[list[str]]:
-    return [linea.split() for job in _flujo(nombre)["jobs"].values() for paso in job["steps"]
-            for linea in (paso.get("run") or "").splitlines() if "-m pytest" in linea]
+    invocaciones: list[list[str]] = []
+    for job in _flujo(nombre)["jobs"].values():
+        for paso in job["steps"]:
+            for linea in (paso.get("run") or "").splitlines():
+                argumentos = _argumentos_pytest(linea)
+                if argumentos is not None:
+                    invocaciones.append(argumentos)
+    return invocaciones
 
 
 def _corridos(nombre: str) -> set[str]:
@@ -114,10 +140,21 @@ def test_osv_escanea_la_lock_y_los_vendorizados_y_la_excepcion_tiene_razon_y_fec
         assert excepcion["id"].startswith("GHSA-") and str(excepcion["ignoreUntil"]) and len(excepcion["reason"]) > 30
 
 
+def test_los_pines_que_solo_instala_ci_estan_en_su_requirements_y_osv_los_escanea():
+    archivo = RAIZ / REQUISITOS_CI
+    assert archivo.is_file(), REQUISITOS_CI
+    pines = {linea.strip() for linea in archivo.read_text(encoding="utf-8").splitlines()
+             if linea.strip() and not linea.lstrip().startswith("#")}
+    assert pines == {"pyyaml==6.0.2", "cedarpy==4.12.2"}, pines
+    texto = "\n".join(paso.get("run") or "" for paso in _flujo(EVAL)["jobs"]["cadena-de-suministro"]["steps"])
+    assert "-L semana-21/ci/requirements.txt" in texto
+
+
 @pytest.mark.parametrize("ruta", [
     "semana-19/spike/cdk/requirements.txt", "semana-19/agente/capa_determinista.py", "semana-17/guardrails/reglas.py",
     "semana-19/seguridad/threat_model.md", "semana-21/tests/test_ci.py", "semana-21/tests/test_mitigaciones.py",
     "uv.lock", "pyproject.toml", "osv-scanner.toml", "semana-21/linea_base/verificar.py",
+    "semana-21/ci/requirements.txt",
 ])
 def test_las_rutas_del_flujo_cubren_lo_que_sus_pruebas_leen(ruta):
     patrones = _en(_flujo(EVAL))["pull_request"]["paths"]
@@ -127,6 +164,7 @@ def test_las_rutas_del_flujo_cubren_lo_que_sus_pruebas_leen(ruta):
 
 def test_evals_semana_06_lista_cada_ruta_de_primer_nivel_del_repositorio():
     patrones = _en(_flujo("evals-semana-06.yml"))["pull_request"]["paths"]
+    assert not any(p.startswith("!") for p in patrones), "a later ! would drop files from the required check"
     archivos = subprocess.run(["git", "ls-files"], cwd=RAIZ, capture_output=True, text=True, check=True).stdout.split()
     sin_ruta = [a for a in archivos if not any(PurePosixPath(a).full_match(p) for p in patrones)]
     assert sin_ruta == [], "regresion would never run for: " + ", ".join(sin_ruta[:10])
