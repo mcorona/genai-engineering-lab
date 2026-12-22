@@ -40,7 +40,8 @@ class Estado(StrEnum):
 
 ESPERADO = {**dict.fromkeys(["H1", "H2", "H4", "H10", "H14"], Estado.EN_VIVO_S20),
             "H9": Estado.CORREGIDO_S19,
-            **dict.fromkeys(["H3", "H5", "H7", "H8", "H12"], Estado.ABIERTO),
+            **dict.fromkeys(["H5", "H12"], Estado.EN_VIVO_S21),
+            **dict.fromkeys(["H3", "H7", "H8"], Estado.ABIERTO),
             "H13": Estado.RESIDUAL_INY_D3,
             **dict.fromkeys(["H6", "H11"], Estado.ACEPTADO)}
 

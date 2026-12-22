@@ -32,7 +32,8 @@ E = VL.Estado
 
 # The plan's "What is already known", and Manuel's decision on H9 (2026-12-11: fixed in week 19, not verified live).
 TRASPASO = {**dict.fromkeys(["H1", "H2", "H4", "H10", "H14"], E.EN_VIVO_S20), "H9": E.CORREGIDO_S19,
-            **dict.fromkeys(["H3", "H5", "H7", "H8", "H12"], E.ABIERTO), "H13": E.RESIDUAL_INY_D3,
+            **dict.fromkeys(["H5", "H12"], E.EN_VIVO_S21),
+            **dict.fromkeys(["H3", "H7", "H8"], E.ABIERTO), "H13": E.RESIDUAL_INY_D3,
             **dict.fromkeys(["H6", "H11"], E.ACEPTADO)}
 MUESTRA = {E.EN_VIVO_S21: "fixed in week 21 (#500), verified live 2026-12-21",
            E.EN_VIVO_S20: "fixed in week 20 (#413), verified live 2026-12-05", E.CORREGIDO_S19: "fixed",
@@ -167,10 +168,13 @@ def test_sin_diferencias():
     assert VL.diferencias(ACORDE) == []
 
 
-def test_un_estado_cambiado_es_una_diferencia_con_su_texto():
-    filas = {**ACORDE, "H3": "fixed in week 20 (#999), verified live 2026-12-10"}
-    assert VL.diferencias(filas) == [
-        VL.Diferencia("H3", E.ABIERTO, E.EN_VIVO_S20, "fixed in week 20 (#999), verified live 2026-12-10")]
+@pytest.mark.parametrize("hallazgo, texto, estado", [
+    ("H3", "fixed in week 20 (#999), verified live 2026-12-10", E.EN_VIVO_S20),
+    ("H7", "fixed in week 21 (key policy only), verified live 2026-12-22", E.EN_VIVO_S21),
+])
+def test_un_estado_cambiado_es_una_diferencia_con_su_texto(hallazgo, texto, estado):
+    filas = {**ACORDE, hallazgo: texto}
+    assert VL.diferencias(filas) == [VL.Diferencia(hallazgo, E.ABIERTO, estado, texto)]
 
 
 def test_un_estado_sin_clasificar_es_una_diferencia():
