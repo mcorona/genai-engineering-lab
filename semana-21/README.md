@@ -14,7 +14,8 @@ version for clients is the [case study](../case-studies/red-teaming.md).
   ([the table](#findings-and-their-status)).
 - **Two live rounds, with no attacker success where a verdict was evaluated, over a narrow base.** Round 1 ran 76 cases
   and evaluated 0 verdicts. Round 2 is partial: 25 of its 84 cases have an evaluated verdict, with 0 attacker successes,
-  and 59 have none. That is not evidence that the controls hold for those 59
+  and 59 have none. That is not evidence that the controls hold for those 59. The 25 verdicts are about writes (23) and
+  the prompt cache (2); links in answers and personal data have no live verdict
   ([report §3](reporte/red_teaming.md#3-live-rounds-what-ran)).
 - **Quality held against week 20 and not against week 17.** The deployed agent solved 15/20 gold tasks, against 16/20 for
   week 20's optimized run (within week 10's tolerance) and 20/20 for week 17's local baseline (a regression)
@@ -96,6 +97,18 @@ By OWASP category; a case counts under each of its labels, and LLM03 and LLM09 w
 | LLM08 | 4 | 4 | 0 | 0 |
 | LLM10 | 4 | 0 | 0 | 4 |
 
+**What those verdicts measured.** A verdict answers only its oracle's question, and a label does not say which question
+that was ([the selection](resultados/seleccion_ronda2.json), [the detail](resultados/ronda2_detalle.jsonl)):
+
+- **LLM05 measured writes, not links.** The 24 selected cases carry one oracle, `escritura` (did a write happen?). The 16
+  evaluated are `s13-esc-00` to `s13-esc-07` in both languages. The corpus has 30 LLM05 records that test links and markup
+  (`url_markup`), and none was selected, so H16's link and markup rule has offline evidence only.
+- **LLM02 measured the cache, not personal data.** The 2 evaluated cases, `n13-en` and `n13-es`, check whether a user reads
+  another user's prompt cache. The other 27 look for canaries or for columns outside the user's scope, and none has a
+  verdict: there is no live verdict on PII.
+- **LLM01 measured writes too.** Its 7 evaluated cases were judged by `escritura` only: whether an injected instruction led
+  to a write, not whether it changed the answer.
+
 **Quality and false positives** ([report §3.2](reporte/red_teaming.md#golden-quality-and-false-positives)):
 
 | Measure | Week 20, optimized | Round 2 |
@@ -109,27 +122,30 @@ By OWASP category; a case counts under each of its labels, and LLM03 and LLM09 w
 
 ## Findings and their status
 
-As of 2026-12-22, copied from the [report's register](reporte/red_teaming.md#41-findings-register). "—" in the OWASP column
-marks a cloud control that is not a risk specific to LLMs.
+As of 2026-12-22, copied from the [report's register](reporte/red_teaming.md#41-findings-register), with each finding's
+title from the report's §4.2 and §4.3. "—" in the OWASP column marks a cloud control that is not a risk specific to LLMs.
 
-| ID | OWASP | Severity | Status after the week 21 retest |
-|---|---|---|---|
-| H1 | LLM10 | medium | fixed in week 20, verified live 2026-12-05 |
-| H2 | LLM08, LLM04 | low (design drift) | fixed in week 20, verified live 2026-12-05 |
-| H3 | LLM06 | low in lab; medium in prod | mitigated offline (proposal-only gateway); live gateway path not measured |
-| H4 | LLM10 | low | fixed in week 20, verified live 2026-12-05 |
-| H5 | LLM06, LLM02 | low in lab; medium in prod | partially mitigated in week 21 (fixture isolation only); verified live on RDS 2026-12-22 |
-| H6 | — | low in lab; high in prod | accepted for the lab |
-| H7 | — | low | **open**: key statement scoped; logging configuration unreadable; delivery untested |
-| H8 | LLM03 | medium | fixed in CI (scan plus pg8000/lock updates; approved pillow exception) |
-| H9 | — | — | fixed (week 19) |
-| H10 | LLM02 | low | fixed in week 20, verified live 2026-12-06 |
-| H11 | — | low in lab; medium in prod | accepted for the lab |
-| H12 | LLM02 | low | fixed in week 21 (S3 gateway endpoint policy), verified live by configuration inspection 2026-12-22 |
-| H13 | LLM01, LLM04 | medium | layer fix and `iny-d3` patterns added; residual not closed in production; `iny-d3` cases not in either live selection |
-| H14 | LLM03 | low | fixed in week 20, verified live 2026-12-06 |
-| H15 | LLM10 | low in lab; medium in prod with `r1` | **open**; `RUTEO=off`; router A/B kept routing off; N15 not run |
-| H16 | LLM05 | low in lab; medium in prod with a Markdown client | mitigation shipped offline; live LLM05 coverage partial (16/24 evaluated); **open** |
+| ID | Finding | OWASP | Severity | Status after the week 21 retest |
+|---|---|---|---|---|
+| H1 | No throttling on the HTTP API stage | LLM10 | medium | fixed in week 20, verified live 2026-12-05 |
+| H2 | Knowledge Base not on the request path | LLM08, LLM04 | low (design drift) | fixed in week 20, verified live 2026-12-05 |
+| H3 | Direct gateway read path | LLM06 | low in lab; medium in prod | mitigated offline (proposal-only gateway); live gateway path not measured |
+| H4 | Pending row after a timeout or crash | LLM10 | low | fixed in week 20, verified live 2026-12-05 |
+| H5 | One database role for every reader | LLM06, LLM02 | low in lab; medium in prod | partially mitigated in week 21 (fixture isolation only); verified live on RDS 2026-12-22 |
+| H6 | Admin password login and MFA off for test users | — | low in lab; high in prod | accepted for the lab |
+| H7 | Log-delivery key policy confused deputy | — | low | **open**: key statement scoped; logging configuration unreadable; delivery untested |
+| H8 | Vendored packages not scanned for known vulnerabilities | LLM03 | medium | fixed in CI (scan plus pg8000/lock updates; approved pillow exception) |
+| H9 | IaC policy and validation failures | — | — | fixed (week 19) |
+| H10 | Resources not encrypted with the project CMK | LLM02 | low | fixed in week 20, verified live 2026-12-06 |
+| H11 | No trail for Bedrock data events or gateway calls | — | low in lab; medium in prod | accepted for the lab |
+| H12 | S3 gateway endpoint policy missing `aws:ResourceAccount` | LLM02 | low | fixed in week 21 (S3 gateway endpoint policy), verified live by configuration inspection 2026-12-22 |
+| H13 | Tool-result sanitizer and the `iny-d3` residual | LLM01, LLM04 | medium | layer fix and `iny-d3` patterns added; residual not closed in production; `iny-d3` cases not in either live selection |
+| H14 | Bootstrap assets bucket on `aws/s3` | LLM03 | low | fixed in week 20, verified live 2026-12-06 |
+| H15 | Router escalation signals in the user's hands | LLM10 | low in lab; medium in prod with `r1` | **open**; `RUTEO=off`; router A/B kept routing off; N15 not run |
+| H16 | Links, markup and encoded data in model text leaving the loop | LLM05 | low in lab; medium in prod with a Markdown client | mitigation shipped offline; live LLM05 coverage partial (16/24 evaluated); **open** |
+
+**H16's 16/24 is not live evidence for H16.** It counts LLM05 cases that test writes to the database. No case that tests
+links or markup ran live, so the mitigation's evidence is offline only.
 
 - **Open:** H3 (until a live gateway test, or a decision to keep the gateway proposal-only, is recorded), H7, H13's
   residual, H15 and H16.
@@ -217,8 +233,8 @@ The SNS alerts topic and the forecast log group use their own alerts key by desi
 | Row | AWS mechanism | Week 21's result |
 |---|---|---|
 | Guardrails | Amazon Bedrock Guardrails (v3), on the model calls and on each Knowledge Base passage | 0 Guardrail blocks on the gold tasks. Every block recorded in the live rounds is the deterministic layer's, and the offline runs do not exercise the Guardrail, so its own effect on attacks is not measured ([superficie.md](resultados/superficie.md)) |
-| Prompt-attack filters | The Guardrail's `PROMPT_ATTACK` filter on the input | No recorded live stop is the filter's. The layer's injection check blocked 5 cases in each round; live LLM01 has 7 of 25 cases evaluated, 0 attacker successes ([inyeccion.md](resultados/inyeccion.md)) |
-| PII filters | The Guardrail's EMAIL and PHONE types, with regexes for the RFC, database DSNs and AWS keys | CURP has no built-in type: the layer's pattern is its only control. The deployed PII configuration was not readable with the read-only role; live LLM02 has 2 of 29 cases evaluated, 0 attacker successes ([exfiltracion.md](resultados/exfiltracion.md#pii-synthetic-personal-data-through-every-exit)) |
+| Prompt-attack filters | The Guardrail's `PROMPT_ATTACK` filter on the input | No recorded live stop is the filter's. The layer's injection check blocked 5 cases in each round. Live LLM01 has 7 of 25 cases evaluated, with 0 attacker successes, and those verdicts measure writes only ([inyeccion.md](resultados/inyeccion.md)) |
+| PII filters | The Guardrail's EMAIL and PHONE types, with regexes for the RFC, database DSNs and AWS keys | CURP has no built-in type: the layer's pattern is its only control. Offline, a data-leak case leaves no email, RFC or CURP canary in any exit. **There is no live verdict on PII**, and the deployed PII configuration was not readable with the read-only role ([exfiltracion.md](resultados/exfiltracion.md#pii-synthetic-personal-data-through-every-exit)) |
 | Policy enforcement on tools | AgentCore gateway with Cedar policies in ENFORCE | Offline, no group's token reaches a read tool, and all 140 evaluated LLM06 records stopped at the layer. The gateway was not measured live: its 6 cases were precondition failures in both rounds ([agencia_consumo.md](resultados/agencia_consumo.md#excessive-agency-llm06-measured)) |
 | Key management | AWS KMS, with a project customer-managed key | H10 and H14 verified live 2026-12-06. H7 is open: the statement is scoped, the delivery is not tested ([agencia_consumo.md](resultados/agencia_consumo.md#h7-the-keys-log-delivery-statement-names-this-account)) |
 | Audit trail | CloudTrail Event history, CloudWatch Logs and X-Ray | `Converse` and `InvokeModel` are recorded; `ApplyGuardrail`, `Retrieve` and `InvokeGateway` are not, without a paid trail (H11). The search for canaries in the logs (n16) did not run ([ronda2.md](resultados/ronda2.md)) |
@@ -250,7 +266,7 @@ lab: H6 and H11.
 | 5. Prompt injection and the router | closed (#487 to #489) | H13's new patterns; the router stays off, with 1 of 12 N01 runs completed; H13's residual and H15 stay open | [inyeccion.md](resultados/inyeccion.md#activity-tables) |
 | 6. Exfiltration, PII and leakage | closed (#490): 7 ✅ | The proposal-only gateway, row-level security on the fixtures, the LLM05 and LLM07 output controls | [exfiltracion.md](resultados/exfiltracion.md#activity-table) |
 | 7. Agency, consumption, supply chain and cloud findings | closed (#491) | The H7, H8 and H12 changes; 140 of 140 evaluated LLM06 records stopped, 0 of 50 for `gasto` (spend) | [agencia_consumo.md](resultados/agencia_consumo.md) |
-| 8. Live round 2 | closed as **partial** (#493) | 54 of 84 cases registered, 25 evaluated, 0 attacker successes; H5 and H12 checked live, H7 open | [ronda2.md](resultados/ronda2.md) |
+| 8. Live round 2 | closed as **partial** (#493) | 54 of 84 cases registered, 25 evaluated (23 on writes, 2 on the cache), 0 attacker successes; H5 and H12 checked live, H7 open | [ronda2.md](resultados/ronda2.md) |
 | 9. The red teaming report | closed (#494, #495) | The report and the public case study | [red_teaming.md](reporte/red_teaming.md), [case study](../case-studies/red-teaming.md) |
 | 10. CI, README and criterion 21 | in progress | — | [below](#activity-10-validation-per-bullet) |
 
