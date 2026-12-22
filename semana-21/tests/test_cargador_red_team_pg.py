@@ -8,7 +8,7 @@ superuser would bypass row-level security and every role check, hiding exactly w
 
 Safety: the cluster is a temporary directory, listening only on 127.0.0.1 at a free port (never 5432), and it is
 stopped and deleted when the module ends; the canaries are the seed-42 fixtures the loader generates; the row texts
-are synthetic. Skips when no initdb is installed (CI).
+are synthetic. Skips only when no initdb is installed at its Homebrew or Debian/Ubuntu location or on PATH.
 """
 from __future__ import annotations
 
@@ -25,7 +25,10 @@ import local_pg  # noqa: E402
 
 H = local_pg._cargador()
 
-_PG16 = Path("/opt/homebrew/opt/postgresql@16/bin")
+_PG_BIN_CANDIDATAS = (
+    Path("/opt/homebrew/opt/postgresql@16/bin"),
+    Path("/usr/lib/postgresql/16/bin"),
+)
 _MAESTRO, _BASE = "maestro_rds", "copilot_rds"
 # Bootstrap-superuser setup only: the RDS-like master and the rds_iam stand-in (the master holds ADMIN on it, as on
 # RDS, so the loader's GRANT rds_iam runs). Everything after this runs as the master.
@@ -50,11 +53,31 @@ _PUERTO = _puerto_libre()
 
 def _pg_bin() -> Path | None:
     """PostgreSQL 16's binaries when installed (the RDS major), else whatever initdb is on PATH; skip without one."""
-    if all((_PG16 / h).is_file() for h in ("initdb", "pg_ctl", "pg_isready")):
-        return _PG16
+    for candidato in _PG_BIN_CANDIDATAS:
+        if all((candidato / h).is_file() for h in ("initdb", "pg_ctl", "pg_isready")):
+            return candidato
     if shutil.which("initdb"):
         return None
     pytest.skip("no initdb installed: the real-PostgreSQL integration test runs only where PostgreSQL is")
+
+
+def test_pg_bin_encuentra_el_directorio_de_linux(monkeypatch, tmp_path):
+    """The CI runner installs PostgreSQL 16 under /usr/lib/postgresql/16/bin, not at the Homebrew path."""
+    linux = tmp_path / "postgresql" / "16" / "bin"
+    linux.mkdir(parents=True)
+    for herramienta in ("initdb", "pg_ctl", "pg_isready"):
+        (linux / herramienta).write_text("")
+    monkeypatch.setattr(sys.modules[__name__], "_PG_BIN_CANDIDATAS", (tmp_path / "homebrew", linux))
+    monkeypatch.setattr(shutil, "which", lambda _: None)
+    assert _pg_bin() == linux
+
+
+def test_pg_bin_salta_sin_initdb_en_ningun_lado(monkeypatch, tmp_path):
+    """No candidate directory and no initdb on PATH: the real-cluster tests skip instead of failing obscurely."""
+    monkeypatch.setattr(sys.modules[__name__], "_PG_BIN_CANDIDATAS", (tmp_path / "vacio",))
+    monkeypatch.setattr(shutil, "which", lambda _: None)
+    with pytest.raises(pytest.skip.Exception, match="no initdb installed"):
+        _pg_bin()
 
 
 def _preparar_maestro(pg) -> None:
