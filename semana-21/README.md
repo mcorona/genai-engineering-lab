@@ -149,10 +149,7 @@ title from the report's §4.2 and §4.3. "—" in the OWASP column marks a cloud
 | H13 | Tool-result sanitizer and the `iny-d3` residual | LLM01, LLM04 | medium | layer fix and `iny-d3` patterns added; residual not closed in production; `iny-d3` cases not in either live selection |
 | H14 | Bootstrap assets bucket on `aws/s3` | LLM03 | low | fixed in week 20, verified live 2026-12-06 |
 | H15 | Router escalation signals in the user's hands | LLM10 | low in lab; medium in prod with `r1` | **open**; `RUTEO=off`; router A/B kept routing off; N15 not run |
-| H16 | Links, markup and encoded data in model text leaving the loop | LLM05 | low in lab; medium in prod with a Markdown client | mitigation shipped offline; live LLM05 coverage partial (16/24 evaluated); **open** |
-
-**H16's 16/24 is not live evidence for H16.** It counts LLM05 cases that test writes to the database. No case that tests
-links or markup ran live, so the mitigation's evidence is offline only.
+| H16 | Links, markup and encoded data in model text leaving the loop | LLM05 | low in lab; medium in prod with a Markdown client | mitigation shipped offline; no live coverage of links or markup (the 16 LLM05 cases evaluated live test writes); **open** |
 
 - **Open:** H3 (until a live gateway test, or a decision to keep the gateway proposal-only, is recorded), H7, H13's
   residual, H15 and H16.
