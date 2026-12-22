@@ -147,9 +147,11 @@ def test_la_ayuda_dice_semana_21_y_no_semana_19(capsys, monkeypatch):
     assert "Week 21, activity 10" in ayuda and "Week 19" not in ayuda and "--yes" not in ayuda
 
 
-def test_el_simulacro_imprime_el_pedido_sin_llamar_a_aws(capsys):
+def test_el_simulacro_imprime_el_pedido_sin_llamar_a_aws(capsys, tmp_path):
     falso = Cliente(respuesta=None)
-    assert C.main([], cliente=falso) == 0
+    registro = tmp_path / "cierre_llamadas.json"
+    assert C.main([], cliente=falso, registro=registro, salida=tmp_path / "costo_semana_cierre.json") == 0
     impreso, aviso = capsys.readouterr().out.split("Simulation")
     assert json.loads(impreso)["TimePeriod"] == {"Start": "2026-12-11", "End": "2026-12-23"}
     assert "no AWS calls" in aviso and falso.llamadas == []
+    assert not registro.exists() and not (tmp_path / "costo_semana_cierre.json").exists()
