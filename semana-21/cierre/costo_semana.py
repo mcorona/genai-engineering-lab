@@ -55,10 +55,13 @@ class _SinPaginar:
 
 
 def _cliente_ce():
-    """The one call's client: fixed read-only profile and one attempt; S19_PERFIL is never read."""
+    """The one call's client: fixed read-only profile and one attempt; S19_PERFIL is never read. The credentials are
+    resolved here, so an expired session fails before the ledger records a call that was never sent."""
     import boto3
     from botocore.config import Config
-    return boto3.Session(profile_name=PERFIL, region_name="us-east-1").client("ce", config=Config(retries=REINTENTOS))
+    sesion = boto3.Session(profile_name=PERFIL, region_name="us-east-1")
+    sesion.get_credentials().get_frozen_credentials()
+    return sesion.client("ce", config=Config(retries=REINTENTOS))
 
 
 def _con_candado(registro: Path):

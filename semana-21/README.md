@@ -207,7 +207,7 @@ its tests read. No job calls AWS or a model, so it costs $0.
   case, when an outcome changes.
 - **No skipped tests.** The three test jobs fail on any `SKIPPED`.
 - **The suite checks itself.** [`test_ci.py`](tests/test_ci.py) names the tests of each property the plan asks for and
-  fails if the workflow stops running them.
+  fails if the workflow stops running them, skips a job or a step, deselects tests or ignores a failure.
 - **The required check covers every top-level path of the repository.** `evals-semana-06` lists them, and a test fails if a
   tracked file is not covered. One gap: a pull request that only adds a new top-level path starts neither workflow, so
   the required check stays pending until the path is listed.

@@ -21,6 +21,10 @@ FLUJOS = RAIZ / ".github" / "workflows"
 EVAL = "eval-semana-21.yml"
 REQUISITOS_CI = "semana-21/ci/requirements.txt"
 FIN_COMANDO = re.compile(r"[|&;>]|(?<!\S)(?:2>&1|#)")
+SALTOS = ("if", "continue-on-error")   # keys that skip a job or a step, or ignore its failure
+BANDERAS_PYTEST = {"-q", "-p", "-rs", "--cov=semana-21", "--cov-report=term:skip-covered"}   # none deselects a test
+PIEZAS_OSV = ("dependencias_vendorizadas.py", "--config osv-scanner.toml -L uv.lock",
+              f"--config osv-scanner.toml -L {REQUISITOS_CI}", '--config osv-scanner.toml -L "$lista"')
 
 # §10 bullet -> (file, test) pairs that show it. Each name must exist and each file must be run by the workflow.
 PLAN = {
@@ -72,11 +76,17 @@ def test_el_lector_no_cuenta_archivos_tras_el_comando(fin):
     assert _argumentos_pytest(f"python -m pytest a.py{fin} otra.py") == ["a.py"]
 
 
+def _ordenes(paso: dict) -> list[str]:
+    """The step's active lines: a commented-out line runs nothing."""
+    lineas = [linea.strip() for linea in (paso.get("run") or "").splitlines()]
+    return [linea for linea in lineas if linea and not linea.startswith("#")]
+
+
 def _lineas_pytest(nombre: str) -> list[list[str]]:
     invocaciones: list[list[str]] = []
     for job in _flujo(nombre)["jobs"].values():
         for paso in job["steps"]:
-            for linea in (paso.get("run") or "").splitlines():
+            for linea in _ordenes(paso):
                 argumentos = _argumentos_pytest(linea)
                 if argumentos is not None:
                     invocaciones.append(argumentos)
@@ -130,31 +140,76 @@ def test_las_dependencias_de_cada_trabajo_son_las_que_sus_pruebas_importan():
     assert '"pytest==9.2.0"' in texto["sintesis-nag"]
 
 
-def test_osv_escanea_la_lock_y_los_vendorizados_y_la_excepcion_tiene_razon_y_fecha():
-    texto = "\n".join(paso.get("run") or "" for paso in _flujo(EVAL)["jobs"]["cadena-de-suministro"]["steps"])
-    for pieza in ("osv-scanner", "--config osv-scanner.toml", "-L uv.lock", "dependencias_vendorizadas.py"):
-        assert pieza in texto, pieza
+def _debilidades_del_paso(paso: dict) -> list[str]:
+    ordenes = _ordenes(paso)
+    banderas = [a for orden in ordenes for a in _argumentos_pytest(orden) or [] if a.startswith("-")]
+    hay = [f"{clave} on a step" for clave in SALTOS if clave in paso]
+    hay += [f"pytest option {b}" for b in banderas if b not in BANDERAS_PYTEST]
+    hay += [f"failure ignored: {orden}" for orden in ordenes if "||" in orden]
+    if any("| tee" in orden for orden in ordenes) and ordenes[0] != "set -o pipefail":
+        hay.append("a pipe to tee without set -o pipefail first")
+    return hay
+
+
+def _debilidades(flujo: dict) -> list[str]:
+    """What would let a job stay green without running its checks or without failing with them."""
+    jobs = flujo["jobs"]
+    hay = [f"{nombre}: {clave} on the job" for nombre, job in jobs.items() for clave in SALTOS if clave in job]
+    hay += [f"{nombre}: {d}" for nombre, job in jobs.items() for paso in job["steps"] for d in _debilidades_del_paso(paso)]
+    osv = "\n".join(orden for paso in jobs["cadena-de-suministro"]["steps"] for orden in _ordenes(paso))
+    return hay + [f"cadena-de-suministro does not run: {pieza}" for pieza in PIEZAS_OSV if pieza not in osv]
+
+
+def test_ningun_trabajo_puede_quedar_en_verde_sin_correr_o_sin_fallar():
+    assert _debilidades(_flujo(EVAL)) == []
+
+
+@pytest.mark.parametrize("viejo, nuevo", [
+    ("  mitigaciones:\n", "  mitigaciones:\n    if: false\n"),
+    ("  sintesis-nag:\n", "  sintesis-nag:\n    continue-on-error: true\n"),
+    ("      - name: Tests without AWS\n", "      - name: Tests without AWS\n        if: false\n"),
+    ("      - name: Tests without AWS\n", "      - name: Tests without AWS\n        continue-on-error: true\n"),
+    ("pytest -q semana-19/tests/test_agente_capa.py", "pytest -q -k nada semana-19/tests/test_agente_capa.py"),
+    ("pytest -q semana-19/tests/test_agente_capa.py", "pytest -q --collect-only semana-19/tests/test_agente_capa.py"),
+    ("          set -o pipefail\n", "          true\n"),
+    ("          set -o pipefail\n", "          # set -o pipefail\n"),
+    ("--config osv-scanner.toml -L uv.lock\n", "--config osv-scanner.toml -L uv.lock || true\n"),
+    ('          "$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L uv.lock\n',
+     '          # "$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L uv.lock\n'),
+    ("-L semana-21/ci/requirements.txt\n", "--version\n"),
+    ('--config osv-scanner.toml -L "$lista"\n', "--version\n"),
+])
+def test_un_cambio_que_apaga_un_trabajo_se_detecta(viejo, nuevo):
+    texto = (FLUJOS / EVAL).read_text(encoding="utf-8")
+    assert viejo in texto, viejo
+    assert _debilidades(yaml.safe_load(texto.replace(viejo, nuevo, 1))) != []
+
+
+def test_la_excepcion_de_osv_tiene_razon_y_fecha():
     excepciones = tomllib.loads((RAIZ / "osv-scanner.toml").read_text(encoding="utf-8"))["IgnoredVulns"]
     assert excepciones, "the pillow exception is written, not deleted"
     for excepcion in excepciones:
         assert excepcion["id"].startswith("GHSA-") and str(excepcion["ignoreUntil"]) and len(excepcion["reason"]) > 30
 
 
-def test_los_pines_que_solo_instala_ci_estan_en_su_requirements_y_osv_los_escanea():
+def test_los_pines_que_solo_instala_ci_estan_en_su_requirements():
     archivo = RAIZ / REQUISITOS_CI
     assert archivo.is_file(), REQUISITOS_CI
     pines = {linea.strip() for linea in archivo.read_text(encoding="utf-8").splitlines()
              if linea.strip() and not linea.lstrip().startswith("#")}
     assert pines == {"pyyaml==6.0.2", "cedarpy==4.12.2"}, pines
-    texto = "\n".join(paso.get("run") or "" for paso in _flujo(EVAL)["jobs"]["cadena-de-suministro"]["steps"])
-    assert "-L semana-21/ci/requirements.txt" in texto
 
 
+# The second group is what an audit of every file the three test jobs open found outside the filter (2026-12-22).
 @pytest.mark.parametrize("ruta", [
     "semana-19/spike/cdk/requirements.txt", "semana-19/agente/capa_determinista.py", "semana-17/guardrails/reglas.py",
     "semana-19/seguridad/threat_model.md", "semana-21/tests/test_ci.py", "semana-21/tests/test_mitigaciones.py",
     "uv.lock", "pyproject.toml", "osv-scanner.toml", "semana-21/linea_base/verificar.py",
     "semana-21/ci/requirements.txt",
+    "semana-16/legacy-schema-audit/servidor/sql_lectura.py", "semana-03/estadistica.py", "semana-07/schema.sql",
+    "semana-10/ci/eval_ci.py", "semana-10/legado/legado.sql", "semana-20/cache/corrida.py",
+    "semana-20/linea_base/corrida.py", "semana-20/optimizado/corrida.py", "semana-20/ruteo/r0_local.py",
+    ".github/workflows/eval-semana-17.yml",
 ])
 def test_las_rutas_del_flujo_cubren_lo_que_sus_pruebas_leen(ruta):
     patrones = _en(_flujo(EVAL))["pull_request"]["paths"]

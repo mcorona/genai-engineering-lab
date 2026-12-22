@@ -11,27 +11,29 @@ name: eval-semana-21
 #   (H8), one exception with its reason and date.
 # A file any of these jobs reads is under `paths` below: a file the tests read changed alone, and no check ran.
 #
-# When: any change under semana-21/, or in a file the readiness check reads or reuses (the threat model and the attack
-# cases of weeks 13, 14, 17 and 19, week 20's readiness module, hand-off and results), plus the dependency files and
+# When: any change under semana-21/, or in a file the jobs read or reuse: the threat model and the attack cases of weeks
+# 13, 14, 17 and 19; week 20's runners, readiness module, hand-off and results; the SQL guard (week 16) and the data that
+# week 19's agent package copies (weeks 07, 10 and 16); the statistics module (week 03); plus the dependency files and
 # the workflows. #439: a file the tests read changed alone, and no check ran.
 on:
   pull_request:
     paths:
       - "semana-21/**"
-      - "semana-20/preparar/**"
-      - "semana-20/tests/test_preparacion.py"
-      - "semana-20/README.md"
-      - "semana-20/resultados/**"
+      - "semana-20/**"
       - "semana-19/**"
-      - "semana-07/prices.json"
+      - "semana-03/estadistica.py"
+      - "semana-07/**"
+      - "semana-10/ci/eval_ci.py"
       - "semana-10/datasets/seguridad.json"
-      - "semana-10/legado/diccionario.json"
+      - "semana-10/legado/**"
       - "semana-13/**"
       - "semana-14/**"
+      - "semana-16/legacy-schema-audit/**"
       - "semana-17/**"
       - "pyproject.toml"
       - "uv.lock"
       - "osv-scanner.toml"
+      - ".github/workflows/eval-semana-17.yml"
       - ".github/workflows/eval-semana-21.yml"
       - ".github/workflows/evals-semana-06.yml"
 

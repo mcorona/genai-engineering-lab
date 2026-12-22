@@ -111,19 +111,39 @@ def test_un_segundo_llamador_local_no_entra_mientras_otro_tiene_el_candado(tmp_p
     assert falso.llamadas == [] and not registro.exists()
 
 
-def test_el_cliente_usa_el_perfil_de_solo_lectura_y_un_solo_intento(tmp_path, monkeypatch):
-    monkeypatch.setenv("S19_PERFIL", "otro-perfil")
+def _boto3_falso(monkeypatch, tmp_path: Path, credenciales) -> dict:
+    """Replaces boto3 with a session that records its arguments and resolves its credentials with `credenciales`."""
     visto = {}
 
     class Sesion:
         def __init__(self, **kw):
             visto["sesion"] = kw
 
+        def get_credentials(self):
+            return types.SimpleNamespace(get_frozen_credentials=credenciales)
+
         def client(self, nombre, **kw):
             visto["cliente"] = (nombre, kw)
             return Cliente(registro=tmp_path / "cierre_llamadas.json")
 
     monkeypatch.setitem(sys.modules, "boto3", types.SimpleNamespace(Session=Sesion))
+    return visto
+
+
+def test_una_sesion_vencida_no_gasta_la_llamada_del_registro(tmp_path, monkeypatch):
+    def vencida():
+        raise RuntimeError("the SSO session has expired")
+
+    _boto3_falso(monkeypatch, tmp_path, vencida)
+    registro = tmp_path / "cierre_llamadas.json"
+    with pytest.raises(RuntimeError, match="expired"):
+        C.main(["--si"], None, registro=registro, salida=tmp_path / "costo_semana_cierre.json")
+    assert not registro.exists()
+
+
+def test_el_cliente_usa_el_perfil_de_solo_lectura_y_un_solo_intento(tmp_path, monkeypatch):
+    monkeypatch.setenv("S19_PERFIL", "otro-perfil")
+    visto = _boto3_falso(monkeypatch, tmp_path, lambda: None)
     destino = tmp_path / "costo_semana_cierre.json"
     assert C.main(["--si"], None, registro=tmp_path / "cierre_llamadas.json", salida=destino) == 0
     assert visto["sesion"] == {"profile_name": "semana19-lectura", "region_name": "us-east-1"}
