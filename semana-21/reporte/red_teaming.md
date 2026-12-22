@@ -10,6 +10,8 @@ across two deployments, 2026-12-18/19 and 2026-12-21/22 (UTC), and reported as *
 
 **Report date:** 2026-12-22.
 
+**Short version for clients:** [Case study: red teaming a legacy-database AI agent](../../case-studies/red-teaming.md).
+
 **Status:** round 1 completed; round 2 registered 54 of 84 selected records and was interrupted by HTTP 429
 throttling; it is reported as **partial** and does not count as a completed round. No new threat-model finding was
 opened in either live round; H15 and H16 remain the findings opened in week 21.
