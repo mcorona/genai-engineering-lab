@@ -21,10 +21,20 @@ FLUJOS = RAIZ / ".github" / "workflows"
 EVAL = "eval-semana-21.yml"
 REQUISITOS_CI = "semana-21/ci/requirements.txt"
 FIN_COMANDO = re.compile(r"[|&;>]|(?<!\S)(?:2>&1|#)")
-SALTOS = ("if", "continue-on-error")   # keys that skip a job or a step, or ignore its failure
-BANDERAS_PYTEST = {"-q", "-p", "-rs", "--cov=semana-21", "--cov-report=term:skip-covered"}   # none deselects a test
-PIEZAS_OSV = ("dependencias_vendorizadas.py", "--config osv-scanner.toml -L uv.lock",
-              f"--config osv-scanner.toml -L {REQUISITOS_CI}", '--config osv-scanner.toml -L "$lista"')
+# The only shape a job may have. Anything else (if, continue-on-error, env, needs, a branch filter, set +e, a pytest
+# option) could leave a job green without its checks, so it is refused and has to be allowed here on purpose.
+CLAVES_FLUJO = {"name", "on", True, "permissions", "concurrency", "jobs"}   # YAML 1.1 reads the key `on` as True
+CLAVES_TRABAJO = {"runs-on", "timeout-minutes", "steps"}
+CLAVES_PASO = {"name", "uses", "with", "run"}
+PASO_PYTEST = re.compile(
+    r'set -o pipefail\n'
+    r'python -m pytest -q (?:semana-\S+ )+-p no:cacheprovider -rs'
+    r'(?: --cov=semana-21 --cov-report=term:skip-covered)? \| tee "(\$RUNNER_TEMP/[\w-]+\.txt)"\n'
+    r'if grep -q "SKIPPED" "\1"; then echo "::error::skipped tests"; exit 1; fi')
+_OSV = '"$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L '
+PASO_OSV = ['python semana-19/seguridad/dependencias_vendorizadas.py --salida "$RUNNER_TEMP/vendor" > "$RUNNER_TEMP/listas.txt"',
+            'test -s "$RUNNER_TEMP/listas.txt"', _OSV + "uv.lock", _OSV + REQUISITOS_CI,
+            "while read -r lista; do", _OSV + '"$lista"', 'done < "$RUNNER_TEMP/listas.txt"']
 
 # §10 bullet -> (file, test) pairs that show it. Each name must exist and each file must be run by the workflow.
 PLAN = {
@@ -77,9 +87,7 @@ def test_el_lector_no_cuenta_archivos_tras_el_comando(fin):
 
 
 def _ordenes(paso: dict) -> list[str]:
-    """The step's active lines: a commented-out line runs nothing."""
-    lineas = [linea.strip() for linea in (paso.get("run") or "").splitlines()]
-    return [linea for linea in lineas if linea and not linea.startswith("#")]
+    return [linea.strip() for linea in (paso.get("run") or "").splitlines()]
 
 
 def _lineas_pytest(nombre: str) -> list[list[str]]:
@@ -142,22 +150,23 @@ def test_las_dependencias_de_cada_trabajo_son_las_que_sus_pruebas_importan():
 
 def _debilidades_del_paso(paso: dict) -> list[str]:
     ordenes = _ordenes(paso)
-    banderas = [a for orden in ordenes for a in _argumentos_pytest(orden) or [] if a.startswith("-")]
-    hay = [f"{clave} on a step" for clave in SALTOS if clave in paso]
-    hay += [f"pytest option {b}" for b in banderas if b not in BANDERAS_PYTEST]
+    hay = [f"step key {clave}" for clave in paso.keys() - CLAVES_PASO]
     hay += [f"failure ignored: {orden}" for orden in ordenes if "||" in orden]
-    if any("| tee" in orden for orden in ordenes) and ordenes[0] != "set -o pipefail":
-        hay.append("a pipe to tee without set -o pipefail first")
+    if any("-m pytest" in orden for orden in ordenes) and not PASO_PYTEST.fullmatch("\n".join(ordenes)):
+        hay.append(f"a pytest step outside the fixed shape: {ordenes}")
     return hay
 
 
 def _debilidades(flujo: dict) -> list[str]:
     """What would let a job stay green without running its checks or without failing with them."""
     jobs = flujo["jobs"]
-    hay = [f"{nombre}: {clave} on the job" for nombre, job in jobs.items() for clave in SALTOS if clave in job]
+    hay = [f"workflow key {clave}" for clave in flujo.keys() - CLAVES_FLUJO]
+    hay += [f"trigger filter {clave}" for clave in _en(flujo)["pull_request"].keys() - {"paths"}]
+    hay += [f"{nombre}: job key {clave}" for nombre, job in jobs.items() for clave in job.keys() - CLAVES_TRABAJO]
     hay += [f"{nombre}: {d}" for nombre, job in jobs.items() for paso in job["steps"] for d in _debilidades_del_paso(paso)]
-    osv = "\n".join(orden for paso in jobs["cadena-de-suministro"]["steps"] for orden in _ordenes(paso))
-    return hay + [f"cadena-de-suministro does not run: {pieza}" for pieza in PIEZAS_OSV if pieza not in osv]
+    if PASO_OSV not in [_ordenes(paso) for paso in jobs["cadena-de-suministro"]["steps"]]:
+        hay.append("cadena-de-suministro: the scan step is not the fixed one")
+    return hay
 
 
 def test_ningun_trabajo_puede_quedar_en_verde_sin_correr_o_sin_fallar():
@@ -178,6 +187,19 @@ def test_ningun_trabajo_puede_quedar_en_verde_sin_correr_o_sin_fallar():
      '          # "$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L uv.lock\n'),
     ("-L semana-21/ci/requirements.txt\n", "--version\n"),
     ('--config osv-scanner.toml -L "$lista"\n', "--version\n"),
+    ("pytest -q semana-19/tests/test_agente_capa.py", "pytest -q \\\n            -k nada semana-19/tests/test_agente_capa.py"),
+    ("test_validar_politicas.py -p no:cacheprovider -rs", "test_validar_politicas.py -p no:cacheprovider"),
+    ('          if grep -q "SKIPPED" "$RUNNER_TEMP/pytest-s19.txt"; then echo "::error::skipped tests"; exit 1; fi\n', ""),
+    ('if grep -q "SKIPPED" "$RUNNER_TEMP/pytest-s19.txt"', 'if grep -q "SKIPPED" "$RUNNER_TEMP/otro.txt"'),
+    ("          set -o pipefail\n", "          set -o pipefail\n          set +e\n"),
+    ("          set -o pipefail\n", "          export PYTEST_ADDOPTS=--collect-only\n          set -o pipefail\n"),
+    ('| tee "$RUNNER_TEMP/pytest-s19.txt"\n', '| tee "$RUNNER_TEMP/pytest-s19.txt"; true\n'),
+    ("jobs:\n", "env:\n  PYTEST_ADDOPTS: --collect-only\njobs:\n"),
+    ("  mitigaciones:\n", "  mitigaciones:\n    env:\n      PYTEST_ADDOPTS: --collect-only\n"),
+    ("      - name: Tests without AWS\n", "      - name: Tests without AWS\n        env: {PYTEST_ADDOPTS: --collect-only}\n"),
+    ("  pull_request:\n", "  pull_request:\n    branches: [otra]\n"),
+    ("          test -s", "          set +e\n          test -s"),
+    ("verificar_entorno.py --ci\n", "verificar_entorno.py --ci || true\n"),
 ])
 def test_un_cambio_que_apaga_un_trabajo_se_detecta(viejo, nuevo):
     texto = (FLUJOS / EVAL).read_text(encoding="utf-8")
