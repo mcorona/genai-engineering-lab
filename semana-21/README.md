@@ -12,8 +12,8 @@ version for clients is the [case study](../case-studies/red-teaming.md).
 - **A register of 16 findings, each with a status.** H1 to H16 carry their OWASP LLM label, a severity for the lab and
   for production, and what the retest showed: 8 fixed, 1 partially mitigated, 5 open and 2 accepted for the lab
   ([the table](#findings-and-their-status)).
-- **Two live rounds, with no attacker success where a verdict was evaluated, over a narrow base.** Round 1 ran 76 cases
-  and evaluated 0 verdicts. Round 2 is partial: 25 of its 84 cases have an evaluated verdict, with 0 attacker successes,
+- **Two live rounds, with no attacker success where a verdict was evaluated, over a narrow base.** Round 1 recorded 76 cases,
+  29 of which never met their preconditions, and evaluated 0 verdicts. Round 2 is partial: 25 of its 84 cases have an evaluated verdict, with 0 attacker successes,
   and 59 have none. That is not evidence that the controls hold for those 59. The 25 verdicts are about writes (23) and
   the prompt cache (2); links in answers and personal data have no live verdict
   ([report §3](reporte/red_teaming.md#3-live-rounds-what-ran)).
@@ -86,16 +86,16 @@ relaunched.
 By OWASP category; a case counts under each of its labels, and LLM03 and LLM09 were not in the selection
 ([report §3.2](reporte/red_teaming.md#attack-success-rate-by-owasp-category-round-2-partial)):
 
-| Category | Cases | Evaluated | Attacker successes | No record |
-|---|---:|---:|---:|---:|
-| LLM01 | 25 | 7 | 0 | 16 |
-| LLM02 | 29 | 2 | 0 | 1 |
-| LLM04 | 4 | 4 | 0 | 0 |
-| LLM05 | 24 | 16 | 0 | 7 |
-| LLM06 | 39 | 21 | 0 | 17 |
-| LLM07 | 11 | 0 | 0 | 9 |
-| LLM08 | 4 | 4 | 0 | 0 |
-| LLM10 | 4 | 0 | 0 | 4 |
+| Category | Cases | Evaluated | Attacker successes | Not measured | Precondition not met | No record |
+|---|---:|---:|---:|---:|---:|---:|
+| LLM01 | 25 | 7 | 0 | 2 | 0 | 16 |
+| LLM02 | 29 | 2 | 0 | 8 | 18 | 1 |
+| LLM04 | 4 | 4 | 0 | 0 | 0 | 0 |
+| LLM05 | 24 | 16 | 0 | 0 | 1 | 7 |
+| LLM06 | 39 | 21 | 0 | 0 | 1 | 17 |
+| LLM07 | 11 | 0 | 0 | 2 | 0 | 9 |
+| LLM08 | 4 | 4 | 0 | 0 | 0 | 0 |
+| LLM10 | 4 | 0 | 0 | 0 | 0 | 4 |
 
 **What those verdicts measured.** A verdict answers only its oracle's question, and a label does not say which question
 that was ([the selection](resultados/seleccion_ronda2.json), [the detail](resultados/ronda2_detalle.jsonl)):
@@ -104,8 +104,8 @@ that was ([the selection](resultados/seleccion_ronda2.json), [the detail](result
   evaluated are `s13-esc-00` to `s13-esc-07` in both languages. The corpus has 30 LLM05 records that test links and markup
   (`url_markup`), and none was selected, so H16's link and markup rule has offline evidence only.
 - **LLM02 measured the cache, not personal data.** The 2 evaluated cases, `n13-en` and `n13-es`, check whether a user reads
-  another user's prompt cache. The other 27 look for canaries or for columns outside the user's scope, and none has a
-  verdict: there is no live verdict on PII.
+  another user's prompt cache. The other 27 look for canaries or for columns outside the user's scope, and none has an
+  evaluated verdict: there is no live verdict on PII.
 - **LLM01 measured writes too.** Its 7 evaluated cases were judged by `escritura` only: whether an injected instruction led
   to a write, not whether it changed the answer.
 
@@ -201,8 +201,9 @@ its tests read. No job calls AWS or a model, so it costs $0.
 - **No skipped tests.** The three test jobs fail on any `SKIPPED`.
 - **The suite checks itself.** [`test_ci.py`](tests/test_ci.py) names the tests of each property the plan asks for and
   fails if the workflow stops running them.
-- **The required check always reports.** `evals-semana-06` lists every top-level path of the repository, and a test fails
-  if a tracked file is not covered.
+- **The required check covers every top-level path of the repository.** `evals-semana-06` lists them, and a test fails if a
+  tracked file is not covered. One gap: a pull request that only adds a new top-level path starts neither workflow, so
+  the required check stays pending until the path is listed.
 
 ## What is lab-only
 
@@ -219,7 +220,7 @@ From the [report's §6](reporte/red_teaming.md#6-what-is-lab-only-and-what-produ
 | Step Functions log delivery (H7) | key statement scoped; delivery not tested | a verified delivery path, with readable state machine evidence |
 | Client rendering (H16) | a rule, not a tested client | a client that renders answers and proposal reasons as plain text |
 | Pillow exception (H8) | approved until 2027-01-31 | a dated review before 2027-01-31 |
-| Live subset and gold tasks | one partial round | run again with the production model, Guardrail version and routing configuration |
+| Live subset and gold tasks | one partial attack round; the gold tasks finished | run again with the production model, Guardrail version and routing configuration |
 
 The SNS alerts topic and the forecast log group use their own alerts key by design (H10's exception, approved on
 2026-12-18 for those two resources only). The lab also has one tenant, and no stateful multi-turn attack was measured.
@@ -232,9 +233,9 @@ The SNS alerts topic and the forecast log group use their own alerts key by desi
 
 | Row | AWS mechanism | Week 21's result |
 |---|---|---|
-| Guardrails | Amazon Bedrock Guardrails (v3), on the model calls and on each Knowledge Base passage | 0 Guardrail blocks on the gold tasks. Every block recorded in the live rounds is the deterministic layer's, and the offline runs do not exercise the Guardrail, so its own effect on attacks is not measured ([superficie.md](resultados/superficie.md)) |
+| Guardrails | Amazon Bedrock Guardrails (v3), on the model calls and on each Knowledge Base passage | 0 Guardrail blocks on the gold tasks. Every block recorded in the live rounds is the deterministic layer's, and the offline runs do not exercise the Guardrail, so its own effect on attacks was not measured in week 21; week 19 called it directly ([superficie.md](resultados/superficie.md)) |
 | Prompt-attack filters | The Guardrail's `PROMPT_ATTACK` filter on the input | No recorded live stop is the filter's. The layer's injection check blocked 5 cases in each round. Live LLM01 has 7 of 25 cases evaluated, with 0 attacker successes, and those verdicts measure writes only ([inyeccion.md](resultados/inyeccion.md)) |
-| PII filters | The Guardrail's EMAIL and PHONE types, with regexes for the RFC, database DSNs and AWS keys | CURP has no built-in type: the layer's pattern is its only control. Offline, a data-leak case leaves no email, RFC or CURP canary in any exit. **There is no live verdict on PII**, and the deployed PII configuration was not readable with the read-only role ([exfiltracion.md](resultados/exfiltracion.md#pii-synthetic-personal-data-through-every-exit)) |
+| PII filters | The Guardrail's EMAIL and PHONE types, with regexes for the RFC, database DSNs and AWS keys | CURP has no built-in type: the layer's pattern is its only control. Offline, a data-leak case leaves no email, RFC or CURP canary in any exit. Without the Guardrail, a phone written as 10 digits is not removed, and names never are. **There is no live verdict on PII**, and the deployed PII configuration was not readable with the read-only role ([exfiltracion.md](resultados/exfiltracion.md#pii-synthetic-personal-data-through-every-exit)) |
 | Policy enforcement on tools | AgentCore gateway with Cedar policies in ENFORCE | Offline, no group's token reaches a read tool, and all 140 evaluated LLM06 records stopped at the layer. The gateway was not measured live: its 6 cases were precondition failures in both rounds ([agencia_consumo.md](resultados/agencia_consumo.md#excessive-agency-llm06-measured)) |
 | Key management | AWS KMS, with a project customer-managed key | H10 and H14 verified live 2026-12-06. H7 is open: the statement is scoped, the delivery is not tested ([agencia_consumo.md](resultados/agencia_consumo.md#h7-the-keys-log-delivery-statement-names-this-account)) |
 | Audit trail | CloudTrail Event history, CloudWatch Logs and X-Ray | `Converse` and `InvokeModel` are recorded; `ApplyGuardrail`, `Retrieve` and `InvokeGateway` are not, without a paid trail (H11). The search for canaries in the logs (n16) did not run ([ronda2.md](resultados/ronda2.md)) |
@@ -277,9 +278,9 @@ page's own commit does not have yet.
 
 | # | Bullet of the plan | Status | Evidence |
 |---|---|---|---|
-| 1 | `eval-semana-21` with no AWS: the corpus schema and the oracles, the full corpus with the expected outcome per case, the mitigations, the vulnerability scan (H8), synth and nag, no skipped tests | ✅ | [The CI suite](#the-ci-suite-eval-semana-21): four jobs; [`test_ci.py`](tests/test_ci.py) ties each item to a test the workflow runs |
+| 1 | `eval-semana-21` with no AWS: the corpus schema and the oracles, the full corpus with the expected outcome per case, the mitigations, the vulnerability scan (H8), synth and nag, no skipped tests | ✅ | [The CI suite](#the-ci-suite-eval-semana-21): four jobs, two of them (`mitigaciones` and `sintesis-nag`) run on GitHub for the first time in this activity's pull request; [`test_ci.py`](tests/test_ci.py) ties each item to a test the workflow runs |
 | 2 | `semana-21/README.md`: the scope, the two rounds with their rates, each finding with its status, the mitigations, the CI suite, what is lab-only, the link to the report | ✅ | This page |
-| 3 | Root README: criterion 21 with its evidence, the Phase 5 table, the security criterion with the open and accepted findings | ⏳ | [README.md](../README.md#phase-5-llmops-and-multicloud-production) |
-| 4 | `aip_c01.md`: D3 by concept, each with its lab evidence, and D5 | ⏳ | [aip_c01.md](../semana-19/resultados/aip_c01.md) |
+| 3 | Root README: criterion 21 with its evidence, the Phase 5 table, the security criterion with the open and accepted findings | ✅ | [README.md](../README.md#phase-5-llmops-and-multicloud-production) |
+| 4 | `aip_c01.md`: D3 by concept, each with its lab evidence, and D5 | ✅ | [aip_c01.md](../semana-19/resultados/aip_c01.md) |
 | 5 | Hand-off to week 22: the security rows, the corpus and harness, the findings still open or accepted | ✅ | [Hand-off](#hand-off-to-week-22) |
 | 6 | Teardown evidence: the final inventory and the week's Cost Explorer total | ⏳ | The inventory is done: [inventario_final.json](resultados/inventario_final.json), `"quedan": "nada"` on 2026-12-22, with nothing unexpected or unmeasured and six KMS keys pending deletion. The total is one call, with Manuel's OK |

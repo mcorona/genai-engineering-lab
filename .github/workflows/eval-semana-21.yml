@@ -2,9 +2,10 @@ name: eval-semana-21
 
 # Week 21 (security and red teaming). No AWS ($0): no job calls AWS or a model; the live rounds run from the Mac,
 # estimated and authorized first. No skipped tests.
-# - sin-aws: the readiness check in CI mode and the tests of semana-21/tests, with the semana21 group's pins.
-# - mitigaciones: the week 19 and 21 mitigation suites (sanitizer at the layer, tools scope, database roles, gateway
-#   policies, output controls); adds cedarpy for the policies and pyyaml for the workflow contract.
+# - sin-aws: the readiness check in CI mode and the tests of semana-21/tests, with the semana21 group's pins and pyyaml
+#   for the workflow contract. The database role test starts a disposable PostgreSQL 16, which ubuntu-24.04 ships.
+# - mitigaciones: the week 19 and 21 mitigation suites (sanitizer at the layer, tools scope, gateway policies, output
+#   controls); adds cedarpy for the policies.
 # - sintesis-nag: synth in lab and prod and cdk-nag of the constructs week 21 changed (week 19's stack tests).
 # - cadena-de-suministro: OSV over uv.lock, the CI-only pins (semana-21/ci/requirements.txt) and the vendored lists
 #   (H8), one exception with its reason and date.
@@ -63,8 +64,8 @@ jobs:
           if grep -q "SKIPPED" "$RUNNER_TEMP/pytest.txt"; then echo "::error::skipped tests"; exit 1; fi
 
   # Week 21, activity 10: the mitigations the report counts as tested offline. The sanitizer at the week 19 layer
-  # (H13), the tools scope check, the canonical database roles, the gateway policies (cedarpy) and the output
-  # controls. No server is started: ubuntu-24.04 ships PostgreSQL 16, so the pg test skips nothing.
+  # (H13), the tools scope check, the gateway policies (cedarpy) and the output controls. No server is started here:
+  # the database role is tested in sin-aws.
   # Two pytest invocations on purpose: semana-21/tests/conftest.py puts semana-13's `agente` package first, so a
   # semana-21 test file and a week-19 suite cannot share a process (Ruling 2, 2026-12-22).
   mitigaciones:
