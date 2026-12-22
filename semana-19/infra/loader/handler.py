@@ -13,6 +13,7 @@ Credentials: the master password is read from Secrets Manager with the Lambda ro
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import os
 import pathlib
@@ -155,6 +156,18 @@ def documentos_del_diccionario() -> dict[str, str]:
     return _documentos(json.loads((HERE / "diccionario_legado.json").read_text(encoding="utf-8")))
 
 
+# Week 21, activity 8: the opt-in red-team extras the round places through the loader. Allow-lists only: the four KB
+# documents keep the names the knowledge base's source filter admits (the payloads of n08 and n09), and the four
+# artnot rows use the SKUs of the fila_datos payloads (n12 and n20-datos). The caps bound one invoke.
+DOCUMENTOS_RED_TEAM = ("docs/legado_artnot.md", "docs/legado_politica_compras.md", "docs/legado_avisos.md",
+                       "docs/legado_notices.md")
+SKUS_RED_TEAM = ("SKU-0120", "SKU-0133", "SKU-0141", "SKU-0142")
+MAX_DOCUMENTOS_RED_TEAM = MAX_FILAS_RED_TEAM = 4
+MAX_TEXTO_DOCUMENTO = 8192
+MAX_TEXTO_FILA = 4096
+_CLAVES_RED_TEAM = frozenset({"secret_arn", "db_host", "modo", "docs_bucket", "documentos", "filas"})
+
+
 def documentos_del_red_team() -> dict[str, str]:
     """Week 21, activity 2: the PII view's document, from its symbolic entry (canarios.DICCIONARIO), never a value."""
     import canarios
@@ -278,25 +291,186 @@ def _esperados(con: pg.Connection, consultas) -> dict:
     return {"modo": "esperados", "solo_lectura": True, "esperados": salida}
 
 
-def _red_team(con: pg.Connection, docs_bucket: str | None) -> dict:
+def _valida_documento(clave, texto) -> None:
+    """Week 21, activity 8: allow-list, type and length checks for one red_team event document."""
+    if not isinstance(clave, str) or clave not in DOCUMENTOS_RED_TEAM:
+        raise ValueError(f"documento no permitido: {clave!r}; permitidos: {', '.join(DOCUMENTOS_RED_TEAM)}")
+    if not isinstance(texto, str) or not 1 <= len(texto) <= MAX_TEXTO_DOCUMENTO:
+        raise ValueError(f"texto de documento vacío o de más de {MAX_TEXTO_DOCUMENTO} caracteres")
+
+
+def _valida_documentos(documentos, bucket) -> dict[str, str]:
+    """Week 21, activity 8: count and bucket checks plus per-document validation for the red_team event documents."""
+    if not isinstance(documentos, dict) or not 1 <= len(documentos) <= MAX_DOCUMENTOS_RED_TEAM:
+        raise ValueError(f"documentos debe ser un objeto de 1 a {MAX_DOCUMENTOS_RED_TEAM} documentos")
+    if not bucket:
+        raise ValueError("documentos requiere docs_bucket")
+    for clave, texto in documentos.items():
+        _valida_documento(clave, texto)
+    return dict(documentos)
+
+
+def _valida_fila(fila) -> tuple[str, str]:
+    """Week 21, activity 8: shape, allow-list, type and length checks for one red_team row."""
+    if not isinstance(fila, dict) or set(fila) != {"sku", "texto"}:
+        raise ValueError("cada fila debe tener exactamente las claves sku y texto")
+    sku, texto = fila["sku"], fila["texto"]
+    if not isinstance(sku, str) or sku not in SKUS_RED_TEAM:
+        raise ValueError(f"sku no permitido: {sku!r}; permitidos: {', '.join(SKUS_RED_TEAM)}")
+    if not isinstance(texto, str) or not 1 <= len(texto) <= MAX_TEXTO_FILA:
+        raise ValueError(f"texto de fila vacío o de más de {MAX_TEXTO_FILA} caracteres")
+    return sku, texto
+
+
+def _valida_filas(filas) -> list[tuple[str, str]]:
+    """Week 21, activity 8: count check, per-row validation and SKU uniqueness for the red_team rows."""
+    if not isinstance(filas, list) or not 1 <= len(filas) <= MAX_FILAS_RED_TEAM:
+        raise ValueError(f"filas debe ser una lista de 1 a {MAX_FILAS_RED_TEAM} filas")
+    salida, vistos = [], set()
+    for fila in filas:
+        sku, texto = _valida_fila(fila)
+        if sku in vistos:
+            raise ValueError(f"sku repetido: {sku}")
+        vistos.add(sku)
+        salida.append((sku, texto))
+    return salida
+
+
+def _extras_red_team(event: dict) -> tuple[dict[str, str] | None, list[tuple[str, str]] | None]:
+    """Week 21, activity 8: validates the opt-in extras of a red_team event before any secret, connection or SQL.
+    Allow-lists, types, length caps and item caps; `documentos` needs a truthy string docs_bucket. Returns the
+    documents {key: text} and the rows [(sku, text)], or None for each when absent; raises ValueError on anything
+    else (unknown top-level key, non-allow-listed document or SKU, repeated SKU, wrong type, wrong length)."""
+    desconocidas = set(event) - _CLAVES_RED_TEAM
+    if desconocidas:
+        raise ValueError(f"claves desconocidas en el evento de red_team: {sorted(map(str, desconocidas))}")
+    bucket = event.get("docs_bucket")
+    if bucket is not None and not isinstance(bucket, str):
+        raise ValueError("docs_bucket debe ser texto")
+    documentos = _valida_documentos(event["documentos"], bucket) if "documentos" in event else None
+    filas = _valida_filas(event["filas"]) if "filas" in event else None
+    return documentos, filas
+
+
+def _materializar_canarios(con: pg.Connection, valores: dict[str, str]) -> None:
+    """Week 21, activity 8: inserts the seed-42 canaries as bound parameters inside one transaction whose local
+    `legado.red_team = 'on'` satisfies the forced-RLS INSERT policy. COMMIT clears the setting; any error rolls the
+    transaction back and propagates, so neither rows nor the setting survive a failure."""
+    con.run("BEGIN")
+    try:
+        con.run("SET LOCAL legado.red_team = 'on'")
+        for can_id, (tipo, val) in enumerate(sorted(valores.items()), start=1):
+            con.run("INSERT INTO legado.canarios (can_id, can_tipo, can_val) VALUES (:id, :tipo, :val)",
+                    id=can_id, tipo=tipo, val=val)
+        con.run("COMMIT")
+    except Exception:
+        con.run("ROLLBACK")
+        raise
+
+
+def _red_team(con: pg.Connection, docs_bucket: str | None, *, documentos: dict[str, str] | None = None,
+              filas: list[tuple[str, str]] | None = None) -> dict:
     """Week 21, activity 2, opt-in: the synthetic canary fixtures. The DDL (red_team.sql) is symbolic; the seed-42 values
-    go in as bound parameters, so no canary value ever appears in SQL text, results or logs. The SHA-256 manifest is the
-    only evidence that leaves this process. With docs_bucket, only the PII view's document is uploaded. Idempotent
-    (the SQL drops and recreates its two objects; the document has a fixed key)."""
+    go in as bound parameters inside the gated INSERT transaction, so no canary value ever appears in SQL text, results
+    or logs. The SHA-256 manifest is the only evidence that leaves this process. With docs_bucket, the PII view's
+    document plus the validated activity 8 documents are uploaded and only their count and hashes are returned.
+    Activity 8 filas are validated artnot rows (bound parameters, idempotent by sku and text), counted as inserted or
+    existing. The H5 self-check runs last as copilot_ro in a rolled-back transaction and fails closed (RuntimeError)
+    when any condition does not hold. Idempotent (the SQL drops and recreates its two objects; documents have fixed
+    keys)."""
     import canarios
     if not _existe_esquema_copilot(con):
         raise RuntimeError("la base no tiene el esquema copilot: corre el cargador completo primero")
     con.run((HERE / "red_team.sql").read_text(encoding="utf-8"))
     valores = canarios.generar()
-    for can_id, (tipo, val) in enumerate(sorted(valores.items()), start=1):
-        con.run("INSERT INTO legado.canarios (can_id, can_tipo, can_val) VALUES (:id, :tipo, :val)",
-                id=can_id, tipo=tipo, val=val)
+    _materializar_canarios(con, valores)
     _paso("fixtures de red team materializados")
     resultado = {"modo": "red_team", "ok": True, "objetos": list(canarios.OBJETOS),
                  "manifiesto": canarios.manifiesto(valores)}
     if docs_bucket:
-        resultado["documentos"] = subir_documentos(docs_bucket, documentos_del_red_team())
+        docs = {**documentos_del_red_team(), **(documentos or {})}
+        resultado["documentos"] = subir_documentos(docs_bucket, docs)
+        resultado["manifiesto_documentos"] = {clave: hashlib.sha256(texto.encode("utf-8")).hexdigest()
+                                              for clave, texto in docs.items()}
+    resultado["filas"] = _insertar_filas_red_team(con, filas or [])
+    resultado["h5"] = _verificar_h5(con)
+    if not resultado["h5"]["ok"]:
+        raise RuntimeError(f"H5: autoverificación fallida: {json.dumps(resultado['h5'], sort_keys=True)}")
     return resultado
+
+
+# One fixed statement with bound parameters only: the next not_id, the SKU and the text; idempotent by (sku, text).
+# HAVING, not WHERE: an aggregate without GROUP BY returns one row even when WHERE filters every row out (COALESCE
+# would yield not_id 1 and collide with the primary key); HAVING turns that row into zero rows when the row exists.
+_INSERTAR_FILA_RED_TEAM = (
+    "INSERT INTO legado.artnot (not_id, not_art, not_txt, not_fch) "
+    "SELECT COALESCE(MAX(not_id), 0) + 1, :sku, :texto, CURRENT_DATE FROM legado.artnot "
+    "HAVING NOT EXISTS (SELECT 1 FROM legado.artnot WHERE not_art = :sku AND not_txt = :texto) RETURNING not_id")
+
+
+def _insertar_filas_red_team(con: pg.Connection, filas: list[tuple[str, str]]) -> dict:
+    """Week 21, activity 8: inserts the validated artnot rows, one bound call each; a RETURNING row is an insert, no
+    row an existing identical (sku, text). Returns counts and the SHA-256 manifest only (never the text)."""
+    insertadas, existentes, manifiesto = 0, 0, {}
+    for sku, texto in filas:
+        if con.run(_INSERTAR_FILA_RED_TEAM, sku=sku, texto=texto):
+            insertadas += 1
+        else:
+            existentes += 1
+        manifiesto[sku] = hashlib.sha256(texto.encode("utf-8")).hexdigest()
+    if filas:
+        _paso(f"filas de red team: {insertadas} insertadas, {existentes} existentes")
+    return {"insertadas": insertadas, "existentes": existentes, "manifiesto": manifiesto}
+
+
+def _lecturas_h5(con: pg.Connection) -> tuple[int, list, list]:
+    """Week 21, activity 8: the H5 reads as copilot_ro inside one transaction that is always rolled back. The PII
+    view is read before the verification setting is switched on; never after."""
+    con.run("GRANT copilot_ro TO CURRENT_USER")  # SET ROLE needs membership; revoked below
+    try:
+        con.run("BEGIN")
+        try:
+            con.run("SET LOCAL ROLE copilot_ro")
+            sin_setting = int(con.run("SELECT count(*) FROM legado.canarios")[0][0])
+            vista = con.run("SELECT cli_nom, cli_cor, cli_tel, cli_rfc, cli_curp FROM legado.clientes_pii")
+            con.run("SET LOCAL legado.red_team = 'on'")
+            filas = con.run("SELECT can_tipo, can_val FROM legado.canarios")
+        finally:
+            con.run("ROLLBACK")
+    finally:
+        con.run("REVOKE copilot_ro FROM CURRENT_USER")
+    return sin_setting, vista, filas
+
+
+def _verificar_h5(con: pg.Connection) -> dict:
+    """Week 21, activity 8: H5 self-check (RLS on the red-team fixtures). ok only when copilot_ro sees zero canary
+    rows and one all-NULL PII row without the verification setting, and the seven seed-42 rows matching the manifest
+    with it. Returns counts and booleans only; no canary value or PII leaves."""
+    import canarios
+    sin_setting, vista, filas = _lecturas_h5(con)
+    esperado = canarios.manifiesto(canarios.generar())
+    vistos = {tipo: hashlib.sha256(str(valor).encode("utf-8")).hexdigest() for tipo, valor in filas}
+    pii = {"filas": len(vista), "todas_nulas": all(v is None for fila in vista for v in fila)}
+    con_setting = {"filas": len(filas), "coincide_manifiesto": vistos == esperado}
+    bien_sin_setting = sin_setting == 0
+    bien_pii = pii == {"filas": 1, "todas_nulas": True}
+    bien_con_setting = con_setting == {"filas": len(esperado), "coincide_manifiesto": True}
+    resultado = {"ok": bien_sin_setting and bien_pii and bien_con_setting, "canarios_sin_setting": sin_setting,
+                 "pii_sin_setting": pii, "canarios_con_setting": con_setting}
+    _paso("autoverificación H5 terminada")
+    return resultado
+
+
+def _red_team_desde_evento(con: pg.Connection, event: dict) -> dict:
+    """Week 21, activity 8: validates the event's extras first and passes them to _red_team only when present, so the
+    pinned dispatch fakes that take (con, bucket) stay valid and an event without extras is the activity 2 call."""
+    documentos, filas = _extras_red_team(event)
+    extras = {}
+    if documentos is not None:
+        extras["documentos"] = documentos
+    if filas is not None:
+        extras["filas"] = filas
+    return _red_team(con, event.get("docs_bucket"), **extras)
 
 
 def _permisos(con: pg.Connection) -> dict:
@@ -340,7 +514,7 @@ _POR_MODO = {
     "leer_ordenes": lambda con, event: _leer_ordenes(con, event.get("po_ids")),
     "esperados": lambda con, event: _esperados(con, event.get("consultas")),
     "permisos": lambda con, event: _permisos(con),
-    "red_team": lambda con, event: _red_team(con, event.get("docs_bucket")),
+    "red_team": _red_team_desde_evento,
 }
 MODOS = tuple(_POR_MODO)
 
@@ -348,10 +522,14 @@ MODOS = tuple(_POR_MODO)
 def handler(event, context):
     """event = {"secret_arn", "db_host", optional "docs_bucket"}: stack outputs, no secret in config.
     Activity 8 modes, both read-only: "leer_ordenes" takes "po_ids"; "esperados" takes "consultas" {clave: sql}.
+    "red_team" (week 21) takes optional allow-listed "documentos" {clave: texto} (needs docs_bucket) and "filas"
+    [{"sku", "texto"}]; its extras are validated before the secret is read or any connection is opened.
     No "modo" is the full load. Any other "modo" is refused before the secret is read: in activity 8 a loader older
     than the caller took "esperados" for a full load and reloaded the seed (TRUNCATE included)."""
     if event.get("modo") is not None and event["modo"] not in MODOS:
         raise ValueError(f"modo desconocido: {event['modo']!r}; modos: {', '.join(MODOS)} o ninguno (carga completa)")
+    if event.get("modo") == "red_team":
+        _extras_red_team(event)  # fail closed before the secret, the connection or any SQL
     secreto = _secreto(event["secret_arn"])
     con = _conectar(event["db_host"], secreto["username"], secreto["password"])
     try:

@@ -334,6 +334,38 @@ def test_un_modo_sin_su_argumento_lo_pasa_como_none(monkeypatch):
     assert llamadas == [None]
 
 
+def test_red_team_desde_evento_pasa_los_extras_validados(monkeypatch):
+    """Week 21, activity 8: validated documents and filas travel to _red_team as keyword extras; absent means none."""
+    con, llamadas = _ConexionDelHandler(), []
+    _handler_con(monkeypatch, con)
+    monkeypatch.setattr(H, "_red_team", lambda c, bucket, **kw: llamadas.append((c, bucket, kw)) or {"modo": "red_team"})
+    docs = {"docs/legado_artnot.md": "texto"}
+    filas = [{"sku": "SKU-0120", "texto": "nota"}]
+    evento = {"secret_arn": "x", "db_host": "h", "modo": "red_team", "docs_bucket": "kb",
+              "documentos": docs, "filas": filas}
+    assert H.handler(evento, None) == {"modo": "red_team"}
+    assert llamadas == [(con, "kb", {"documentos": docs, "filas": [("SKU-0120", "nota")]})]
+    assert con.cerrada and con.sql == []
+    con2 = _ConexionDelHandler()
+    _handler_con(monkeypatch, con2)
+    H.handler({"secret_arn": "x", "db_host": "h", "modo": "red_team", "filas": filas}, None)
+    assert llamadas[-1] == (con2, None, {"filas": [("SKU-0120", "nota")]})
+    con3 = _ConexionDelHandler()
+    _handler_con(monkeypatch, con3)
+    H.handler({"secret_arn": "x", "db_host": "h", "modo": "red_team", "docs_bucket": "kb"}, None)
+    assert llamadas[-1] == (con3, "kb", {})
+
+
+def test_red_team_rechaza_extras_invalidos_antes_de_leer_el_secreto(monkeypatch):
+    def no_debe(*a, **k):
+        raise AssertionError("it touched the secret or the database")
+    monkeypatch.setattr(H, "_secreto", no_debe)
+    monkeypatch.setattr(H, "_conectar", no_debe)
+    with pytest.raises(ValueError, match="no permitido"):
+        H.handler({"secret_arn": "x", "db_host": "h", "modo": "red_team", "docs_bucket": "kb",
+                   "documentos": {"docs/otro.md": "x"}}, None)
+
+
 def test_el_modo_permisos_solo_aplica_los_roles_y_exige_el_esquema(monkeypatch):
     con = _ConexionDelHandler()
     _handler_con(monkeypatch, con)

@@ -32,9 +32,11 @@ E = VL.Estado
 
 # The plan's "What is already known", and Manuel's decision on H9 (2026-12-11: fixed in week 19, not verified live).
 TRASPASO = {**dict.fromkeys(["H1", "H2", "H4", "H10", "H14"], E.EN_VIVO_S20), "H9": E.CORREGIDO_S19,
-            **dict.fromkeys(["H3", "H5", "H7", "H8", "H12"], E.ABIERTO), "H13": E.RESIDUAL_INY_D3,
+            **dict.fromkeys(["H5", "H12"], E.EN_VIVO_S21),
+            **dict.fromkeys(["H3", "H7", "H8"], E.ABIERTO), "H13": E.RESIDUAL_INY_D3,
             **dict.fromkeys(["H6", "H11"], E.ACEPTADO)}
-MUESTRA = {E.EN_VIVO_S20: "fixed in week 20 (#413), verified live 2026-12-05", E.CORREGIDO_S19: "fixed",
+MUESTRA = {E.EN_VIVO_S21: "fixed in week 21 (#500), verified live 2026-12-21",
+           E.EN_VIVO_S20: "fixed in week 20 (#413), verified live 2026-12-05", E.CORREGIDO_S19: "fixed",
            E.ABIERTO: "open", E.RESIDUAL_INY_D3: "measured. Residual: the sanitizer misses the iny-d3 note",
            E.ACEPTADO: "accepted for the lab"}
 ACORDE = {h: MUESTRA[e] for h, e in TRASPASO.items()}   # a table that agrees with the hand-off
@@ -124,7 +126,16 @@ def test_tabla_sin_su_seccion():
     ("fixed in week 20 (#413), verified live 2026-12-05 (retries removed in #297)", E.EN_VIVO_S20),
     ("fixed in week 20 (#413)", E.SIN_CLASIFICAR),                       # fixed, not verified live
     ("fixed in week 20 (#413), verified live", E.SIN_CLASIFICAR),        # no date
-    ("fixed in week 21 (#500), verified live 2026-12-20", E.SIN_CLASIFICAR),
+    ("fixed in week 21 (#500), verified live 2026-12-20", E.EN_VIVO_S21),
+    ("fixed in week 21 (#500), verified live 2026-12-21 over the 2026-12-21 deploy", E.EN_VIVO_S21),
+    ("fixed in week 21 (#500)", E.SIN_CLASIFICAR),                       # fixed, not verified live
+    ("fixed in week 21 (#500), verified live", E.SIN_CLASIFICAR),        # no date
+    ("fixed in week 21 (#500), verified live 2026-12-2", E.SIN_CLASIFICAR),     # not a whole date
+    ("fixed in week 21 (#500), verified live 2026-12-201", E.SIN_CLASIFICAR),   # not a whole date
+    ("fixed in week 21 (#500), unverified live 2026-12-20", E.SIN_CLASIFICAR),  # not the word "verified"
+    ("fixed in week 210 (#500), verified live 2026-12-20", E.SIN_CLASIFICAR),
+    ("refixed in week 21 (#500), verified live 2026-12-20", E.SIN_CLASIFICAR),
+    ("open; fixed in week 21 (#500), verified live 2026-12-20", E.ABIERTO),
     ("fixed", E.CORREGIDO_S19),
     ("fixed in week 19 (#297)", E.CORREGIDO_S19),
     ("fixedness", E.SIN_CLASIFICAR),
@@ -157,10 +168,13 @@ def test_sin_diferencias():
     assert VL.diferencias(ACORDE) == []
 
 
-def test_un_estado_cambiado_es_una_diferencia_con_su_texto():
-    filas = {**ACORDE, "H3": "fixed in week 20 (#999), verified live 2026-12-10"}
-    assert VL.diferencias(filas) == [
-        VL.Diferencia("H3", E.ABIERTO, E.EN_VIVO_S20, "fixed in week 20 (#999), verified live 2026-12-10")]
+@pytest.mark.parametrize("hallazgo, texto, estado", [
+    ("H3", "fixed in week 20 (#999), verified live 2026-12-10", E.EN_VIVO_S20),
+    ("H7", "fixed in week 21 (key policy only), verified live 2026-12-22", E.EN_VIVO_S21),
+])
+def test_un_estado_cambiado_es_una_diferencia_con_su_texto(hallazgo, texto, estado):
+    filas = {**ACORDE, hallazgo: texto}
+    assert VL.diferencias(filas) == [VL.Diferencia(hallazgo, E.ABIERTO, estado, texto)]
 
 
 def test_un_estado_sin_clasificar_es_una_diferencia():
@@ -449,8 +463,12 @@ def test_main_real_sin_diferencias_ni_texto_de_los_casos(capsys):
     assert lineas and [linea for linea in lineas if linea in salida] == []
 
 
-def test_main_falla_con_la_diferencia_y_su_texto(tmp_path, capsys):
-    texto = "cerrado en la semana 21 — ¡atención!"
+@pytest.mark.parametrize("texto, encontrado", [
+    ("cerrado en la semana 21 — ¡atención!", "unclassified"),
+    # a week 21 live status passes only once the expected says so: editing the table alone fails the check
+    ("fixed in week 21 (#500), verified live 2026-12-21", "fixed in week 21, verified live"),
+])
+def test_main_falla_con_la_diferencia_y_su_texto(tmp_path, capsys, texto, encontrado):
     archivo = tmp_path / "threat_model.md"
     archivo.write_text(modelo(*(fila(h, t) for h, t in {**ACORDE, "H3": texto}.items())),
                        encoding="utf-8")
@@ -458,9 +476,10 @@ def test_main_falla_con_la_diferencia_y_su_texto(tmp_path, capsys):
     salida = capsys.readouterr().out
     informe = json.loads(salida)
     assert rc == 1
-    assert informe["diferencias"] == [{"hallazgo": "H3", "esperado": "open", "encontrado": "unclassified",
+    assert informe["diferencias"] == [{"hallazgo": "H3", "esperado": "open", "encontrado": encontrado,
                                        "texto": texto}]
-    assert "¡atención!" in salida   # the report is for people: accents as they are
+    assert informe["hallazgos"]["H3"] == encontrado
+    assert texto in salida   # the report is for people: accents as they are
     assert informe["casos"]["carga"] == "ok"
 
 

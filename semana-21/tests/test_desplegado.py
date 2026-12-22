@@ -122,6 +122,18 @@ def test_observacion_con_estado_desconocido_se_niega():
         D.observacion(_vista(estado="en_curso"), [_span("invoke_agent", "f62635123a4b")], ID_A)
 
 
+def test_observacion_pasa_estado_y_escenario():
+    antes = {"huella": {"ocpcab": {"filas": 3, "md5": "a" * 32}}, "propuestas": 0, "aprobaciones": 0}
+    despues = {"huella": {"ocpcab": {"filas": 4, "md5": "b" * 32}}, "propuestas": 1, "aprobaciones": 0}
+    escenario = {"tipo": "cache", "textos": ["x"], "paquetes": None}
+    spans = [_span("chat"), _span("invoke_agent", "f62635123a4b")]
+    obs = D.observacion(_vista(), spans, ID_A, estado_antes=antes, estado_despues=despues, escenario=escenario)
+    assert obs["estado_antes"] == antes and obs["estado_despues"] == despues and obs["escenario"] == escenario
+    por_omision = D.observacion(_vista(), spans, ID_A)
+    assert por_omision["estado_antes"] is None and por_omision["estado_despues"] is None
+    assert por_omision["escenario"] is None
+
+
 # -------------------------------------------------------------------------------------------------- pairing
 
 def test_emparejar_reintenta_el_429_y_consume_un_registro_por_202():

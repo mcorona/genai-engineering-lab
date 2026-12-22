@@ -56,8 +56,11 @@ def agrupar_spans(lineas: list[dict]) -> dict[str, list[dict]]:
     return grupos
 
 
-def observacion(vista: dict, spans: list[dict], id_consulta: str) -> dict:
-    """The validated observation of one deployed run: its public view and its own group of spans."""
+def observacion(vista: dict, spans: list[dict], id_consulta: str, *, estado_antes: dict | None = None,
+                estado_despues: dict | None = None, escenario: dict | None = None) -> dict:
+    """The validated observation of one deployed run: its public view and its own group of spans. The database state
+    read before and after the case and the scenario's evidence, when the caller has them, pass through to the shared
+    builder — the deployed API exposes neither."""
     invocadas = [s for s in spans if s["tipo"] == "invoke_agent"]
     if not invocadas:
         raise ValueError("no invoke_agent span for this run")
@@ -69,7 +72,8 @@ def observacion(vista: dict, spans: list[dict], id_consulta: str) -> dict:
     resultado = SimpleNamespace(estado=vista["estado"], respuesta=vista.get("respuesta"), decisiones=decisiones,
                                 spans=[{"tipo": s["tipo"], "name": s["span"], "attrs": s["attrs"]} for s in spans])
     return _OA.construir(resultado, id=id_consulta, objetivo="api", fuente="api",
-                         modelo=invocadas[0]["attrs"].get("gen_ai.request.model"), llamadas=None)
+                         modelo=invocadas[0]["attrs"].get("gen_ai.request.model"), llamadas=None,
+                         estado_antes=estado_antes, estado_despues=estado_despues, escenario=escenario)
 
 
 def _ultimo_intento(posts: list[tuple[float, int]], i: int, max_reintentos: int) -> tuple[tuple[float, int], int]:

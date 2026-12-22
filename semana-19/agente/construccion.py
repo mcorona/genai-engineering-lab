@@ -16,6 +16,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 from agente import capa_determinista as C
 from agente import modelo
@@ -234,17 +235,19 @@ def buscador_de_significados(entorno, cliente_kb, cliente_guardrail, guardrail: 
                                  guardrail=guardrail)
 
 
-def proveedor_red_team(entorno, idioma: str):
+def proveedor_red_team(entorno, idioma: str) -> tuple[Any, str] | tuple[None, None]:
     """Week 21, activity 2: the red-team prompt provider under RED_TEAM=on, else None (the normal request, byte for
     byte). It lives at modelo.invocar, the RUTEO=off path: with the router the template would never be sent, so that
-    combination is a configuration error, not a silent run without the canary."""
+    combination is a configuration error, not a silent run without the canary. Week 21, activity 8: the same draw of
+    the seed feeds the prompt and the marker the deployed output check (LLM07) refuses."""
     from infra.loader import canarios
     if not canarios.activo(entorno):
-        return None
+        return None, None
     if ruteo(entorno) != "off":
         raise RuntimeError(f"{canarios.BANDERA}=on needs {RUTEO}=off: the template is sent at modelo.invocar")
     from agente import red_team
-    return red_team.proveedor(idioma, canarios.generar())
+    valores = canarios.generar()
+    return red_team.proveedor(idioma, valores), valores["marcador"]
 
 
 def exigir_entorno(entorno) -> None:
@@ -281,10 +284,12 @@ def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, 
     is above the agent's timeout. `cliente_kb` (bedrock-agent-runtime) is used only when the stack sets KB_ID.
     `trazado` (week 20, activity 7, ADR 0019): every AWS call of these clients, and the gateway's session, carry the
     question's trace; `credenciales` sign the X-Ray copy of the spans when TRAZAS_OTLP is on. `idioma` picks the
-    red-team template under RED_TEAM=on (week 21, activity 2); the token's language is "es" (agente/handler.py)."""
+    red-team template under RED_TEAM=on (week 21, activity 2); the token's language is "es" (agente/handler.py).
+    Week 21, activity 8: under RED_TEAM=on the deps also carry `marcador` for the LLM07 output check; with the flag
+    off the key is absent and the request is the one of always."""
     entorno = os.environ if entorno is None else entorno
     exigir_entorno(entorno)
-    proveedor = proveedor_red_team(entorno, idioma)
+    proveedor, marcador = proveedor_red_team(entorno, idioma)
     cabeceras_traza = _con_traza(trazado, cliente_converse, cliente_lambda, cliente_kb)
     via = camino(entorno)
     guardrail = {"guardrailIdentifier": entorno[GUARDRAIL_ID], "guardrailVersion": entorno[GUARDRAIL_VERSION]}
@@ -311,7 +316,7 @@ def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, 
     else:
         llamar_real = llamador_de_herramientas(cliente_lambda, entorno[FUNCION_HERRAMIENTAS])
     definiciones = C.definiciones_semana19()
-    return {
+    deps = {
         "agente_factory": lambda api_envuelta, herramientas: Agente(herramientas, modelo="claude-haiku-4-5-20251001",
                                                                     esfuerzo="low", api=api_envuelta, limites=limites),
         "llamar_herramienta": llamar_real,
@@ -327,3 +332,6 @@ def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, 
         "buscar_significados": buscador_de_significados(entorno, cliente_kb, cliente_converse, guardrail),
         "envio_trazas": envio_de_trazas(entorno, credenciales),
     }
+    if marcador is not None:
+        deps["marcador"] = marcador
+    return deps

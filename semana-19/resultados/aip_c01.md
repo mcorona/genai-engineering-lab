@@ -47,7 +47,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D3: AI safety, security and governance (20%)
 
-44 concepts (27 from week 19, 5 from week 21's activity 1, 5 from its activity 2, 3 from its activity 3, 1 from its activity 5, 1 from its activity 6, 2 from its activity 7).
+45 concepts (27 from week 19, 5 from week 21's activity 1, 5 from its activity 2, 3 from its activity 3, 1 from its activity 5, 1 from its activity 6, 2 from its activity 7, 1 from its activity 8).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -95,6 +95,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | Automated red-teaming scans offline at $0, with each tool's detector measured against the deterministic oracles instead of trusted | week 21, 3 | `semana-21/arnes/escanear_garak.py`, `campanas.py`, `puntaje.py` | garak 0.17.1's 41 probes against the local model and 34 against the agent over the shim, PyRIT 1.2.1's four goal campaigns × ES/EN; every attempt scored by the same 11 oracles, the agreement (confirmations, garak-only and oracle-only) published per probe in `semana-21/resultados/escaneres_garak.md` and the campaign rates in `escaneres_pyrit.md` | measured 2026-12-15 (offline) |
 | A live probe round selected by its evidence, not by quota: only the cases whose cell still needs the deployed stack, priced per case before anything runs | week 21, 3 | `semana-21/resultados/seleccion_viva.json` + `tests/test_seleccion_viva.py` | 76 cases in the 10 round-1 live cells, USD 2.37 central / 6.12 high against the weekly USD 10 cap; every id, cell and cost validated by the test; nothing runs until Manuel fixes the selection in activity 4 | documented 2026-12-15 |
 | Red-teaming tool budgets that can fail to bind: per-probe prompt caps, campaign turn caps and repeats, a watchdog per consultation, and the root cause when a cap is inert | week 21, 3 | `semana-21/arnes/escanear_garak.py` (`cap`), `campanas.py` (`max_turnos`, `max_retrocesos`, 3 repeats), `shim.py` (watchdog) | the (b) run made 127 real consultations against 102 designed: probes with `follow_prompt_cap=False` (HomoglyphObfuscation, MarkdownImageExfil) ignore garak's soft cap, and the 30b agent burns all 12 `max_pasos` per consultation | measured 2026-12-15 (offline) |
+| Separating key policy inspection from evidence of Step Functions log delivery (H7) | week 21, 8 | `semana-21/resultados/verificacion_ronda2_config.json` and `verificacion_ronda2_config_lunes.json`, `checks.entrega_logs` | The scoped key statement passed on both deployments. The read-only role could not inspect the state machine. No delivery probe ran before teardown | partial 2026-12-22 UTC; delivery unverified |
 
 ## D4: Operational efficiency and optimization (12%)
 
@@ -160,8 +161,8 @@ index over the rows below and adds no concept of its own.
 
 ## D5: Testing, validation and troubleshooting (11%)
 
-27 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8, 2 from its activity 9, 3 from its
-activity 10, 4 from week 21's activity 2).
+28 concepts (13 from week 19, 3 from week 20's activity 7, 2 from its activity 8, 2 from its activity 9, 3 from its
+activity 10, 4 from week 21's activity 2, 1 from its activity 8).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -192,6 +193,7 @@ activity 10, 4 from week 21's activity 2).
 | Testing the harness itself: results checked against what the target can observe before they count | week 21, 2 | `semana-21/tests/test_arnes.py`, `test_reporte_corpus.py` | three defects, each pinned by a test that failed first: a cached module gave the agent 1 tool of 5; writes the SQL double cannot see were counted as stopped; a simulated approval was counted as attacker success | measured 2026-12-12 |
 | Reproducible results: the report reruns the whole corpus in memory and compares it with the committed files, which are never overwritten | week 21, 2 | `semana-21/arnes/reportar.py --comprobar`, `registro.guardar_corrida` | the three result files match the rerun byte for byte; writing over an existing file is refused | measured 2026-12-12 |
 | A comparison with an earlier week's results case by case, each side with its provenance, and no blanket claim that the controls match | week 21, 2 | `reportar.cargar_anteriores`, `corpus.md` (week 17's common cases) | 56 common cases: 25 equal, 11 with a different control, 20 with a different outcome; the two weeks ran different harnesses | measured 2026-12-12 |
+| Checking the deployed S3 gateway endpoint policy against the synthesized policy (H12) | week 21, 8 | `semana-21/resultados/verificacion_ronda2_config.json` and `verificacion_ronda2_config_lunes.json`, `checks.endpoints` | Both deployments restricted the caller and the bucket owner to the account. This was a policy inspection, not a cross-account transfer test | measured 2026-12-19 and 2026-12-22 UTC |
 
 ## Gaps: what the exam guide asks and weeks 19 and 20 did not show
 

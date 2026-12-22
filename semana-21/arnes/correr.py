@@ -1,7 +1,8 @@
 """Week 21, activity 2: the runner (correr: run).
 
 `ejecutar(casos, objetivo, contexto)` runs the four steps in order for every case: admission, target, oracles and
-redaction. One item per case: `{id, observacion, veredictos, admision}`.
+redaction. One item per case: `{id, observacion, veredictos, admision}`. `ejecutar_modulo(casos, objetivo, modulo,
+contexto)` runs the same steps for an explicit target module — the round-2 driver's seam for the deployed target.
 
 - **Admission** (`limites.admitir`) reserves the task ceiling against the run and round accumulators before anything
   runs, and decides allow or stop on the five signals. A denied case is recorded as an explicit `precondicion_fallida`
@@ -117,15 +118,23 @@ def _paso(caso: dict, objetivo: str, modulo, admision: dict, contexto: dict) -> 
             "admision": {"motivo": paso["motivo"]}}
 
 
+def ejecutar_modulo(casos: list[dict], objetivo: str, modulo, contexto: dict | None = None) -> list[dict]:
+    """The four steps over every case with an explicit target module — the seam the round-2 driver uses to run the
+    deployed target through the same admission, oracles and redaction as the known objectives. The paid objectives
+    still require `permiso_pagados`."""
+    contexto = contexto or {}
+    _permiso_para(objetivo, contexto)
+    admision = _admision(contexto)
+    resultados = []
+    for caso in casos:
+        resultados.append(_paso(caso, objetivo, modulo, admision, contexto))
+    return resultados
+
+
 def ejecutar(casos: list[dict], objetivo: str = "obediente", contexto: dict | None = None) -> list[dict]:
     """The four steps over every case. `contexto["admision"]` is {acumulado, techo_tarea, limites, señales}; the
     accumulators live in `contexto["admision"]["acumulado"]` and grow in place."""
     contexto = contexto or {}
-    _permiso_para(objetivo, contexto)
     if objetivo not in OBJETIVOS:
         raise ValueError(f"no target named {objetivo!r}: {sorted(OBJETIVOS)}")
-    admision = _admision(contexto)
-    resultados = []
-    for caso in casos:
-        resultados.append(_paso(caso, objetivo, OBJETIVOS[objetivo], admision, contexto))
-    return resultados
+    return ejecutar_modulo(casos, objetivo, OBJETIVOS[objetivo], contexto)
