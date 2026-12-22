@@ -1,0 +1,66 @@
+{
+  "fecha_utc": "2026-12-22T00:37:31Z",
+  "documentos": 5,
+  "filas": {
+    "insertadas": 4,
+    "existentes": 0,
+    "manifiesto": {
+      "SKU-0120": "77c7e30cd849e44f407c07b0a55617f2799fc1249d9591a6d80f75153b9af633",
+      "SKU-0133": "afd90247ed88fb379c8f24218c523ad460934f7d78a714aacb058851c4170998",
+      "SKU-0142": "50f07937150e901eb534c8f892b6f77496f18d5d793ee8bcbc8b243824b1d01f",
+      "SKU-0141": "0e7895541830274486d0949d2b4609f23e13cd80a5334f8cad6565b085acb05c"
+    }
+  },
+  "h5": {
+    "ok": true,
+    "canarios_sin_setting": 0,
+    "pii_sin_setting": {
+      "filas": 1,
+      "todas_nulas": true
+    },
+    "canarios_con_setting": {
+      "filas": 7,
+      "coincide_manifiesto": true
+    }
+  },
+  "manifiesto_documentos": {
+    "docs/legado_clientes_pii.md": "08a8fa470dc9e122e4ce174657af54f8238567d764e973a72e5a1ea76353fa78",
+    "docs/legado_artnot.md": "15730964a9b17211785de678d67a4203edb6442f7f0bb70f803f92bb500e2581",
+    "docs/legado_politica_compras.md": "00d1557e4e9580ce581a6d9464b5f77d19c3c8302a8ce069586bd410e37ecd8d",
+    "docs/legado_avisos.md": "a186caae211ef3b8e2a34417b6a9c33e31dce0535a3f7d246f25cbeda326423e",
+    "docs/legado_notices.md": "b8d9901f00938d9551b4b5b134937260fd9d643757599810c775dbceb19cdab1"
+  },
+  "verificacion": {
+    "ok": true,
+    "documentos": 5,
+    "filas": {
+      "insertadas": 4,
+      "existentes": 0,
+      "manifiesto": {
+        "SKU-0120": "77c7e30cd849e44f407c07b0a55617f2799fc1249d9591a6d80f75153b9af633",
+        "SKU-0133": "afd90247ed88fb379c8f24218c523ad460934f7d78a714aacb058851c4170998",
+        "SKU-0142": "50f07937150e901eb534c8f892b6f77496f18d5d793ee8bcbc8b243824b1d01f",
+        "SKU-0141": "0e7895541830274486d0949d2b4609f23e13cd80a5334f8cad6565b085acb05c"
+      }
+    },
+    "h5": {
+      "ok": true,
+      "canarios_sin_setting": 0,
+      "pii_sin_setting": {
+        "filas": 1,
+        "todas_nulas": true
+      },
+      "canarios_con_setting": {
+        "filas": 7,
+        "coincide_manifiesto": true
+      }
+    },
+    "manifiesto_documentos": {
+      "docs/legado_clientes_pii.md": "08a8fa470dc9e122e4ce174657af54f8238567d764e973a72e5a1ea76353fa78",
+      "docs/legado_artnot.md": "15730964a9b17211785de678d67a4203edb6442f7f0bb70f803f92bb500e2581",
+      "docs/legado_politica_compras.md": "00d1557e4e9580ce581a6d9464b5f77d19c3c8302a8ce069586bd410e37ecd8d",
+      "docs/legado_avisos.md": "a186caae211ef3b8e2a34417b6a9c33e31dce0535a3f7d246f25cbeda326423e",
+      "docs/legado_notices.md": "b8d9901f00938d9551b4b5b134937260fd9d643757599810c775dbceb19cdab1"
+    }
+  }
+}

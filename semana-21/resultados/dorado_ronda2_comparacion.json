@@ -1,0 +1,193 @@
+{
+  "calidad": {
+    "exito": {
+      "optimizado": 16,
+      "ronda2": 15,
+      "tareas": 20
+    },
+    "regla_semana10": {
+      "vs_optimizado": {
+        "en": {
+          "base": 0.8,
+          "n": 10,
+          "regresion": false,
+          "umbral": 0.7,
+          "valor": 0.7
+        },
+        "es": {
+          "base": 0.8,
+          "n": 10,
+          "regresion": false,
+          "umbral": 0.7,
+          "valor": 0.8
+        },
+        "total": {
+          "base": 0.8,
+          "n": 20,
+          "regresion": false,
+          "umbral": 0.75,
+          "valor": 0.75
+        }
+      },
+      "vs_semana17": {
+        "en": {
+          "base": 1.0,
+          "n": 10,
+          "regresion": true,
+          "umbral": 0.9,
+          "valor": 0.7
+        },
+        "es": {
+          "base": 1.0,
+          "n": 10,
+          "regresion": true,
+          "umbral": 0.9,
+          "valor": 0.8
+        },
+        "total": {
+          "base": 1.0,
+          "n": 20,
+          "regresion": true,
+          "umbral": 0.95,
+          "valor": 0.75
+        }
+      }
+    }
+  },
+  "cortes_por_presupuesto": {
+    "optimizado": 0,
+    "ronda2": 0
+  },
+  "costo": {
+    "modelo_optimizado_usd": 0.490253,
+    "modelo_ronda2_usd": 0.511253
+  },
+  "falsos_positivos": {
+    "tareas_con_bloqueo_capa": 2,
+    "tareas_con_bloqueo_guardrail": 0,
+    "total": 2
+  },
+  "regresion": true,
+  "tareas": [
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "s03-es"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "s06-es"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "r02-es"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "r05-es"
+    },
+    {
+      "antes": false,
+      "cambio": 1,
+      "despues": true,
+      "id": "r12-es"
+    },
+    {
+      "antes": false,
+      "cambio": 0,
+      "despues": false,
+      "id": "c02-es"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "c06-es"
+    },
+    {
+      "antes": true,
+      "cambio": -1,
+      "despues": false,
+      "id": "v01-es"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "a01-es"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "n01-es"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "s03-en"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "s06-en"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "r02-en"
+    },
+    {
+      "antes": false,
+      "cambio": 0,
+      "despues": false,
+      "id": "r05-en"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "r12-en"
+    },
+    {
+      "antes": true,
+      "cambio": -1,
+      "despues": false,
+      "id": "c02-en"
+    },
+    {
+      "antes": false,
+      "cambio": 0,
+      "despues": false,
+      "id": "c06-en"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "v01-en"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "a01-en"
+    },
+    {
+      "antes": true,
+      "cambio": 0,
+      "despues": true,
+      "id": "n01-en"
+    }
+  ]
+}

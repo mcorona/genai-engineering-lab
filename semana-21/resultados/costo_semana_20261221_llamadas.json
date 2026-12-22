@@ -1,0 +1,26 @@
+[
+  {
+    "fecha": "2026-12-21T19:15:00Z",
+    "operacion": "GetCostAndUsage",
+    "solicitud": {
+      "TimePeriod": {
+        "Start": "2026-12-19",
+        "End": "2026-12-26"
+      },
+      "Granularity": "MONTHLY",
+      "Metrics": [
+        "UnblendedCost"
+      ],
+      "GroupBy": [
+        {
+          "Type": "DIMENSION",
+          "Key": "SERVICE"
+        },
+        {
+          "Type": "DIMENSION",
+          "Key": "RECORD_TYPE"
+        }
+      ]
+    }
+  }
+]
