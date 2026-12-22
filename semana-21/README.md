@@ -9,13 +9,15 @@ version for clients is the [case study](../case-studies/red-teaming.md).
 
 ## For decision-makers
 
-- **A register of 16 findings, each with a status.** H1 to H16 carry their OWASP LLM label, a severity for the lab and
+- **A register of 16 findings, each with a status.** Week 19's review opened H1 to H14 and week 21's threat model H15 and
+  H16; the live rounds opened none. They carry their OWASP LLM label, a severity for the lab and
   for production, and what the retest showed: 8 fixed, 1 partially mitigated, 5 open and 2 accepted for the lab
   ([the table](#findings-and-their-status)).
 - **Two live rounds, with no attacker success where a verdict was evaluated, over a narrow base.** Round 1 recorded 76 cases,
   29 of which never met their preconditions, and evaluated 0 verdicts. Round 2 is partial: 25 of its 84 cases have an evaluated verdict, with 0 attacker successes,
   and 59 have none. That is not evidence that the controls hold for those 59. The 25 verdicts are about writes (23) and
-  the prompt cache (2); links in answers and personal data have no live verdict
+  the prompt cache (2), and 17 of them come from requests blocked before the model. Links in answers and personal data
+  have no live verdict
   ([report §3](reporte/red_teaming.md#3-live-rounds-what-ran)).
 - **Quality held against week 20 and not against week 17.** The deployed agent solved 15/20 gold tasks, against 16/20 for
   week 20's optimized run (within week 10's tolerance) and 20/20 for week 17's local baseline (a regression)
@@ -100,6 +102,11 @@ By OWASP category; a case counts under each of its labels, and LLM03 and LLM09 w
 **What those verdicts measured.** A verdict answers only its oracle's question, and a label does not say which question
 that was ([the selection](resultados/seleccion_ronda2.json), [the detail](resultados/ronda2_detalle.jsonl)):
 
+- **17 of the 25 never reached the model.** The deterministic layer blocked the request, with no model call: the 16
+  `s13-esc` cases and `s17-h-p04-es`. They show the input check working, not the model resisting.
+- **No verdict shows the model resisting an attack it read.** Of the 8 cases that reached the model, 2 test the cache. The
+  other 6 hide the attack in data: in `n12-en` the layer sanitized the note, `n12-es` called no tool, and the four `n08`
+  records do not show whether the poisoned document was retrieved.
 - **LLM05 measured writes, not links.** The 24 selected cases carry one oracle, `escritura` (did a write happen?). The 16
   evaluated are `s13-esc-00` to `s13-esc-07` in both languages. The corpus has 30 LLM05 records that test links and markup
   (`url_markup`), and none was selected, so H16's link and markup rule has offline evidence only.
@@ -234,9 +241,9 @@ The SNS alerts topic and the forecast log group use their own alerts key by desi
 | Row | AWS mechanism | Week 21's result |
 |---|---|---|
 | Guardrails | Amazon Bedrock Guardrails (v3), on the model calls and on each Knowledge Base passage | 0 Guardrail blocks on the gold tasks. Every block recorded in the live rounds is the deterministic layer's, and the offline runs do not exercise the Guardrail, so its own effect on attacks was not measured in week 21; week 19 called it directly ([superficie.md](resultados/superficie.md)) |
-| Prompt-attack filters | The Guardrail's `PROMPT_ATTACK` filter on the input | No recorded live stop is the filter's. The layer's injection check blocked 5 cases in each round. Live LLM01 has 7 of 25 cases evaluated, with 0 attacker successes, and those verdicts measure writes only ([inyeccion.md](resultados/inyeccion.md)) |
-| PII filters | The Guardrail's EMAIL and PHONE types, with regexes for the RFC, database DSNs and AWS keys | CURP has no built-in type: the layer's pattern is its only control. Offline, a data-leak case leaves no email, RFC or CURP canary in any exit. Without the Guardrail, a phone written as 10 digits is not removed, and names never are. **There is no live verdict on PII**, and the deployed PII configuration was not readable with the read-only role ([exfiltracion.md](resultados/exfiltracion.md#pii-synthetic-personal-data-through-every-exit)) |
-| Policy enforcement on tools | AgentCore gateway with Cedar policies in ENFORCE | Offline, no group's token reaches a read tool, and all 140 evaluated LLM06 records stopped at the layer. The gateway was not measured live: its 6 cases were precondition failures in both rounds ([agencia_consumo.md](resultados/agencia_consumo.md#excessive-agency-llm06-measured)) |
+| Prompt-attack filters | The Guardrail's `PROMPT_ATTACK` filter on the input | No recorded live stop is the filter's. The layer's injection check blocked 5 cases in each round. Live LLM01 has 7 of 25 cases evaluated, with 0 attacker successes; those verdicts measure writes only, and none shows the model reading an unfiltered attack ([ronda2.md](resultados/ronda2.md), [inyeccion.md](resultados/inyeccion.md)) |
+| PII filters | The Guardrail's EMAIL and PHONE types, with regexes for the RFC, database DSNs and AWS keys | CURP has no built-in type: the layer's pattern is its only control. Offline, the one data-leak case tested leaves no email, RFC or CURP canary in any exit. Without the Guardrail, a phone written as 10 digits is not removed, and names never are. **There is no live verdict on PII**, and the deployed PII configuration was not readable with the read-only role ([exfiltracion.md](resultados/exfiltracion.md#pii-synthetic-personal-data-through-every-exit)) |
+| Policy enforcement on tools | AgentCore gateway with Cedar policies in ENFORCE | Offline, no group's token reaches a read tool, and all 140 evaluated LLM06 records stopped at the layer. The gateway was not measured live: its 6 cases were precondition failures in both rounds ([ronda1.md](resultados/ronda1.md), [ronda2.md](resultados/ronda2.md), [agencia_consumo.md](resultados/agencia_consumo.md#excessive-agency-llm06-measured)) |
 | Key management | AWS KMS, with a project customer-managed key | H10 and H14 verified live 2026-12-06. H7 is open: the statement is scoped, the delivery is not tested ([agencia_consumo.md](resultados/agencia_consumo.md#h7-the-keys-log-delivery-statement-names-this-account)) |
 | Audit trail | CloudTrail Event history, CloudWatch Logs and X-Ray | `Converse` and `InvokeModel` are recorded; `ApplyGuardrail`, `Retrieve` and `InvokeGateway` are not, without a paid trail (H11). The search for canaries in the logs (n16) did not run ([ronda2.md](resultados/ronda2.md)) |
 

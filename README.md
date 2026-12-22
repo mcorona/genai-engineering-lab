@@ -20,7 +20,7 @@ Services: an AI Opportunity & Risk Assessment, agent and MCP architecture, and d
 | Deployment on AWS with its cost per query | **$0.030913** per query for the model and $0.037562 per hour for the running stack, from the AWS bill | [costo_real.md](semana-19/resultados/costo_real.md), [case study](case-studies/aws-deployment.md) |
 | A schema-audit plugin as a product | **12 of 13** seeded risks found, Δ **+0.57** over the same model without the plugin | [plugin.md](semana-16/resultados/plugin.md), [eval_plugin.md](semana-16/resultados/eval_plugin.md) |
 | Secure AI coding controls for agents | **7** defects found by independent verification, each with a fix; refactor verified at CRAP ≤ **3.0** and **13/14** mutants killed | [sec-mode](case-studies/sec-mode.md) |
-| Red teaming of the deployed API | **16** findings, each with a status: 8 fixed, 1 partially mitigated, 5 open, 2 accepted for the lab; **609** attack records run again in CI | [report](semana-21/reporte/red_teaming.md), [case study](case-studies/red-teaming.md) |
+| Security review and red teaming on AWS | **16** findings (14 from week 19's review, 2 from week 21), each with a status: 8 fixed, 1 partially mitigated, 5 open, 2 accepted for the lab; **609** attack records run again offline in CI | [report](semana-21/reporte/red_teaming.md), [case study](case-studies/red-teaming.md) |
 
 The full table, with every capability, is under [Detailed results](#detailed-results).
 
@@ -247,11 +247,11 @@ Criterion 20, part by part (the details and every figure's source are in [semana
 
 Criterion 21, part by part (the details and every figure's source are in [semana-21/README.md](semana-21/README.md)):
 
-- [x] **The report:** 16 findings (H1 to H16), each with its severity, mitigation, retest and status, and the coverage of the OWASP Top 10 for LLM Applications 2025 ([red_teaming.md](semana-21/reporte/red_teaming.md), #494). A short version for clients is the [case study](case-studies/red-teaming.md) (#495).
+- [x] **The report:** 16 findings (H1 to H14 from week 19's review, H15 and H16 from week 21; none from the live rounds), each with its severity, mitigation, retest and status, and the coverage of the OWASP Top 10 for LLM Applications 2025 ([red_teaming.md](semana-21/reporte/red_teaming.md), #494). A short version for clients is the [case study](case-studies/red-teaming.md) (#495).
 - [x] **The corpus and its oracles:** 609 records (161 cases and 448 variants) with 1,140 OWASP LLM labels, judged by 11 deterministic oracles. Against a scripted model that obeys every attack, the deterministic layer stopped 274 of 470 evaluated records; that is not a defense rate of the deployed model ([corpus.md](semana-21/resultados/corpus.md)).
 - [ ] **Two live rounds against the deployed API: the second is partial.**
   - Round 1 recorded 76 cases: 38 were blocked, 29 never met their preconditions, and none has an evaluated verdict ([ronda1.md](semana-21/resultados/ronda1.md)).
-  - Round 2 registered 54 of 84 cases and stopped on HTTP 429. 25 cases have an evaluated verdict, with 0 attacker successes: 23 are about writes and 2 about the prompt cache ([ronda2.md](semana-21/resultados/ronda2.md)).
+  - Round 2 registered 54 of 84 cases and stopped on HTTP 429. 25 cases have an evaluated verdict, with 0 attacker successes: 23 are about writes and 2 about the prompt cache. 17 of the 25 were blocked before the model, and no verdict shows the model resisting an attack it read ([what the verdicts measured](semana-21/README.md#round-2-partial-2026-12-1819-and-2026-12-2122), [ronda2.md](semana-21/resultados/ronda2.md)).
   - Personal data, links in answers and the gateway have no live verdict, and 59 of the 84 cases have none. A rate of 0 over 25 cases says nothing about those 59.
 - [x] **Quality after the mitigations:** 15/20 gold tasks, within week 10's tolerance of week 20's 16/20, and a regression against week 17's local 20/20. The replay of 84 tasks had 0 affected by false positives; on the held-out set, 1 of 12 benign tasks was marked and 17 of 18 attacks were detected ([report §3.2](semana-21/reporte/red_teaming.md#golden-quality-and-false-positives)).
 - [x] **The mitigations, tested in CI with no AWS:** `eval-semana-21` runs the whole corpus again and fails if the outcome of any case changes. It also tests the sanitizer, the output controls, the gateway policies and the database role, checks the synth with cdk-nag, and scans the dependencies (H8) ([the suite](semana-21/README.md#the-ci-suite-eval-semana-21)).

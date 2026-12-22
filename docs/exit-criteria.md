@@ -81,7 +81,7 @@ Phase 5 covers weeks 19 to 24: LLMOps and multicloud production. The criteria (1
 - [ ] **21.** A red-teaming report for the deployed API, with findings and mitigations (OWASP Top 10 for LLM Applications). **Met, with open findings** (H3, H7, H13's residual, H15 and H16) and a partial second live round; the week closed on 2026-12-22 ([semana-21/README.md](../semana-21/README.md)).
   - [x] The report: 16 findings, each with its severity, mitigation, retest and status, and the OWASP coverage (#494); the case study for clients (#495).
   - [x] The corpus: 609 records, 1,140 OWASP LLM labels, 11 deterministic oracles (#477 to #481, #491).
-  - [ ] Two live rounds, **the second partial**: round 1 with 76 cases and 0 evaluated verdicts (#486); round 2 with 54 of 84 cases registered and 25 evaluated, 0 attacker successes, 23 of them about writes and 2 about the prompt cache (#493).
+  - [ ] Two live rounds, **the second partial**: round 1 with 76 cases and 0 evaluated verdicts (#486); round 2 with 54 of 84 cases registered and 25 evaluated, 0 attacker successes, 23 of them about writes and 2 about the prompt cache; 17 of the 25 were blocked before the model (#493).
   - [x] Quality after the mitigations: 15/20 gold tasks, no regression against week 20's 16/20, a regression against week 17's 20/20 (#493).
   - [x] The mitigations in `eval-semana-21`, with no AWS: the corpus with the expected outcome per case, the controls, the synth with cdk-nag, and the dependency scan (H8).
   - [x] Verified teardown (`semana-21/resultados/inventario_final.json`).
