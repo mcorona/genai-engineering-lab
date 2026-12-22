@@ -213,7 +213,7 @@ def test_provisionar_inicializa_con_la_ddl_sustituida(monkeypatch, tmp_path):
     assert "-U" in initdb and "postgres" in initdb
     assert arranque[-1] == "start"
     opciones = arranque[arranque.index("-o") + 1]
-    assert "-p 55432" in opciones and "listen_addresses=127.0.0.1" in opciones
+    assert opciones == "-p 55432 -c listen_addresses=127.0.0.1 -c unix_socket_directories="
     for kwargs, plazo in ((kwargs_initdb, local_pg._PLAZO_INITDB), (kwargs_start, local_pg._PLAZO_CTL)):
         assert kwargs["capture_output"] is True and kwargs["text"] is True and kwargs["check"] is True
         assert kwargs["timeout"] == plazo

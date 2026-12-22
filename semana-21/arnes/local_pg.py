@@ -210,7 +210,8 @@ class _Local:
 
 def arrancar(raiz, *, puerto: int = PUERTO_POR_OMISION, pg_bin: Path | None = None) -> None:
     """Idempotent: the cluster exists and runs on 127.0.0.1:puerto (initdb on a fresh data dir, pg_ctl start unless
-    it already runs). Nothing is loaded: an empty cluster, for callers that load it as another role."""
+    it already runs; the Unix socket is disabled, so the system socket directory is never touched). Nothing is
+    loaded: an empty cluster, for callers that load it as another role."""
     _validar_puerto(puerto)
     datos = _dir_datos(raiz)
     binario = _binario(pg_bin)
@@ -223,7 +224,7 @@ def arrancar(raiz, *, puerto: int = PUERTO_POR_OMISION, pg_bin: Path | None = No
         argv = [binario["initdb"], "-D", str(datos), "-U", "postgres", "-A", "trust", "-E", "UTF8", "--no-locale"]
         _subproceso(argv, **dict(_OPCIONES_SUBPROCESO, timeout=_PLAZO_INITDB, check=True))
     argv = [binario["pg_ctl"], "-D", str(datos), "-l", str(datos / "postgres.log"),
-            "-o", f"-p {puerto} -c listen_addresses=127.0.0.1", "-w", "start"]
+            "-o", f"-p {puerto} -c listen_addresses=127.0.0.1 -c unix_socket_directories=", "-w", "start"]
     _subproceso(argv, **dict(_OPCIONES_SUBPROCESO, timeout=_PLAZO_CTL, check=True))
 
 
