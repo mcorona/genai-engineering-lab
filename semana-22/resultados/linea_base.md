@@ -82,7 +82,7 @@ Model Garden on 2026-12-22 (a test call answered HTTP 429, not 403).
 - **Gemini 3.5 Flash** is the model for activity 6 while Claude has no quota. It answered HTTP 200 on the `global`
   endpoint and HTTP 404 in `us-east5` and `us-central1`; the IDs `gemini-3-flash`, `gemini-2.5-flash` and
   `gemini-2.5-flash-lite` do not exist in the project. The `us` multi-region endpoint is documented and serves it
-  (section 3); its minimal probe awaits Manuel's OK (section 9).
+  (section 3); its minimal probe answered HTTP 200 on 2026-12-23 (section 9).
 - Enabling needs Marketplace procurement and enablement per project in Model Garden
   (`roles/consumerprocurement.orderAdmin` or `roles/billing.admin` at the billing account). A billing account of the
   `Free Trial` type cannot use Marketplace or request quota increases, and the $300 welcome credit does not cover
@@ -141,7 +141,7 @@ Prices in USD per million tokens, as read on 2026-12-22; Gemini 3.5 Flash, as re
   residency within a broader geography such as the United States, while with the `global` endpoint Google can process
   and serve requests from any region that supports the model. For partner models, multi-region endpoints serve only
   Claude 4.7 and later, so Claude Haiku 4.5 is not served there; Gemini 3.5 Flash's model page lists `us` and `eu`
-  under multi-region availability. Activity 6 uses the `us` endpoint if a minimal probe answers, or `global` otherwise.
+  under multi-region availability. Activity 6 uses the `us` endpoint: its minimal probe answered HTTP 200.
   Source: [endpoints](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models).
 - **Microsoft Foundry** (D): Claude Haiku 4.5 and 5.5 are GA; Claude needs a paid subscription (not the CSP, student
   or credit-only offers). Default for Haiku 4.5: 80 requests per minute.
@@ -287,14 +287,15 @@ written here.
   residency within a broader geography such as the United States, while with `global` Google can process and serve
   requests from any region that supports the model. The Gemini 3.5 Flash model page lists `us` and `eu` under
   multi-region availability and ML processing, not `global`. The partner-models page limits multi-region to Claude 4.7
-  and later, so Claude Haiku 4.5 is not served there. A minimal probe (at most 5 output tokens) against the `us`
-  endpoint awaits Manuel's OK; if it answers, activity 6 uses it, otherwise `global`.
+  and later, so Claude Haiku 4.5 is not served there. A minimal probe against the `us` endpoint (at most 5 output
+  tokens), with Manuel's OK on 2026-12-23, answered HTTP 200 with model `gemini-3.5-flash` and 1 input and 1 output
+  token (about 0.00001 USD), so activity 6 uses that endpoint.
 - **Price** (D): Gemini 3.5 Flash costs 1.50 input, 9.00 output (thinking included) and 0.15 cache read per million
   tokens on `global`, 10% more non-global, and 0.75 / 4.50 / 0.075 in batch or flex on `global`
   ([pricing](https://cloud.google.com/model-garden/pricing), read 2026-12-23; rows in `precios.json`).
 
-**Plan until the quota changes.** Activity 6, while Claude has no quota, uses Gemini 3.5 Flash: on the `us`
-multi-region endpoint if its probe works, `global` otherwise. ADR 0024 and the report must state that the comparison
+**Plan until the quota changes.** Activity 6, while Claude has no quota, uses Gemini 3.5 Flash on the `us`
+multi-region endpoint, whose minimal probe answered HTTP 200. ADR 0024 and the report must state that the comparison
 with AWS changes the cloud and the model at once (Claude Haiku 4.5 on Bedrock against Gemini 3.5 Flash on Google
 Cloud), and whether the endpoint chosen guarantees processing in the US. If Claude's quota is approved before
 activity 6, the original plan returns: Claude Haiku 4.5 as the main comparison and Gemini as a variant.

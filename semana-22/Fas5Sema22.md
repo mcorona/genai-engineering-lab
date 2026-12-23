@@ -371,8 +371,9 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
 - 2026-12-23: addendum to activity 1, in [`resultados/linea_base.md`](resultados/linea_base.md) section 9. Claude Haiku
   4.5's three quota requests in `us-east5` were denied automatically (granted value 0), and the Basic support plan
   cannot open a technical quota case; Haiku 5.5 was not requested. Gemini 3.5 Flash answers HTTP 200 on the `global`
-  endpoint only (404 in `us-east5` and `us-central1`); its price and the `us` multi-region endpoint
+  and `us` multi-region endpoints (404 in `us-east5` and `us-central1`); its price and the `us` multi-region endpoint
   (`aiplatform.us.rep.googleapis.com`) were verified on the providers' pages. While there is no Claude quota, activity
-  6 uses Gemini 3.5 Flash on the `us` multi-region endpoint if its minimal probe answers, or `global` otherwise; ADR
-  0024 and the report state that the comparison changes cloud and model at once, and whether the endpoint guarantees
-  processing in the US. If Claude's quota is approved before activity 6, Haiku 4.5 returns as the main comparison.
+  6 uses Gemini 3.5 Flash on the `us` multi-region endpoint, whose minimal probe (with Manuel's OK) answered HTTP 200
+  with 1 input and 1 output token; ADR 0024 and the report state that the comparison changes cloud and model at once,
+  and whether the endpoint guarantees processing in the US. If Claude's quota is approved before activity 6, Haiku 4.5
+  returns as the main comparison.

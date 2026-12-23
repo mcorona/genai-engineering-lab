@@ -267,7 +267,7 @@
    ],
    "brecha": {
     "sin_equivalente": null,
-    "distinto": "This lab's new account started at 0 in us-east5, and its three increase requests were denied automatically on 2026-12-23 with a granted value of 0; the Basic support plan cannot open a technical quota case. Gemini 3.5 Flash needs no quota request: it answered HTTP 200 on the global endpoint only, and HTTP 404 in us-east5 and us-central1.",
+    "distinto": "This lab's new account started at 0 in us-east5, and its three increase requests were denied automatically on 2026-12-23 with a granted value of 0; the Basic support plan cannot open a technical quota case. Gemini 3.5 Flash needs no quota request: it answered HTTP 200 on the global and the us multi-region endpoints, and HTTP 404 in us-east5 and us-central1.",
     "costo": null
    }
   }
