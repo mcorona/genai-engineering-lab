@@ -61,6 +61,10 @@ semana-18/**/.secretos.env
 cdk.out/
 .terraform/
 *.tfstate*
+# Week 22: Terraform variables and saved plans can hold the project and the billing account
+*.tfvars
+*.tfvars.json
+*.tfplan
 semana-19/**/.secretos.env
 semana-19/.build/
 

@@ -38,22 +38,41 @@ V21 = cargar("verificar_entorno_s21", S21 / "preparar" / "verificar_entorno.py")
 
 # ---------- plan ----------
 
-def test_plan_sin_traspaso_y_con_diez_actividades_completas():
-    texto = PLAN.read_text(encoding="utf-8")
-    assert "## Para Claude CLI" not in texto and "Primer mensaje sugerido" not in texto
-    acts = S20T.actividades(PLAN)
-    assert [t.split(".", 1)[0] for t in acts] == [str(n) for n in range(1, 11)], list(acts)
-    incompletas = [t for t, c in acts.items()
-                   if not (re.search(r"^- \*\*Time:\*\* ~\d+(\.\d+)? h", c, re.M) and "**Cost:** " in c
-                           and re.search(r"^- \*\*AIP-C01:\*\* .*\bD[1-5]\b", c, re.M))]
-    assert incompletas == []
+CAMPOS_ACTIVIDAD = (r"^- \*\*Time:\*\* ~\d+(\.\d+)? h", r"\*\*Cost:\*\* ", r"^- \*\*AIP-C01:\*\* .*\bD[1-5]\b")
 
 
-def test_plan_criterio_21_y_reglas_de_la_semana():
-    texto = PLAN.read_text(encoding="utf-8")
-    assert "**Criterion 21 (root README):**" in texto and "week 10 rule" in texto
-    assert "never the Anthropic API" in texto
-    assert "(../docs/glossary.md)" in texto.split("\n## ", 1)[0]
+def defectos_del_plan(plan: Path, frases: tuple[str, ...]) -> list[str]:
+    """What a week's plan lacks or should not have: the hand-off section left in, the glossary note missing from the
+    introduction, a phrase the week depends on, the ten activities in order, and each one's time, cost and exam
+    domain. Week 22's test reuses it with its own plan."""
+    texto = plan.read_text(encoding="utf-8")
+    defectos = [f"sobra: {s}" for s in ("## Para Claude CLI", "Primer mensaje sugerido") if s in texto]
+    if "(../docs/glossary.md)" not in texto.split("\n## ", 1)[0]:
+        defectos.append("falta: glossary note")
+    defectos += [f"falta: {f}" for f in frases if f not in texto]
+    actividades = S20T.actividades(plan)
+    if [t.split(".", 1)[0] for t in actividades] != [str(n) for n in range(1, 11)]:
+        defectos.append(f"actividades: {list(actividades)}")
+    return defectos + [f"incompleta: {t}" for t, cuerpo in actividades.items()
+                       if not all(re.search(c, cuerpo, re.M) for c in CAMPOS_ACTIVIDAD)]
+
+
+def test_plan_sin_traspaso_completo_y_con_las_reglas_de_la_semana():
+    assert defectos_del_plan(PLAN, ("**Criterion 21 (root README):**", "week 10 rule",
+                                    "never the Anthropic API")) == []
+
+
+def test_los_defectos_de_un_plan_se_nombran(tmp_path):
+    completa = "- **AIP-C01:** D1.\n- **Time:** ~1.5 h. **Cost:** $0.\n"
+    actividades = "".join(f"### {n}. A{n}\n{completa}" for n in range(1, 11))
+    plan = tmp_path / "plan.md"
+    plan.write_text(f"# P\n[g](../docs/glossary.md) regla\n\n## Activities\n\n{actividades}\n## Log\n", encoding="utf-8")
+    assert defectos_del_plan(plan, ("regla",)) == []
+    sin_dominio = actividades.replace("### 10. A10\n- **AIP-C01:** D1.", "### 11. A11\n- **AIP-C01:** none.")
+    plan.write_text(f"# P\n\n## Activities\n\n{sin_dominio}\n## Para Claude CLI\n", encoding="utf-8")
+    assert defectos_del_plan(plan, ("regla",)) == [
+        "sobra: ## Para Claude CLI", "falta: glossary note", "falta: regla",
+        f"actividades: {[f'{n}. A{n}' for n in (*range(1, 10), 11)]}", "incompleta: 11. A11"]
 
 
 # ---------- pins ----------

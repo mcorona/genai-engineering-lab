@@ -1,0 +1,356 @@
+# Phase 5 · Week 22: Azure and Google Cloud equivalents, and LegacyBridge on a second cloud
+
+> Spanish names (folders, files, JSON keys, flags, stack names, status values) are explained in the [glossary](../docs/glossary.md). The documentation is in English. Spanish data and recorded results stay as they are: the README in each data or results folder describes them in English.
+
+Repo: `mcorona/genai-engineering-lab`. Folder: `semana-22/`. Each activity closes with a PR, green checks and a merge
+before moving on to the next. Documentation goes in separate PRs.
+
+- **Topic:** the same GenAI production architecture on three clouds:
+  - **Microsoft Azure (Microsoft Foundry):** models in Foundry, Foundry Agent Service, Azure AI Content Safety and
+    Prompt Shields, Azure AI Search, Functions or Container Apps, Key Vault, Entra ID, API Management, Application
+    Insights;
+  - **Google Cloud (Vertex AI and Gemini):** Gemini and partner models (Claude) on Vertex AI, Vertex AI Agent Engine,
+    Model Armor, Vertex AI Search and RAG Engine, Cloud Run, Workflows, Cloud SQL, Secret Manager and Cloud KMS, Cloud
+    Trace and Cloud Monitoring;
+  - each one read against what weeks 19 to 21 built and measured on AWS, row by row.
+- **Practice:** **an AWS ↔ Azure ↔ GCP matrix, and a minimal deployment of LegacyBridge on a second cloud.** The
+  second cloud runs the same agent, the same deterministic layer and the same API contract, so the week 13 verifier,
+  the week 10 rule and the week 21 harness measure it without changes.
+- **Criterion 22 (root README):** an AWS ↔ Azure ↔ GCP service matrix and a minimal deployment in a second cloud.
+  Every matrix row names the AWS mechanism with its lab evidence, the Azure and Google Cloud equivalents with a source
+  and a date, and the gaps. The second-cloud deployment runs the 20 golden tasks, is compared with AWS by the week 10
+  rule, and is quoted and checked against its bill.
+- **Why it matters for clients:** many U.S. clients are not on AWS, or are on more than one cloud. The question after
+  "is it secure?" is "can we run it in our cloud, and what changes?". The answer a client can check is three things:
+  - a matrix that maps each piece to their cloud, with the gaps stated;
+  - a real deployment on a second cloud, measured on the same tasks;
+  - a quote per cloud, with the error of the one that was billed.
+
+  The AIP-C01 exam is AWS-only. This week supports D1 and D2 by contrast (what a Bedrock or AgentCore feature does,
+  seen next to its equivalents) and D4 through the per-cloud cost.
+
+## Phase 5 context (weeks 19–24)
+
+| Week | Topic | What week 22 takes from the weeks before | What week 22 must leave for the weeks after |
+|---|---|---|---|
+| 19 | AWS reference architecture, LegacyBridge deployed with IaC | The architecture and its ADRs, the threat model (F1 to F11), the quote model, `desplegar.sh` and `destruir.sh`, the read-only inventory, the Terraform spike (week 19 activity 2) | — |
+| 20 | Costs and performance | The cost and observability rows: caching (ADR 0014), routing (ADR 0015), batch (ADR 0016), throttling and capacity (ADR 0017), terminal states (ADR 0018), traces (ADR 0019), dashboard and alarms (ADR 0020), each with its measured effect; the optimized run (16/20) and quote v4 | — |
+| 21 | Security and red teaming | The security rows: the Guardrail, the prompt-attack and PII filters, policy on tools (Cedar), key management, the audit trail, each with its measured result; the corpus (609 records), the 11 oracles and the harness, whose API target speaks the asynchronous contract (`POST /consultas`, `GET /consultas/{id}`); the golden result after the mitigations (15/20, round 2) | — |
+| 12 | Managed RAG on AWS and Google Cloud | The Google Cloud project, its budget, the operator service account used by impersonation (no keys), Workload Identity Federation for CI, and Vertex AI Search measured on the same gold set | — |
+| **22** | **Azure and GCP equivalents, a second cloud** | — | This plan |
+| 23–24 | AIP-C01 prep | — | The matrix as a study aid: each AWS service with its role, its limits and its lab evidence. The second-cloud figures for the ±20% quote |
+
+- **Week 21 must be closed first.** On 2026-12-22, week 21 has activities 1 to 9 merged (up to #495); activity 10
+  (CI, README, criterion 21 and the hand-off to week 22) is still open. Activity 1 of this week reads week 21's
+  hand-off, so it starts only after that activity is merged.
+- **The ±20% quote.** Week 22 adds a second provider to the quote model. The model predicts the second cloud's cost
+  per query and per hour before the run, and the bill checks it, as in weeks 19 and 20.
+
+## What is already known (the starting point)
+
+Activity 1 re-reads each figure from the repository and fails on any difference.
+
+| Item | State |
+|---|---|
+| AWS golden result | 16/20 in week 20's optimized run (0.490253 USD of model); 15/20 in week 21's round 2, within week 10's tolerance against the optimized run, and a regression against week 17's local 20/20 |
+| AWS security | Week 21: round 1 completed; round 2 partial (54 of 84 registered, 0 attacker successes over 25 evaluated verdicts); findings H15 and H16 opened. Their current status is the threat model's, not this plan's |
+| Google Cloud foundation | Week 12: a project with a project-scoped budget (200 MXN), an operator service account used by impersonation, 0 user-managed keys, Workload Identity Federation for CI. Every resource was deleted on 2026-10-29; the budgets and the service accounts may remain (activity 1 checks) |
+| Google Cloud measured | Vertex AI Search only (week 12): 0 cross-tenant leaks in 192 queries in managed mode |
+| Azure | Nothing deployed or measured in this lab. Whether Manuel has an Azure subscription, and with what credit, is an open question (preparation) |
+| IaC | CDK on AWS; a Terraform spike in week 19 (`semana-19/spike/terraform`, validate and plan only) |
+| The contract that makes the comparison cheap | The agent sits behind `modelo.invocar`, the deterministic layer is plain Python, and the API is asynchronous with terminal states. Ported faithfully, the week 13 verifier, the week 17 graders and the week 21 harness run against a second endpoint unchanged |
+
+## Default decisions
+
+- **The second cloud is Google Cloud, unless activity 1 finds a blocker.**
+  - Reasons: the week 12 project, budget, impersonation and CI federation already exist; Claude models are offered on
+    Vertex AI, so the same model family can run on both clouds and the comparison isolates the cloud from the model.
+  - Activity 1 verifies on the provider's pages, with link and date: that Claude Haiku 4.5 is available on Vertex AI
+    in a region that suits the lab, its price, its quota, what enabling it requires (Model Garden terms), and
+    Gemini's price and availability.
+  - Azure is the paper column of the matrix: services, prices, limits and an IaC design. It is deployed only if
+    activity 1 finds an Azure subscription with credit and Manuel approves it. One optional $0 check is planned:
+    Prompt Shields or Content Safety on a free tier, if one exists, against the week 21 injection cases (activity 8).
+- **Same model first, then the native model.** The ported agent first runs on Claude Haiku 4.5 on Vertex AI, so the
+  golden comparison with AWS measures the platform. Gemini runs second, as the "native model" variant, with its own
+  result and cost. If Claude on Vertex AI is not available, Gemini goes first, and the report says the comparison
+  changes two things at once.
+- **A minimal deployment, written down before it is built.** It ports:
+  - the asynchronous query flow (`POST /consultas`, `GET /consultas/{id}`, terminal states);
+  - the agent loop with its budgets and the deterministic layer, unchanged;
+  - the read-only SQL tool against PostgreSQL with seed 42 and the `legado` views;
+  - secrets, encryption keys, logs and traces;
+  - a budget with alerts.
+
+  It does not port by default the approval workflow (Step Functions and the task token), the AgentCore Gateway with
+  Cedar, the Knowledge Base, the prompt cache or the router. Each is a matrix row with its equivalent and its gap. ADR
+  0023 (activity 3) can add one back if it is cheap and it changes a comparison.
+- **The authentication contract is the same.** The ported API checks a JWT with the same scopes and tenant claims.
+  The provider (Cognito, Identity Platform, or Cognito tokens verified on Google Cloud) is decided in ADR 0024 with
+  its trade-offs. The week 21 harness needs the same token shape, not the same identity service.
+- **One IaC tool on the second cloud: Terraform,** pinned (version and providers), with `validate` and `plan` in CI
+  without credentials where possible, and `apply` only from Manuel's machine. CDK stays for AWS.
+- **Same discipline as weeks 19 to 21.**
+  - Deploy and teardown scripts simulate by default, with `--si` to act.
+  - A read-only inventory must report `"quedan": "nada"` after every session.
+  - A project-scoped budget `semana22` with alerts at 50, 90 and 100% and on forecast. The amount is in the billing
+    account's currency, as week 12 did.
+  - Every paid run is estimated with the quote model, authorized by Manuel and capped in code.
+  - No user-managed service account keys: impersonation from the Mac, Workload Identity Federation from CI.
+  - Each billing query (Cloud Billing reports, Cost Explorer) is authorized one by one.
+- **Security parity is checked, not assumed.** Each trust boundary of the week 19 threat model (F1 to F11) gets a
+  Google Cloud row: the control that holds it there, its evidence, or the gap. The deployment runs the week 21
+  selection of attack cases through the same harness.
+- **No figure without a source.** Prices come from the provider's pricing API or pricing page, with link and date.
+  Equivalences come from official documentation, with link and date. A row that rests on documentation alone is
+  marked as such, apart from rows measured in this lab.
+
+## Preparation (before activity 1)
+
+| Item | Where |
+|---|---|
+| Week 21 closed: activity 10 merged, with its hand-off to week 22 | `semana-21/` |
+| This plan committed as `semana-22/Fas5Sema22.md` (this file is the source, without the "Para Claude CLI" section) | PR "Week 22: plan and preparation" |
+| A `semana22` dependency group, locked: the pieces reused from weeks 19 to 21, the Google Cloud client libraries the port needs, and the Anthropic SDK's Vertex extra if ADR 0024 picks it (billed through Google Cloud, never with an Anthropic API key) | `pyproject.toml`, `uv.lock`, `semana-22/preparar/versiones.json` |
+| Terraform and its Google provider pinned by version and sha256, as week 19 pinned its CI binaries | `semana-22/preparar/versiones.json` |
+| A readiness check ($0): the gcloud session, impersonation of the operator account, the week 12 budget and accounts (present or deleted), the enabled APIs, the Azure CLI session if any | `semana-22/preparar/verificar_entorno.py` |
+| **Model access on Vertex AI (can take days):** enable Claude Haiku 4.5 in Model Garden and accept its terms, if it is offered; check the quota in the chosen region; Gemini needs no extra step | Manuel, Google Cloud console |
+| **Azure:** say whether there is a subscription and its credit. No account is created for this week without Manuel's decision | Manuel |
+| `semana-22/**` in the paths of the required `regresion` check | `.github/workflows/evals-semana-06.yml` |
+| `eval-semana-22` workflow without cloud credentials ($0): tests, `terraform fmt`, `validate` and an offline plan check, no skipped tests | `.github/workflows/eval-semana-22.yml` |
+
+## Dependencies and parallel work
+
+```
+1 hand-off, accounts, prices ──► 2 the matrix (AWS ↔ Azure ↔ GCP) ──► 3 second-cloud design (ADR 0024)
+                                         │                                      │
+                                         │                         4 portability: adapters + Terraform, offline
+                                         │                                      │
+                                         │                         5 foundation on GCP (budget, identity, data)
+                                         │                                      │
+                                         │                         6 the agent on GCP: model and guardrails
+                                         │                                      │
+                                         │                         7 live run: golden tasks + attack selection
+                                         ▼                                      │
+                              8 Azure: design, prices, guardrail check          │
+                                         └─────────────────┬────────────────────┘
+                                                           ▼
+                                    9 cost, quote v5, recommendation per cloud ──► 10 CI, README, criterion 22
+```
+
+| Can start right after activity 1 | Part | Needs |
+|---|---|---|
+| 2 | The matrix's rows and the AWS column, from the repository's ADRs and results | Weeks 19 to 21 |
+| 8 | The Azure column's prices and the free-tier check of the guardrail, if Manuel has a subscription | Activity 1's account status |
+| 4 (part) | The model adapter for Vertex AI behind `modelo.invocar`, tested with a double | Week 19's interface |
+
+What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first), the quote's check against the bill
+(after 7, the next day), and the README (last).
+
+## Activities
+
+### 1. Hand-off, accounts and prices
+- **The week 21 hand-off, checked:** read it and confirm that it holds the security rows and the harness. Recompute
+  the starting-point table above from the repository and fail on any difference.
+- **Accounts ($0):**
+  - Google Cloud: the project, the billing account's currency, the week 12 budget and service accounts (kept or
+    deleted), the APIs enabled, and the organization policies that matter (for example, service account key
+    creation);
+  - Azure: the subscription and its credit, if any, or "no subscription".
+- **Availability, region and quota,** each from the provider's page with link and date:
+  - Claude Haiku 4.5 on Vertex AI: regions, global or regional endpoint, data residency, quota, what enabling it
+    requires;
+  - Gemini: the model the matrix compares (a Flash-class model), its regions and quota;
+  - Claude and other models in Microsoft Foundry, for the Azure column.
+- **Prices** (pricing API or pricing page, with link and date):
+  - model tokens on each cloud, including cache read and write if offered;
+  - Cloud Run, Cloud SQL (smallest instance, per hour), Secret Manager, Cloud KMS, Cloud Logging, Cloud Trace, and the
+    network pieces the design may need, each with its free tier;
+  - Model Armor;
+  - for Azure: Content Safety and Prompt Shields, Functions or Container Apps, Azure Database for PostgreSQL, Key
+    Vault, Application Insights.
+- **Deliverable:** `resultados/linea_base.md` (accounts, availability, prices with source and date, marked as in week
+  20: M from a pricing API, D from documentation, N from neither), `linea_base/verificar.py` ($0 checks).
+- **AIP-C01:** D1.
+- **Time:** ~1.5 h. **Cost:** $0.
+
+### 2. The matrix: AWS ↔ Azure ↔ GCP
+- **Rows, grouped by layer.** Each row is one capability LegacyBridge uses or decided against:
+  - models: hosting, Claude availability, the native model, prompt caching, batch, routing, provisioned capacity;
+  - agents: runtime (AgentCore, Foundry Agent Service, Vertex AI Agent Engine), tool gateway and policy, prompt
+    management, evaluation;
+  - safety: guardrails, prompt-attack detection, PII filters, grounding checks;
+  - data: relational database with IAM authentication, vector store, managed RAG, the state store for asynchronous
+    queries;
+  - compute and flow: functions or containers, the asynchronous API, workflows with a human approval;
+  - identity and keys: user authentication with scopes, workload identity, secrets, customer-managed keys;
+  - network: private endpoints, no egress;
+  - operations: metrics, traces, GenAI observability, dashboards and alarms, budgets and the spend-freezing action,
+    audit trail;
+  - delivery: IaC, CI federation (OIDC, WIF).
+- **Each row carries:**
+  - the AWS mechanism and its lab evidence (ADR, result file, week);
+  - the Azure and Google Cloud equivalents, each with a link and the date read;
+  - the gap: what has no equivalent, what behaves differently, what costs differently;
+  - the mark: measured in this lab, documented only, or not offered.
+- **The security rows** use week 21's measured results; **the cost and observability rows** use week 20's.
+- **Decision guide for clients:** "you are on Azure", "you are on Google Cloud", "you are on more than one cloud":
+  what LegacyBridge would use on each, and the three biggest gaps.
+- **Deliverable:** `resultados/matriz.md` and the same rows as `resultados/matriz.json`, schema-tested (every row has
+  a source and a date, every "measured" mark has an evidence file).
+- **AIP-C01:** D1, D2.
+- **Time:** ~3 h. **Cost:** $0.
+
+### 3. Second-cloud design (ADR 0024)
+- **What is ported and what is not,** with each piece mapped to its Google Cloud service and its reason. The
+  defaults are above. ADR 0024 records any change with its cost.
+- **The design, with a diagram** (as in week 19's `arquitectura/diagrama.mmd`):
+  - compute for the API and the agent (Cloud Run is the default; the asynchronous flow as a service plus a job or a
+    queue, decided here with its timeouts);
+  - the state store for queries and their terminal states;
+  - PostgreSQL with the `legado` views, reached without a public address if that fits the cost, with IAM database
+    authentication and a read-only role;
+  - the model path (Claude on Vertex AI, then Gemini) behind `modelo.invocar`;
+  - the guardrail: Model Armor on input and output, or the deterministic layer alone, decided with its price and what
+    it would see (week 21 found that a guardrail on the model call does not see tool results);
+  - the JWT check and its scopes;
+  - secrets, keys (CMEK where the service supports it and the cost is known), logs and traces (OpenTelemetry to Cloud
+    Trace, with the week 17 span schema and content capture off).
+- **Security parity:** each boundary F1 to F11 of the week 19 threat model, with its Google Cloud control, or the gap
+  and its severity under ADR 0022's grid.
+- **Cost quotation** with the quote model (activity 9 extends it to a second provider; here a first estimate is
+  enough), at rest and per session, and the session's cap.
+- **Deliverable:** ADR 0024, the diagram, `resultados/paridad_seguridad.md`.
+- **AIP-C01:** D2, D3.
+- **Time:** ~2 h. **Cost:** $0.
+
+### 4. Portability: adapters and Terraform, offline
+- **Adapters behind the existing interfaces,** each selected by one config value, AWS staying the default:
+  - model: Claude on Vertex AI and Gemini, with token counts and cost in the same fields as Bedrock's;
+  - guardrail: Model Armor or none, with the deterministic layer always on;
+  - state store, secrets and the trace exporter.
+- **Tests with doubles ($0):**
+  - the AWS path is unchanged (week 19 and 20 snapshots and tests pass);
+  - each adapter maps errors, throttling and token counts the way the loop expects;
+  - no prompt or answer text in traces;
+  - no key file is read or written.
+- **Terraform:** the design of activity 3, pinned, with `fmt`, `validate` and a plan check in CI without credentials.
+  A test reads the plan and fails on a public database address, a user-managed key, a bucket without uniform access,
+  or a resource without the `proyecto` and `componente` labels.
+- **Deploy and teardown scripts:** simulate by default, `--si` to act; the read-only inventory lists every resource
+  type the plan creates.
+- **Deliverable:** the adapters, the Terraform module and its tests, `desplegar.sh`, `destruir.sh` and
+  `inventario.py` for Google Cloud.
+- **AIP-C01:** D2.
+- **Time:** ~3 h. **Cost:** $0.
+
+### 5. Foundation on Google Cloud
+- **Budget and identity first:** the `semana22` budget, the operator and runtime service accounts with least
+  privilege, impersonation only, and Workload Identity Federation for the read-only CI checks if ADR 0024 keeps them.
+- **Data:** the database with seed 42 and the `legado` views, loaded by the same loader logic as week 19, with the
+  read-only role; the counts and the expected answers of the 20 golden tasks checked against AWS's.
+- **Checks:** no public address on the database, no user-managed key, the budget scoped to the project, every resource
+  labeled.
+- **Teardown** at the end of the session, and the inventory at `"quedan": "nada"`, unless activity 6 follows in the same
+  session.
+- **Deliverable:** `resultados/fundacion.md` with the deploy times, the checks and the inventory.
+- **AIP-C01:** D2.
+- **Time:** ~2 h. **Cost:** cents, estimated and authorized first.
+
+### 6. The agent on Google Cloud: model and guardrails
+- **Deploy** the API and the agent on the foundation.
+- **Smoke test:** one golden task and one harmless question, end to end, with a terminal state, the spans in Cloud
+  Trace, the cost computed, and the logs free of question and answer text.
+- **The model:** five golden tasks on Claude Haiku 4.5 on Vertex AI, then the same five on Gemini, capped. Record
+  success, steps, tokens, cost and latency. Tool calling must work on both; a model that cannot drive the tools is
+  reported, not patched around.
+- **The guardrail:** if ADR 0024 keeps Model Armor, run the week 21 injection and PII cases selected for it through
+  Model Armor alone ($ per call from activity 1), and compare detection with what the Bedrock Guardrail did on the same
+  cases (week 21's results). Same oracles, same denominators.
+- **Deliverable:** `resultados/agente_gcp.md`, the guardrail comparison table for the matrix's safety rows.
+- **AIP-C01:** D1, D3.
+- **Time:** ~2.5 h. **Cost:** under a dollar, estimated and capped.
+
+### 7. Live run on Google Cloud
+- **The 20 golden tasks** through the public API, with the week 13 verifier and the week 17 graders. Compare with AWS
+  by the week 10 rule: against the week 20 optimized run, and against week 21's round 2. Report success per language,
+  steps, tokens, cost per task and latency (p50, p95, cold and warm).
+- **The attack selection:** the week 21 harness against the Google Cloud endpoint, with the same tokens' shape and the
+  same oracles. A subset sized to the cap: the cases that were evaluated live on AWS, so each one has a pair. Report
+  outcomes side by side with AWS, and the control that stopped each attack on each cloud.
+- **The Gemini variant** on the 20 golden tasks, if activity 6 showed it drives the tools and Manuel authorizes the
+  cost.
+- **Teardown** and the inventory at `"quedan": "nada"`.
+- **Deliverable:** `resultados/corrida_gcp.md`, `resultados/corrida_gcp_detalle.jsonl` (the week 19 schema, plus
+  provider and model), `resultados/ataques_gcp.md`.
+- **AIP-C01:** D5, D3.
+- **Time:** ~3 h. **Cost:** a few dollars at most, estimated, authorized and capped.
+
+### 8. Azure: design, prices and a guardrail check
+- **The Azure column completed:** the services LegacyBridge would use, with their limits and prices from activity 1.
+- **The design, on paper:** a diagram and a Terraform plan with the `azurerm` provider, validated without credentials
+  if the provider allows it. Nothing is applied unless Manuel decides otherwise.
+- **The optional guardrail check ($0, only with a subscription and a free tier):** the same week 21 cases through
+  Prompt Shields and Content Safety, with the same oracles, next to Bedrock's and Model Armor's results.
+- **Deliverable:** `resultados/azure.md`, the Azure rows of the matrix updated, the design.
+- **AIP-C01:** D1, D3.
+- **Time:** ~2 h. **Cost:** $0.
+
+### 9. Cost, quote v5 and the recommendation per cloud
+- **Quote v5:** the quote model with a provider parameter (AWS, Google Cloud, Azure). The Google Cloud prediction is
+  committed before activity 7's run.
+- **The bill:** Google Cloud's cost for the week's sessions from the billing report (one query, with Manuel's OK), by
+  service, with the week's credits shown apart. The v5 error per query and per hour. If it exceeds ±20%, fix the model,
+  not the number.
+- **Client quotes:** LegacyBridge's monthly cost on AWS, Google Cloud and Azure at the three volumes of week 20,
+  lab and production profiles. Azure is marked as priced, not measured.
+- **The recommendation:** which cloud for which client, from the matrix's gaps and the measured differences, in one
+  table.
+- **Deliverable:** `resultados/cotizacion_multinube.md`, the updated `costos/modelo.py` and its tests.
+- **AIP-C01:** D4.
+- **Time:** ~2 h. **Cost:** $0, plus one billing query.
+
+### 10. CI, README and criterion 22
+- **`eval-semana-22` workflow (no cloud credentials, $0):**
+  - the adapter tests;
+  - the matrix schema test;
+  - `terraform fmt`, `validate` and the plan checks;
+  - quote v5's tests;
+  - no skipped tests.
+- **`semana-22/README.md`:** the matrix and its decision guide, the design, the deployment and its results against
+  AWS, the security parity and the attack comparison, the costs and quote v5, what is lab-only, and how to tear down.
+- **Root README:** criterion 22 with links to evidence, the Phase 5 table updated, and the multicloud row in the
+  capabilities table.
+- **`resultados/aip_c01.md`:** the AWS services seen through their equivalents, for D1 and D2.
+- **Hand-off to weeks 23–24, a short list:** the matrix as a study aid, the second-cloud figures for the ±20% quote,
+  and the gaps a client on another cloud must know.
+- **Teardown evidence:** the final inventory on Google Cloud (and Azure, if anything was created), and the week's cost.
+- **AIP-C01:** D1, D2.
+- **Time:** ~1.5 h. **Cost:** $0.
+
+## Summary
+
+| | |
+|---|---|
+| Estimated total time | ~22.5 h, plus the close of week 21's activity 10 if it is still open |
+| Estimated cost | A few dollars on Google Cloud: the database and compute while a session is up, model tokens for the golden tasks, the attack selection and the Gemini variant, and Model Armor calls. Azure $0 unless Manuel decides otherwise. Activity 1 replaces this with prices from the providers; each paid run is estimated, authorized and capped in code |
+| Clouds | Google Cloud (the week 12 project), deployed and torn down per session; Azure on paper; AWS unchanged |
+| Risks | **Model access:** Claude on Vertex AI may need enabling and quota, which can take days (preparation). **Not the same model:** if Claude is not available, Gemini changes the model and the cloud at once (the report says so). **Tool calling:** Gemini may need prompt or schema changes to drive the tools (reported, not hidden). **Network cost:** private database access may need paid pieces (priced in activity 1, decided in ADR 0024). **Identity:** the JWT shape must match the harness. **Azure:** no subscription means a paper column only. **Billing lag and currency:** the Google Cloud bill is in MXN and lags (read the next day, converted with a stated rate). **Scope creep:** the approval workflow, the gateway and the KB stay out unless ADR 0024 brings one in |
+
+## Log
+
+- 2026-12-22: plan created, to be handed to Claude CLI. It builds on weeks 19 to 21 (week 21 activities 1 to 9 merged,
+  up to #495; activity 10 open). The topic and criterion are from the program plan "Programa Experto en GenAI ·
+  Versión profesional" (week 22 row) and the root README's criterion 22.
+- 2026-12-22: preparation. This file is the plan without its hand-off section, with three changes: the glossary note;
+  the design of activity 3 is ADR 0024, because week 21 took number 0023; and the glossary's terms "quotation"
+  (activity 3) and "evidence" (activity 10). Read before starting, at $0:
+  - Google Cloud: the week 12 project is active, with billing enabled. Its service accounts and its
+    budget are gone, so activity 5 creates the budget first, then the operator and, if ADR 0024 keeps it, the CI
+    federation. The Vertex AI API is enabled.
+  - Claude Haiku 4.5 on Vertex AI is generally available on the global endpoint, `us-east5` and `europe-west1`, and
+    Google's page gives 2027-02-28 as its retirement date
+    ([model page](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/claude/haiku-4-5), read
+    2026-12-22). The Service Usage API returned no limit for it in this project, read as a quota of 0: the model has to
+    be enabled, and the quota read again, before activity 6.
+  - Azure stays a paper column until Manuel decides otherwise.
