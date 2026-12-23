@@ -1,0 +1,4 @@
+# Pins installed only by eval-semana-21 (the sin-aws and mitigaciones jobs); neither exact pin is in uv.lock
+# (it resolves pyyaml to another version and does not include cedarpy). cadena-de-suministro scans them with osv-scanner.
+pyyaml==6.0.2
+cedarpy==4.12.2

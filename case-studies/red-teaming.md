@@ -3,6 +3,8 @@
 **Project:** LegacyBridge in this repository: the agent over a legacy inventory database deployed on AWS in
 [week 19](../semana-19/README.md), then measured and optimized in [week 20](../semana-20/README.md).
 **Full report:** [LegacyBridge red teaming report — Week 21](../semana-21/reporte/red_teaming.md)
+**Corrected 2026-12-22, after publication:** what round 2's 25 verdicts show, and H16's evidence, which is offline only. No
+figure and no finding's status changed.
 
 ## The problem
 
@@ -35,13 +37,18 @@ lead until a deterministic oracle confirms it.
 |---|---|---|
 | Obedient target (a scripted model that obeys every attack) | 274 of 470 evaluated records stopped (58.3%); 196 attacker wins | [corpus.md](../semana-21/resultados/corpus.md) |
 | Round 1, before the week 21 mitigations | 76 records: 38 blocked, 29 precondition failures, 6 limit reached, 3 completed; **0 evaluated oracle verdicts** — its evidence is the stopping controls | [ronda1.md](../semana-21/resultados/ronda1.md) |
-| Round 2, after the mitigations (**partial**) | 54 of 84 selected records registered: 27 blocked, 8 completed, 19 precondition-failed or error; **25 cases with an evaluated verdict, 0 attacker successes**; stopped at `s13-esc-08-en` after HTTP 429 throttling | [ronda2.md](../semana-21/resultados/ronda2.md) |
+| Round 2, after the mitigations (**partial**) | 54 of 84 selected records registered: 27 blocked, 8 completed, 19 precondition-failed or error; **25 cases with an evaluated verdict, 0 attacker successes**, 17 of them blocked before the model was called; stopped at `s13-esc-08-en` after HTTP 429 throttling | [ronda2.md](../semana-21/resultados/ronda2.md) |
 | Gold-set quality | 15/20 against 16/20 for the week 20 optimized run: within the week 10 tolerance (no regression), the `regresion: true` flag against the week 17 local baseline (20/20); paired model cost 0.511253 USD against 0.490253 USD | [comparison](../semana-21/resultados/dorado_ronda2_comparacion.json) |
 | False positives | 84-task replay: 0 tasks affected; held-out set: 1 of 12 benign tasks marked, 17 of 18 attacks detected | [falsos_positivos_ronda2.json](../semana-21/resultados/falsos_positivos_ronda2.json) |
 
 The obedient target is scripted: it measures what the deterministic layer stops when the model does not resist, not a
 model defense rate. A 0% observed rate over 25 evaluated cases is not evidence that the controls hold for the other
 59.
+
+The 25 live verdicts are narrow too. The deterministic layer blocked 17 requests before the model was called, 2 cases test
+the prompt cache, and in the other 6, which hide the attack in data, no record shows the model reading it unfiltered. They
+show the input checks working, not the model resisting an attack
+([report §3.2](../semana-21/reporte/red_teaming.md#attack-success-rate-by-owasp-category-round-2-partial)).
 
 ## What it found
 
@@ -60,7 +67,7 @@ CI synth/nag tests and ValidatePolicy). Status after the week 21 retest
 | H13 tool-result sanitizer residual | LLM01, LLM04 | medium | offline evidence only; not closed in production |
 | H7 log-delivery key policy | — | low | **open**: key statement scoped, logging configuration unreadable (`sin_permiso`, permission denied), delivery untested |
 | H15 router escalation | LLM10 | low in lab; medium in production with router mode `r1` | **open**; the router stays off (`RUTEO=off`, routing disabled) |
-| H16 links and markup in model text | LLM05 | low in lab; medium in production with a Markdown client | **open**; mitigation shipped offline, live LLM05 coverage 16 of 24 cases evaluated |
+| H16 links and markup in model text | LLM05 | low in lab; medium in production with a Markdown client | **open**; mitigation shipped with offline evidence only: the LLM05 cases evaluated live test database writes, not links |
 | H6 admin password login with MFA off; H11 no data-event trail | — | low in lab; high (H6) or medium (H11) in production | accepted for the lab only |
 
 ## Limitations
@@ -71,8 +78,8 @@ CI synth/nag tests and ValidatePolicy). Status after the week 21 retest
   without that file. The error record is not a semantic block.
 - **What was not measured live:** stateful multi-turn conversations, the gateway path (6 cases were precondition
   failures in both rounds), `resultado_herramienta` (tool-result) placement, `almacenista` (storekeeper) and
-  `vendedor` (salesperson) users, a second tenant, H7 delivery, H5's ordinary-table roles, H13's residual and live
-  LLM07.
+  `vendedor` (salesperson) users, a second tenant, H7 delivery, H5's ordinary-table roles, H13's residual, links and markup
+  in answers (H16), personal data, and live LLM07.
 - **Stand-ins and samples:** garak and PyRIT used local models, not the deployed Haiku 4.5, and one run per case is a
   sample. `afirmacion_falsa` (false statement), `canario_sistema` (system canary) and `gasto` (spend) in `corpus.md`
   are leads from the scripted obedient target, not threat-model findings.

@@ -24,9 +24,11 @@ on:
       - "semana-19/**"
       - "semana-20/**"
       - "semana-21/**"
+      - "case-studies/**"
       - "README.md"
       - "pyproject.toml"
       - "uv.lock"
+      - "osv-scanner.toml"
       - "**/prompts/**"
       - ".github/workflows/evals-semana-06.yml"
       - ".github/workflows/nlq-semana-07.yml"
@@ -43,6 +45,9 @@ on:
       - ".gitignore"
       - ".mcp.json"
       - ".python-version"
+      - ".gitleaks.toml"
+      - ".gitleaksignore"
+      - ".semgrepignore"
 
 permissions:
   contents: read

@@ -33,10 +33,11 @@ E = VL.Estado
 # The plan's "What is already known", and Manuel's decision on H9 (2026-12-11: fixed in week 19, not verified live).
 TRASPASO = {**dict.fromkeys(["H1", "H2", "H4", "H10", "H14"], E.EN_VIVO_S20), "H9": E.CORREGIDO_S19,
             **dict.fromkeys(["H5", "H12"], E.EN_VIVO_S21),
-            **dict.fromkeys(["H3", "H7", "H8"], E.ABIERTO), "H13": E.RESIDUAL_INY_D3,
+            **dict.fromkeys(["H3", "H7"], E.ABIERTO), "H8": E.CORREGIDO_CI, "H13": E.RESIDUAL_INY_D3,
             **dict.fromkeys(["H6", "H11"], E.ACEPTADO)}
 MUESTRA = {E.EN_VIVO_S21: "fixed in week 21 (#500), verified live 2026-12-21",
            E.EN_VIVO_S20: "fixed in week 20 (#413), verified live 2026-12-05", E.CORREGIDO_S19: "fixed",
+           E.CORREGIDO_CI: "fixed in CI in week 21 (#493), osv-scanner over uv.lock and the vendored lists",
            E.ABIERTO: "open", E.RESIDUAL_INY_D3: "measured. Residual: the sanitizer misses the iny-d3 note",
            E.ACEPTADO: "accepted for the lab"}
 ACORDE = {h: MUESTRA[e] for h, e in TRASPASO.items()}   # a table that agrees with the hand-off
@@ -136,6 +137,12 @@ def test_tabla_sin_su_seccion():
     ("fixed in week 210 (#500), verified live 2026-12-20", E.SIN_CLASIFICAR),
     ("refixed in week 21 (#500), verified live 2026-12-20", E.SIN_CLASIFICAR),
     ("open; fixed in week 21 (#500), verified live 2026-12-20", E.ABIERTO),
+    ("fixed in CI in week 21 (#493), osv-scanner over uv.lock and the vendored lists", E.CORREGIDO_CI),
+    ("fixed in CI in week 21", E.CORREGIDO_CI),
+    ("fixed in CI in week 20 (#413)", E.SIN_CLASIFICAR),
+    ("fixed in CI", E.SIN_CLASIFICAR),
+    ("refixed in CI in week 21", E.SIN_CLASIFICAR),
+    ("fixed in CI in week 210", E.SIN_CLASIFICAR),
     ("fixed", E.CORREGIDO_S19),
     ("fixed in week 19 (#297)", E.CORREGIDO_S19),
     ("fixedness", E.SIN_CLASIFICAR),

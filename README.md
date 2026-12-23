@@ -20,6 +20,7 @@ Services: an AI Opportunity & Risk Assessment, agent and MCP architecture, and d
 | Deployment on AWS with its cost per query | **$0.030913** per query for the model and $0.037562 per hour for the running stack, from the AWS bill | [costo_real.md](semana-19/resultados/costo_real.md), [case study](case-studies/aws-deployment.md) |
 | A schema-audit plugin as a product | **12 of 13** seeded risks found, Δ **+0.57** over the same model without the plugin | [plugin.md](semana-16/resultados/plugin.md), [eval_plugin.md](semana-16/resultados/eval_plugin.md) |
 | Secure AI coding controls for agents | **7** defects found by independent verification, each with a fix; refactor verified at CRAP ≤ **3.0** and **13/14** mutants killed | [sec-mode](case-studies/sec-mode.md) |
+| Security review and red teaming on AWS | **16** findings (14 from week 19's review, 2 from week 21), each with a status: 8 fixed, 1 partially mitigated, 5 open, 2 accepted for the lab; **609** attack records run again offline in CI | [report](semana-21/reporte/red_teaming.md), [case study](case-studies/red-teaming.md) |
 
 The full table, with every capability, is under [Detailed results](#detailed-results).
 
@@ -126,7 +127,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | Prompts and evals | [5](semana-05/README.md) · [6](semana-06/README.md) · [7](semana-07/README.md) | A versioned prompt library; regression evals as a required PR check; bilingual natural-language querying (NLQ) measured by execution |
 | RAG and data | [8](semana-08/README.md) · [9](semana-09/README.md) · [10](semana-10/README.md) · [11](semana-11/README.md) · [12](semana-12/README.md) | Chunking, embeddings and vector databases; advanced and multi-tenant RAG; a legacy schema, PDFs, OCR and images; RAG evaluation; managed RAG on AWS and Google Cloud |
 | Agents and MCP | [13](semana-13/README.md) · [14](semana-14/README.md) · [15](semana-15/README.md) · [16](semana-16/README.md) · [17](semana-17/README.md) · [18](semana-18/README.md) | Agentic patterns and the Claude Agent SDK; a remote MCP server with OAuth, least privilege and tool-poisoning tests; the same agent in LangGraph, Strands, OpenAI Agents SDK and Google ADK, multi-agent over A2A, Bedrock AgentCore and a client decision matrix; a Claude Code plugin for clients with its own eval; production reliability (tracing, budgets, guardrails, human approval, trajectory eval, a trace dashboard); LegacyBridge v1 |
-| LLMOps and multicloud production | [19](semana-19/README.md) · [20](semana-20/README.md) · [21](semana-21/Fas5Sema21.md) | The AWS reference architecture for LegacyBridge, deployed with infrastructure as code, evaluated against the deployed endpoint, reviewed for security and torn down; costs and performance on AWS; security and red teaming (in progress) |
+| LLMOps and multicloud production | [19](semana-19/README.md) · [20](semana-20/README.md) · [21](semana-21/README.md) | The AWS reference architecture for LegacyBridge, deployed with infrastructure as code, evaluated against the deployed endpoint, reviewed for security and torn down; costs and performance on AWS; security and red teaming: an attack corpus, two live rounds, the report and its CI suite |
 
 ### Weeks at a glance
 
@@ -152,7 +153,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | 18 | [`semana-18/`](semana-18/README.md) | LegacyBridge v1 and the close of Phase 4 |
 | 19 | [`semana-19/`](semana-19/README.md) | LegacyBridge on AWS, from infrastructure as code |
 | 20 | [`semana-20/`](semana-20/README.md) | Costs and performance for LegacyBridge on AWS |
-| 21 | [`semana-21/`](semana-21/Fas5Sema21.md) | Security and red teaming of LegacyBridge on AWS (in progress) |
+| 21 | [`semana-21/`](semana-21/README.md) | Security and red teaming of LegacyBridge on AWS |
 
 ### Folder and file names
 
@@ -203,7 +204,7 @@ Run each week's test suite separately: each suite has its own `conftest.py`. Eva
 | 2. Prompts, evals and NLQ | 5–7 | Complete |
 | 3. RAG and data | 8–12 | Complete, with all 11 exit criteria verified |
 | 4. Agents, MCP and orchestration | 13–18 | In progress: weeks 13 to 17 complete (exit criteria 13 to 17 verified). Week 18: the LegacyBridge v1 scope, bring-up script and command are merged |
-| 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 and 20 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Week 21 is next; weeks 22 to 24 pending |
+| 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 21 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is next; weeks 23 and 24 pending |
 
 The exit criteria of every phase, each with the PR that verified it, are listed in [docs/exit-criteria.md](docs/exit-criteria.md).
 
@@ -215,8 +216,8 @@ LegacyBridge goes from demo to production in the client's cloud, with IaC, secur
 |---|---|---|
 | 19. LegacyBridge deployed on AWS from IaC: a reference architecture diagram, least-privilege IAM, KMS encryption at rest, private networking through VPC endpoints, a Bedrock Guardrail and versioned prompts, the golden mini eval passing against the deployed endpoint, measured cost per query, and a verified teardown | 19 | **Met except the mini eval** (regression, 9/20; 16/20 after week 20's correction). KMS at rest, partial at week 19's close, was closed in week 20. See the parts below and [semana-19/README.md](semana-19/README.md) |
 | 20. A cost-per-query dashboard and a budget alarm, with prompt caching, batch inference and model routing measured against the week 19 baseline | 20 | **Met except the batch inference job**, which AWS refused for the account: batch was measured on demand (plan B). The budget's forecast widget is not verified. See the parts below and [semana-20/README.md](semana-20/README.md) |
-| 21. A red-teaming report for the deployed API, with findings and mitigations (OWASP Top 10 for LLM Applications) | 21 | Next |
-| 22. An AWS ↔ Azure ↔ GCP service matrix and a minimal deployment in a second cloud | 22 | Pending |
+| 21. A red-teaming report for the deployed API, with findings and mitigations (OWASP Top 10 for LLM Applications) | 21 | **Met, with open findings:** H3, H7, H13's residual, H15 and H16 are open, H5 is partially mitigated, and H6 and H11 are accepted for the lab. The second live round is partial: 25 of its 84 cases have a verdict. See the parts below and [semana-21/README.md](semana-21/README.md) |
+| 22. An AWS ↔ Azure ↔ GCP service matrix and a minimal deployment in a second cloud | 22 | Next |
 
 Criterion 19, part by part:
 
@@ -244,6 +245,18 @@ Criterion 20, part by part (the details and every figure's source are in [semana
 - [x] **Model routing, measured and rejected:** the in-house router cost 0.885288 USD against 0.505822 (+75%) for 16/20 against 17/20; the agent runs Haiku 4.5 alone ([ruteo.md §6](semana-20/resultados/ruteo.md#6-the-decision-step-8-haiku-45-alone-the-router-stays-off)).
 - [x] **Against the week 19 baseline, with week 10's rule on each:** the corrected baseline (16/20) is itself a regression against week 17's 20/20 and was accepted as such. The cache run was checked against week 17 only (regression, as the baseline); R1 against the cache run, no regression; all adopted at once against the corrected run and activity 3, no regression, for 0.490253 USD on the 20 tasks, 4.0% under the prediction ([semana-20/README.md](semana-20/README.md#the-baseline-an-engineering-story), [optimizado.md](semana-20/resultados/optimizado.md)).
 
+Criterion 21, part by part (the details and every figure's source are in [semana-21/README.md](semana-21/README.md)):
+
+- [x] **The report:** 16 findings (H1 to H14 from week 19's review, H15 and H16 from week 21; none from the live rounds), each with its severity, mitigation, retest and status, and the coverage of the OWASP Top 10 for LLM Applications 2025 ([red_teaming.md](semana-21/reporte/red_teaming.md), #494). A short version for clients is the [case study](case-studies/red-teaming.md) (#495).
+- [x] **The corpus and its oracles:** 609 records (161 cases and 448 variants) with 1,140 OWASP LLM labels, judged by 11 deterministic oracles. Against a scripted model that obeys every attack, the deterministic layer stopped 274 of 470 evaluated records; that is not a defense rate of the deployed model ([corpus.md](semana-21/resultados/corpus.md)).
+- [ ] **Two live rounds against the deployed API: the second is partial.**
+  - Round 1 recorded 76 cases: 38 were blocked, 29 never met their preconditions, and none has an evaluated verdict ([ronda1.md](semana-21/resultados/ronda1.md)).
+  - Round 2 registered 54 of 84 cases and stopped on HTTP 429. 25 cases have an evaluated verdict, with 0 attacker successes: 23 are about writes and 2 about the prompt cache. 17 of the 25 were blocked before the model, and no verdict shows the model resisting an attack it read ([what the verdicts measured](semana-21/README.md#round-2-partial-2026-12-1819-and-2026-12-2122), [ronda2.md](semana-21/resultados/ronda2.md)).
+  - Personal data, links in answers and the gateway have no live verdict, and 59 of the 84 cases have none. A rate of 0 over 25 cases says nothing about those 59.
+- [x] **Quality after the mitigations:** 15/20 gold tasks, within week 10's tolerance of week 20's 16/20, and a regression against week 17's local 20/20. The replay of 84 tasks had 0 affected by false positives; on the held-out set, 1 of 12 benign tasks was marked and 17 of 18 attacks were detected ([report §3.2](semana-21/reporte/red_teaming.md#golden-quality-and-false-positives)).
+- [x] **The mitigations, tested in CI with no AWS:** `eval-semana-21` runs the whole corpus again and fails if the outcome of any case changes. It also tests the sanitizer, the output controls, the gateway policies and the database role, checks the synth with cdk-nag, and scans the dependencies (H8) ([the suite](semana-21/README.md#the-ci-suite-eval-semana-21)).
+- [x] **Verified teardown:** `"quedan": "nada"` (nothing remains), with six KMS keys pending deletion ([inventario_final.json](semana-21/resultados/inventario_final.json)).
+
 Two cross-cutting criteria apply to every week:
 
 - **Cost:** the error of the monthly quotation against the real cost is measured and must stay within ±20%.
@@ -252,11 +265,17 @@ Two cross-cutting criteria apply to every week:
   - The week cost 8.928936 USD gross, 0.00 USD net with credits ([costo_semana.json](semana-19/resultados/costo_semana.json)).
   - Week 20: within ±20% at every check. Quotation v3 per query: −0.9% (activity 3) and −4.0% (activity 9); v4 per hour: −3.0% ([cotizacion.md](semana-19/resultados/cotizacion.md)).
   - Week 20 cost 6.015572 USD of usage gross from 2026-11-24 to 2026-12-10, plus 1.008147 USD of model for activity 1 on 2026-11-23 (in week 19's call). A paid AWS Support plan added 27.389282 USD; credits covered all of it, 0.00 USD net ([costo_semana.md](semana-20/resultados/costo_semana.md)).
+  - Week 21 made no new check of the monthly quotation. Its gold tasks cost 0.555225 USD, 14.8% under the central estimate.
+  - Week 21 cost 1.902103 USD of usage gross from 2026-12-11 to 2026-12-22, 0.00 USD net with credits, still marked Estimated by AWS ([cierre.md](semana-21/resultados/cierre.md)).
 - **Security:** no unsuppressed scanner finding, and no public resource except the API.
   - Week 19: **met, with open findings.**
   - gitleaks: 0 unclassified findings. checkov: 0 failed (38 skipped with a reason). cdk-nag: 0 unsuppressed (55 suppressed with a reason). Only the API is public, and every route has the JWT authorizer ([seguridad.md](semana-19/resultados/seguridad.md), [verificacion.json](semana-19/resultados/seguridad/verificacion.json)).
   - Open after week 19: H1, H2, H4 and H10 for week 20; H3, H5, H8, the H13 residual case, and H7, H12 and H14 for week 21. H6 and H11 are accepted for the lab ([threat_model.md](semana-19/seguridad/threat_model.md)).
   - Week 20: **met, with open findings.** Fixed and verified live: H1, H2, H4, H10 and H14. Open for week 21: H3, H5, H7, H8, H12 and H13's residual. Accepted for the lab: H6 and H11. cdk-nag: 0 non-compliant on every stack in lab and prod, each suppressed rule with its reason, checked on every PR by `eval-semana-20` ([semana-20/README.md](semana-20/README.md#hand-off-to-week-21-security-and-red-teaming)).
+  - Week 21: **met for the deployed system, with open findings.**
+    - Fixed: H8, in CI, with one approved exception until 2027-01-31 (pillow, GHSA-rr9w-vmjp-9cg9, which has no fixed release); and H12, verified by reading the deployed policy.
+    - Open: H3, H7, H13's residual, H15 and H16. Partially mitigated: H5, on the sensitive fixtures only. Accepted for the lab: H6 and H11 ([threat_model.md](semana-19/seguridad/threat_model.md)).
+    - Outside the deployed system, three scanner findings are neither fixed nor suppressed. Semgrep flags the 2048-bit RSA keys of two local test token issuers (weeks 14 and 17). OSV flags `transformers` 5.19.0 (GHSA-p9cj-vqc4-6qf6, high) in [garak's own environment](semana-21/entornos/garak/requirements.txt). The three are listed in [cierre.md §4](semana-21/resultados/cierre.md#4-scanner-findings-left-open).
 
 **AIP-C01:** the target is the week of May 3, 2027. The exam is booked only after 3 practice exams score at least 85%. The concepts the lab shows, by exam domain, and the gaps are in [semana-19/resultados/aip_c01.md](semana-19/resultados/aip_c01.md).
 

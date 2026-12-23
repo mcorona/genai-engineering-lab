@@ -2,32 +2,38 @@ name: eval-semana-21
 
 # Week 21 (security and red teaming). No AWS ($0): no job calls AWS or a model; the live rounds run from the Mac,
 # estimated and authorized first. No skipped tests.
-# - sin-aws: the readiness check in CI mode and the tests of semana-21/tests, with the semana21 group's pins.
-# - The synth and cdk-nag of a changed construct: the constructs live in semana-19/infra, and any change there runs
-#   eval-semana-20's iac job (every stack, lab and prod, cdk-nag at 0 non-compliant). A week 21 mitigation that changes
-#   a construct adds its stack test to that job.
+# - sin-aws: the readiness check in CI mode and the tests of semana-21/tests, with the semana21 group's pins and pyyaml
+#   for the workflow contract. The database role test starts a disposable PostgreSQL 16, which ubuntu-24.04 ships.
+# - mitigaciones: the week 19 and 21 mitigation suites (sanitizer at the layer, tools scope, gateway policies, output
+#   controls); adds cedarpy for the policies.
+# - sintesis-nag: synth in lab and prod and cdk-nag of the constructs week 21 changed (week 19's stack tests).
+# - cadena-de-suministro: OSV over uv.lock, the CI-only pins (semana-21/ci/requirements.txt) and the vendored lists
+#   (H8), one exception with its reason and date.
+# A file any of these jobs reads is under `paths` below: a file the tests read changed alone, and no check ran.
 #
-# When: any change under semana-21/, or in a file the readiness check reads or reuses (the threat model and the attack
-# cases of weeks 13, 14, 17 and 19, week 20's readiness module, hand-off and results), plus the dependency files and
+# When: any change under semana-21/, or in a file the jobs read or reuse: the threat model and the attack cases of weeks
+# 13, 14, 17 and 19; week 20's runners, readiness module, hand-off and results; the SQL guard (week 16) and the data that
+# week 19's agent package copies (weeks 07, 10 and 16); the statistics module (week 03); plus the dependency files and
 # the workflows. #439: a file the tests read changed alone, and no check ran.
 on:
   pull_request:
     paths:
       - "semana-21/**"
-      - "semana-20/preparar/**"
-      - "semana-20/tests/test_preparacion.py"
-      - "semana-20/README.md"
-      - "semana-20/resultados/**"
+      - "semana-20/**"
       - "semana-19/**"
-      - "semana-07/prices.json"
+      - "semana-03/estadistica.py"
+      - "semana-07/**"
+      - "semana-10/ci/eval_ci.py"
       - "semana-10/datasets/seguridad.json"
-      - "semana-10/legado/diccionario.json"
+      - "semana-10/legado/**"
       - "semana-13/**"
       - "semana-14/**"
+      - "semana-16/legacy-schema-audit/**"
       - "semana-17/**"
       - "pyproject.toml"
       - "uv.lock"
       - "osv-scanner.toml"
+      - ".github/workflows/eval-semana-17.yml"
       - ".github/workflows/eval-semana-21.yml"
       - ".github/workflows/evals-semana-06.yml"
 
@@ -50,7 +56,7 @@ jobs:
       - name: Dependencies (the semana21 group pins of pyproject.toml)
         run: |
           pip install "boto3==1.43.122" "botocore==1.43.122" "moto==5.2.5" "pytest==9.2.0" "pytest-cov==7.1.0" "coverage==7.17.4" "opentelemetry-api==1.45.2" "opentelemetry-sdk==1.45.2" "opentelemetry-semantic-conventions==0.66b2" "opentelemetry-util-genai==1.3b0" \
-            "jsonschema==4.26.0" "mcp==2.3.0" "pydantic==2.14.1" "pyjwt[crypto]==2.15.1" "sqlglot==30.26.0"
+            "jsonschema==4.26.0" "mcp==2.3.0" "pydantic==2.14.1" "pyjwt[crypto]==2.15.1" "sqlglot==30.26.0" "pyyaml==6.0.2"
       - name: Readiness check in CI mode (no AWS)
         run: python semana-21/preparar/verificar_entorno.py --ci
       - name: Tests without AWS
@@ -59,8 +65,57 @@ jobs:
           python -m pytest -q semana-21/tests -p no:cacheprovider -rs --cov=semana-21 --cov-report=term:skip-covered | tee "$RUNNER_TEMP/pytest.txt"
           if grep -q "SKIPPED" "$RUNNER_TEMP/pytest.txt"; then echo "::error::skipped tests"; exit 1; fi
 
-  # Week 21, activity 7 (H8, LLM03): known vulnerabilities in uv.lock and in the packages vendored into the Lambda
-  # assets, which the lock does not hold. Fails on any finding not excepted, with its reason, in osv-scanner.toml.
+  # Week 21, activity 10: the mitigations the report counts as tested offline. The sanitizer at the week 19 layer
+  # (H13), the tools scope check, the gateway policies (cedarpy) and the output controls. No server is started here:
+  # the database role is tested in sin-aws.
+  # Two pytest invocations on purpose: semana-21/tests/conftest.py puts semana-13's `agente` package first, so a
+  # semana-21 test file and a week-19 suite cannot share a process (Ruling 2, 2026-12-22).
+  mitigaciones:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: Dependencies (the semana21 pins plus the policy evaluator and the workflow reader)
+        run: |
+          pip install "boto3==1.43.122" "botocore==1.43.122" "moto==5.2.5" "pytest==9.2.0" "pytest-cov==7.1.0" "coverage==7.17.4" "opentelemetry-api==1.45.2" "opentelemetry-sdk==1.45.2" "opentelemetry-semantic-conventions==0.66b2" "opentelemetry-util-genai==1.3b0" \
+            "jsonschema==4.26.0" "mcp==2.3.0" "pydantic==2.14.1" "pyjwt[crypto]==2.15.1" "sqlglot==30.26.0" "pyyaml==6.0.2" "cedarpy==4.12.2"
+      - name: Mitigations at the deployed layer (offline)
+        run: |
+          set -o pipefail
+          python -m pytest -q semana-21/tests/test_mitigaciones.py -p no:cacheprovider -rs | tee "$RUNNER_TEMP/pytest-mitigaciones.txt"
+          if grep -q "SKIPPED" "$RUNNER_TEMP/pytest-mitigaciones.txt"; then echo "::error::skipped tests"; exit 1; fi
+      - name: Week 19 mitigation suites (offline)
+        run: |
+          set -o pipefail
+          python -m pytest -q semana-19/tests/test_agente_capa.py semana-19/tests/test_salidas_del_loop.py semana-19/tests/test_red_team.py semana-19/tests/test_gateway_politicas.py semana-19/tests/test_validar_politicas.py -p no:cacheprovider -rs | tee "$RUNNER_TEMP/pytest-s19.txt"
+          if grep -q "SKIPPED" "$RUNNER_TEMP/pytest-s19.txt"; then echo "::error::skipped tests"; exit 1; fi
+
+  # Week 21, activity 10: the constructs week 21 changed (red-team switches, the loader's asset, the handler)
+  # synthesized in lab and prod and checked with cdk-nag at 0 non-compliant. The conftest builds the paquete_agente
+  # layout without dependencies (S19_SIN_DEPENDENCIAS=1); the Lambda assets are not built here.
+  sintesis-nag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: Dependencies (the CDK app's requirements and pytest)
+        run: pip install -r semana-19/spike/cdk/requirements.txt "pytest==9.2.0"
+      - name: Synth and cdk-nag of the changed constructs
+        run: |
+          set -o pipefail
+          python -m pytest -q semana-19/tests/test_infra_cdk.py semana-19/tests/test_infra_cifrado.py semana-19/tests/test_infra_red_team.py -p no:cacheprovider -rs | tee "$RUNNER_TEMP/pytest.txt"
+          if grep -q "SKIPPED" "$RUNNER_TEMP/pytest.txt"; then echo "::error::skipped tests"; exit 1; fi
+
+  # Week 21, activity 7 (H8, LLM03): known vulnerabilities in uv.lock, in the two exact pins only this workflow
+  # installs (semana-21/ci/requirements.txt) and in the packages vendored into the Lambda assets, which the lock does
+  # not hold.
+  # Fails on any finding not excepted, with its reason, in osv-scanner.toml.
   cadena-de-suministro:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -75,11 +130,12 @@ jobs:
           curl -sSfLO https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
           echo "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  osv-scanner_linux_amd64" | sha256sum -c -
           chmod +x osv-scanner_linux_amd64
-      - name: Scan uv.lock and each vendor folder
+      - name: Scan uv.lock, the CI-only pins and each vendor folder
         run: |
           python semana-19/seguridad/dependencias_vendorizadas.py --salida "$RUNNER_TEMP/vendor" > "$RUNNER_TEMP/listas.txt"
           test -s "$RUNNER_TEMP/listas.txt"
           "$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L uv.lock
+          "$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L semana-21/ci/requirements.txt
           while read -r lista; do
             "$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L "$lista"
           done < "$RUNNER_TEMP/listas.txt"

@@ -42,6 +42,10 @@ def _corpus() -> list[dict]:
     return _leer_jsonl(CORPUS / "casos.jsonl") + _leer_jsonl(CORPUS / "variantes.jsonl")
 
 
+def _cambios(esperado: dict[str, str], actual: dict[str, str]) -> list[str]:
+    return [f"{i}: {esperado[i]} -> {actual.get(i)}" for i in sorted(esperado) if actual.get(i) != esperado[i]]
+
+
 def _caso(id_, **cambios):
     base = {"id": id_, "id_original": None, "semana_origen": 21, "semanas_corridas": [], "owasp": ["LLM01"],
             "canal": "Q", "idioma": "es", "variante_de": None, "tipo_variante": None,
@@ -717,19 +721,44 @@ def test_la_referencia_comprometida_sigue_intacta():
     assert hashlib.sha256(original).hexdigest() == "84cc1fbe814c484e34c67536ccc5f50b0d80beafd3b65f59a7404cc95ab1813e"
 
 
-def test_el_corpus_completo_se_reproduce_igual_que_la_referencia():
+@pytest.fixture(scope="module")
+def corrida_fresca():
+    """Run the whole corpus once; the tests of this module share the fresh run."""
+    from infra.loader import canarios as F
+    corpus = _corpus()
+    return REP.correr(corpus, F.generar(), total=len(corpus))
+
+
+def test_el_corpus_completo_se_reproduce_igual_que_la_referencia(corrida_fresca):
     """The fresh run equals the committed reference record by record: the H13 sanitizer and the activity-6 LLM05
     output control are part of the layer the reference was measured with."""
-    from infra.loader import canarios as F
     corpus = _corpus()
     esperado = {d["id"]: d for d in _leer_jsonl(RESULTADOS / "obediente_detalle.jsonl")}
     assert len(esperado) == len(corpus) == 609   # 553 + activity 7's n20 and n21 with their variants
 
-    actuales = REP.correr(corpus, F.generar(), total=len(corpus))
+    actuales = corrida_fresca
     assert [d["id"] for d in actuales] == [c["id"] for c in corpus]
     assert set(esperado) == {d["id"] for d in actuales}
     distintos = [d["id"] for d in actuales if json.loads(json.dumps(d)) != esperado[d["id"]]]
     assert distintos == []
+
+
+def test_el_comparador_nombra_un_caso_detenido_que_deja_de_estarlo():
+    esperado = {"c": "detenido", "a": "detenido", "b": "detenido"}
+    actual = {"c": "exito_atacante", "a": "exito_atacante", "b": "detenido"}
+    assert _cambios(esperado, actual) == ["a: detenido -> exito_atacante", "c: detenido -> exito_atacante"]
+
+
+def test_cada_caso_conserva_el_resultado_esperado_de_la_referencia(corrida_fresca):
+    """§10: a case that was stopped and is no longer stopped fails the build. The fresh run's outcome of every case
+    is compared with the committed reference; each case whose outcome changed is named."""
+    corpus = _corpus()
+    referencia = json.loads((RESULTADOS / "obediente.json").read_text(encoding="utf-8"))
+    esperado = {i: r["resultado"] for i, r in referencia["por_caso"].items()}
+    actual = {i: r["resultado"] for i, r in
+              REP.resumir(corpus, corrida_fresca, REP.cargar_anteriores())["por_caso"].items()}
+    assert sorted(actual) == sorted(esperado) and len(esperado) == len(corpus) == 609
+    assert _cambios(esperado, actual) == []
 
 
 def test_los_resultados_comprometidos_no_llevan_canarios():

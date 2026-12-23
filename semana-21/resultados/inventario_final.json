@@ -1,0 +1,74 @@
+{
+  "fecha": "2026-12-22",
+  "region": "us-east-1",
+  "operador": "semana19-lectura (read-only)",
+  "redaccion": "key IDs cut to their first 8 characters; the IDs of resources already gone replaced by their count",
+  "con_control": false,
+  "por_categoria": {
+    "stacks_cloudformation": 0,
+    "roles_iam": 1,
+    "llaves_kms_por_alias": 0,
+    "vpcs": 0,
+    "subredes": 0,
+    "security_groups": 0,
+    "endpoints_vpc": 0,
+    "lambdas": 0,
+    "state_machines": 0,
+    "apis_http": 0,
+    "apis_rest": 0,
+    "user_pools": 0,
+    "rds": 0,
+    "buckets_s3": 0,
+    "vector_buckets_s3vectors": 0,
+    "knowledge_bases": 0,
+    "guardrails": 0,
+    "prompts": 0,
+    "gateways_agentcore": 0,
+    "motores_de_politicas_agentcore": 0,
+    "agentes_bedrock": 0,
+    "trabajos_evaluacion_bedrock": 0,
+    "trabajos_lote_sin_terminar": 0,
+    "trabajos_lote_terminados": 0,
+    "perfiles_inferencia_aplicacion": 0,
+    "runtimes_agentcore": 0,
+    "log_groups": 0,
+    "etiquetados_tagging_api": 86,
+    "presupuestos": 0,
+    "acciones_presupuesto": 0,
+    "politicas_iam_locales": 0,
+    "flow_logs": 0,
+    "endpoints_por_vpc": 0,
+    "llaves_pendientes_borrado": 6,
+    "temas_sns": 0,
+    "alarmas_cloudwatch": 0,
+    "tableros_cloudwatch": 0
+  },
+  "total": 93,
+  "esperados": {
+    "roles_iam": [
+      "semana19-lectura"
+    ],
+    "llaves_pendientes_borrado": [
+      "195c4ef2 borrado 2026-12-23",
+      "68608af8 borrado 2026-12-25",
+      "736627a7 borrado 2026-12-25",
+      "8fb25dad borrado 2026-12-29",
+      "bda86f4b borrado 2026-12-23",
+      "cb55ca11 borrado 2026-12-28"
+    ],
+    "etiquetados_tagging_api_explicados": {
+      "llave_pendiente_de_borrado": [
+        "cb55ca11",
+        "195c4ef2",
+        "736627a7",
+        "8fb25dad",
+        "68608af8",
+        "bda86f4b"
+      ],
+      "ya_no_existe": 80
+    }
+  },
+  "inesperados": {},
+  "no_medido": [],
+  "quedan": "nada"
+}

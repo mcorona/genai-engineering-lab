@@ -1,0 +1,36 @@
+{
+  "periodo": {
+    "inicio": "2026-12-11",
+    "fin_exclusivo": "2026-12-23"
+  },
+  "granularidad": "MONTHLY",
+  "bruto_usd": 1.902103,
+  "otros_tipos_usd": {
+    "Credit": -1.902103
+  },
+  "neto_usd": 0.0,
+  "uso_por_servicio_usd": {
+    "Claude Haiku 4.5 (Amazon Bedrock Edition)": 0.814932,
+    "Amazon Virtual Private Cloud": 0.470001,
+    "Amazon Relational Database Service": 0.290391,
+    "Amazon Bedrock": 0.208026,
+    "AWS Key Management Service": 0.077957,
+    "AWS Cost Explorer": 0.02,
+    "AWS Secrets Manager": 0.009087,
+    "Amazon Simple Storage Service": 0.006692,
+    "AWS Payment Cryptography": 0.0042,
+    "Amazon API Gateway": 0.000587,
+    "Amazon DynamoDB": 0.00023,
+    "AWS Budgets": 0.0,
+    "AWS CloudFormation": 0.0,
+    "AWS Glue": 0.0,
+    "AWS Lambda": 0.0,
+    "AWS Step Functions": 0.0,
+    "Amazon Cognito": 0.0,
+    "Amazon Simple Notification Service": 0.0,
+    "AmazonCloudWatch": 0.0
+  },
+  "estimado": [
+    true
+  ]
+}
