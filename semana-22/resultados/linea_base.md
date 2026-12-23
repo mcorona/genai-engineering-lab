@@ -197,5 +197,32 @@ tokens, not a measurement on Google Cloud.
 ## 7. Decision asked of Manuel
 
 The second cloud is Google Cloud unless there is a blocker. None of the prices, regions or quotas found is one: the
-blocker to clear is the enablement of Claude Haiku 4.5 and its quota. Azure stays a paper column, with the optional
-$0 guardrail test through Content Safety F0 and Azure AI Language F0 if Manuel approves it.
+blocker to clear is the increase of Claude's per-minute token quota in `us-east5` (section 8). Azure stays a paper
+column, with the optional $0 guardrail test through Content Safety F0 and Azure AI Language F0 if Manuel approves it.
+
+## 8. Account and model verification, 2026-12-22
+
+`python semana-22/preparar/verificar_entorno.py --cuentas [--si]` prints one state per point: OK, FALTA (required and
+missing) or PENDIENTE (not needed yet, or awaiting someone). The report, without any identifier, is
+[`cuentas_2026-12-22.json`](cuentas_2026-12-22.json): 11 OK, 0 FALTA, 13 PENDIENTE. The --si probe ran with Manuel's
+OK and cost under 0.0001 USD.
+
+| Point | State | What it says |
+|---|---|---|
+| Google Cloud session, active project, billing (MXN) | OK | |
+| Application Default Credentials | OK | Valid token; its quota project is this project |
+| `aiplatform` API | OK | |
+| `run`, `sqladmin`, `secretmanager`, `cloudkms`, `logging`, `cloudtrace`, `modelarmor` | PENDIENTE | Activities 4 and 5 enable them |
+| Budgets of the project | PENDIENTE | 0 for the project (the billing account has 1 general); activity 5 creates `semana22` |
+| Service accounts | OK | 0 lab accounts yet (activity 5), 2 AI Studio accounts untouched, 0 user-managed keys |
+| Vertex AI quota, Claude Haiku 4.5 in `us-east5` | PENDIENTE | Requests, input and output tokens per minute read 0; increase requested (100,000 input, 20,000 output) |
+| Vertex AI quota, Claude Haiku 5.5 in `us-east5` | PENDIENTE | The Service Usage API returned no bucket for `anthropic-claude-haiku-5-5` in `us-east5` (not read) |
+| Model probe, one `rawPredict` of `max_tokens` 5 per model | PENDIENTE | HTTP 429 for both models: quota pending |
+| Azure session, subscriptions | OK | 2: 1 Enabled (the default), 1 Warned (cancelled) |
+| Azure offer and spending limit | OK | Pay-as-you-go; spending limit Off (no credit) |
+| Azure budgets | PENDIENTE | 0; nothing is created on Azure without Manuel's OK |
+| Azure resource groups and resources | OK | 0 and 0 |
+
+What is left, by owner: Manuel, the approval of the token quota increase; activities 4 and 5, the optional APIs, the
+`semana22` budget and the operator account. Week 22 can continue: the preparation and activities 1 to 4 do not call a
+model; activity 6 waits for the quota.

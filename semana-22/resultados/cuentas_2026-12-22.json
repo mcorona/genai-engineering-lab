@@ -1,0 +1,29 @@
+{
+  "puntos": [
+    {"punto": "google_cloud.sesion", "estado": "OK"},
+    {"punto": "google_cloud.proyecto", "estado": "OK"},
+    {"punto": "google_cloud.facturacion", "estado": "OK", "detalle": {"moneda": "MXN"}},
+    {"punto": "google_cloud.adc", "estado": "OK", "detalle": {"token": true, "proyecto_de_cuota_valido": true, "es_el_proyecto": true}},
+    {"punto": "google_cloud.api.aiplatform", "estado": "OK"},
+    {"punto": "google_cloud.api.run", "estado": "PENDIENTE", "detalle": "se habilita en la actividad 4-5"},
+    {"punto": "google_cloud.api.sqladmin", "estado": "PENDIENTE", "detalle": "se habilita en la actividad 4-5"},
+    {"punto": "google_cloud.api.secretmanager", "estado": "PENDIENTE", "detalle": "se habilita en la actividad 4-5"},
+    {"punto": "google_cloud.api.cloudkms", "estado": "PENDIENTE", "detalle": "se habilita en la actividad 4-5"},
+    {"punto": "google_cloud.api.logging", "estado": "PENDIENTE", "detalle": "se habilita en la actividad 4-5"},
+    {"punto": "google_cloud.api.cloudtrace", "estado": "PENDIENTE", "detalle": "se habilita en la actividad 4-5"},
+    {"punto": "google_cloud.api.modelarmor", "estado": "PENDIENTE", "detalle": "se habilita en la actividad 4-5"},
+    {"punto": "google_cloud.presupuestos", "estado": "PENDIENTE", "detalle": {"del_proyecto": 0, "de_la_cuenta": 1}},
+    {"punto": "google_cloud.cuentas_de_servicio", "estado": "OK", "detalle": {"del_lab": 0, "de_ai_studio_sin_tocar": 2, "llaves_de_usuario": 0}},
+    {"punto": "google_cloud.cuota.claude-haiku-4-5", "estado": "PENDIENTE", "detalle": {"solicitudes_por_minuto": 0, "tokens_entrada_por_minuto": 0, "tokens_salida_por_minuto": 0}},
+    {"punto": "google_cloud.cuota.claude-haiku-5-5", "estado": "PENDIENTE", "detalle": {"solicitudes_por_minuto": null, "tokens_entrada_por_minuto": null, "tokens_salida_por_minuto": null}},
+    {"punto": "azure.sesion", "estado": "OK"},
+    {"punto": "azure.suscripciones", "estado": "OK", "detalle": {"total": 2, "por_estado": {"Enabled": 1, "Warned": 1}}},
+    {"punto": "azure.predeterminada", "estado": "OK", "detalle": {"estado": "Enabled"}},
+    {"punto": "azure.oferta", "estado": "OK", "detalle": {"oferta": "PayAsYouGo_2014-09-01", "limite_de_gasto": "Off"}},
+    {"punto": "azure.presupuestos", "estado": "PENDIENTE", "detalle": {"presupuestos": 0}},
+    {"punto": "azure.recursos", "estado": "OK", "detalle": {"grupos_de_recursos": 0, "recursos": 0}},
+    {"punto": "models.claude-haiku-4-5", "estado": "PENDIENTE", "detalle": {"http": 429, "motivo": "cuota pendiente"}},
+    {"punto": "models.claude-haiku-5-5", "estado": "PENDIENTE", "detalle": {"http": 429, "motivo": "cuota pendiente"}}
+  ],
+  "resumen": {"OK": 11, "FALTA": 0, "PENDIENTE": 13}
+}
