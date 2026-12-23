@@ -230,6 +230,13 @@ From the [report's §6](reporte/red_teaming.md#6-what-is-lab-only-and-what-produ
 The SNS alerts topic and the forecast log group use their own alerts key by design (H10's exception, approved on
 2026-12-18 for those two resources only). The lab also has one tenant, and no stateful multi-turn attack was measured.
 
+## Cost
+
+The week cost **1.902103 USD** of usage gross from 2026-12-11 to 2026-12-22, and 0 net with credits, against a cap of
+10 USD. The figure comes from one Cost Explorer call and was still marked Estimated. The model runs are 0.817978 USD of it;
+most of the rest is the hours the stacks were up. The breakdown, the authorized figures and the teardown's inventory are in
+[cierre.md](resultados/cierre.md).
+
 ## Hand-off to week 22
 
 **(a) The security rows of the service matrix**, with the AWS mechanism and what week 21 measured. Sources: report
@@ -274,12 +281,11 @@ lab: H6 and H11.
 | 7. Agency, consumption, supply chain and cloud findings | closed (#491) | The H7, H8 and H12 changes; 140 of 140 evaluated LLM06 records stopped, 0 of 50 for `gasto` (spend) | [agencia_consumo.md](resultados/agencia_consumo.md) |
 | 8. Live round 2 | closed as **partial** (#493) | 54 of 84 cases registered, 25 evaluated (23 on writes, 2 on the cache), 0 attacker successes; H5 and H12 checked live, H7 open | [ronda2.md](resultados/ronda2.md) |
 | 9. The red teaming report | closed (#494, #495) | The report and the public case study | [red_teaming.md](reporte/red_teaming.md), [case study](../case-studies/red-teaming.md) |
-| 10. CI, README and criterion 21 | in progress | — | [below](#activity-10-validation-per-bullet) |
+| 10. CI, README and criterion 21 | closed (#496) | The four CI jobs, the regression gate over the corpus, criterion 21 and the week's cost | [below](#activity-10-validation-per-bullet), [cierre.md](resultados/cierre.md) |
 
 ### Activity 10: validation per bullet
 
-Each item of the plan's activity 10 ([Week 21 plan](Fas5Sema21.md#10-ci-readme-and-criterion-21)). ⏳ marks what this
-page's own commit does not have yet.
+Each item of the plan's activity 10 ([Week 21 plan](Fas5Sema21.md#10-ci-readme-and-criterion-21)).
 
 | # | Bullet of the plan | Status | Evidence |
 |---|---|---|---|
@@ -288,4 +294,4 @@ page's own commit does not have yet.
 | 3 | Root README: criterion 21 with its evidence, the Phase 5 table, the security criterion with the open and accepted findings | ✅ | [README.md](../README.md#phase-5-llmops-and-multicloud-production) |
 | 4 | `aip_c01.md`: D3 by concept, each with its lab evidence, and D5 | ✅ | [aip_c01.md](../semana-19/resultados/aip_c01.md) |
 | 5 | Hand-off to week 22: the security rows, the corpus and harness, the findings still open or accepted | ✅ | [Hand-off](#hand-off-to-week-22) |
-| 6 | Teardown evidence: the final inventory and the week's Cost Explorer total | ⏳ | The inventory is done: [inventario_final.json](resultados/inventario_final.json), `"quedan": "nada"` on 2026-12-22, with nothing unexpected or unmeasured and six KMS keys pending deletion. The total is one call, with Manuel's OK |
+| 6 | Teardown evidence: the final inventory and the week's Cost Explorer total | ✅ | [cierre.md](resultados/cierre.md): 1.902103 USD gross, in one call with Manuel's OK. [inventario_final.json](resultados/inventario_final.json), `"quedan": "nada"` on 2026-12-22, with nothing unexpected or unmeasured and six KMS keys pending deletion |

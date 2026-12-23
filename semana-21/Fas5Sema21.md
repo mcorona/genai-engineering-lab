@@ -415,3 +415,12 @@ can run in parallel after round 1, each in its own branch.
     caps a $0 offline run), `superficie.md` with the fixed live selection (12 live cells, the scanned ones marked
     `offline (activity 3)`) and `resultados/seleccion_viva.json` (76 cases, USD 2.37 central / 6.12 high, within the
     USD 10 weekly cap). AIP-C01 D3 +3.
+- 2026-12-22: week closed, activities 4 to 10. The result of each, with its PRs, is in the
+  [README](README.md#validation-per-activity). Three things did not go as planned:
+  - live round 2 is partial: throttling stopped it at 54 of 84 cases, and the log canary search, the burst and the
+    approval probe did not run;
+  - H3, H7, H13's residual, H15 and H16 stay open;
+  - the report and the case study were corrected after publication (activity 10): 17 of the 25 live verdicts were blocked
+    before the model, and H16 has offline evidence only.
+
+  The week cost 1.902103 USD gross, 0 net with credits ([cierre.md](resultados/cierre.md)).

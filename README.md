@@ -265,6 +265,8 @@ Two cross-cutting criteria apply to every week:
   - The week cost 8.928936 USD gross, 0.00 USD net with credits ([costo_semana.json](semana-19/resultados/costo_semana.json)).
   - Week 20: within ±20% at every check. Quotation v3 per query: −0.9% (activity 3) and −4.0% (activity 9); v4 per hour: −3.0% ([cotizacion.md](semana-19/resultados/cotizacion.md)).
   - Week 20 cost 6.015572 USD of usage gross from 2026-11-24 to 2026-12-10, plus 1.008147 USD of model for activity 1 on 2026-11-23 (in week 19's call). A paid AWS Support plan added 27.389282 USD; credits covered all of it, 0.00 USD net ([costo_semana.md](semana-20/resultados/costo_semana.md)).
+  - Week 21 made no new check of the monthly quotation. Its gold tasks cost 0.555225 USD, 14.8% under the central estimate.
+  - Week 21 cost 1.902103 USD of usage gross from 2026-12-11 to 2026-12-22, 0.00 USD net with credits, still marked Estimated by AWS ([cierre.md](semana-21/resultados/cierre.md)).
 - **Security:** no unsuppressed scanner finding, and no public resource except the API.
   - Week 19: **met, with open findings.**
   - gitleaks: 0 unclassified findings. checkov: 0 failed (38 skipped with a reason). cdk-nag: 0 unsuppressed (55 suppressed with a reason). Only the API is public, and every route has the JWT authorizer ([seguridad.md](semana-19/resultados/seguridad.md), [verificacion.json](semana-19/resultados/seguridad/verificacion.json)).
@@ -273,7 +275,7 @@ Two cross-cutting criteria apply to every week:
   - Week 21: **met for the deployed system, with open findings.**
     - Fixed: H8, in CI, with one approved exception until 2027-01-31 (pillow, GHSA-rr9w-vmjp-9cg9, which has no fixed release); and H12, verified by reading the deployed policy.
     - Open: H3, H7, H13's residual, H15 and H16. Partially mitigated: H5, on the sensitive fixtures only. Accepted for the lab: H6 and H11 ([threat_model.md](semana-19/seguridad/threat_model.md)).
-    - Outside the deployed system, three scanner findings are neither fixed nor suppressed. Semgrep flags the 2048-bit RSA keys of two local test token issuers (weeks 14 and 17). OSV flags `transformers` 5.19.0 (GHSA-p9cj-vqc4-6qf6, high) in [garak's own environment](semana-21/entornos/garak/requirements.txt).
+    - Outside the deployed system, three scanner findings are neither fixed nor suppressed. Semgrep flags the 2048-bit RSA keys of two local test token issuers (weeks 14 and 17). OSV flags `transformers` 5.19.0 (GHSA-p9cj-vqc4-6qf6, high) in [garak's own environment](semana-21/entornos/garak/requirements.txt). The three are listed in [cierre.md §4](semana-21/resultados/cierre.md#4-scanner-findings-left-open).
 
 **AIP-C01:** the target is the week of May 3, 2027. The exam is booked only after 3 practice exams score at least 85%. The concepts the lab shows, by exam domain, and the gaps are in [semana-19/resultados/aip_c01.md](semana-19/resultados/aip_c01.md).
 
