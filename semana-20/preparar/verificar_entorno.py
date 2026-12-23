@@ -15,8 +15,8 @@ Checks:
 The status of the cost allocation tags is not read here: `ce:ListCostAllocationTags` is a Cost Explorer API call, and
 every Cost Explorer call needs Manuel's OK. Manuel reads it in the Billing console when he activates `componente`.
 
-Week 21's readiness check reuses these checks (`argumentos`, `comprobar`, `informar`) with its own pins, hand-off
-table and week.
+The readiness checks of weeks 21 and 22 reuse these (`comprobar`, `informar` and, in week 21, `argumentos`) with their
+own pins, hand-off table and week; week 22 also replaces the Mac checks with its second cloud's.
 
 It writes nothing outside stdout and a temporary folder, and exits with 1 if a required check fails.
 """
@@ -33,6 +33,7 @@ import sys
 import tempfile
 from datetime import date
 from pathlib import Path
+from typing import Callable
 
 AQUI = Path(__file__).resolve().parent
 S20 = AQUI.parent
@@ -169,16 +170,17 @@ def mac(a: argparse.Namespace) -> tuple[dict, list[bool]]:
 
 
 def comprobar(a: argparse.Namespace, pines: dict | None = None, tabla: dict | None = None,
-              semana: int = 20) -> tuple[dict, list[bool]]:
-    """The checks every week's readiness check shares: the pins, the hand-off files, the CI paths and, on the Mac,
-    the synthesis and the sessions. Week 21 passes its own pins, hand-off table and week. Returns the report and the
-    result of each required check."""
+              semana: int = 20, local: Callable[[argparse.Namespace], tuple[dict, list[bool]]] = mac,
+              ) -> tuple[dict, list[bool]]:
+    """The checks every week's readiness check shares: the pins, the hand-off files, the CI paths and, outside CI,
+    the week's `local` checks (by default the synthesis and the AWS sessions; week 22 passes its second cloud's). Each
+    week passes its own pins, hand-off table and week. Returns the report and the result of each required check."""
     informe = {"fecha": FECHA, "modo": "ci" if a.ci else "mac", "python": platform.python_version(),
                "paquetes_python": paquetes_python(pines), "traspaso": traspaso(tabla), "rutas_ci": rutas_ci(semana)}
     requeridos = [all(p["ok"] for p in informe["paquetes_python"].values()), all(informe["traspaso"].values()),
                   all(informe["rutas_ci"].values())]
     if not a.ci:
-        entradas, resultados = mac(a)
+        entradas, resultados = local(a)
         informe.update(entradas)
         requeridos += resultados
     return informe, requeridos
