@@ -82,3 +82,24 @@ semana21 = [
     "pyjwt[crypto]==2.15.1",
     "sqlglot==30.26.0",
 ]
+# Week 22: the second cloud (preparation: week 21's group whole, because the same layer, graders and harness run there,
+# plus google-auth and google-genai; what depends on ADR 0024 is listed as pending in semana-22/preparar/versiones.json)
+semana22 = [
+    "boto3==1.43.122",
+    "botocore==1.43.122",
+    "moto==5.2.5",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "coverage==7.17.4",
+    "google-auth==2.63.3",
+    "google-genai==3.7.0",
+    "jsonschema==4.26.0",
+    "mcp==2.3.0",
+    "opentelemetry-api==1.45.2",
+    "opentelemetry-sdk==1.45.2",
+    "opentelemetry-semantic-conventions==0.66b2",
+    "opentelemetry-util-genai==1.3b0",
+    "pydantic==2.14.1",
+    "pyjwt[crypto]==2.15.1",
+    "sqlglot==30.26.0",
+]

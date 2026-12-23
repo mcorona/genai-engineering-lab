@@ -1,0 +1,62 @@
+{
+  "consultado": "2026-12-22",
+  "criterio": "The week 22 preparation reuses week 21's group whole, because the second cloud runs the same deterministic layer, the same graders and the same harness. It adds two libraries the plan's default decisions need whatever ADR 0024 chooses: google-auth (Application Default Credentials and impersonation, no key files) and google-genai (Gemini on Vertex AI, the native model variant). Each new pin was published at least two weeks before the check, comes from the vendor's repository and had no known vulnerability on PyPI. What depends on ADR 0024 stays in `pendientes`. Terraform is the version week 19 already verified; its checksums are HashiCorp's published ones. No pin is 'latest'.",
+  "python": {
+    "boto3": "1.43.122",
+    "botocore": "1.43.122",
+    "moto": "5.2.5",
+    "pytest": "9.2.0",
+    "pytest-cov": "7.1.0",
+    "coverage": "7.17.4",
+    "google-auth": "2.63.3",
+    "google-genai": "3.7.0",
+    "jsonschema": "4.26.0",
+    "mcp": "2.3.0",
+    "opentelemetry-api": "1.45.2",
+    "opentelemetry-sdk": "1.45.2",
+    "opentelemetry-semantic-conventions": "0.66b2",
+    "opentelemetry-util-genai": "1.3b0",
+    "pydantic": "2.14.1",
+    "pyjwt[crypto]": "2.15.1",
+    "sqlglot": "30.26.0"
+  },
+  "nuevos": {
+    "google-auth": {
+      "publicado": "2026-12-04",
+      "licencia": "Apache-2.0",
+      "repositorio": "https://github.com/googleapis/google-cloud-python",
+      "para": "credentials for every Google Cloud call: Application Default Credentials and impersonation of the operator account"
+    },
+    "google-genai": {
+      "publicado": "2026-12-02",
+      "licencia": "Apache-2.0",
+      "repositorio": "https://github.com/googleapis/python-genai",
+      "para": "Gemini on Vertex AI, the native model variant of activities 6 and 7"
+    }
+  },
+  "terraform": {
+    "version": "1.17.2",
+    "origen": "https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_SHA256SUMS",
+    "sha256": {
+      "linux_amd64": "e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b",
+      "darwin_arm64": "da0c7ef278a911347862758e7573a5907365e66485c2637cf5c217c5e227992e"
+    }
+  },
+  "proveedor_google": {
+    "version": "8.12.0",
+    "publicado": "2026-11-17",
+    "origen": "https://releases.hashicorp.com/terraform-provider-google/8.12.0/terraform-provider-google_8.12.0_SHA256SUMS",
+    "sha256": {
+      "linux_amd64": "eddf30f53a99381388ff25702ed0c727586deb8c502cd5af395dc98afb217a49",
+      "darwin_arm64": "84a44faf0dc811e48a8590e244c02ffff4a6a10095a4bc869979e7b0e94ae46d"
+    }
+  },
+  "pendientes": {
+    "anthropic[vertex]": "Claude on Vertex AI through the Anthropic SDK (already in the lock at 1.15.0, without the extra); ADR 0024 chooses between this extra and a direct call with google-auth. Billed through Google Cloud, never with an Anthropic API key",
+    "google-cloud-secret-manager": "only if ADR 0024 reads secrets from code and not from the service's configuration",
+    "google-cloud-modelarmor": "only if ADR 0024 keeps Model Armor",
+    "google-cloud-firestore": "only if ADR 0024 chooses Firestore as the state store",
+    "opentelemetry-exporter-gcp-trace": "only if ADR 0024 does not send the traces to Cloud Trace over OTLP",
+    "controlador de PostgreSQL": "ADR 0024 chooses between the vendored pg8000 of week 19 and the Cloud SQL connector"
+  }
+}
