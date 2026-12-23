@@ -159,6 +159,8 @@ SIN_LECTURA = ("PENDIENTE", {"motivo": "sin lectura"})
     ({LLAVES: "llave-1\nllave-2"}, "google_cloud.cuentas_de_servicio",
      ("FALTA", {"del_lab": 1, "de_ai_studio_sin_tocar": 1, "llaves_de_usuario": 2})),
     ({"gcloud auth print-access-token": None}, "google_cloud.cuota.claude-haiku-4-5", SIN_LECTURA),
+    ({"gcloud auth print-access-token": f"{TOKEN}\naviso"},   # http.client would name it in its error
+     "google_cloud.cuota.claude-haiku-4-5", SIN_LECTURA),
     ({f"{ARM}?api": None}, "azure.oferta", ("PENDIENTE", {"oferta": None, "limite_de_gasto": None})),
     ({f"{ARM}?api": '{"subscriptionPolicies": {"quotaId": "X"}}'}, "azure.oferta",
      ("PENDIENTE", {"oferta": "X", "limite_de_gasto": None})),

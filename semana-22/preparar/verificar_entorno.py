@@ -17,7 +17,8 @@ account and the week's budget are created in activity 5, Terraform is first appl
 --cuentas (activity 1) reports the accounts and the models instead, one state per point: OK, FALTA (missing) or
 PENDIENTE (not needed yet, waiting for someone, or not readable). It adds the billing currency, the quota project of
 the Application Default Credentials, user-managed keys, the offer and spending limit of the default Azure subscription,
-and the Vertex AI quotas of the two Claude models. The exit code is 1 if a point is FALTA.
+and the Vertex AI quotas of the two Claude models. The exit code is 1 if a point is FALTA. A session that cannot be
+read counts as FALTA, so the check never passes without having looked.
 
 --si, only with --cuentas, is the one option that costs: it sends each model one request of at most 5 output tokens.
 
@@ -238,9 +239,12 @@ def _punto(nombre: str, estado: str, detalle=None) -> dict:
 
 
 def _token(consultar) -> dict | None:
-    """The authorization header of the gcloud session, or None without one."""
-    token = consultar(["gcloud", "auth", "print-access-token"])
-    return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"} if token else None
+    """The authorization header of the gcloud session, or None without a token. Anything but one printable word is
+    refused: http.client rejects a header with a line break in an error that quotes it."""
+    token = consultar(["gcloud", "auth", "print-access-token"]) or ""
+    if not re.fullmatch(r"[!-~]+", token):
+        return None
+    return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
 
 def proyecto_de_cuota() -> str | None:
