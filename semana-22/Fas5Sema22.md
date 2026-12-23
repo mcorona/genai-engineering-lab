@@ -357,7 +357,7 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   - Azure stays a paper column until Manuel decides otherwise.
 - 2026-12-22: decisions of Manuel. The model variant is Claude Haiku 5.5 on Vertex AI, ahead of Gemini, and ADR 0024
   fixes the effort level it uses; the second-cloud design is ADR 0024. Activity 1: hand-off, accounts and prices, in
-  [`resultados/linea_base.md`](resultados/linea_base.md). Manuel enabled Claude Haiku 4.5 and 5.5 in Model Garden and
-  chose `us-east5` (US data residency); `global` will not be used. The per-minute token quotas are pending an increase
-  (100,000 input and 20,000 output tokens per minute for both models), so activity 6 waits for it. Activities 1 to 4 do
-  not call the model.
+  [`resultados/linea_base.md`](resultados/linea_base.md). Manuel enabled Claude Haiku 4.5 and 5.5 in Model Garden.
+  The runs use Claude Haiku 4.5 in `us-east5` (processing in the US). Claude Haiku 5.5 is not offered online there: the
+  variant would use the `us` multi-region, with its own quota request. Haiku 4.5's quota increase is pending, so
+  activity 6 waits for it. Activities 1 to 4 do not call the model.

@@ -1,31 +1,30 @@
-"""Week 22: readiness and account check that costs $0, changes nothing and prints no identifier.
+"""Week 22, preparation: readiness check that costs $0, changes nothing and prints no identifier.
 
     uv run --group semana22 python semana-22/preparar/verificar_entorno.py --ci
     uv run --group semana22 python semana-22/preparar/verificar_entorno.py
     uv run --group semana22 python semana-22/preparar/verificar_entorno.py --cuentas [--si]
 
-Without --cuentas it runs the preparation checks every week shares (`semana-20/preparar/verificar_entorno.py`) with
-this week's pins, hand-off and week, and on the Mac it asks the command line tools, read-only:
+It runs the checks every week shares (`semana-20/preparar/verificar_entorno.py`) with this week's pins, hand-off and
+week, and on the Mac it asks the command line tools, read-only:
 - Google Cloud: the gcloud session, the active project, its billing, the enabled APIs, the week 12 and week 22 service
   accounts (present or deleted), whether the operator can be impersonated, and the budgets by name;
 - Azure: whether the CLI has a session, and how many subscriptions are enabled;
 - Terraform: the installed version against the pin.
 
---cuentas is the account and model verification. It prints one point per check with its state: OK, FALTA, or PENDIENTE
-(not needed yet or awaiting someone). Google Cloud: session, active project, billing and currency, Application Default
-Credentials and their quota project, aiplatform (required) and the APIs activities 4 and 5 enable, budgets of the
-project, service accounts without user-managed keys (the `ais-gemini-key-*` ones of AI Studio are counted apart and
-not touched), and the Vertex AI quotas of Claude Haiku 4.5 and 5.5 in `us-east5` (requests, input and output tokens
-per minute). Azure: session, every subscription's state, the default one, its offer and spending limit through ARM,
-budgets, and the counts of resource groups and resources. Models: one rawPredict call of `max_tokens` 5 per model in
-`us-east5`, which costs a few thousandths of a cent, runs only with --si; without it the two model points are
-PENDIENTE (simulation).
+Required on the Mac: the session, the project, its billing and the Vertex AI API. The rest is reported: the operator
+account and the week's budget are created in activity 5, Terraform is first applied there, and Azure is optional.
+
+--cuentas (activity 1) reports the accounts and the models instead, one state per point: OK, FALTA (missing) or
+PENDIENTE (not needed yet, waiting for someone, or not readable). It adds the billing currency, the quota project of
+the Application Default Credentials, user-managed keys, the offer and spending limit of the default Azure subscription,
+and the Vertex AI quotas of the two Claude models. The exit code is 1 if a point is FALTA.
+
+--si, only with --cuentas, is the one option that costs: it sends each model one request of at most 5 output tokens.
 
 What it does not do: read a price or a bill. Each billing query needs Manuel's OK.
 
-The report holds only state names, booleans, counts, versions and names this file already knows: never an email, a
-project, an account, a subscription, a token or a number. `null` means the query was refused or failed, which is not
-evidence of absence; the command's error text is dropped because it can name the account.
+The report holds only booleans, counts, versions and names this file already knows: never an email, a project, an
+account, a subscription or a token. `null` means the query was refused or failed, which is not evidence of absence.
 """
 from __future__ import annotations
 
@@ -40,6 +39,7 @@ import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
+from typing import NamedTuple
 
 AQUI = Path(__file__).absolute().parent
 S22 = AQUI.parent
@@ -78,27 +78,11 @@ VERTEX = "aiplatform.googleapis.com"
 APIS = (VERTEX, "run.googleapis.com", "sqladmin.googleapis.com", "secretmanager.googleapis.com",
         "cloudkms.googleapis.com", "modelarmor.googleapis.com", "cloudtrace.googleapis.com",
         "billingbudgets.googleapis.com", "iamcredentials.googleapis.com")
-# Enabled by activities 4 and 5; their absence is reported as PENDIENTE, not as a failure.
-APIS_ACTIVIDADES = {"run.googleapis.com": "run", "sqladmin.googleapis.com": "sqladmin",
-                    "secretmanager.googleapis.com": "secretmanager", "cloudkms.googleapis.com": "cloudkms",
-                    "logging.googleapis.com": "logging", "cloudtrace.googleapis.com": "cloudtrace",
-                    "modelarmor.googleapis.com": "modelarmor"}
 OPERADOR = "semana22-operador"
 CUENTAS = ("semana12-operador", "semana12-ci", OPERADOR)
 PRESUPUESTOS = ("semana12", "semana22")
 PROYECTO = re.compile(r"[a-z][a-z0-9-]{4,28}[a-z0-9]")   # Google's own format; it also keeps an option out of argv
 FACTURACION = re.compile(r"billingAccounts/([0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6})")
-GUID = re.compile(r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}")
-ARM = "https://management.azure.com"
-ESTADOS = ("OK", "FALTA", "PENDIENTE")
-MODELOS = ("claude-haiku-4-5", "claude-haiku-5-5")
-CUOTA_BASE = {"claude-haiku-4-5": "anthropic-claude-haiku-4-5", "claude-haiku-5-5": "anthropic-claude-haiku-5-5"}
-CUOTA_METRICAS = {"solicitudes_por_minuto": "online_prediction_requests_per_base_model",
-                  "tokens_entrada_por_minuto": "online_prediction_input_tokens_per_minute_per_base_model",
-                  "tokens_salida_por_minuto": "online_prediction_output_tokens_per_minute_per_base_model"}
-SONDA = {"anthropic_version": "vertex-2023-10-16", "messages": [{"role": "user", "content": "ping"}], "max_tokens": 5}
-CODIGOS_SONDA = {0: ("PENDIENTE", "sin respuesta"), 200: ("OK", "vivo"), 403: ("FALTA", "no habilitado o sin permiso"),
-                 404: ("FALTA", "ID o región incorrectos"), 429: ("PENDIENTE", "cuota pendiente")}
 
 
 def consultar(orden: list[str]) -> str | None:
@@ -112,40 +96,13 @@ def consultar(orden: list[str]) -> str | None:
     return r.stdout.strip() if r.returncode == 0 else None
 
 
-def pedir(url: str, cabeceras: dict, cuerpo: bytes | None = None) -> tuple[int, dict | None]:
-    """One HTTPS request: its status and its JSON body when it is an object, or (0, None) if there is no answer. The
-    body is never printed; it can carry account data."""
-    peticion = urllib.request.Request(url, data=cuerpo, headers=cabeceras, method="POST" if cuerpo is not None else "GET")
-    try:
-        with urllib.request.urlopen(peticion, timeout=ESPERA_S) as r:
-            estado, texto = r.status, r.read(1_000_000)
-    except urllib.error.HTTPError as e:
-        return e.code, None
-    except (OSError, http.client.HTTPException):
-        return 0, None
-    try:
-        datos = json.loads(texto)
-    except ValueError:
-        datos = None
-    return estado, datos if isinstance(datos, dict) else None
-
-
-def _objeto(texto: str | None) -> dict | None:
-    """The JSON object a tool printed, or None if it printed anything else."""
+def _json(texto: str | None, tipo: type):
+    """The JSON value of that type (dict or list) a tool printed, or None if it printed anything else."""
     try:
         datos = json.loads(texto or "")
     except ValueError:
         return None
-    return datos if isinstance(datos, dict) else None
-
-
-def _lista(texto: str | None) -> list | None:
-    """The JSON list a tool printed, or None if it printed anything else."""
-    try:
-        datos = json.loads(texto or "")
-    except ValueError:
-        return None
-    return datos if isinstance(datos, list) else None
+    return datos if isinstance(datos, tipo) else None
 
 
 def _presentes(salida: str | None, nombres: dict[str, str]) -> dict[str, bool | None]:
@@ -155,7 +112,7 @@ def _presentes(salida: str | None, nombres: dict[str, str]) -> dict[str, bool | 
 
 def _facturacion(texto: str | None) -> tuple[bool | None, str | None]:
     """Whether the project's billing is enabled (None if the answer does not say), and the account to ask about."""
-    datos = _objeto(texto)
+    datos = _json(texto, dict)
     habilitada = None if datos is None else datos.get("billingEnabled", False)
     if not isinstance(habilitada, bool):
         return None, None
@@ -211,7 +168,7 @@ def azure(consultar) -> dict:
 
 def terraform(consultar) -> dict:
     """The installed Terraform against the pin, as versions.tf reads it (`~>`): the same minor, that patch or later."""
-    instalado = str((_objeto(consultar(["terraform", "version", "-json"])) or {}).get("terraform_version"))
+    instalado = str((_json(consultar(["terraform", "version", "-json"]), dict) or {}).get("terraform_version"))
     if not re.fullmatch(r"\d+\.\d+\.\d+", instalado):
         return {"instalado": None, "ok": False}
     *menor, parche = map(int, instalado.split("."))
@@ -226,241 +183,240 @@ def nubes(_: argparse.Namespace) -> tuple[dict, list[bool]]:
     return {"google_cloud": g, "azure": azure(consultar), "terraform": terraform(consultar)}, requeridos
 
 
-# ---------------------------------------------------------------- --cuentas: one state per point
+# ---------- --cuentas: the accounts and the models, one state per point ----------
+
+ESTADO = {True: "OK", False: "FALTA", None: "PENDIENTE"}
+APIS_ACTIVIDADES = ("run", "sqladmin", "secretmanager", "cloudkms", "logging", "cloudtrace", "modelarmor")
+SUSCRIPCION = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")   # it also keeps an option out of the URL
+SIN_LECTURA = {"motivo": "sin lectura"}
+
+
+class Modelo(NamedTuple):
+    """Where a model answers online with processing in the US, and how its quota is named there."""
+    lugar: str
+    servidor: str
+    cuota: str
+    metrica: str   # the prefix of the quota metrics of that kind of endpoint
+
+
+MODELOS = {
+    "claude-haiku-4-5": Modelo(cuota="anthropic-claude-haiku-4-5", metrica="", lugar="us-east5",
+                               servidor="us-east5-aiplatform.googleapis.com"),
+    # From Claude 4.7 on there is no single-region endpoint, and the quota is shared by the model's lineage.
+    "claude-haiku-5-5": Modelo(cuota="anthropic-claude-haiku", metrica="us_multi_region_", lugar="us",
+                               servidor="aiplatform.us.rep.googleapis.com"),
+}
+METRICAS = {"solicitudes_por_minuto": "online_prediction_requests_per_base_model",
+            "tokens_entrada_por_minuto": "online_prediction_input_tokens_per_minute_per_base_model",
+            "tokens_salida_por_minuto": "online_prediction_output_tokens_per_minute_per_base_model"}
+SONDA = json.dumps({"anthropic_version": "vertex-2023-10-16", "max_tokens": 5,
+                    "messages": [{"role": "user", "content": "ping"}]}).encode()
+RESPUESTAS = {200: ("OK", "vivo"), 429: ("PENDIENTE", "cuota pendiente"), 403: ("FALTA", "no habilitado o sin permiso"),
+              404: ("FALTA", "ID o región incorrectos"), 0: ("PENDIENTE", "sin respuesta")}
+
+
+class _SinRedireccion(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_):
+        """None: the redirection is an answer like any other. Following it would send the token to another host."""
+
+
+def pedir(url: str, cabeceras: dict, datos: bytes | None = None) -> tuple[int, dict | None]:
+    """The status of one HTTPS request and its JSON object, if it is one; status 0 without an answer. An error's body
+    is dropped: it can name the project."""
+    peticion = urllib.request.Request(url, data=datos, headers=cabeceras)
+    try:
+        with urllib.request.build_opener(_SinRedireccion).open(peticion, timeout=ESPERA_S) as r:
+            return r.status, _json(r.read().decode("utf-8", "replace"), dict)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+    except (OSError, http.client.HTTPException):
+        return 0, None
+
 
 def _punto(nombre: str, estado: str, detalle=None) -> dict:
-    return {"punto": nombre, "estado": estado} if detalle is None else {"punto": nombre, "estado": estado,
-                                                                        "detalle": detalle}
+    return {"punto": nombre, "estado": estado, **({} if detalle is None else {"detalle": detalle})}
 
 
-def _presupuestos_del_proyecto(presupuesto, numero: str) -> list:
-    """The project filters of one budget that name this project, by its number or its id."""
-    filtro = presupuesto.get("budgetFilter") if isinstance(presupuesto, dict) else None
-    proyectos = filtro.get("projects") if isinstance(filtro, dict) else None
-    return [p for p in (proyectos if isinstance(proyectos, list) else []) if numero and numero in str(p)]
+def _token(consultar) -> dict | None:
+    """The authorization header of the gcloud session, or None without one."""
+    token = consultar(["gcloud", "auth", "print-access-token"])
+    return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"} if token else None
 
 
-def _cuota_en_us_east5(datos: dict, base_model: str) -> int | None:
-    """The effective limit for the model in us-east5, 0 when the bucket has none (the API omits a zero quota), or None
-    if the answer has no such bucket."""
-    for limite in datos.get("consumerQuotaLimits") or []:
-        for cubo in (limite.get("quotaBuckets") or []) if isinstance(limite, dict) else []:
-            dimensiones = cubo.get("dimensions") or {}
-            if dimensiones.get("base_model") == base_model and dimensiones.get("region") == "us-east5":
-                efectivo = cubo.get("effectiveLimit")
-                if efectivo is None:
-                    return 0
-                try:
-                    return int(efectivo)
-                except (TypeError, ValueError):
-                    return None
+def proyecto_de_cuota() -> str | None:
+    """The quota project in the Application Default Credentials file (gcloud has no command that reads it). Nothing
+    else leaves this function: the file also holds a refresh token."""
+    ruta = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "~/.config/gcloud/application_default_credentials.json")
+    try:
+        texto = Path(ruta).expanduser().read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return None
+    return (_json(texto, dict) or {}).get("quota_project_id")
+
+
+def _adc(consultar, proyecto: str) -> dict:
+    if not consultar(["gcloud", "auth", "application-default", "print-access-token"]):
+        return _punto("google_cloud.adc", "FALTA")
+    propio = proyecto_de_cuota() == proyecto
+    return _punto("google_cloud.adc", ESTADO[propio or None], {"proyecto_de_cuota_es_el_proyecto": propio})
+
+
+def _apis(consultar, proyecto: str) -> list[dict]:
+    """Vertex AI, required, and the APIs that activities 4 and 5 enable, which are not missing before then."""
+    nombre = "google_cloud.api.{}".format
+    salida = consultar(["gcloud", "services", "list", "--enabled", f"--project={proyecto}", "--format=value(config.name)"])
+    if salida is None:
+        return [_punto(nombre(a), "PENDIENTE", "sin lectura") for a in ("aiplatform", *APIS_ACTIVIDADES)]
+    habilitadas = salida.split()
+    return [_punto(nombre("aiplatform"), ESTADO[VERTEX in habilitadas]),
+            *(_punto(nombre(a), "OK") if f"{a}.googleapis.com" in habilitadas
+              else _punto(nombre(a), "PENDIENTE", "se habilita en la actividad 4-5") for a in APIS_ACTIVIDADES)]
+
+
+def _presupuestos(consultar, proyecto: str, cuenta: str | None) -> dict:
+    """How many budgets of the billing account are scoped to this project, which Google names by number or by ID."""
+    datos = _json(consultar(["gcloud", "billing", "budgets", "list", f"--billing-account={cuenta}", "--format=json"])
+                  if cuenta else None, list)
+    if datos is None:
+        return _punto("google_cloud.presupuestos", "PENDIENTE", SIN_LECTURA)
+    numero = consultar(["gcloud", "projects", "describe", proyecto, "--format=value(projectNumber)"])
+    propios = {f"projects/{proyecto}", f"projects/{numero}"}
+    del_proyecto = sum(bool(propios & set(p.get("budgetFilter", {}).get("projects", []))) for p in datos)
+    return _punto("google_cloud.presupuestos", ESTADO[bool(del_proyecto) or None],
+                  {"del_proyecto": del_proyecto, "de_la_cuenta": len(datos)})
+
+
+def _cuentas_de_servicio(consultar, proyecto: str) -> dict:
+    """No lab account may have a user-managed key. AI Studio's own accounts are counted and left alone."""
+    salida = consultar(["gcloud", "iam", "service-accounts", "list", f"--project={proyecto}", "--format=value(email)"])
+    if salida is None:
+        return _punto("google_cloud.cuentas_de_servicio", "PENDIENTE", SIN_LECTURA)
+    correos = salida.split()
+    lab = [c for c in correos if not c.startswith("ais-gemini-key-")]
+    llaves = [consultar(["gcloud", "iam", "service-accounts", "keys", "list", f"--iam-account={c}", "--managed-by=user",
+                         "--format=value(name)"]) for c in lab]
+    total = None if None in llaves else sum(len(ll.split()) for ll in llaves)
+    return _punto("google_cloud.cuentas_de_servicio", ESTADO[None if total is None else not total],
+                  {"del_lab": len(lab), "de_ai_studio_sin_tocar": len(correos) - len(lab), "llaves_de_usuario": total})
+
+
+def _limite(datos: dict | None, modelo: Modelo) -> int | None:
+    """The model's limit in one quota metric; None if the answer does not hold it. The API omits a limit of 0. The
+    buckets of a single-region metric name their region; the ones of a multi-region metric do not."""
+    try:
+        for cubo in (c for limite in datos["consumerQuotaLimits"] for c in limite.get("quotaBuckets", [])):
+            dimensiones = cubo.get("dimensions", {})   # the default bucket has none
+            if (dimensiones.get("base_model"), dimensiones.get("region", modelo.lugar)) == (modelo.cuota, modelo.lugar):
+                return int(cubo.get("effectiveLimit", 0))
+    except (AttributeError, LookupError, TypeError, ValueError):
+        pass
     return None
 
 
-def _quota_project_adc() -> str | None:
-    """The quota project written in the Application Default Credentials file, if any. Only that field is returned:
-    the file also holds a refresh token, and neither it nor the path ever leaves this function."""
-    ruta = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS") or str(
-        Path.home() / ".config" / "gcloud" / "application_default_credentials.json")
-    try:
-        datos = json.loads(Path(ruta).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    valor = datos.get("quota_project_id") if isinstance(datos, dict) else None
-    return valor if isinstance(valor, str) and valor else None
+def _cuotas(consultar, proyecto: str, pedir) -> list[dict]:
+    """The quotas of each model where it is used. OK needs the three of them: a limit of 0 stops every request."""
+    cabeceras, puntos = _token(consultar), []
+    for nombre, modelo in MODELOS.items():
+        detalle = SIN_LECTURA
+        if cabeceras:
+            base = (f"https://serviceusage.googleapis.com/v1beta1/projects/{proyecto}/services/{VERTEX}/"
+                    f"consumerQuotaMetrics/{VERTEX}%2F{modelo.metrica}")
+            detalle = {"lugar": modelo.lugar, **{
+                k: _limite(pedir(f"{base}{m}?view=FULL", {**cabeceras, "x-goog-user-project": proyecto})[1], modelo)
+                for k, m in METRICAS.items()}}
+        puntos.append(_punto(f"google_cloud.cuota.{nombre}", ESTADO[all(detalle.get(k) for k in METRICAS) or None], detalle))
+    return puntos
 
 
-def _cuotas_vertex(proyecto: str, token: str, pedir_http) -> dict[str, dict[str, int | None]]:
-    """The three quotas per model in us-east5, read-only from the Service Usage API. None per value not read."""
-    salida: dict[str, dict[str, int | None]] = {}
-    for modelo, base in CUOTA_BASE.items():
-        salida[modelo] = {}
-        for nombre, metrica in CUOTA_METRICAS.items():
-            url = (f"https://serviceusage.googleapis.com/v1beta1/projects/{proyecto}/services/aiplatform.googleapis.com/"
-                   f"consumerQuotaMetrics/aiplatform.googleapis.com%2F{metrica}?view=FULL")
-            estado, datos = pedir_http(url, {"Authorization": f"Bearer {token}", "x-goog-user-project": proyecto})
-            salida[modelo][nombre] = _cuota_en_us_east5(datos, base) if estado == 200 and datos is not None else None
-    return salida
-
-
-def google_cloud_cuentas(consultar, pedir_http=pedir, quota_adc=_quota_project_adc) -> list[dict]:
-    """Google Cloud: the session, the project, billing with its currency, ADC and its quota project, the APIs, the
-    budgets of the project, the service accounts and their user-managed keys, and the two models' quotas in us-east5.
-    It stops when the session or the project is missing: every later answer would be about nothing."""
+def google_cloud_cuentas(consultar, pedir) -> list[dict]:
+    """Google Cloud's points. Without a session or an active project, the rest has no answer."""
     if not consultar(["gcloud", "auth", "list", "--filter=status:ACTIVE", "--format=value(account)"]):
         return [_punto("google_cloud.sesion", "FALTA")]
-    puntos = [_punto("google_cloud.sesion", "OK")]
-    proyecto = consultar(["gcloud", "config", "get-value", "project"]) or ""
-    if not PROYECTO.fullmatch(proyecto):
-        return puntos + [_punto("google_cloud.proyecto", "FALTA")]
-    estado = consultar(["gcloud", "projects", "describe", proyecto, "--format=value(lifecycleState)"])
-    puntos.append(_punto("google_cloud.proyecto", "PENDIENTE" if estado is None else ("OK" if estado == "ACTIVE" else "FALTA")))
+    proyecto = _proyecto_activo(consultar)
+    puntos = [_punto("google_cloud.sesion", "OK"), _punto("google_cloud.proyecto", ESTADO[bool(proyecto)])]
+    if not proyecto:
+        return puntos
     facturacion, cuenta = _facturacion(consultar(
         ["gcloud", "billing", "projects", "describe", proyecto, "--format=json(billingAccountName,billingEnabled)"]))
     moneda = consultar(["gcloud", "billing", "accounts", "describe", cuenta, "--format=value(currencyCode)"]) if cuenta else None
-    puntos.append(_punto("google_cloud.facturacion", "PENDIENTE" if facturacion is None else ("OK" if facturacion else "FALTA"),
-                         {"moneda": moneda}))
-    if consultar(["gcloud", "auth", "application-default", "print-access-token"]):
-        cuota = (consultar(["gcloud", "auth", "application-default", "get-quota-project"]) or "").strip()
-        if not PROYECTO.fullmatch(cuota):   # gcloud has no such subcommand in every version: the ADC file says it
-            cuota = (quota_adc() or "").strip()
-        valido = bool(PROYECTO.fullmatch(cuota))
-        puntos.append(_punto("google_cloud.adc", "OK" if valido else "PENDIENTE",
-                             {"token": True, "proyecto_de_cuota_valido": valido, "es_el_proyecto": cuota == proyecto if valido else None}))
-    else:
-        puntos.append(_punto("google_cloud.adc", "FALTA"))
-    salida = consultar(["gcloud", "services", "list", "--enabled", f"--project={proyecto}", "--format=value(config.name)"])
-    habilitadas = None if salida is None else set(salida.split())
-    estado_vertex = "PENDIENTE" if habilitadas is None else ("OK" if VERTEX in habilitadas else "FALTA")
-    puntos.append(_punto("google_cloud.api.aiplatform", estado_vertex, "sin lectura" if habilitadas is None else None))
-    for api, nombre in APIS_ACTIVIDADES.items():
-        if habilitadas is not None and api in habilitadas:
-            puntos.append(_punto(f"google_cloud.api.{nombre}", "OK"))
-        else:
-            puntos.append(_punto(f"google_cloud.api.{nombre}", "PENDIENTE",
-                                 "se habilita en la actividad 4-5" if habilitadas is not None else "sin lectura"))
-    return puntos + _google_presupuestos_y_cuentas(consultar, proyecto, cuenta) + _google_cuotas(consultar, proyecto, pedir_http)
+    return [*puntos, _punto("google_cloud.facturacion", ESTADO[facturacion], {"moneda": moneda}),
+            _adc(consultar, proyecto), *_apis(consultar, proyecto), _presupuestos(consultar, proyecto, cuenta),
+            _cuentas_de_servicio(consultar, proyecto), *_cuotas(consultar, proyecto, pedir)]
 
 
-def _google_presupuestos_y_cuentas(consultar, proyecto: str, cuenta: str | None) -> list[dict]:
-    """The budgets scoped to the project and the service accounts: user-managed keys on the lab accounts (none
-    allowed) and the AI Studio ones counted apart, never consulted."""
-    puntos = []
-    numero = consultar(["gcloud", "projects", "describe", proyecto, "--format=value(projectNumber)"]) or ""
-    datos = _lista(consultar(["gcloud", "billing", "budgets", "list", f"--billing-account={cuenta}", "--format=json"]) if cuenta else None)
-    if datos is None:
-        puntos.append(_punto("google_cloud.presupuestos", "PENDIENTE", {"motivo": "sin lectura"}))
-    else:
-        del_proyecto = sum(1 for b in datos if _presupuestos_del_proyecto(b, numero))
-        puntos.append(_punto("google_cloud.presupuestos", "OK" if del_proyecto else "PENDIENTE",
-                             {"del_proyecto": del_proyecto, "de_la_cuenta": len(datos)}))
-    salida = consultar(["gcloud", "iam", "service-accounts", "list", f"--project={proyecto}", "--format=value(email)"])
-    if salida is None:
-        return puntos + [_punto("google_cloud.cuentas_de_servicio", "PENDIENTE", {"motivo": "sin lectura"})]
-    correos = [c for c in salida.split() if "@" in c]
-    ai = [c for c in correos if c.startswith("ais-gemini-key-")]
-    lab = [c for c in correos if c not in ai]
-    llaves, sin_lectura = 0, False
-    for correo in lab:
-        r = consultar(["gcloud", "iam", "service-accounts", "keys", "list", f"--iam-account={correo}", "--managed-by=user",
-                       "--format=value(name)"])
-        if r is None:
-            sin_lectura = True
-        else:
-            llaves += sum(1 for linea in r.splitlines() if linea.strip())
-    estado = "PENDIENTE" if sin_lectura else ("OK" if llaves == 0 else "FALTA")
-    return puntos + [_punto("google_cloud.cuentas_de_servicio", estado,
-                            {"del_lab": len(lab), "de_ai_studio_sin_tocar": len(ai), "llaves_de_usuario": llaves})]
-
-
-def _google_cuotas(consultar, proyecto: str, pedir_http) -> list[dict]:
-    """The Vertex AI quotas of the two models in us-east5: OK with a positive limit (or unlimited, -1) on all three,
-    PENDIENTE while any reads 0 or could not be read."""
-    token = consultar(["gcloud", "auth", "print-access-token"])
-    puntos = []
-    cuotas = _cuotas_vertex(proyecto, token, pedir_http) if token else {m: dict.fromkeys(CUOTA_METRICAS) for m in MODELOS}
-    for modelo, valores in cuotas.items():
-        llenas = all(v == -1 or (v is not None and v > 0) for v in valores.values())
-        puntos.append(_punto(f"google_cloud.cuota.{modelo}", "OK" if llenas else "PENDIENTE", valores))
-    return puntos
-
-
-def _entero(texto: str | None) -> int | None:
-    return int(texto) if texto and texto.strip().isdigit() else None
+def _arm(consultar, suscripcion: str, resto: str) -> dict:
+    """One read of Azure Resource Manager; an empty object if it was refused."""
+    url = f"https://management.azure.com/subscriptions/{suscripcion}{resto}"
+    return _json(consultar(["az", "rest", "--method", "get", "--url", url, "--output", "json"]), dict) or {}
 
 
 def azure_cuentas(consultar) -> list[dict]:
-    """Azure, read-only: the session, every subscription's state, the default one, its offer and spending limit
-    (through ARM: `az account show` does not carry them), its budgets, and the counts of resource groups and
-    resources. Only counts and state names are reported; the subscription id is used in the ARM URLs, never shown."""
-    datos = _lista(consultar(["az", "account", "list", "--all", "--refresh",
-                              "--query", "[].{estado:state,principal:isDefault,id:id}", "-o", "json"]))
-    if datos is None:
+    """Azure's points. `az account show` does not hold the offer or the spending limit: Resource Manager does."""
+    datos = _json(consultar(["az", "account", "list", "--all", "--refresh", "--query",
+                             "[].{estado:state,principal:isDefault,id:id}", "--output", "json"]), list)
+    if not datos:
         return [_punto("azure.sesion", "FALTA")]
-    puntos = [_punto("azure.sesion", "OK")]
-    por_estado = dict(sorted(Counter(str(d.get("estado")) for d in datos if isinstance(d, dict)).items()))
-    puntos.append(_punto("azure.suscripciones", "OK", {"total": len(datos), "por_estado": por_estado}))
-    pred = next((d for d in datos if isinstance(d, dict) and d.get("principal") is True), None)
-    if pred is None:
-        return puntos + [_punto("azure.predeterminada", "FALTA")]
-    puntos.append(_punto("azure.predeterminada", "OK", {"estado": pred.get("estado")}))
-    sid = str(pred.get("id") or "")
-    if GUID.fullmatch(sid):
-        puntos += _azure_oferta(consultar, sid) + _azure_presupuestos(consultar, sid)
-    else:
-        puntos += [_punto("azure.oferta", "PENDIENTE", {"motivo": "suscripción no válida"}),
-                   _punto("azure.presupuestos", "PENDIENTE", {"motivo": "suscripción no válida"})]
-    return puntos + _azure_recursos(consultar)
+    puntos = [_punto("azure.sesion", "OK"), _punto("azure.suscripciones", "OK", {
+        "total": len(datos), "por_estado": dict(Counter(d["estado"] for d in datos))})]
+    principal = next((d for d in datos if d["principal"] and SUSCRIPCION.fullmatch(d["id"])), None)
+    if principal is None:
+        return [*puntos, _punto("azure.predeterminada", "FALTA")]
+    return [*puntos, _punto("azure.predeterminada", "OK", {"estado": principal["estado"]}),
+            *_azure_suscripcion(consultar, principal["id"])]
 
 
-def _azure_oferta(consultar, sid: str) -> list[dict]:
-    politicas = (_objeto(consultar(["az", "rest", "--method", "get", "--url", f"{ARM}/subscriptions/{sid}?api-version=2022-12-01",
-                                    "--output", "json"])) or {}).get("subscriptionPolicies")
-    politicas = politicas if isinstance(politicas, dict) else {}
-    oferta, limite = politicas.get("quotaId"), politicas.get("spendingLimit")
-    valido = all(isinstance(x, str) and x for x in (oferta, limite))
-    return [_punto("azure.oferta", "OK" if valido else "PENDIENTE",
-                   {"oferta": oferta if valido else None, "limite_de_gasto": limite if valido else None})]
+def _azure_suscripcion(consultar, suscripcion: str) -> list[dict]:
+    """What the default subscription can spend, what warns about it, and what it holds."""
+    politicas = _arm(consultar, suscripcion, "?api-version=2022-12-01").get("subscriptionPolicies", {})
+    oferta = {"oferta": politicas.get("quotaId"), "limite_de_gasto": politicas.get("spendingLimit")}
+    presupuestos = _arm(consultar, suscripcion,
+                        "/providers/Microsoft.Consumption/budgets?api-version=2023-05-01").get("value")
+    recursos = {}
+    for clave, tipo in (("grupos_de_recursos", "group"), ("recursos", "resource")):
+        salida = consultar(["az", tipo, "list", "--query", "length(@)", "--output", "tsv"]) or ""
+        recursos[clave] = int(salida) if salida.isdecimal() else None
+    return [_punto("azure.oferta", ESTADO[all(oferta.values()) or None], oferta),
+            _punto("azure.presupuestos", ESTADO[bool(presupuestos) or None],
+                   SIN_LECTURA if presupuestos is None else {"presupuestos": len(presupuestos)}),
+            _punto("azure.recursos", ESTADO[None not in recursos.values() or None], recursos)]
 
 
-def _azure_presupuestos(consultar, sid: str) -> list[dict]:
-    datos = _objeto(consultar(["az", "rest", "--method", "get", "--url",
-                               f"{ARM}/subscriptions/{sid}/providers/Microsoft.Consumption/budgets?api-version=2023-05-01",
-                               "--output", "json"]))
-    valor = datos.get("value") if datos is not None else None
-    if not isinstance(valor, list):
-        return [_punto("azure.presupuestos", "PENDIENTE", {"motivo": "sin lectura"})]
-    return [_punto("azure.presupuestos", "OK" if valor else "PENDIENTE", {"presupuestos": len(valor)})]
-
-
-def _azure_recursos(consultar) -> list[dict]:
-    grupos = _entero(consultar(["az", "group", "list", "--query", "length(@)", "--output", "tsv"]))
-    recursos = _entero(consultar(["az", "resource", "list", "--query", "length(@)", "--output", "tsv"]))
-    return [_punto("azure.recursos", "OK" if grupos is not None and recursos is not None else "PENDIENTE",
-                   {"grupos_de_recursos": grupos, "recursos": recursos})]
-
-
-def sondear_modelos(consultar, pedir_http=pedir) -> list[dict]:
-    """One rawPredict call per model in us-east5, max_tokens 5: the only action that spends (thousandths of a cent).
-    The HTTP status is translated and the body is never shown."""
-    proyecto = consultar(["gcloud", "config", "get-value", "project"]) or ""
-    token = consultar(["gcloud", "auth", "print-access-token"])
+def sondear_modelos(consultar, pedir) -> list[dict]:
+    """One request of at most 5 output tokens to each model: the only call of this file that costs."""
+    cabeceras, proyecto = _token(consultar), _proyecto_activo(consultar)
     puntos = []
-    for modelo in MODELOS:
-        if not PROYECTO.fullmatch(proyecto) or not token:
-            puntos.append(_punto(f"models.{modelo}", "FALTA", {"motivo": "sin proyecto o sin token"}))
-            continue
-        url = (f"https://us-east5-aiplatform.googleapis.com/v1/projects/{proyecto}/locations/us-east5/publishers/"
-               f"anthropic/models/{modelo}:rawPredict")
-        codigo, _ = pedir_http(url, {"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-                               json.dumps(SONDA).encode())
-        estado, motivo = CODIGOS_SONDA.get(codigo, ("PENDIENTE", f"HTTP {codigo}"))
-        puntos.append(_punto(f"models.{modelo}", estado, {"http": codigo, "motivo": motivo}))
+    for nombre, m in MODELOS.items():
+        estado, detalle = "PENDIENTE", {"motivo": "sin sesión"}
+        if cabeceras and proyecto:
+            codigo, _ = pedir(f"https://{m.servidor}/v1/projects/{proyecto}/locations/{m.lugar}/publishers/anthropic/"
+                              f"models/{nombre}:rawPredict", cabeceras, SONDA)
+            estado, motivo = RESPUESTAS.get(codigo, ("PENDIENTE", "sin clasificar"))
+            detalle = {"http": codigo, "motivo": motivo}
+        puntos.append(_punto(f"models.{nombre}", estado, detalle))
     return puntos
 
 
-def verificar_cuentas(consultar, pedir_http=pedir, sondear: bool = False, quota_adc=_quota_project_adc) -> dict:
-    """The account and model report: its points and how many are in each state. The paid probe runs only if `sondear`."""
-    puntos = google_cloud_cuentas(consultar, pedir_http, quota_adc) + azure_cuentas(consultar)
-    puntos += sondear_modelos(consultar, pedir_http) if sondear else [
-        _punto(f"models.{m}", "PENDIENTE", {"motivo": "no ejecutada (simulación; --si)"}) for m in MODELOS]
-    return {"puntos": puntos, "resumen": {e: sum(p["estado"] == e for p in puntos) for e in ESTADOS}}
+def verificar_cuentas(consultar, pedir, sondear: bool) -> dict:
+    """The report of --cuentas: its points and how many are in each state. The models are called only if `sondear`."""
+    modelos = sondear_modelos(consultar, pedir) if sondear else [
+        _punto(f"models.{m}", "PENDIENTE", {"motivo": "simulación: falta --si"}) for m in MODELOS]
+    puntos = [*google_cloud_cuentas(consultar, pedir), *azure_cuentas(consultar), *modelos]
+    return {"puntos": puntos, "resumen": {e: sum(p["estado"] == e for p in puntos) for e in ESTADO.values()}}
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--ci", action="store_true", help="CI mode: no command line tool of any cloud runs")
-    ap.add_argument("--cuentas", action="store_true",
-                    help="account and model verification: one state per point (OK, FALTA, PENDIENTE)")
-    ap.add_argument("--si", "--yes", action="store_true",
-                    help="with --cuentas: run the paid model probe (a tiny call per model)")
+    modo = ap.add_mutually_exclusive_group()
+    modo.add_argument("--ci", action="store_true", help="CI mode: no command line tool of any cloud runs")
+    modo.add_argument("--cuentas", action="store_true", help="the accounts and the models, one state per point")
+    ap.add_argument("--si", "--yes", action="store_true", help="with --cuentas: call each model once (it costs)")
     a = ap.parse_args(argv)
     if a.si and not a.cuentas:
-        ap.error("--si goes with --cuentas: without it the script only reads")
+        ap.error("--si goes with --cuentas")
     if a.cuentas:
-        informe = verificar_cuentas(consultar, pedir, sondear=a.si)
+        informe = verificar_cuentas(consultar, pedir, a.si)
         print(json.dumps(informe, indent=2, ensure_ascii=False))
-        return 0 if informe["resumen"]["FALTA"] == 0 else 1
+        return 1 if informe["resumen"]["FALTA"] else 0
     return S20V.informar(*S20V.comprobar(a, V["python"], TRASPASO, 22, nubes))
 
 

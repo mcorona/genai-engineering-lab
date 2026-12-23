@@ -33,7 +33,7 @@ pages, and the accounts were checked with read-only commands.
 | Corpus records | 609 (161 cases and 448 variants) | `semana-21/corpus/` |
 | Oracles | 11 | `semana-21/oraculos/indice.py` |
 | Security rows of the hand-off | 6 | `semana-21/README.md` |
-| Vertex AI Search, week 12 | 192 queries, 0 unauthorized documents (80 per system and filter kind) | `semana-12/resultados/seguridad_detalle.csv` |
+| Vertex AI Search, week 12 | 192 queries, 0 unauthorized documents (per mode: 56 by role, 40 by tenant) | `semana-12/resultados/seguridad_detalle.csv` |
 
 Three figures of the plan's table come from prose only, with no raw file: the 200 MXN budget, 0 user-managed keys and
 the deletion date of 2026-10-29. They stay as week 12 wrote them. The rest of the table differs from the repository in two
@@ -41,7 +41,7 @@ places, corrected here and not by editing the plan's history:
 
 - The service accounts of week 12 and its WIF pool were deleted on 2026-10-29. Activity 5 creates the operator again.
 - Of the 192 Vertex AI Search queries, 80 are cross-tenant (the rest are by role), and 96 are in managed mode (the
-  other 96 are the unfiltered control). The 0 leaks hold for all 192 and for the managed mode.
+  other 96 are in the controlled mode, with the lab's own chunks). The 0 leaks hold for both modes.
 
 Two readings of the hand-off change how activity 4 is planned:
 
@@ -65,19 +65,26 @@ Two readings of the hand-off change how activity 4 is planned:
 - 0 user-managed keys.
 
 **Claude on Vertex AI: enabled, quota increase pending.** Manuel enabled Claude Haiku 4.5 and Claude Haiku 5.5 in
-Model Garden on 2026-12-22 (a test call answered 429, not 403) and chose `us-east5`, the regional endpoint that keeps
-processing in the US. In `global` the requests quota is 0 and that endpoint will not be used. Manuel reports that in
-`us-east5` requests pass and the input and output tokens per minute are 0, with an increase requested to 100,000 input
-and 20,000 output tokens per minute for both models. The Service Usage API still returned no limit (read as 0) for
-requests, input and output tokens in `us-east5` at 19:12 on 2026-12-22, while the request is pending; it must be read
-again before activity 6. Enabling needs Marketplace procurement and enablement per project in Model Garden
-(`roles/consumerprocurement.orderAdmin` or `roles/billing.admin` at the billing account); a billing account of the
-`Free Trial` type cannot use Marketplace or request quota increases, and the $300 welcome credit does not cover partner
-models. The
-documented default is 1,500 requests per minute in `us-east5` and 2,500 in `global`.
+Model Garden on 2026-12-22 (a test call answered HTTP 429, not 403).
 
-**Azure:** not verified in this session (`az` has no session). Manuel reports one active pay-as-you-go subscription.
-By default Azure stays a paper column until Manuel decides otherwise.
+- **Claude Haiku 4.5** is the model of the runs, in `us-east5`, which processes in the US. The Service Usage API gives
+  no limit for its requests, input tokens or output tokens per minute, which reads as 0. An increase to 100,000 input
+  and 20,000 output tokens per minute is requested. Google's documented default there is 1,500 requests, 1,500,000 input
+  and 150,000 output tokens per minute.
+- **Claude Haiku 5.5** is not offered online in `us-east5`, only for batch. Its US endpoint is the `us` multi-region,
+  and its quota is the one shared by the lineage (`anthropic-claude-haiku`, metrics `us_multi_region_...`), also 0. It
+  needs its own request.
+- Enabling needs Marketplace procurement and enablement per project in Model Garden
+  (`roles/consumerprocurement.orderAdmin` or `roles/billing.admin` at the billing account). A billing account of the
+  `Free Trial` type cannot use Marketplace or request quota increases, and the $300 welcome credit does not cover
+  partner models.
+
+Sources, read on 2026-12-22: [quotas for Claude models](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/quotas),
+[Claude Haiku 5.5](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/haiku-5-5) and
+[endpoint types](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed).
+
+**Azure:** one active pay-as-you-go subscription, with no spending limit and nothing deployed (section 8). It stays a
+paper column until Manuel decides otherwise.
 
 ## 3. Models
 
@@ -113,7 +120,7 @@ Prices in USD per million tokens, as read on 2026-12-22 ([`precios.json`](precio
 - **Price parity.** Claude Haiku 4.5 costs the same on Vertex AI's `us-east5` and on Bedrock's US profile, which is
   what the AWS runs used. With the same model and the same price list, a cost difference between the two clouds comes
   from tokens or latency, not from the price.
-- **Decision of Manuel (2026-12-22):** the comparison runs first with Claude Haiku 4.5 on Vertex AI; the model variant
+- **Decision of Manuel (2026-12-22):** the runs use Claude Haiku 4.5 in `us-east5`, the same model as on AWS; the optional variant
   is Claude Haiku 5.5 on Vertex AI, ahead of Gemini. ADR 0024 fixes the effort level it uses so the run is repeatable.
 
 ## 4. Google Cloud infrastructure
@@ -202,10 +209,9 @@ column, with the optional $0 guardrail test through Content Safety F0 and Azure 
 
 ## 8. Account and model verification, 2026-12-22
 
-`python semana-22/preparar/verificar_entorno.py --cuentas [--si]` prints one state per point: OK, FALTA (required and
-missing) or PENDIENTE (not needed yet, or awaiting someone). The report, without any identifier, is
-[`cuentas_2026-12-22.json`](cuentas_2026-12-22.json): 11 OK, 0 FALTA, 13 PENDIENTE. The --si probe ran with Manuel's
-OK and cost under 0.0001 USD.
+`python semana-22/preparar/verificar_entorno.py --cuentas [--si]` gives one state per point: OK, FALTA (missing) or
+PENDIENTE (not needed yet, waiting for someone, or not readable). The report holds no identifier:
+[`cuentas_2026-12-22.json`](cuentas_2026-12-22.json), 11 OK, 0 FALTA and 13 PENDIENTE.
 
 | Point | State | What it says |
 |---|---|---|
@@ -214,15 +220,19 @@ OK and cost under 0.0001 USD.
 | `aiplatform` API | OK | |
 | `run`, `sqladmin`, `secretmanager`, `cloudkms`, `logging`, `cloudtrace`, `modelarmor` | PENDIENTE | Activities 4 and 5 enable them |
 | Budgets of the project | PENDIENTE | 0 for the project (the billing account has 1 general); activity 5 creates `semana22` |
-| Service accounts | OK | 0 lab accounts yet (activity 5), 2 AI Studio accounts untouched, 0 user-managed keys |
-| Vertex AI quota, Claude Haiku 4.5 in `us-east5` | PENDIENTE | Requests, input and output tokens per minute read 0; increase requested (100,000 input, 20,000 output) |
-| Vertex AI quota, Claude Haiku 5.5 in `us-east5` | PENDIENTE | The Service Usage API returned no bucket for `anthropic-claude-haiku-5-5` in `us-east5` (not read) |
-| Model probe, one `rawPredict` of `max_tokens` 5 per model | PENDIENTE | HTTP 429 for both models: quota pending |
+| Service accounts | OK | 0 lab accounts yet, so 0 user-managed keys; 2 AI Studio accounts, counted and not checked |
+| Quota of Claude Haiku 4.5 in `us-east5` | PENDIENTE | 0 requests, input tokens and output tokens per minute; increase requested |
+| Quota of Claude Haiku 5.5 in `us` | PENDIENTE | 0 in the three; only the optional variant needs it |
+| Model calls | PENDIENTE | Not run in this report (no `--si`); see below |
 | Azure session, subscriptions | OK | 2: 1 Enabled (the default), 1 Warned (cancelled) |
-| Azure offer and spending limit | OK | Pay-as-you-go; spending limit Off (no credit) |
+| Azure offer and spending limit | OK | Pay-as-you-go; spending limit Off |
 | Azure budgets | PENDIENTE | 0; nothing is created on Azure without Manuel's OK |
 | Azure resource groups and resources | OK | 0 and 0 |
 
-What is left, by owner: Manuel, the approval of the token quota increase; activities 4 and 5, the optional APIs, the
-`semana22` budget and the operator account. Week 22 can continue: the preparation and activities 1 to 4 do not call a
-model; activity 6 waits for the quota.
+An earlier run that day, with Manuel's OK, sent each model one request of at most 5 output tokens to `us-east5`. Both
+answered HTTP 429, so no tokens were produced. For Claude Haiku 4.5 it confirms the quota of 0. For Claude Haiku 5.5 it
+says nothing, because `us-east5` is not one of its online endpoints.
+
+What is left: Google's approval of Claude Haiku 4.5's quota, which Manuel requested; and, in activities 4 and 5, the
+APIs, the `semana22` budget and the operator account. Week 22 can continue: activities 1 to 4 do not call a model, and
+activity 6 waits for the quota.
