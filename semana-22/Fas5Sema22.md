@@ -361,3 +361,18 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   The runs use Claude Haiku 4.5 in `us-east5` (processing in the US). Claude Haiku 5.5 is not offered online there: the
   variant would use the `us` multi-region, with its own quota request. Haiku 4.5's quota increase is pending, so
   activity 6 waits for it. Activities 1 to 4 do not call the model.
+- 2026-12-23: activity 2, the matrix, in [`resultados/matriz.md`](resultados/matriz.md): 38 rows, the plan's list plus
+  one row asked for by Manuel the same day (Claude's quota on a new account; gateway and policy on tools are two rows).
+  On AWS 35 are measured; on Google Cloud 3 (managed retrieval and CI federation, week 12, and the quota of Claude);
+  on Azure none. No organization policy applies to the Google Cloud project, which closes the accounts of activity 1.
+  For the next activities: `us-east5` has no Model Armor, Cloud Tasks or API Gateway (ADR 0024 decides around it); a
+  spend cap budget can pause a Google Cloud service by itself (activity 5); and the AWS side of the quote model uses
+  the cheapest volume tiers of Lambda and HTTP API (activity 9 corrects it).
+- 2026-12-23: addendum to activity 1, in [`resultados/linea_base.md`](resultados/linea_base.md) section 9. Claude Haiku
+  4.5's three quota requests in `us-east5` were denied automatically (granted value 0), and the Basic support plan
+  cannot open a technical quota case; Haiku 5.5 was not requested. Gemini 3.5 Flash answers HTTP 200 on the `global`
+  endpoint only (404 in `us-east5` and `us-central1`); its price and the `us` multi-region endpoint
+  (`aiplatform.us.rep.googleapis.com`) were verified on the providers' pages. While there is no Claude quota, activity
+  6 uses Gemini 3.5 Flash on the `us` multi-region endpoint if its minimal probe answers, or `global` otherwise; ADR
+  0024 and the report state that the comparison changes cloud and model at once, and whether the endpoint guarantees
+  processing in the US. If Claude's quota is approved before activity 6, Haiku 4.5 returns as the main comparison.

@@ -80,6 +80,7 @@ without the plugin, on Haiku. Terms whose meaning is not the sum of their words 
 | `legado/` | the legacy schema |
 | `linea_base/` | baseline (measurements and checks before a change) |
 | `lote/` | batch: the batch inference job's scripts (week 20, activity 5); in S3, the job's prefix |
+| `matriz/` | matrix: the check and the page generator of the AWS ↔ Azure ↔ Google Cloud matrix (week 22) |
 | `diccionario_enriquecido/` | the enriched data dictionary, for Manuel's review (not loaded into the KB or the loader) |
 | `multiagente/` | multi-agent |
 | `navegador/` | browser (browser automation) |
@@ -354,6 +355,18 @@ results folder also gets its own schema of keys in step 4 of the English pass.
 | `ejemplo_traza` | the redacted example trace (the proposal's), as JSON and as an SVG |
 | `dibujar`, `[orphan]` | drawing a trace as an SVG waterfall (`trazas/svg.py`); a span whose parent is not in the trace is drawn as a root with that mark |
 | `reglas_de_indexado`, `resumenes_en_la_ventana` | Transaction Search's indexing rules as read back, and the number of trace summaries in the questions' window |
+
+### The cloud matrix and its price list (week 22)
+
+| Term | Meaning |
+|---|---|
+| `matriz.json`, `matriz.md` | matrix: the rows of the AWS ↔ Azure ↔ Google Cloud matrix, and the page generated from them |
+| `capa`, `capacidad` | layer; capability (one row of the matrix) |
+| `mecanismo`, `uso`, `resultado`, `decision` | on AWS: the mechanism; how the lab used it; what it measured or decided; the ADRs and design documents |
+| `equivalente`, `estado` | the other cloud's equivalent service; its release status (GA, preview) |
+| `sin_equivalente`, `distinto`, `costo` (in `brecha`) | the gap against AWS: what has no equivalent, what behaves differently, what costs differently |
+| `fuentes`: `url`, `leido`, `cita` | sources: the official page, the date it was read, the page's own words |
+| `nube`, `servicio`, `concepto`, `gratis` (`precios.json`) | cloud, service, concept (what the row prices or limits), free tier |
 
 ## Command-line flags
 

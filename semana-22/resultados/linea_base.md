@@ -63,17 +63,26 @@ Two readings of the hand-off change how activity 4 is planned:
 - No budget named `semana12` or `semana22`; the billing account keeps one general budget with alerts for all its
   projects.
 - 0 user-managed keys.
+- Organization policies: none applies (read on 2026-12-23). The project has no parent organization or folder, its policy
+  list is empty, and the effective values of service account key creation, allowed member domains, Cloud Run ingress and
+  Cloud SQL public addresses are the defaults, which restrict nothing. What a client's organization would enforce
+  (no user-managed keys, no public database address) is held here by the design and its tests.
 
-**Claude on Vertex AI: enabled, quota increase pending.** Manuel enabled Claude Haiku 4.5 and Claude Haiku 5.5 in
+**Claude on Vertex AI: enabled, quota denied (2026-12-23).** Manuel enabled Claude Haiku 4.5 and Claude Haiku 5.5 in
 Model Garden on 2026-12-22 (a test call answered HTTP 429, not 403).
 
-- **Claude Haiku 4.5** is the model of the runs, in `us-east5`, which processes in the US. The Service Usage API gives
-  no limit for its requests, input tokens or output tokens per minute, which reads as 0. An increase to 100,000 input
-  and 20,000 output tokens per minute is requested. Google's documented default there is 1,500 requests, 1,500,000 input
-  and 150,000 output tokens per minute.
+- **Claude Haiku 4.5** is the model chosen for the runs, in `us-east5`, which processes in the US. The Service Usage API
+  gives no limit for its requests, input tokens or output tokens per minute, which reads as 0. Google's documented
+  default there is 1,500 requests, 1,500,000 input and 150,000 output tokens per minute. The three increase requests for
+  `us-east5` were denied automatically on 2026-12-23, with a granted value of 0 (section 9). The project's Basic support
+  plan cannot open a technical quota case.
 - **Claude Haiku 5.5** is not offered online in `us-east5`, only for batch. Its US endpoint is the `us` multi-region,
   and its quota is the one shared by the lineage (`anthropic-claude-haiku`, metrics `us_multi_region_...`), also 0. It
-  needs its own request.
+  was not requested: it would most likely receive the same denial.
+- **Gemini 3.5 Flash** is the model for activity 6 while Claude has no quota. It answered HTTP 200 on the `global`
+  endpoint and HTTP 404 in `us-east5` and `us-central1`; the IDs `gemini-3-flash`, `gemini-2.5-flash` and
+  `gemini-2.5-flash-lite` do not exist in the project. The `us` multi-region endpoint is documented and serves it
+  (section 3); its minimal probe awaits Manuel's OK (section 9).
 - Enabling needs Marketplace procurement and enablement per project in Model Garden
   (`roles/consumerprocurement.orderAdmin` or `roles/billing.admin` at the billing account). A billing account of the
   `Free Trial` type cannot use Marketplace or request quota increases, and the $300 welcome credit does not cover
@@ -88,7 +97,7 @@ paper column until Manuel decides otherwise.
 
 ## 3. Models
 
-Prices in USD per million tokens, as read on 2026-12-22 ([`precios.json`](precios.json) has the link and quote of each):
+Prices in USD per million tokens, as read on 2026-12-22; Gemini 3.5 Flash, as read on 2026-12-23 ([`precios.json`](precios.json) has the link and quote of each):
 
 | Model, endpoint | Input | Output | Cache write 5m / 1h | Cache read |
 |---|---|---|---|---|
@@ -101,6 +110,9 @@ Prices in USD per million tokens, as read on 2026-12-22 ([`precios.json`](precio
 | Gemini 3.8 Flash, `global`, until 2026-12-31 | 0.75 | 3.75 | – | 0.075 |
 | Gemini 3.8 Flash, `global`, from 2027-01-01 | 1.50 | 7.50 | – | 0.15 |
 | Gemini 3.5 Flash-Lite, `global` | 0.30 | 2.50 | – | 0.03 |
+| Gemini 3.5 Flash, `global` | 1.50 | 9.00 | – | 0.15 |
+| Gemini 3.5 Flash, non-global (`us`, `eu`, regional) | 1.65 | 9.90 | – | 0.165 |
+| Gemini 3.5 Flash, batch or flex, `global` | 0.75 | 4.50 | – | 0.075 |
 | gpt-6-luna, Foundry, short context | 0.10 | 0.50 | 0.125 / – | 0.01 |
 
 - **Claude Haiku 4.5 on Vertex AI** (D): GA, model ID `claude-haiku-4-5` (Anthropic documents `@20251001`), retirement
@@ -115,6 +127,22 @@ Prices in USD per million tokens, as read on 2026-12-22 ([`precios.json`](precio
 - **Gemini** (D): the Flash-class model is 3.8 Flash, in `global` and regional endpoints (regional 10% more); its output
   price includes thinking. It retires 2027-09-02 or later; 3.5 Flash-Lite, 2027-07-21 or later. No fixed quota: a
   shared pool.
+- **Gemini 3.5 Flash** (D, read 2026-12-23): GA, model ID `gemini-3.5-flash`, released 2026-05-19, retirement
+  2027-05-19 or later. Available on `global`, multi-region `us` and `eu`, and regional endpoints
+  (`northamerica-northeast1`, `europe-west2`, `europe-west3`, `asia-northeast1`, `asia-south1`, `asia-southeast1`,
+  `australia-southeast1`); the model page does not list `us-east5` or `us-central1`. ML processing is listed for the
+  multi-region and regional endpoints only. Function calling and context caching are supported. Standard prices:
+  1.50 input, 9.00 output (thinking included) and 0.15 cache read per million tokens on `global`, 10% more non-global;
+  batch or flex on `global`, 0.75 / 4.50 / 0.075. This is the model of activity 6 while Claude has no quota (section
+  9). Sources: [model page](https://docs.cloud.google.com/gemini/platform/models/gemini/3-5-flash) and
+  [pricing](https://cloud.google.com/model-garden/pricing).
+- **The `us` multi-region endpoint** (D, read 2026-12-23): URL `aiplatform.us.rep.googleapis.com`, location `us` (the
+  `eu` one is `aiplatform.eu.rep.googleapis.com`). The partner-models page says multi-region endpoints keep data
+  residency within a broader geography such as the United States, while with the `global` endpoint Google can process
+  and serve requests from any region that supports the model. For partner models, multi-region endpoints serve only
+  Claude 4.7 and later, so Claude Haiku 4.5 is not served there; Gemini 3.5 Flash's model page lists `us` and `eu`
+  under multi-region availability. Activity 6 uses the `us` endpoint if a minimal probe answers, or `global` otherwise.
+  Source: [endpoints](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models).
 - **Microsoft Foundry** (D): Claude Haiku 4.5 and 5.5 are GA; Claude needs a paid subscription (not the CSP, student
   or credit-only offers). Default for Haiku 4.5: 80 requests per minute.
 - **Price parity.** Claude Haiku 4.5 costs the same on Vertex AI's `us-east5` and on Bedrock's US profile, which is
@@ -203,9 +231,11 @@ tokens, not a measurement on Google Cloud.
 
 ## 7. Decision asked of Manuel
 
-The second cloud is Google Cloud unless there is a blocker. None of the prices, regions or quotas found is one: the
-blocker to clear is the increase of Claude's per-minute token quota in `us-east5` (section 8). Azure stays a paper
-column, with the optional $0 guardrail test through Content Safety F0 and Azure AI Language F0 if Manuel approves it.
+The second cloud is Google Cloud unless there is a blocker. None of the prices or regions found is one. Claude's
+per-minute token quota in `us-east5` was denied automatically (section 9): activity 6 uses Gemini 3.5 Flash while
+there is no Claude quota, and ADR 0024 and the report state that the comparison with AWS changes the cloud and the
+model at once. Azure stays a paper column, with the optional $0 guardrail test through Content Safety F0 and Azure AI
+Language F0 if Manuel approves it.
 
 ## 8. Account and model verification, 2026-12-22
 
@@ -221,8 +251,8 @@ PENDIENTE (not needed yet, waiting for someone, or not readable). The report hol
 | `run`, `sqladmin`, `secretmanager`, `cloudkms`, `logging`, `cloudtrace`, `modelarmor` | PENDIENTE | Activities 4 and 5 enable them |
 | Budgets of the project | PENDIENTE | 0 for the project (the billing account has 1 general); activity 5 creates `semana22` |
 | Service accounts | OK | 0 lab accounts yet, so 0 user-managed keys; 2 AI Studio accounts, counted and not checked |
-| Quota of Claude Haiku 4.5 in `us-east5` | PENDIENTE | 0 requests, input tokens and output tokens per minute; increase requested |
-| Quota of Claude Haiku 5.5 in `us` | PENDIENTE | 0 in the three; only the optional variant needs it |
+| Quota of Claude Haiku 4.5 in `us-east5` | PENDIENTE | 0 requests, input tokens and output tokens per minute; the three increase requests were denied automatically on 2026-12-23 (section 9) |
+| Quota of Claude Haiku 5.5 in `us` | PENDIENTE | 0 in the three; not requested (section 9) |
 | Model calls | PENDIENTE | Not run in this report (no `--si`); see below |
 | Azure session, subscriptions | OK | 2: 1 Enabled (the default), 1 Warned (cancelled) |
 | Azure offer and spending limit | OK | Pay-as-you-go; spending limit Off |
@@ -233,6 +263,38 @@ An earlier run that day, with Manuel's OK, sent each model one request of at mos
 answered HTTP 429, so no tokens were produced. For Claude Haiku 4.5 it confirms the quota of 0. For Claude Haiku 5.5 it
 says nothing, because `us-east5` is not one of its online endpoints.
 
-What is left: Google's approval of Claude Haiku 4.5's quota, which Manuel requested; and, in activities 4 and 5, the
+What is left: a Claude quota (denied; section 9) or Gemini 3.5 Flash as its fallback; and, in activities 4 and 5, the
 APIs, the `semana22` budget and the operator account. Week 22 can continue: activities 1 to 4 do not call a model, and
-activity 6 waits for the quota.
+activity 6 has a model with no quota request.
+
+## 9. Addendum, 2026-12-23: Claude quota denied, Gemini 3.5 Flash
+
+Checked read-only, or by Manuel in the console and with `gcloud`, on 2026-12-23. No identifier of the project is
+written here.
+
+- **Claude Haiku 4.5 in `us-east5`:** the three quota preferences were denied automatically: granted value 0, "Quota
+  request denied", as `gcloud beta quotas preferences list` shows. They are
+  `OnlinePredictionInputTokensPerMinutePerRegionPerBaseModel` 100,000,
+  `OnlinePredictionOutputTokensPerMinutePerRegionPerBaseModel` 20,000 and
+  `OnlinePredictionRequestsPerMinutePerProjectPerRegionPerBaseModel` 30. The requests do not appear in the "Increase
+  requests" tab of the console. No support case was opened: the project has the Basic support plan, for billing only,
+  which cannot raise technical quota cases. Claude Haiku 5.5 was not requested: it would most likely receive the same
+  denial.
+- **Gemini 3.5 Flash:** answers HTTP 200 only on the `global` endpoint; in `us-east5` and `us-central1` it answers
+  HTTP 404. The IDs `gemini-3-flash`, `gemini-2.5-flash` and `gemini-2.5-flash-lite` do not exist in the project.
+- **The `us` multi-region endpoint:** the partner-models page gives the URL `aiplatform.us.rep.googleapis.com`
+  (location `us`; the `eu` one is `aiplatform.eu.rep.googleapis.com`) and says that multi-region endpoints keep data
+  residency within a broader geography such as the United States, while with `global` Google can process and serve
+  requests from any region that supports the model. The Gemini 3.5 Flash model page lists `us` and `eu` under
+  multi-region availability and ML processing, not `global`. The partner-models page limits multi-region to Claude 4.7
+  and later, so Claude Haiku 4.5 is not served there. A minimal probe (at most 5 output tokens) against the `us`
+  endpoint awaits Manuel's OK; if it answers, activity 6 uses it, otherwise `global`.
+- **Price** (D): Gemini 3.5 Flash costs 1.50 input, 9.00 output (thinking included) and 0.15 cache read per million
+  tokens on `global`, 10% more non-global, and 0.75 / 4.50 / 0.075 in batch or flex on `global`
+  ([pricing](https://cloud.google.com/model-garden/pricing), read 2026-12-23; rows in `precios.json`).
+
+**Plan until the quota changes.** Activity 6, while Claude has no quota, uses Gemini 3.5 Flash: on the `us`
+multi-region endpoint if its probe works, `global` otherwise. ADR 0024 and the report must state that the comparison
+with AWS changes the cloud and the model at once (Claude Haiku 4.5 on Bedrock against Gemini 3.5 Flash on Google
+Cloud), and whether the endpoint chosen guarantees processing in the US. If Claude's quota is approved before
+activity 6, the original plan returns: Claude Haiku 4.5 as the main comparison and Gemini as a variant.

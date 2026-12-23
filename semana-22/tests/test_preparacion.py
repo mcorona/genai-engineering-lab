@@ -176,6 +176,8 @@ def test_eval_semana_22_corre_cuando_cambia_lo_que_lee():
                "semana-21/tests/test_preparacion.py", "semana-19/comun/cargar.py", "pyproject.toml", "uv.lock",
                ".github/workflows/eval-semana-17.yml", ".github/workflows/eval-semana-21.yml",
                ".github/workflows/eval-semana-22.yml", ".github/workflows/evals-semana-06.yml"]
+    filas = json.loads((S22 / "resultados" / "matriz.json").read_text(encoding="utf-8"))
+    leidos += [r for f in filas for n in ("aws", "azure", "gcp") for r in f[n]["evidencia"] + f[n].get("decision", [])]
     assert [f for f in leidos if not any(fnmatch.fnmatch(f, r) for r in rutas)] == []
 
 
