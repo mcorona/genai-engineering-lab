@@ -74,7 +74,8 @@ Activity 1 re-reads each figure from the repository and fails on any difference.
 - **Same model first, then the native model.** The ported agent first runs on Claude Haiku 4.5 on Vertex AI, so the
   golden comparison with AWS measures the platform. Gemini runs second, as the "native model" variant, with its own
   result and cost. If Claude on Vertex AI is not available, Gemini goes first, and the report says the comparison
-  changes two things at once.
+  changes two things at once. Manuel's decision of 2026-12-22: the model variant is Claude Haiku 5.5 on Vertex AI,
+  ahead of Gemini; Gemini stays as a second variant.
 - **A minimal deployment, written down before it is built.** It ports:
   - the asynchronous query flow (`POST /consultas`, `GET /consultas/{id}`, terminal states);
   - the agent loop with its budgets and the deterministic layer, unchanged;
@@ -354,3 +355,9 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
     2026-12-22). The Service Usage API returned no limit for it in this project, read as a quota of 0: the model has to
     be enabled, and the quota read again, before activity 6.
   - Azure stays a paper column until Manuel decides otherwise.
+- 2026-12-22: decisions of Manuel. The model variant is Claude Haiku 5.5 on Vertex AI, ahead of Gemini, and ADR 0024
+  fixes the effort level it uses; the second-cloud design is ADR 0024. Activity 1: hand-off, accounts and prices, in
+  [`resultados/linea_base.md`](resultados/linea_base.md). Manuel enabled Claude Haiku 4.5 and 5.5 in Model Garden and
+  chose `us-east5` (US data residency); `global` will not be used. The per-minute token quotas are pending an increase
+  (100,000 input and 20,000 output tokens per minute for both models), so activity 6 waits for it. Activities 1 to 4 do
+  not call the model.
