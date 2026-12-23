@@ -8,8 +8,9 @@ name: eval-semana-22
 #
 # When: any change under semana-22/, or in a file the jobs read or reuse: week 21's hand-off, corpus, oracles, harness
 # and preparation tests; week 20's readiness module and results; week 19's agent, threat model, quote model and
-# evaluation; the verifier (week 13), the graders (week 17) and the Google Cloud foundation (week 12); plus the
-# dependency files and the workflows those tests read. #439: a file the tests read changed alone, and no check ran.
+# evaluation; the verifier (week 13), the graders (week 17) and the Google Cloud foundation (week 12); what week 19's
+# evaluation loads from weeks 3, 7, 10 and 14; plus the dependency files and the workflows those tests read. #439: a
+# file the tests read changed alone, and no check ran.
 on:
   pull_request:
     paths:
@@ -18,8 +19,14 @@ on:
       - "semana-20/**"
       - "semana-19/**"
       - "semana-17/**"
+      - "semana-14/**"
       - "semana-13/**"
       - "semana-12/README.md"
+      - "semana-12/resultados/seguridad_detalle.csv"
+      - "semana-10/ci/eval_ci.py"
+      - "semana-10/legado/diccionario.json"
+      - "semana-07/prices.json"
+      - "semana-03/estadistica.py"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/eval-semana-17.yml"
