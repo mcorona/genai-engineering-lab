@@ -377,3 +377,23 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   with 1 input and 1 output token; ADR 0024 and the report state that the comparison changes cloud and model at once,
   and whether the endpoint guarantees processing in the US. If Claude's quota is approved before activity 6, Haiku 4.5
   returns as the main comparison.
+- 2026-12-23: activity 3, the second-cloud design, in ADR 0024
+  ([`0024-segunda-nube-google-cloud.md`](../semana-19/arquitectura/adr/0024-segunda-nube-google-cloud.md)), its diagram
+  ([`arquitectura/diagrama.mmd`](arquitectura/diagrama.mmd)) and the security parity
+  ([`resultados/paridad_seguridad.md`](resultados/paridad_seguridad.md)). One region, `us-central1`: Cloud Run (`api`,
+  `worker` with internal ingress, `herramientas`, and the one-shot job `cargador`), Cloud SQL PostgreSQL Enterprise
+  `db-f1-micro` with Private Service Connect, IAM database authentication and the Cloud SQL connector, Firestore with
+  TTL and CMEK, Cloud Tasks (one attempt, concurrency 2), API Gateway in front, Model Armor on the question and the
+  final answer, Secret Manager for the loader only, the Cloud KMS project key, Cloud Logging and Cloud Trace over OTLP
+  to the Telemetry API. Ported: the asynchronous flow, the loop, the deterministic layer, the four read tools and the
+  budgets. Not ported: the approval workflow (its route and the proposal tool go), the gateway with Cedar, the
+  Knowledge Base, the prompt cache and the router. The main comparison while Claude has no quota is Gemini 3.5 Flash
+  on the `us` multi-region endpoint: the comparison changes the cloud and the model at once, and that endpoint keeps
+  processing in the United States; if Claude's quota arrives before activity 6, Claude Haiku 4.5 in `us-east5`
+  returns. Parity: 58 rows, 20 not ported, 11 gaps (highest low in the lab; in production, H6 is high and H5, VPC
+  Service Controls and the spend cap are medium). Pending items: `anthropic[vertex]`,
+  `google-cloud-firestore`, `google-cloud-modelarmor` and `cloud-sql-python-connector[pg8000]` are added in activity 4;
+  `google-cloud-secret-manager` and `opentelemetry-exporter-gcp-trace` are not added. First quotation: 0.0129 USD per
+  hour at rest (0.0232 with Private Service Connect), 0.04 or 0.07 USD per 3-hour session, 0.49 USD for the 20
+  gold-set tasks with Claude Haiku 4.5 or 1.28 USD with Gemini 3.5 Flash without cache; session cap 3.00 USD and
+  3,000,000 tokens in code. New tests: `semana-22/tests/test_diseno.py`; the ADR count test expects 24.

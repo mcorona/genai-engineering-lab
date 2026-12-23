@@ -129,6 +129,8 @@ without the plugin, on Haiku. Terms whose meaning is not the sum of their words 
 | `diccionario*.json`, `diccionario.yaml` | data dictionary |
 | `riesgos*` | risks |
 | `relaciones.mmd` | relationships (an ER diagram in Mermaid) |
+| `diagrama*.mmd`, `diagrama*.svg` | an architecture diagram in Mermaid and its export |
+| `paridad_seguridad.md` | the security parity of the second cloud against the week 19 threat model (week 22) |
 | `permisos*.json` | permissions (role → allowed tools or tables) |
 | `versiones.json` | pinned versions |
 | `reglas_legado.md`, `reglas_negocio.json` | the legacy schema's business rules (a prompt; a gold-set input) |
