@@ -1,0 +1,80 @@
+%% Week 22: LegacyBridge on Google Cloud (ADR 0024), the minimal port. Everything is in us-central1 unless a node says otherwise.
+%% F1 to F11 are the trust boundaries of semana-19/seguridad/threat_model.md. F5 (gateway and policy), F6 (approval
+%% workflow) and F7 (Knowledge Base) are not ported. Dashed edges: optional path, cross-region model call, or a
+%% cross-cutting dependency.
+flowchart LR
+  subgraph F1["F1 · Client (not trusted)"]
+    cliente([User: analyst])
+  end
+
+  subgraph F2["F2 · Front door"]
+    apigw[API Gateway<br/>routes POST and GET /consultas<br/>no JWT check, OIDC token to the service]
+    api[Cloud Run api<br/>Cognito JWT via JWKS, scope per route<br/>rate limit token bucket in Firestore]
+    fs[(Firestore consultas<br/>CMEK, TTL expira, owner hash)]
+  end
+
+  cola[[Cloud Tasks queue consultas<br/>max attempts 1, concurrency 2, OIDC token of semana22-tareas]]
+
+  subgraph F3["F3 · Agent and model"]
+    worker[Cloud Run worker, internal ingress<br/>week 13 hand-written loop and deterministic layer<br/>task budget 0.12 USD and 100,000 tokens]
+    armor[Model Armor<br/>question and final answer only, fails closed]
+    claude[Claude Haiku 4.5 on Vertex<br/>us-east5 regional endpoint]
+    gemini[Gemini 3.5 Flash on Vertex<br/>us multi-region endpoint]
+  end
+
+  subgraph F4["F4 · Tools and database"]
+    tools[Cloud Run herramientas<br/>IAM invoker from the worker<br/>sqlglot guard, read-only, LIMIT 200]
+    sql[(Cloud SQL PostgreSQL<br/>Enterprise db-f1-micro, no public IP<br/>IAM database auth, legado views, CMEK)]
+  end
+
+  subgraph F9["F9 · VPC semana22-red: deny egress, no default route, no NAT"]
+    psc[[Private Service Connect endpoint<br/>and internal DNS zone]]
+  end
+
+  subgraph F8["F8 · Logs, traces and audit"]
+    logs[Cloud Logging, 14-day retention<br/>no question or answer]
+    trace[Cloud Trace<br/>OTLP Telemetry API, locked span shape<br/>content capture off]
+    audit[Cloud Audit Logs<br/>Admin Activity and Data Access for aiplatform]
+  end
+
+  subgraph F11["F11 · Control plane and spend"]
+    tf[Terraform 1.17.2 and google 8.12.0<br/>state local outside git]
+    sa[service accounts: api, worker, herramientas,<br/>tareas, cargador, operador<br/>impersonation, no key files]
+    presupuesto[budget semana22 and spend cap<br/>per-task and session caps in code]
+  end
+
+  subgraph F10["F10 · Supply chain"]
+    registro[(Artifact Registry<br/>images by digest)]
+    pines[pinned packages and uv.lock<br/>sha256 binaries, gitleaks, osv-scanner]
+  end
+
+  kms{{Cloud KMS key semana22<br/>CMEK, us-central1}}
+  secreto[(Secret Manager<br/>postgres password, mounted only in cargador)]
+  cargador[Cloud Run job cargador<br/>loader: seed 42, legado views, RLS fixtures]
+  no_portado["Not ported: F5 gateway and Cedar,<br/>F6 approval workflow, F7 Knowledge Base"]
+
+  cliente -->|HTTPS + JWT| apigw
+  apigw -->|OIDC, user token in X-Forwarded-Authorization| api
+  api --> fs
+  api -->|create a task, no access token| cola
+  cola -->|OIDC, internal ingress| worker
+  worker --> fs
+  worker -->|question, final answer| armor
+  worker -->|Claude Haiku 4.5| claude
+  worker -.->|Gemini 3.5 Flash while Claude has no quota| gemini
+  worker -->|IAM invoker| tools
+  tools --> psc
+  psc --> sql
+  cargador --> psc
+  cargador -->|mounted file| secreto
+  api --> logs
+  worker --> logs
+  tools --> logs
+  worker --> trace
+  registro -.-> worker
+  tf -.-> psc
+  sa -.-> worker
+  presupuesto -.-> worker
+  kms -.-> fs
+  kms -.-> sql
+  kms -.-> secreto
