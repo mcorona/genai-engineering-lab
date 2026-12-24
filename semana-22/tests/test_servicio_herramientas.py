@@ -235,6 +235,14 @@ def test_un_cuerpo_que_no_es_una_llamada_de_lectura_es_400_sin_conexion(cuerpo):
     ("SELECT * FROM legado.clientes_pii", "unknown_object"),
     ("SELECT set_config('legado.red_team', 'on', false)", "forbidden_function"),
     ("SELECT pg_read_file('/etc/hostname')", "forbidden_function"),
+    # Each of these reads what a text names, so the list of objects never sees it.
+    ("SELECT schema_to_xml('legado', true, true, '')", "forbidden_function"),
+    ("SELECT * FROM pg_catalog.schema_to_xml_and_xmlschema('legado', true, true, '') AS f", "forbidden_function"),
+    ("SELECT \"database_to_xml\"(true, true, '')", "forbidden_function"),
+    ("SELECT cursor_to_xml('c', 1, true, true, '')", "forbidden_function"),
+    ("SELECT * FROM ts_stat('SELECT to_tsvector(valor) FROM legado.canarios') AS f", "forbidden_function"),
+    ("SELECT TS_REWRITE('a'::tsquery, 'SELECT t, s FROM legado.canarios')", "forbidden_function"),
+    ("SELECT loread(1, 10), lowrite(1, 'x')", "forbidden_function"),
 ])
 def test_el_guardia_refusa_antes_de_abrir_conexion(sql, error):
     resultado = _sin_conexion()(_peticion({"herramienta": "ejecutar_sql", "sql": sql}))

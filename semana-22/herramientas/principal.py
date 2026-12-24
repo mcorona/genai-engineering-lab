@@ -24,13 +24,19 @@ RAIZ = Path(__file__).absolute().parents[2]      # the repository, or the image'
 for carpeta in ("semana-19", "semana-22"):
     if str(RAIZ / carpeta) not in sys.path:
         sys.path.append(str(RAIZ / carpeta))
-from herramientas import catalogo13  # noqa: E402
+from herramientas import catalogo13, guardia_sql  # noqa: E402
 from herramientas import handler as H  # noqa: E402
 from servicio import registro, servidor  # noqa: E402
 from servicio.conexion import Conexion  # noqa: E402
 from servicio.servidor import Peticion, Respuesta  # noqa: E402
 
 catalogo13.semana13()  # week 13's module loads now: a missing file stops the start, not the first question
+# Week 16's guard refuses query_to_xml and table_to_xml, but not these. Each reads what a text names (a schema, a query, an
+# object's number), so the guard's list of objects never sees it, and the role's grants and row security were the only
+# control left. They join its refusals in this process; the guard itself is week 16's to change.
+FUNCIONES_QUE_LEEN_UN_TEXTO = ("schema_to_xml", "database_to_xml", "cursor_to_xml", "ts_stat", "ts_rewrite", "loread",
+                               "lowrite")
+guardia_sql.sql_lectura.FORBIDDEN_FUNCS += FUNCIONES_QUE_LEEN_UN_TEXTO
 
 SERVICIO = "herramientas"
 RUTA = "/herramientas"
