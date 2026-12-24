@@ -12,7 +12,7 @@ locals {
   }
 
   # The runtime accounts of ADR 0024 section 4 and the API Gateway's, least privilege; every Cloud Run service names its
-  # own. semana22-operador runs this module, so activity 5 creates it before the first plan.
+  # own. semana22-operador runs this module, so operador.sh creates it before the first plan.
   cuentas = {
     "semana22-api"          = "LegacyBridge API on Cloud Run: Cognito JWT check, Firestore, rate limit, Cloud Tasks enqueue"
     "semana22-worker"       = "LegacyBridge agent worker on Cloud Run: model calls, guardrail, state store, traces"

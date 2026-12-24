@@ -6,7 +6,8 @@
 #   semana-22/infra/destruir.sh --si         acts: terraform destroy, then the inventory.
 #
 # Environment: the same as desplegar.sh (S22_TF_BIN, S22_TFVARS, S22_OPERADOR, S22_ESTADO) and
-# TF_VAR_cuenta_facturacion for the budget category of the inventory. The project id is never printed: <project>.
+# S22_CUENTA_FACTURACION for the budget category of the inventory. The project id is never printed: <project>.
+# Firestore gives the name (default) back about 5 minutes after the teardown: a new deployment waits that long.
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -14,7 +15,7 @@ TF_DIR="$RAIZ/semana-22/infra/terraform"
 TF="${S22_TF_BIN:-terraform}"
 TFVARS="${S22_TFVARS:-$TF_DIR/lab.tfvars}"
 ESTADO="${S22_ESTADO:-${XDG_CONFIG_HOME:-$HOME/.config}/semana22/terraform.tfstate}"
-CUENTA="${TF_VAR_cuenta_facturacion:-}"
+CUENTA="${S22_CUENTA_FACTURACION:-}"
 MODO="simulacion"
 
 for argumento in "$@"; do
@@ -35,8 +36,8 @@ if [[ "$MODO" == "simulacion" ]]; then
   echo "== Simulation. No Google Cloud calls were made."
   echo "Order:"
   echo "  1) API Gateway with gcloud (gateway, api configs, api semana22): the pinned provider does not manage it"
-  echo "  2) terraform destroy -var-file=lab.tfvars -state=\$S22_ESTADO: Cloud Run services and job, Firestore, Cloud SQL, network, secret, KMS key (scheduled deletion, 24 h window), accounts and APIs"
-  echo "  3) inventory (read-only): only the allowed leftovers: KMS key ring, its pending-deletion key, _Default log bucket"
+  echo "  2) terraform destroy -var-file=lab.tfvars -state=\$S22_ESTADO: Cloud Run services and job, Firestore, Cloud SQL, network, secret, the KMS key's versions (scheduled deletion, 24 h window) and accounts"
+  echo "  3) inventory (read-only): only what outlives a session at no cost: KMS ring and key without a live version, _Default log bucket, enabled APIs, the budget and the operator account"
   echo "To inspect without destroying: destruir.sh --inventario. To act: destruir.sh --si, with Manuel's OK."
   exit 0
 fi
@@ -47,7 +48,7 @@ if [[ "$MODO" == "inventario" ]]; then
 fi
 
 if [[ ! -f "$TFVARS" ]]; then
-  echo "missing $TFVARS (or S22_TFVARS): the module needs proyecto, cuenta_facturacion and the four image digests." >&2
+  echo "missing $TFVARS (or S22_TFVARS): the module needs proyecto and the four image digests." >&2
   exit 2
 fi
 if ! command -v "$TF" >/dev/null 2>&1; then
@@ -67,7 +68,7 @@ export TF_VAR_numero_proyecto="$NUMERO"
 ocultar() { awk -v ids="$PROYECTO|$NUMERO" '{ gsub(ids, "<project>"); print; fflush() }'; }
 exec > >(ocultar) 2>&1   # from here on, everything any tool prints, its warnings and errors included
 export CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT="$OPERADOR"   # every gcloud call below acts as the operator
-umask 077   # Terraform rewrites the state, which holds the project and the billing account
+umask 077   # Terraform rewrites the state, which holds the project's identifiers
 TOKEN="$(gcloud auth print-access-token)"
 export GOOGLE_OAUTH_ACCESS_TOKEN="$TOKEN"
 unset TOKEN

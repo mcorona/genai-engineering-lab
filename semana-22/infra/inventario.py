@@ -20,6 +20,7 @@ from typing import Callable
 
 REGION = "us-central1"
 PREFIJO = "semana22"
+OPERADOR = "semana22-operador"
 ESPERA_S = 60
 SIN_PREGUNTAS = {"CLOUDSDK_CORE_DISABLE_PROMPTS": "1", "CLOUDSDK_CORE_SHOULD_PROMPT_TO_ENABLE_API": "false"}
 # The APIs of locals.tf (a test holds them equal).
@@ -100,7 +101,7 @@ LISTAS: dict[str, tuple] = {
     "zonas_dns": ("dns managed-zones list", (), _es_nuestro),
     "instancias_sql": ("sql instances list", (), _es_nuestro),
     "bases_firestore": ("firestore databases list", (), lambda x: x == "(default)"),
-    "colas_tareas": ("tasks queues list", (EN_LUGAR,), lambda x: x == "consultas"),
+    "colas_tareas": ("tasks queues list", (EN_LUGAR,), lambda x: x.startswith("consultas-")),
     "secretos": ("secrets list", (), _es_nuestro),
     "repositorios_artefacto": ("artifacts repositories list", (EN_LUGAR,), _es_nuestro),
     "servicios_cloud_run": ("run services list", (EN_REGION,), _es_nuestro),
@@ -144,12 +145,24 @@ class Lector:
         return _filtrar(self._gcloud("services list --enabled", formato="value(config.name)"), lambda x: x in APIS)
 
     def llaves(self) -> Lineas:
-        return _si_hay(self.lista("anillos_kms"),
-                       lambda: _filtrar(self._gcloud("kms keys list", EN_LUGAR, "--keyring=semana22")))
+        return _por_cada(self.lista("anillos_kms"),
+                         lambda anillo: _filtrar(self._gcloud("kms keys list", EN_LUGAR, f"--keyring={anillo}")))
+
+    def _de_cada_llave(self, leer: Callable[[str, tuple[str, str]], Lineas]) -> Lineas:
+        """What `leer` answers for each `ring:key`: it gets the key's name and the flags of its place."""
+        def de_una(par: str) -> Lineas:
+            anillo, llave = par.split(":")
+            return leer(llave, (f"--keyring={anillo}", EN_LUGAR))
+        return _por_cada(self.llaves(), de_una)
 
     def enlaces_llave(self) -> Lineas:
-        return _si_hay(self.llaves(), lambda: self._miembros(
-            self._politica("kms keys get-iam-policy semana22", "--keyring=semana22", EN_LUGAR)))
+        return self._de_cada_llave(
+            lambda llave, lugar: self._miembros(self._politica(f"kms keys get-iam-policy {llave}", *lugar)))
+
+    def versiones_activas(self) -> Lineas:
+        """The key versions still enabled. The names of rings and keys stay for ever at no cost; a live version bills."""
+        return self._de_cada_llave(lambda llave, lugar: _filtrar(
+            self._gcloud("kms keys versions list", f"--key={llave}", *lugar, "--filter=state=ENABLED"), lambda _: True))
 
     def _correos(self) -> Lineas:
         return self._gcloud("iam service-accounts list", formato="value(email)")
@@ -201,6 +214,7 @@ class Lector:
 
 COMPUESTAS = {
     "servicios_habilitados": Lector.servicios, "llaves_kms": Lector.llaves, "enlaces_iam_llave": Lector.enlaces_llave,
+    "versiones_kms_activas": Lector.versiones_activas,
     "cuentas_de_servicio": Lector.cuentas, "enlaces_iam": Lector.enlaces, "enlaces_iam_cuenta": Lector.enlaces_cuenta,
     "registros_dns": Lector.registros, "usuarios_sql": Lector.usuarios_sql,
     "enlaces_iam_secreto": Lector.enlaces_secreto, "enlaces_iam_run": Lector.enlaces_run,
@@ -225,18 +239,21 @@ TIPOS_CUBIERTOS = {
     "google_data_loss_prevention_inspect_template": "plantillas_dlp_inspeccion",
     "google_data_loss_prevention_deidentify_template": "plantillas_dlp_anonimizacion",
     "google_model_armor_template": "plantillas_model_armor", "google_logging_project_bucket_config": "bucket_logs",
-    "google_project_iam_audit_config": "auditoria_iam", "google_billing_budget": "presupuestos",
+    "google_project_iam_audit_config": "auditoria_iam",
 }
 
 
-def permitidos(con_desplegado: bool) -> dict[str, set[str] | None]:
-    """The names each category may still hold (None: any). After a teardown: the KMS ring (Cloud KMS cannot delete
-    rings or keys, only the key's versions), the project's shared `_Default` log bucket, and the APIs, which stay
-    enabled (they cost nothing, and the project used some before). While deployed, everything."""
+def permitidos(con_desplegado: bool) -> dict[str, str]:
+    """The names each category may still hold, as a regular expression for the whole name. After a teardown, only what
+    outlives a session at no cost: its KMS ring and key without a live version (`versiones_kms_activas` has no rule), the
+    project's shared `_Default` log bucket, the enabled APIs (the project used some before), the budget, and the operator
+    account with its roles until operador.sh --borrar. While deployed, everything."""
     if con_desplegado:
-        return dict.fromkeys(CATEGORIAS)
-    return {"anillos_kms": {"semana22"}, "llaves_kms": {"semana22"}, "bucket_logs": {"_Default"},
-            "servicios_habilitados": None}
+        return dict.fromkeys(CATEGORIAS, ".*")
+    sesion = rf"{PREFIJO}-\d{{14}}"
+    return {"anillos_kms": sesion, "llaves_kms": f"{sesion}:{PREFIJO}", "bucket_logs": "_Default",
+            "servicios_habilitados": ".*", "presupuestos": PREFIJO, "cuentas_de_servicio": OPERADOR,
+            "enlaces_iam": f".*:{OPERADOR}"}
 
 
 def _medir(lector: Lector) -> tuple[dict[str, list[str]], list[str]]:
@@ -246,14 +263,13 @@ def _medir(lector: Lector) -> tuple[dict[str, list[str]], list[str]]:
             [c for c, nombres in leidas.items() if nombres is None])
 
 
-def _juzgar(medido: dict[str, list[str]], reglas: dict[str, set[str] | None]) -> tuple[dict, dict]:
-    """(expected, unexpected) names by category, only the categories that hold something."""
+def _juzgar(medido: dict[str, list[str]], reglas: dict[str, str]) -> tuple[dict, dict]:
+    """(expected, unexpected) names by category, only the categories that hold something. No rule: all unexpected."""
     esperados, inesperados = {}, {}
     for categoria, nombres in medido.items():
-        regla = reglas.get(categoria, set())
         for nombre in nombres:
-            destino = esperados if regla is None or nombre in regla else inesperados
-            destino.setdefault(categoria, []).append(nombre)
+            permitido = categoria in reglas and re.fullmatch(reglas[categoria], nombre)
+            (esperados if permitido else inesperados).setdefault(categoria, []).append(nombre)
     return esperados, inesperados
 
 
@@ -274,7 +290,7 @@ def proyecto_activo(consultar) -> str | None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--cuenta-facturacion", "--billing-account", default=os.environ.get("TF_VAR_cuenta_facturacion"),
+    ap.add_argument("--cuenta-facturacion", "--billing-account", default=os.environ.get("S22_CUENTA_FACTURACION"),
                     help="billing account for the budget category")
     ap.add_argument("--con-desplegado", "--with-deployed", action="store_true",
                     help="while deployed: every category is expected")

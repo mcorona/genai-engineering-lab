@@ -13,13 +13,6 @@ variable "numero_proyecto" {
   nullable    = false
 }
 
-variable "cuenta_facturacion" {
-  description = "Billing account id (XXXXXX-XXXXXX-XXXXXX) for the budget; never written to the repository."
-  type        = string
-  nullable    = false
-  sensitive   = true # a plan prints it otherwise
-}
-
 variable "region" {
   description = "The one region of the stack (ADR 0024 section 1)."
   type        = string
@@ -49,10 +42,4 @@ variable "proveedor_modelo" {
     condition     = contains(["gemini", "vertex"], var.proveedor_modelo)
     error_message = "proveedor_modelo must be gemini or vertex."
   }
-}
-
-variable "presupuesto_mxn" {
-  description = "The project budget's amount in the billing account's currency (MXN), proposed in ADR 0024 section 8."
-  type        = number
-  default     = 200
 }

@@ -304,7 +304,9 @@ hold the rest of the stack.
   Google-managed key (D), the documented gap against H10 on AWS. Cloud SQL is not re-encrypted when the key rotates,
   and the original version has to be kept while the instance exists (D). The key is created with the 24-hour
   scheduled deletion window in the lab (30 days in production) so a teardown stops billing a day later; a version
-  scheduled for deletion still bills until it is deleted (D). Logging buckets stay on Google-managed encryption; CMEK
+  scheduled for deletion still bills until it is deleted (D). The name of a deleted key can never be used again, and
+  that of a deleted Cloud Tasks queue only after 3 days (D, read in activity 4), so the ring is `semana22-<session>`
+  and the queue `consultas-<session>`. Logging buckets stay on Google-managed encryption; CMEK
   for Cloud Logging is N.
 - **Logs.** Structured JSON lines to stdout, read by Cloud Logging: the operator log carries the exception type and
   the trace positions only, never the question or the answer; the `api` service logs one access line per request

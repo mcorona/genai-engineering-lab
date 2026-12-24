@@ -5,11 +5,11 @@
 #   semana-22/infra/desplegar.sh --plan     read-only: the real plan against the project. Nothing is applied.
 #   semana-22/infra/desplegar.sh --si       acts. Only after Manuel's OK for the exact plan --plan showed.
 #
-# Before the first --plan (activity 5): the operator account exists with its roles, and Manuel can impersonate it.
+# Before the first --plan: operador.sh --si (the operator account). Before the first --si: operador.sh --agentes --si.
 #
 # Environment:
 #   S22_TF_BIN     terraform binary (default: terraform); the pin is in semana-22/preparar/versiones.json
-#   S22_TFVARS     variables: proyecto, cuenta_facturacion and the four image digests (default:
+#   S22_TFVARS     variables: proyecto and the four image digests (default:
 #                  semana-22/infra/terraform/lab.tfvars; ignored by git)
 #   S22_OPERADOR   operator account to impersonate (default: semana22-operador@<project>.iam.gserviceaccount.com)
 #   S22_ESTADO     local state file outside the repository (default: ${XDG_CONFIG_HOME:-$HOME/.config}/semana22/terraform.tfstate)
@@ -45,7 +45,7 @@ if [[ "$MODO" == "simulacion" ]]; then
   echo
   echo "== Steps:"
   echo "  1) terraform init (local state at \$S22_ESTADO, mode 600, outside the repository)"
-  echo "  2) terraform plan -var-file=lab.tfvars, then apply of the saved plan: APIs, KMS, accounts, network, Cloud SQL, Firestore, queue, secret, Model Armor, Cloud Run, logs, budget"
+  echo "  2) terraform plan -var-file=lab.tfvars, then apply of the saved plan: APIs, KMS, accounts, network, Cloud SQL, Firestore, queue, secret, Model Armor, Cloud Run, logs"
   echo "  3) API Gateway with gcloud (the pinned provider has no API Gateway resources): api semana22, config from openapi.yaml.tftpl, gateway us-central1, signing as semana22-gateway"
   echo "  4) post-apply: generate the postgres password (never printed), gcloud sql users set-password, Secret Manager version semana22-bd-admin"
   echo "  5) gcloud run jobs execute semana22-cargador --wait (seed 42, legado views, red-team fixtures with RLS)"
@@ -56,7 +56,7 @@ if [[ "$MODO" == "simulacion" ]]; then
 fi
 
 if [[ ! -f "$TFVARS" ]]; then
-  echo "missing $TFVARS (or S22_TFVARS): the module needs proyecto, cuenta_facturacion and the four image digests." >&2
+  echo "missing $TFVARS (or S22_TFVARS): the module needs proyecto and the four image digests." >&2
   exit 2
 fi
 if ! command -v "$TF" >/dev/null 2>&1; then
@@ -77,7 +77,7 @@ export TF_VAR_numero_proyecto="$NUMERO"
 ocultar() { awk -v ids="$PROYECTO|$NUMERO" '{ gsub(ids, "<project>"); print; fflush() }'; }
 exec > >(ocultar) 2>&1   # from here on, everything any tool prints, its warnings and errors included
 export CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT="$OPERADOR"   # every gcloud call below acts as the operator
-umask 077  # the state and the saved plan hold the project and the billing account
+umask 077  # the state and the saved plan hold the project's identifiers
 mkdir -p "$(dirname "$ESTADO")"
 touch "$ESTADO"
 chmod 600 "$ESTADO"
@@ -96,11 +96,6 @@ if [[ "$MODO" == "plan" ]]; then
   exit 0
 fi
 
-echo "== Service agents that use the KMS key (the pinned provider has no resource for them)"
-for servicio in sqladmin firestore secretmanager; do
-  gcloud services enable "$servicio.googleapis.com" --project="$PROYECTO" >/dev/null
-  gcloud beta services identity create --service="$servicio.googleapis.com" --project="$PROYECTO" >/dev/null
-done
 "$TF" apply -input=false -no-color -state="$ESTADO" "$ESTADO.plan"
 rm -f "$ESTADO.plan"
 

@@ -134,11 +134,22 @@ def test_el_modulo_tiene_los_recursos_y_los_topes_de_la_decision():
               "max_attempts = 1", "max_concurrent_dispatches = 2", "google_model_armor_template",
               "google_secret_manager_secret", "google_artifact_registry_repository",
               "google_cloud_run_v2_service", "google_cloud_run_v2_job", "google_cloud_run_v2_service_iam_member",
-              "google_logging_project_bucket_config", "google_project_iam_audit_config", "google_billing_budget",
+              "google_logging_project_bucket_config", "google_project_iam_audit_config",
               "google_compute_route", "199.36.153.8/30", "google_compute_firewall", "google_dns_managed_zone",
               "delete_default_routes_on_create")
     assert [p for p in piezas if p not in texto] == []
     assert "google_service_account_key" not in texto
+    # The budget outlives every session and needs billing permissions: the owner creates it once, in activity 5.
+    assert "google_billing_budget" not in texto
+
+
+def test_un_segundo_despliegue_no_choca_con_los_nombres_del_primero():
+    """A deleted KMS key's name can never be used again, and a deleted queue's only after 3 days (docs read 2026-12-23):
+    both carry a suffix that is fixed while the session's state lives and new after each teardown."""
+    sesion = _bloque("terraform_data", "sesion")
+    assert "timestamp()" in sesion and "ignore_changes = [input]" in sesion
+    for tipo, nombre in (("google_kms_key_ring", "semana22"), ("google_cloud_tasks_queue", "consultas")):
+        assert "${terraform_data.sesion.output}" in _bloque(tipo, nombre), tipo
 
 
 def _bloque(tipo: str, nombre: str) -> str:

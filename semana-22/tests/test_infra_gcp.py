@@ -35,6 +35,7 @@ VACIO = {
     "kms keyrings list": [],
     "kms keys list": [],
     "kms keys get-iam-policy": EMPTY,
+    "kms keys versions list": [],
     "iam service-accounts list": [],
     "iam service-accounts get-iam-policy": EMPTY,
     "projects get-iam-policy": EMPTY,
@@ -66,13 +67,19 @@ VACIO = {
     "billing budgets list": json.dumps([]),
 }
 LUGAR = f"projects/{PROYECTO}/locations/us-central1"     # gcloud answers some lists with full resource names
-LIMPIO = {"kms keyrings list": [f"{LUGAR}/keyRings/semana22"],
-          "kms keys list": [f"{LUGAR}/keyRings/semana22/cryptoKeys/semana22"],
+ANILLO = "semana22-20261224003436"          # one ring per session: a deleted key's name can never be used again
+# What a teardown leaves on purpose, with full resource names as gcloud answers them.
+LIMPIO = {"kms keyrings list": [f"{LUGAR}/keyRings/{ANILLO}"],
+          "kms keys list": [f"{LUGAR}/keyRings/{ANILLO}/cryptoKeys/semana22"],
+          "iam service-accounts list": [f"semana22-operador@{PROYECTO}.iam.gserviceaccount.com"],
+          "billing budgets list": json.dumps([{"displayName": "semana22"}, {"displayName": "otra"}]),
           "services list --enabled": ["run.googleapis.com", "otro.googleapis.com"],
           # Google's own agents keep their project role after a teardown: they are not the module's.
           "projects get-iam-policy": {"bindings": [
               {"role": "roles/cloudsql.serviceAgent",
-               "members": [f"serviceAccount:service-{NUMERO}@gcp-sa-cloud-sql.iam.gserviceaccount.com"]}]},
+               "members": [f"serviceAccount:service-{NUMERO}@gcp-sa-cloud-sql.iam.gserviceaccount.com"]},
+              {"role": "roles/run.admin",
+               "members": [f"serviceAccount:semana22-operador@{PROYECTO}.iam.gserviceaccount.com"]}]},
           "logging buckets list": [f"projects/{PROYECTO}/locations/global/buckets/_Default"]}
 
 
@@ -109,14 +116,17 @@ def test_tras_el_desmontaje_solo_quedan_los_permitidos_y_el_informe_no_lleva_ide
     informe, _ = _informe(LIMPIO)
     assert informe["quedan"] == "nada"
     assert informe["inesperados"] == {} and informe["no_medido"] == []
-    assert informe["esperados"] == {"anillos_kms": ["semana22"], "llaves_kms": ["semana22"],
-                                    "servicios_habilitados": ["run.googleapis.com"], "bucket_logs": ["_Default"]}
+    assert informe["esperados"] == {
+        "anillos_kms": [ANILLO], "llaves_kms": [f"{ANILLO}:semana22"], "servicios_habilitados": ["run.googleapis.com"],
+        "bucket_logs": ["_Default"], "presupuestos": ["semana22"], "cuentas_de_servicio": ["semana22-operador"],
+        "enlaces_iam": ["roles/run.admin:semana22-operador"]}
     texto = json.dumps(informe)
     assert PROYECTO not in texto and CUENTA not in texto and NUMERO not in texto
 
 
 PLANTADO = {
     **LIMPIO,
+    "kms keys versions list": [f"{LUGAR}/keyRings/{ANILLO}/cryptoKeys/semana22/cryptoKeyVersions/1"],
     "kms keys get-iam-policy": {"bindings": [
         {"role": "roles/cloudkms.cryptoKeyEncrypterDecrypter",
          "members": [f"serviceAccount:service-{NUMERO}@gcp-sa-firestore.iam.gserviceaccount.com"]}]},
@@ -139,7 +149,7 @@ PLANTADO = {
     "sql instances list": ["semana22-bd"],
     "sql users list": ["postgres", f"semana22-herramientas@{PROYECTO}.iam"],
     "firestore databases list": [f"projects/{PROYECTO}/databases/(default)"],
-    "tasks queues list": [f"{LUGAR}/queues/consultas", f"{LUGAR}/queues/de-otro"],
+    "tasks queues list": [f"{LUGAR}/queues/consultas-20261224003436", f"{LUGAR}/queues/de-otro"],
     "secrets list": ["semana22-bd-admin"],
     "secrets get-iam-policy": {"bindings": [{"role": "roles/secretmanager.secretAccessor",
                                              "members": [f"serviceAccount:semana22-cargador@{PROYECTO}.iam.gserviceaccount.com"]}]},
@@ -159,7 +169,7 @@ PLANTADO = {
 def test_cada_categoria_encuentra_lo_sembrado_y_con_desplegado_todo_es_esperado():
     informe, _ = _informe(PLANTADO)
     assert informe["quedan"] == "revisar"
-    esperadas = set(INV.CATEGORIAS) -{"anillos_kms", "llaves_kms", "bucket_logs", "servicios_habilitados"}
+    esperadas = set(INV.CATEGORIAS) - {"anillos_kms", "llaves_kms", "bucket_logs", "servicios_habilitados", "presupuestos"}
     assert set(informe["inesperados"]) == esperadas
     assert informe["inesperados"]["cuentas_de_servicio"] == ["semana22-api"]
     assert informe["inesperados"]["enlaces_iam"] == ["roles/aiplatform.user:semana22-worker"]
@@ -167,12 +177,12 @@ def test_cada_categoria_encuentra_lo_sembrado_y_con_desplegado_todo_es_esperado(
                                                      "semana22-bd:semana22-herramientas@<project>.iam"]
     assert informe["inesperados"]["registros_dns"] == ["semana22-internal:a1b2.c3d4.us-central1.sql.goog."]
     assert informe["inesperados"]["enlaces_iam_llave"] == [
-        "roles/cloudkms.cryptoKeyEncrypterDecrypter:service-<project>"]
+        f"{ANILLO}:semana22:roles/cloudkms.cryptoKeyEncrypterDecrypter:service-<project>"]
     assert informe["inesperados"]["enlaces_iam_run"] == ["semana22-api:roles/run.invoker:semana22-tareas",
                                                         "semana22-worker:roles/run.invoker:semana22-tareas"]
     assert informe["inesperados"]["bases_firestore"] == ["(default)"]
-    assert informe["inesperados"]["colas_tareas"] == ["consultas"]
-    assert informe["inesperados"]["presupuestos"] == ["semana22"]
+    assert informe["inesperados"]["colas_tareas"] == ["consultas-20261224003436"]
+    assert informe["inesperados"]["versiones_kms_activas"] == [f"{ANILLO}:semana22:1"]      # a live version still bills
     assert informe["inesperados"]["auditoria_iam"] == ["aiplatform.googleapis.com:DATA_ACCESS"]
     assert any("service-<project>" in x for x in informe["inesperados"]["enlaces_iam_cuenta"])
     texto = json.dumps(informe)
@@ -184,7 +194,8 @@ def test_cada_categoria_encuentra_lo_sembrado_y_con_desplegado_todo_es_esperado(
 @pytest.mark.parametrize("clave, categorias", [
     ("services list --enabled", {"servicios_habilitados"}),
     ("tasks queues list", {"colas_tareas"}),
-    ("kms keyrings list", {"anillos_kms", "llaves_kms", "enlaces_iam_llave"}),
+    ("kms keyrings list", {"anillos_kms", "llaves_kms", "enlaces_iam_llave", "versiones_kms_activas"}),
+    ("kms keys versions list", {"versiones_kms_activas"}),
     ("kms keys get-iam-policy", {"enlaces_iam_llave"}),
     ("dns managed-zones list", {"zonas_dns", "registros_dns"}),
     ("sql instances list", {"instancias_sql", "usuarios_sql"}),
@@ -244,10 +255,13 @@ def test_sin_cuenta_de_facturacion_el_presupuesto_es_no_medido():
 
 
 def test_los_permitidos_cambian_con_desplegado():
-    assert INV.permitidos(False) == {"anillos_kms": {"semana22"}, "llaves_kms": {"semana22"},
-                                     "bucket_logs": {"_Default"}, "servicios_habilitados": None}
+    medido = {"llaves_kms": [f"{ANILLO}:semana22", "semana22:semana22"], "versiones_kms_activas": [f"{ANILLO}:semana22:1"],
+              "enlaces_iam": ["roles/run.admin:semana22-operador", "roles/run.admin:semana22-operador-falso"]}
+    esperados, inesperados = INV._juzgar(medido, INV.permitidos(False))
+    assert esperados == {"llaves_kms": [f"{ANILLO}:semana22"], "enlaces_iam": ["roles/run.admin:semana22-operador"]}
+    assert set(inesperados) == set(medido) and inesperados["llaves_kms"] == ["semana22:semana22"]
+    assert INV._juzgar(medido, INV.permitidos(True)) == (medido, {})
     assert set(INV.permitidos(True)) == set(INV.CATEGORIAS)
-    assert set(INV.permitidos(True).values()) == {None}
 
 
 # ---------- coverage of the Terraform module and CLI ----------
@@ -255,10 +269,11 @@ def test_los_permitidos_cambian_con_desplegado():
 def test_el_inventario_cubre_cada_tipo_de_recurso_que_el_modulo_crea():
     tipos = set()
     for ruta in TF.glob("*.tf"):
-        tipos |= set(re.findall(r'^resource\s+"([^"]+)"', ruta.read_text(encoding="utf-8"), re.M))
+        tipos |= set(re.findall(r'^resource\s+"(google_[^"]+)"', ruta.read_text(encoding="utf-8"), re.M))
     assert tipos and tipos == set(INV.TIPOS_CUBIERTOS)
-    # The API Gateway is the one thing desplegar.sh creates outside the module.
-    assert set(INV.CATEGORIAS) - set(INV.TIPOS_CUBIERTOS.values()) == {"apis_gateway", "configs_gateway", "gateways"}
+    # Outside the module: the API Gateway (desplegar.sh), the budget (activity 5) and the state of the key's versions.
+    assert set(INV.CATEGORIAS) - set(INV.TIPOS_CUBIERTOS.values()) == {
+        "apis_gateway", "configs_gateway", "gateways", "presupuestos", "versiones_kms_activas"}
     assert set(INV.TIPOS_CUBIERTOS.values()) <= set(INV.CATEGORIAS)
 
 
@@ -318,11 +333,11 @@ def _script(nombre, *args, tmp_path, extra=None):
 
 
 def test_los_scripts_son_ejecutables():
-    for nombre in ("desplegar.sh", "destruir.sh"):
+    for nombre in ("operador.sh", "desplegar.sh", "destruir.sh"):
         assert os.access(SCRIPTS / nombre, os.X_OK), nombre
 
 
-@pytest.mark.parametrize("nombre", ["desplegar.sh", "destruir.sh"])
+@pytest.mark.parametrize("nombre", ["operador.sh", "desplegar.sh", "destruir.sh"])
 def test_la_sintaxis_del_guion_completo_es_valida(nombre):
     """The simulation exits before the part that acts, and bash reads a script as it goes: only `bash -n` reads it all."""
     r = subprocess.run(["bash", "-n", str(SCRIPTS / nombre)], capture_output=True, text=True, timeout=60)
@@ -333,7 +348,7 @@ def test_desplegar_simula_sin_nube_ni_herramientas(tmp_path):
     r = _script("desplegar.sh", tmp_path=tmp_path)
     assert r.returncode == 0 and r.stderr == ""
     assert "Simulation. No Google Cloud calls were made" in r.stdout
-    assert "google_cloud_run_v2_service" in r.stdout and "google_billing_budget" in r.stdout
+    assert "google_cloud_run_v2_service" in r.stdout and "google_sql_database_instance" in r.stdout
     assert "called" not in r.stderr
 
 
@@ -360,6 +375,7 @@ FALSO = """#!/bin/sh
 echo "$(basename "$0") [${CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT:-self}] $*" >> "$REGISTRO"
 case "$*" in
   "config get-value project") echo PROYECTO; exit 0 ;;
+  "config get-value account") echo CORREO; exit 0 ;;
   "projects describe"*) echo NUMERO; exit 0 ;;
   "auth print-access-token"*) echo credencial-ficticia; exit 0 ;;
   output*) echo https://api.ejemplo.test; exit 0 ;;
@@ -369,7 +385,7 @@ case "$*" in
   *"budgets list"*) echo '[]'; exit 0 ;;
 esac
 echo "WARNING: acting on PROYECTO (NUMERO)" >&2
-""".replace("PROYECTO", PROYECTO).replace("NUMERO", NUMERO)
+""".replace("PROYECTO", PROYECTO).replace("NUMERO", NUMERO).replace("CORREO", "@".join(("persona+lab", "ejemplo.test")))
 
 
 def _actuar(nombre, *args, tmp_path, existe):
@@ -382,7 +398,7 @@ def _actuar(nombre, *args, tmp_path, existe):
     tfvars.write_text("", encoding="utf-8")
     r = _script(nombre, *args, tmp_path=tmp_path, extra={
         "REGISTRO": str(registro), "EXISTE": "0" if existe else "1", "S22_TFVARS": str(tfvars),
-        "S22_ESTADO": str(tmp_path / "estado" / "terraform.tfstate"), "TF_VAR_cuenta_facturacion": CUENTA})
+        "S22_ESTADO": str(tmp_path / "estado" / "terraform.tfstate"), "S22_CUENTA_FACTURACION": CUENTA, "S22_ESPERA_S": "0"})
     return r, registro.read_text(encoding="utf-8").splitlines()
 
 
@@ -408,7 +424,7 @@ def test_desplegar_plan_no_aplica_nada(tmp_path):
 def test_desplegar_si_llega_hasta_el_final_en_orden(tmp_path):
     r, comandos = _actuar("desplegar.sh", "--si", tmp_path=tmp_path, existe=False)
     assert r.returncode == 0 and "== Done." in r.stdout, r.stdout
-    _orden(comandos, " plan ", "services identity create", " apply ", " output ", "apis create", "api-configs create",
+    _orden(comandos, " plan ", " apply ", " output ", "apis create", "api-configs create",
            "gateways create", "set-password postgres", "versions add semana22-bd-admin", "jobs execute semana22-cargador")
     _sin_identificadores_y_como_operador(r, comandos)
     clave = re.search(r"--password=(\S+)", "\n".join(comandos))[1]
@@ -421,6 +437,67 @@ def test_destruir_si_borra_el_gateway_antes_y_termina_con_el_inventario(tmp_path
     _orden(comandos, "gateways delete", "api-configs delete semana22-1", "apis delete", " destroy ", "services list")
     _sin_identificadores_y_como_operador(r, [c for c in comandos if "get-value project" not in c or "[self]" in c])
     assert r.returncode == 0 and "== Clean inventory" in r.stdout, r.stdout
+
+
+# ---------- the operator account ----------
+
+def _roles_del_guion(lista: str) -> list[str]:
+    texto = (SCRIPTS / "operador.sh").read_text(encoding="utf-8")
+    return texto.split(f"\n{lista}=(\n", 1)[1].split("\n)", 1)[0].split()
+
+
+def test_el_operador_no_es_dueno_y_solo_concede_los_roles_del_modulo():
+    roles, concedibles = _roles_del_guion("ROLES"), _roles_del_guion("CONCEDIBLES")
+    del_modulo = (TF / "locals.tf").read_text(encoding="utf-8").split("iam_proyecto = {", 1)[1].split("\n  }", 1)[0]
+    assert set(concedibles) == set(re.findall(r'"(roles/[^"]+)"', del_modulo)) and len(concedibles) <= 10   # IAM's limit
+    amplios = {"roles/owner", "roles/editor", "roles/resourcemanager.projectIamAdmin", "roles/iam.securityAdmin",
+               "roles/iam.serviceAccountKeyAdmin", "roles/iam.serviceAccountTokenCreator"}
+    assert not amplios & set(roles) and not [r for r in roles if "billing" in r]
+    assert "keys create" not in (SCRIPTS / "operador.sh").read_text(encoding="utf-8")
+
+
+def _operador(*args, tmp_path, existe=False):
+    r, comandos = _actuar("operador.sh", *args, tmp_path=tmp_path, existe=existe)
+    assert PROYECTO not in r.stdout + r.stderr and NUMERO not in r.stdout + r.stderr and "persona+lab" not in r.stdout
+    assert "credencial" not in r.stdout + r.stderr
+    return r, comandos
+
+
+def test_operador_simula_por_omision_en_cada_modo(tmp_path):
+    for args in ([], ["--agentes"], ["--borrar"]):
+        r = _script("operador.sh", *args, tmp_path=tmp_path)
+        assert r.returncode == 0 and "Simulation. No Google Cloud calls were made" in r.stdout and r.stderr == ""
+
+
+def test_operador_si_crea_la_cuenta_con_sus_roles_y_la_condicion(tmp_path):
+    r, comandos = _operador("--si", tmp_path=tmp_path)
+    assert r.returncode == 0 and "is ready" in r.stdout, r.stdout
+    _orden(comandos, "service-accounts create semana22-operador", "add-iam-policy-binding", "--condition-from-file=",
+           "--role=roles/iam.serviceAccountTokenCreator", "print-access-token --impersonate-service-account=")
+    dados = [re.search(r"--role=(\S+)", c)[1] for c in comandos if "projects add-iam-policy-binding" in c]
+    assert dados == [*_roles_del_guion("ROLES"), "roles/resourcemanager.projectIamAdmin"]
+    sin_condicion = [c for c in comandos if "projectIamAdmin" in c and "--condition-from-file=" not in c]
+    assert sin_condicion == []
+
+
+def test_operador_si_se_puede_repetir(tmp_path):
+    r, comandos = _operador("--si", tmp_path=tmp_path, existe=True)
+    assert r.returncode == 0 and not [c for c in comandos if "service-accounts create" in c]
+
+
+def test_operador_agentes_solo_habilita_y_crea_los_agentes_de_la_llave(tmp_path):
+    r, comandos = _operador("--agentes", "--si", tmp_path=tmp_path)
+    assert r.returncode == 0 and not [c for c in comandos if "iam" in c.replace("iam.gserviceaccount", "")]
+    agentes = {c.split("--service=")[1].split(".")[0] for c in comandos if "identity create" in c}
+    assert agentes == {"sqladmin", "firestore", "secretmanager"}
+
+
+def test_operador_borrar_quita_todos_los_roles_antes_que_la_cuenta(tmp_path):
+    r, comandos = _operador("--borrar", "--si", tmp_path=tmp_path, existe=True)
+    assert r.returncode == 0 and "are gone" in r.stdout, r.stdout
+    quitados = [c for c in comandos if "remove-iam-policy-binding" in c]
+    assert len(quitados) == len(_roles_del_guion("ROLES")) + 1
+    _orden(comandos, "remove-iam-policy-binding", "projects get-iam-policy", "service-accounts delete")
 
 
 def test_el_gateway_se_crea_y_se_borra_con_gcloud_porque_el_proveedor_no_lo_trae():

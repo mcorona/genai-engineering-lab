@@ -427,8 +427,12 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   with CMEK, Artifact Registry `semana22`, Cloud Run `api`, `worker` (internal ingress, 120 s, concurrency 1,
   `PLAZO_BUCLE_S=98`), `herramientas` and the job `cargador` (Direct VPC egress for the last two), the DLP inspect and de-identify templates (email,
   phone, CURP, RFC regex) and the Model Armor template (RAI, prompt injection and jailbreak, SDP advanced),
-  `_Default` log bucket 14 days, Data Access audit logs only for `aiplatform`, and the budget `semana22` (200 MXN,
-  alerts at 50, 90, 100% and forecast). The spend cap budget has no provider resource; activity 5 creates it.
+  `_Default` log bucket 14 days and Data Access audit logs only for `aiplatform`. The two budgets stay out of the module:
+  they outlive every session and need billing permissions, so the owner creates them once, in activity 5. The KMS key
+  ring and the queue carry a suffix per session (`terraform_data.sesion`), because Google Cloud never gives back the
+  name of a deleted key, and that of a deleted queue only after 3 days (docs read 2026-12-23); `(default)` in Firestore
+  needs about 5 minutes. `operador.sh` creates `semana22-operador`, which runs the module: 18 predefined roles, plus
+  Project IAM Admin with a condition that admits only the 8 project roles the module grants; no key, no billing.
   `verificar_plan.py` reads the offline plan and fails on a public database address, a user-managed service account
   key, a bucket without uniform bucket-level access, a SQL password in Terraform, or a labelable resource without the
   `proyecto` and `componente` labels; the CI terraform job runs the plan with a fake token and checks it.
@@ -436,8 +440,8 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   without applying it, and `--si` acts, both impersonating the operator. The pinned provider has no API Gateway
   resources, so `desplegar.sh` creates the gateway with gcloud from an OpenAPI template (15 s deadline, `jwt_audience`
   = the api URL). `inventario.py` is read-only and covers every resource type the module creates, plus the gateway;
-  after a teardown the only allowed leftovers are the KMS key ring, its pending-deletion key, the shared `_Default` log
-  bucket and the enabled APIs. Nothing here has run against Google Cloud: `validate` and the offline plan passed with
+  after a teardown it allows only what outlives a session at no cost: the KMS rings and keys without a live version, the
+  shared `_Default` log bucket, the enabled APIs, the budget and the operator account. Nothing here has run against Google Cloud: `validate` and the offline plan passed with
   errors that only the documentation, the pinned libraries and an independent review showed (key grants, a private DNS
   zone for `googleapis.com`, the TTL field's type, Gemini 3's thought signatures, an infoType name, the IAM
   authentication flag, the connector's port 3307, the account API Gateway signs with, Cloud Run's deletion
@@ -451,8 +455,8 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   activity 6: the `api` service needs the Cognito issuer and client id, and the worker has to refuse a Google Cloud
   model with `PROVEEDOR_GUARDARRAIL=aws`, which would run without an explicit guardrail. For
   activity 5: decide whether Cloud Tasks (it holds the question and the claims) and Artifact Registry go on the
-  project key; `semana22-operador` runs the module, so it is created first, by hand, with its roles, and the inventory
-  has to say whether it may stay between sessions; the `cargador` job names a secret version that exists only after the
-  first apply; `gcloud sql users set-password` takes the password as an argument, visible for a moment to other
-  processes on the Mac; Cloud KMS never deletes a key ring or a key, so the second session's apply would find the name
-  `semana22` taken (import it, or keep the key outside the module); and the second private DNS zone adds 0.20 USD a month to ADR 0024's quotation while it exists.
+  project key; split the first apply in two, because Cloud Run needs images in a repository, and the `cargador` job a
+  secret version, that the same apply creates; check whether enabling the Compute Engine API created a default service
+  account with Editor, which the operator could act as; `gcloud sql users set-password` takes the password as an
+  argument, visible for a moment to other processes on the Mac; and the second private DNS zone adds 0.20 USD a month
+  to ADR 0024's quotation while it exists.

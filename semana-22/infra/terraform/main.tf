@@ -18,11 +18,23 @@ resource "google_project_service" "apis" {
   disable_on_destroy         = false # the project used some of them before (Vertex AI); an enabled API costs nothing
 }
 
+# ---------- The session: a suffix for the names Google Cloud does not give back at once ----------
+# A deleted KMS key's name can never be used again, and a deleted queue's only after 3 days. The suffix is the time of
+# the first apply; it stays in the state while the session lives, and each teardown starts a new one.
+
+resource "terraform_data" "sesion" {
+  input = formatdate("YYYYMMDDhhmmss", timestamp())
+  lifecycle {
+    ignore_changes = [input]
+  }
+}
+
 # ---------- Cloud KMS: the project key (CMEK on Cloud SQL, Firestore and Secret Manager) ----------
+# One key ring per session; destroying the key schedules the deletion of its versions, which is what bills.
 
 resource "google_kms_key_ring" "semana22" {
   project    = var.proyecto
-  name       = "semana22"
+  name       = "semana22-${terraform_data.sesion.output}"
   location   = var.region
   depends_on = [google_project_service.apis]
 }
@@ -35,8 +47,8 @@ resource "google_kms_crypto_key" "semana22" {
   labels                     = local.etiquetas["llaves"]
 }
 
-# Each service encrypts with the key through its own agent, and only those three agents may use it. desplegar.sh creates
-# the agents first: the pinned provider has no resource for them.
+# Each service encrypts with the key through its own agent, and only those three agents may use it. operador.sh
+# --agentes creates the agents once: the pinned provider has no resource for them.
 resource "google_kms_crypto_key_iam_member" "agentes" {
   for_each      = toset(["gcp-sa-cloud-sql", "gcp-sa-firestore", "gcp-sa-secretmanager"])
   crypto_key_id = google_kms_crypto_key.semana22.id
@@ -291,7 +303,7 @@ resource "google_firestore_field" "ttl_expira" {
 
 resource "google_cloud_tasks_queue" "consultas" {
   project  = var.proyecto
-  name     = "consultas"
+  name     = "consultas-${terraform_data.sesion.output}"
   location = var.region
   rate_limits {
     max_concurrent_dispatches = 2
@@ -633,36 +645,5 @@ resource "google_project_iam_audit_config" "aiplatform_data_access" {
   depends_on = [google_project_service.apis]
 }
 
-# ---------- Budget semana22: project-scoped, alerts at 50, 90 and 100% and on forecast (MXN) ----------
-# The spend cap budget on the model service is created in activity 5 with Manuel's OK; the provider has no resource
-# for the spend cap setting.
-
-resource "google_billing_budget" "semana22" {
-  billing_account = var.cuenta_facturacion
-  display_name    = "semana22"
-  budget_filter {
-    projects = ["projects/${var.proyecto}"]
-  }
-  amount {
-    specified_amount {
-      currency_code = "MXN"
-      units         = tostring(var.presupuesto_mxn)
-    }
-  }
-  threshold_rules {
-    threshold_percent = 0.5
-    spend_basis       = "CURRENT_SPEND"
-  }
-  threshold_rules {
-    threshold_percent = 0.9
-    spend_basis       = "CURRENT_SPEND"
-  }
-  threshold_rules {
-    threshold_percent = 1.0
-    spend_basis       = "CURRENT_SPEND"
-  }
-  threshold_rules {
-    threshold_percent = 1.0
-    spend_basis       = "FORECASTED_SPEND"
-  }
-}
+# The budgets of ADR 0024 section 8 are not here: they outlive every session and need billing permissions, so the
+# project's owner creates them once, in activity 5.
