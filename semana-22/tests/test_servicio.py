@@ -15,6 +15,7 @@ import threading
 import time
 import urllib.error
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -23,10 +24,18 @@ if str(RAIZ / "semana-22") not in sys.path:
     sys.path.insert(0, str(RAIZ / "semana-22"))
 
 from adaptadores import https  # noqa: E402
-from servicio import registro, servidor  # noqa: E402
+from servicio import guardia, registro, servidor  # noqa: E402
 from servicio.servidor import Peticion, Respuesta  # noqa: E402
 
 SECRETO = "pregunta-que-no-debe-salir"
+
+
+def test_ampliar_la_guardia_dos_veces_agrega_cada_funcion_una_vez():
+    sql_lectura = SimpleNamespace(FORBIDDEN_FUNCS=("dblink", "ts_stat"))
+    guardia.ampliar(sql_lectura)
+    guardia.ampliar(sql_lectura)
+    assert sql_lectura.FORBIDDEN_FUNCS[:2] == ("dblink", "ts_stat")
+    assert sorted(sql_lectura.FORBIDDEN_FUNCS) == sorted({"dblink", *guardia.FUNCIONES_QUE_LEEN_UN_TEXTO})
 
 
 @pytest.fixture

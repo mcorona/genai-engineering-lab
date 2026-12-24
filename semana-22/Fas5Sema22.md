@@ -478,5 +478,8 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   reviews and a check of the runner against the worker's real output found defects that each part's own tests did not: repeated
   headers kept only the last value; an answer that cannot be JSON closed the connection with a 200 in the log; the runner
   read the list of model times as one number, which would have stopped the paid run after its first question; a block caused
-  by a Model Armor error counted as a detected attack. The verifier, on a throwaway local PostgreSQL, gives the same verdict as
+  by a Model Armor error counted as a detected attack. A last review of the whole branch found three more, all fixed: two paid
+  runs started together could both pass the spend cap (now one run at a time holds the ledger); the local verifier did not apply
+  the service's SQL guard nor undo what a query set; and the result file, which is public, did not mask tax ids, population ids
+  or phone numbers. The verifier, on a throwaway local PostgreSQL, gives the same verdict as
   AWS on the ten rows of these five tasks in weeks 20 and 21 (4 of 5 in each: `c02-es` fails).

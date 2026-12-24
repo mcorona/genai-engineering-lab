@@ -15,6 +15,7 @@
 !semana-19/herramientas/handler.py
 !semana-22/servicio/__init__.py
 !semana-22/servicio/conexion.py
+!semana-22/servicio/guardia.py
 !semana-22/servicio/registro.py
 !semana-22/servicio/servidor.py
 !semana-22/herramientas/principal.py

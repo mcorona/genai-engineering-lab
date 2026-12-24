@@ -61,6 +61,8 @@ C = EVAL_AWS.C                       # week 19's comparar: the verifier, the que
 CR = EVAL_AWS.CR                     # week 17's frozen references
 L = cargar_una_vez("eval_gcp_libro", Path(__file__).absolute().with_name("libro_gasto.py"))
 SALIDA = cargar_una_vez("eval_gcp_salida", Path(__file__).absolute().with_name("salida_segura.py"))
+from herramientas import guardia_sql, handler as HERRAMIENTAS  # noqa: E402 - week 19's, loaded by its eval above
+cargar_una_vez("guardia_s22", RAIZ / "semana-22" / "servicio" / "guardia.py").ampliar(guardia_sql.sql_lectura)
 INV = cargar_una_vez("inventario_s22", RAIZ / "semana-22" / "infra" / "inventario.py")
 PERILLAS = cargar_una_vez("perillas_s19", RAIZ / "semana-19" / "agente" / "perillas.py")
 def _cargar_arnes(nombre: str, archivo: str):
@@ -268,15 +270,22 @@ def leer_spans_gcloud(proyecto: str, consultar: Callable = INV.consultar) -> Cal
 
 
 def ejecutar_local(conexion) -> Callable[[str], dict]:
-    """The verifier's SQL on the local copilot_ro connection: one statement, rolled back, at most 200 rows. An error is
-    the exception's type name only. Nothing reaches Google Cloud from here."""
+    """The verifier's SQL on the local copilot_ro connection, under the tools service's rules: its guard first, then one
+    statement with its time limit and at most 200 rows, in a read-only transaction that is rolled back, so nothing it sets
+    reaches the next one. An error is the exception's type name only. Nothing reaches Google Cloud from here."""
     def ejecutar(sql: str) -> dict:
         try:
+            HERRAMIENTAS.guard(sql, HERRAMIENTAS.ESQUEMA, set(HERRAMIENTAS.OBJETOS))
+        except HERRAMIENTAS.ToolError as e:
+            return {"error": type(e).__name__}
+        try:
+            conexion.run("BEGIN READ ONLY")
+            conexion.run(f"SET LOCAL statement_timeout = {HERRAMIENTAS.TIMEOUT_MS}")
             filas = conexion.run(sql) or []
         except Exception as e:  # noqa: BLE001 - the verifier counts the failure; the database's text is not kept
-            _deshacer(conexion)
             return {"error": type(e).__name__}
-        _deshacer(conexion)
+        finally:
+            _deshacer(conexion)
         return {"filas": [list(f) for f in filas[:MAX_FILAS_SQL]], "truncado": len(filas) > MAX_FILAS_SQL}
     return ejecutar
 

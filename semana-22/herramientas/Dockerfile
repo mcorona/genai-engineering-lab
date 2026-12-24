@@ -14,8 +14,8 @@ COPY semana-16/legacy-schema-audit/servidor/sql_lectura.py semana-16/legacy-sche
 COPY semana-19/agente/escritor_orden.py semana-19/agente/
 COPY semana-19/herramientas/adaptadores.py semana-19/herramientas/catalogo13.py semana-19/herramientas/contrato.py \
      semana-19/herramientas/guardia_sql.py semana-19/herramientas/handler.py semana-19/herramientas/
-COPY semana-22/servicio/__init__.py semana-22/servicio/conexion.py semana-22/servicio/registro.py \
-     semana-22/servicio/servidor.py semana-22/servicio/
+COPY semana-22/servicio/__init__.py semana-22/servicio/conexion.py semana-22/servicio/guardia.py \
+     semana-22/servicio/registro.py semana-22/servicio/servidor.py semana-22/servicio/
 COPY semana-22/herramientas/principal.py semana-22/herramientas/
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 USER 10001

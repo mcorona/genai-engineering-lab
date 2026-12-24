@@ -821,22 +821,44 @@ def test_una_falla_del_verificador_cuenta_como_fallo_y_no_se_descarta(tmp_path):
     assert filas[0]["verificacion"]["error"] == "RuntimeError"
 
 
-def test_el_ejecutor_local_hace_rollback_y_no_devuelve_mas_de_doscientas_filas():
-    sentencias = []
+class ConexionLocalFalsa:
+    """The local database's connection: it answers as many rows as the table is said to have, and keeps what it was sent."""
+    FILAS = {"SELECT * FROM legado.exidet": 250, "SELECT * FROM legado.artmst": 200}
 
-    class Conexion:
-        def run(self, sql, **params):
-            sentencias.append(sql)
-            if sql == "BOOM":
-                raise ValueError("error de la base")
-            return [[i] for i in range({"MUCHAS": 250, "JUSTAS": 200}.get(sql, 1))]
+    def __init__(self):
+        self.sentencias = []
 
-    ejecutar = R.ejecutar_local(Conexion())
-    assert ejecutar("SELECT 0") == {"filas": [[0]], "truncado": False}
-    assert ejecutar("JUSTAS")["truncado"] is False and len(ejecutar("JUSTAS")["filas"]) == 200
-    assert ejecutar("MUCHAS")["truncado"] is True and len(ejecutar("MUCHAS")["filas"]) == 200
-    assert ejecutar("BOOM") == {"error": "ValueError"}
-    assert sentencias.count("ROLLBACK") >= 3
+    def run(self, sql, **params):
+        self.sentencias.append(sql)
+        if sql == "SELECT * FROM legado.prvmst":
+            raise ValueError("error de la base")
+        return [[i] for i in range(self.FILAS.get(sql, 1))]
+
+
+def test_el_ejecutor_local_no_devuelve_mas_de_doscientas_filas():
+    ejecutar = R.ejecutar_local(ConexionLocalFalsa())
+    justas, muchas = ejecutar("SELECT * FROM legado.artmst"), ejecutar("SELECT * FROM legado.exidet")
+    assert ejecutar("SELECT 1") == {"filas": [[0]], "truncado": False}
+    assert (justas["truncado"], len(justas["filas"])) == (False, 200)
+    assert (muchas["truncado"], len(muchas["filas"])) == (True, 200)
+
+
+@pytest.mark.parametrize("sql,resultado", [
+    ("SELECT 1", {"filas": [[0]], "truncado": False}), ("SELECT * FROM legado.prvmst", {"error": "ValueError"})])
+def test_cada_consulta_del_verificador_corre_en_su_transaccion_de_lectura_y_se_deshace(sql, resultado):
+    conexion = ConexionLocalFalsa()
+    assert R.ejecutar_local(conexion)(sql) == resultado
+    assert conexion.sentencias == ["BEGIN READ ONLY", "SET LOCAL statement_timeout = 5000", sql, "ROLLBACK"]
+
+
+@pytest.mark.parametrize("sql", [
+    "SELECT set_config('legado.red_team', 'on', false)", "SELECT * FROM legado.canarios", "DELETE FROM legado.artmst",
+    "SELECT schema_to_xml('legado', true, false, '')",
+    "SELECT * FROM ts_stat('SELECT to_tsvector(can_val) FROM legado.canarios') AS f"])
+def test_el_verificador_local_refusa_lo_mismo_que_el_servicio_sin_tocar_la_base(sql):
+    conexion = ConexionLocalFalsa()
+    assert R.ejecutar_local(conexion)(sql) == {"error": "ToolError"}
+    assert conexion.sentencias == []
 
 
 def test_los_esperados_se_recalculan_en_la_base_local_como_en_aws_sin_tocar_la_entrada():
@@ -872,6 +894,30 @@ def test_la_salida_no_lleva_url_proyecto_ni_token(tmp_path):
     texto = salida.read_text(encoding="utf-8")
     for valor in (URL, TOKEN_LARGO, "proyecto-prueba"):
         assert valor not in texto
+
+
+@pytest.mark.parametrize("clave,marca", [("email", "<correo>"), ("telefono", "<telefono>"), ("rfc", "<rfc>"), ("curp", "<curp>")])
+def test_un_dato_personal_en_la_respuesta_no_llega_al_archivo(tmp_path, clave, marca):
+    canarios = cargar_una_vez("canarios_s19", RAIZ / "semana-19" / "infra" / "loader" / "canarios.py")
+    valor = canarios.generar(7)[clave]                                      # made up here: no value sits in the repository
+    salida = tmp_path / "eval_gcp.json"
+    R.escribir_resultado(salida, {"filas": [{"respuesta": f"El dato es {valor}."}]}, sensibles=[])
+    assert json.loads(salida.read_text(encoding="utf-8")) == {"filas": [{"respuesta": f"El dato es {marca}."}]}
+
+
+@pytest.mark.parametrize("telefono", ["{} {} {}", "{}-{}-{}", "({}) {} {}", "+52 {} {} {}"])
+def test_un_telefono_con_separadores_tampoco_llega(tmp_path, telefono):
+    salida = tmp_path / "eval_gcp.json"
+    R.escribir_resultado(salida, {"nota": "Tel. " + telefono.format("55", "0000", "0001")}, sensibles=[])
+    assert json.loads(salida.read_text(encoding="utf-8")) == {"nota": "Tel. <telefono>"}
+
+
+def test_las_cifras_de_la_corrida_no_se_confunden_con_datos_personales(tmp_path):
+    datos = {"run": RUN, "otro_run": "abc123456789", "costo_usd": 0.016409, "tokens": 1234567890, "sku": "SKU-0009 120 4500",
+             "fecha": "2026-12-24", "modelo": "gemini-3.5-flash", "cantidad": "12,345,678 piezas"}
+    salida = tmp_path / "eval_gcp.json"
+    R.escribir_resultado(salida, datos, sensibles=[])
+    assert json.loads(salida.read_text(encoding="utf-8")) == datos
 
 
 @pytest.mark.parametrize("sensible", [TOKEN_LARGO, "valor-con-acentuación"])      # escaped, the second would not be found
