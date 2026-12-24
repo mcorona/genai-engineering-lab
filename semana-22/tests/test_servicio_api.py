@@ -535,6 +535,15 @@ def test_el_jwks_se_vuelve_a_pedir_al_cabo_de_su_vida_para_quitar_claves_retirad
     assert len(sistema.jwks.llamadas) == 2      # and fetched again exactly at its life
 
 
+def test_una_clave_que_el_pool_retira_deja_de_servir(sistema, llaves):
+    """The new key set replaces the old one: a retired key kept beside it would sign accepted tokens for good."""
+    assert sistema.crear(firmar(llaves["firma"])).estado == 202
+    sistema.jwks.claves = [{**jwk_de(llaves["otra"]), "kid": "clave-nueva"}]
+    sistema.reloj[0] += identidad.VIDA_S
+    assert sistema.crear(firmar(llaves["otra"], kid="clave-nueva")).estado == 202
+    assert sistema.crear(firmar(llaves["firma"])).estado == 401 and sistema.rechazos() == ["kid"]
+
+
 def test_el_jwks_se_vuelve_a_pedir_a_los_sesenta_segundos_exactos_y_no_antes(sistema, llaves):
     sistema.crear(firmar(llaves["firma"], kid="desconocido-1"))
     sistema.reloj[0] += identidad.INTERVALO_S - 0.5
