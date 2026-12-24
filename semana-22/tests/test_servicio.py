@@ -105,6 +105,7 @@ def test_un_get_sin_cuerpo_llega_vacio_y_otro_metodo_no_llega(levantar):
     ({"Content-Length": "65537"}, None, 413),
     ({"Content-Length": "-1"}, None, 400),
     ({"Content-Length": "x"}, None, 400),
+    ({"Content-Length": "9" * 5000}, None, 400),
     ({"Transfer-Encoding": "chunked"}, None, 411),
 ])
 def test_un_cuerpo_sin_largo_valido_o_demasiado_grande_no_llega_al_servicio(levantar, cabeceras, cuerpo, estado):
@@ -136,6 +137,24 @@ def test_lo_que_sigue_a_una_peticion_rechazada_no_se_lee_como_otra_peticion(leva
         except ConnectionResetError:             # the server closed with bytes unread
             pass
     assert vistas == [] and recibido.count(b"HTTP/1.1 ") <= 1
+
+
+def test_un_encabezado_repetido_llega_entero_y_no_solo_el_ultimo(levantar):
+    """Whoever checked the request in front may have read the other one: two tokens must not pass for one."""
+    vistas = []
+    puerto, _ = levantar(lambda p: vistas.append(p) or Respuesta(200, {}))
+    with socket.create_connection(("127.0.0.1", puerto), timeout=5) as s:
+        s.sendall(b"GET / HTTP/1.1\r\nHost: x\r\nX-Dato: uno\r\nx-dato: dos\r\nConnection: close\r\n\r\n")
+        assert s.recv(4096).startswith(b"HTTP/1.1 200")
+    assert vistas[0].cabeceras["x-dato"] == "uno, dos"
+
+
+def test_dos_largos_distintos_no_llegan_al_servicio(levantar):
+    vistas = []
+    puerto, _ = levantar(lambda p: vistas.append(p) or Respuesta(200, {}))
+    with socket.create_connection(("127.0.0.1", puerto), timeout=5) as s:
+        s.sendall(b"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 40\r\nContent-Length: 0\r\n\r\n")
+        assert s.recv(4096).startswith(b"HTTP/1.1 400") and vistas == []
 
 
 def test_un_cuerpo_justo_en_el_limite_entra(levantar):

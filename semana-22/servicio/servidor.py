@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -34,12 +35,22 @@ class Respuesta:
     ruta: str = "otra"               # the route's fixed name, for the log
 
 
+def _cabeceras(pares: Iterable[tuple[str, str]]) -> dict[str, str]:
+    """By name in lower case. A repeated header keeps all its values: with only the last one, two lengths or two tokens
+    would pass for one, and whoever checked the request in front may have read the other."""
+    juntas: dict[str, str] = {}
+    for nombre, valor in pares:
+        clave = nombre.lower()
+        juntas[clave] = f"{juntas[clave]}, {valor}" if clave in juntas else valor
+    return juntas
+
+
 def _largo(cabeceras: Mapping[str, str]) -> tuple[int | None, int | None]:
     """(length, None) of a body that can be read, or (None, HTTP status) of one that cannot."""
     if "transfer-encoding" in cabeceras:
         return None, 411
     largo = cabeceras.get("content-length", "0")
-    if not (largo.isascii() and largo.isdigit()):
+    if not re.fullmatch(r"[0-9]{1,10}", largo):       # two lengths arrive joined, and are refused here
         return None, 400
     return (int(largo), None) if int(largo) <= MAX_CUERPO else (None, 413)
 
@@ -55,7 +66,7 @@ def crear(atender: Callable[[Peticion], Respuesta], *, servicio: str, puerto: in
 
         def _atender(self) -> None:
             inicio = time.monotonic()
-            cabeceras = {nombre.lower(): valor for nombre, valor in self.headers.items()}
+            cabeceras = _cabeceras(self.headers.items())
             largo, rechazo = _largo(cabeceras)
             if rechazo:
                 self.close_connection = True         # the body was not read: the connection cannot be used again
