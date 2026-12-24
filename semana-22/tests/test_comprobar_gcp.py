@@ -17,7 +17,25 @@ C = cargar("comprobar_s22", RAIZ / "semana-22" / "infra" / "comprobar.py")
 PROYECTO, NUMERO, CUENTA = "lab-prueba-01", "123456789012", "0A0A0A-1B1B1B-2C2C2C"
 CORREO = f"semana22-api@{PROYECTO}.iam.gserviceaccount.com"
 COMPUTO = "@".join((f"{NUMERO}-compute", "developer.gserviceaccount.com"))
+INVOCA = {"api": "gateway", "worker": "tareas", "herramientas": "worker"}
+
+
+def _servicio(nombre: str) -> dict:
+    return {"metadata": {"annotations": {"run.googleapis.com/ingress": "internal" if nombre == "worker" else "all"}},
+            "spec": {"template": {"spec": {
+                "serviceAccountName": CORREO.replace("-api", f"-{nombre}"),
+                "containers": [{"image": f"us-central1-docker.pkg.dev/{PROYECTO}/semana22/{nombre}@sha256:{'a' * 64}"}]}}},
+            "status": {"conditions": [{"type": "Ready", "status": "True"}, {"type": "RoutesReady", "status": "True"}]}}
+
+
+def _invocan(*miembros: str) -> dict:
+    return {"bindings": [{"role": "roles/run.invoker", "members": list(miembros)}]}
+
+
 BUENO = {
+    **{f"run services describe semana22-{n}": _servicio(n) for n in INVOCA},
+    **{f"run services get-iam-policy semana22-{n}": _invocan(f"serviceAccount:{CORREO.replace('-api', '-' + quien)}")
+       for n, quien in INVOCA.items()},
     "config get-value project": PROYECTO,
     "projects describe": NUMERO,
     "sql instances describe": {
@@ -61,7 +79,7 @@ def test_un_despliegue_correcto_pasa_y_su_informe_no_lleva_identificadores():
     informe, pedidas = _informe()
     assert informe["ok"] is True, informe
     assert set(informe["comprobaciones"]) == {"base_de_datos", "llaves_de_cuentas", "cuenta_de_computo", "presupuesto",
-                                              "cargador"}
+                                              "cargador", "servicios"}
     assert informe["comprobaciones"]["cargador"]["informe"]["filas"] == {"suppliers": 12}
     texto = json.dumps(informe)
     assert PROYECTO not in texto and NUMERO not in texto and CUENTA not in texto
@@ -77,6 +95,10 @@ def test_bastan_las_cuentas_que_todo_despliegue_tiene():
 
 def _sql(cambio):
     return _con("sql instances describe", cambio)
+
+
+def _run(nombre, cambio):
+    return _con(f"run services describe semana22-{nombre}", cambio)
 
 
 def _presupuesto(cambio):
@@ -102,6 +124,19 @@ def _presupuesto(cambio):
     ("cargador", {"logging read": []}),
     ("cargador", {"run jobs executions list": []}),
     ("cargador", {"run jobs executions list": [{"metadata": {"name": "semana22-cargador-abc12"}, "status": {"failedCount": 1}}]}),
+    ("servicios", {"run services get-iam-policy semana22-api": _invocan("allUsers")}),
+    ("servicios", {"run services get-iam-policy semana22-herramientas": _invocan(
+        f"serviceAccount:{CORREO.replace('-api', '-worker')}", "allAuthenticatedUsers")}),
+    ("servicios", {"run services get-iam-policy semana22-worker": _invocan(f"serviceAccount:{CORREO}")}),
+    ("servicios", {"run services get-iam-policy semana22-worker": {}}),
+    ("servicios", {"run services get-iam-policy semana22-api": {"bindings": [
+        *BUENO["run services get-iam-policy semana22-api"]["bindings"], {"role": "roles/run.admin", "members": ["allUsers"]}]}}),
+    ("servicios", _run("worker", lambda v: v["metadata"]["annotations"].update({"run.googleapis.com/ingress": "all"}))),
+    ("servicios", _run("worker", lambda v: v["metadata"].pop("annotations"))),
+    ("servicios", _run("api", lambda v: v["spec"]["template"]["spec"].update(serviceAccountName=COMPUTO))),
+    ("servicios", _run("api", lambda v: v["spec"]["template"]["spec"]["containers"][0].update(image="x/api:latest"))),
+    ("servicios", _run("herramientas", lambda v: v["status"]["conditions"][0].update(status="False"))),
+    ("servicios", _run("herramientas", lambda v: v.pop("status"))),
     ("llaves_de_cuentas", {"iam service-accounts list": []}),
     ("llaves_de_cuentas", {"iam service-accounts list": [COMPUTO]}),
 ])
@@ -114,6 +149,7 @@ def test_cada_defecto_hace_fallar_su_comprobacion_y_solo_esa(categoria, cambios)
 @pytest.mark.parametrize("clave, categoria", [
     ("sql instances describe", "base_de_datos"), ("iam service-accounts keys list", "llaves_de_cuentas"),
     ("iam service-accounts list", "llaves_de_cuentas"), ("projects get-iam-policy", "cuenta_de_computo"),
+    ("run services describe semana22-worker", "servicios"), ("run services get-iam-policy semana22-api", "servicios"),
     ("billing budgets list", "presupuesto"), ("logging read", "cargador"), ("run jobs executions list", "cargador")])
 def test_lo_que_no_se_pudo_leer_no_pasa(clave, categoria):
     informe, _ = _informe({clave: None})

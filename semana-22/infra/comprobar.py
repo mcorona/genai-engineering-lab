@@ -4,8 +4,8 @@
 
 The plan check reads what Terraform means to do; this reads what exists: the database has no public address, requires a
 client certificate and admits IAM users; no service account of the lab has a user-managed key; the default Compute Engine
-account has no role; the `semana22` budget covers this project alone; and the last loader execution's own report. What
-cannot be read does not pass. The labels are not read here: verificar_plan.py checks them on a plan.
+account has no role; the `semana22` budget covers this project alone; the last loader execution's own report; and each
+Cloud Run service is ready, runs as its own account, and admits one caller alone. What cannot be read does not pass. The labels are not read here: verificar_plan.py checks them on a plan.
 No project id, project number or billing account appears in the report.
 """
 from __future__ import annotations
@@ -27,6 +27,8 @@ BANDERA_IAM = {"name": "cloudsql.iam_authentication", "value": "on"}
 UMBRALES = {(0.5, "CURRENT_SPEND"), (0.9, "CURRENT_SPEND"), (1.0, "CURRENT_SPEND"), (1.0, "FORECASTED_SPEND")}
 FILTRO_CARGADOR = ('resource.type="cloud_run_job" AND labels."run.googleapis.com/execution_name"="{}" '
                    'AND jsonPayload.cargador:*')
+# Service, the account that calls it, and its ingress.
+SERVICIOS = (("api", "gateway", "all"), ("worker", "tareas", "internal"), ("herramientas", "worker", "all"))
 # Accounts that exist in every deployment: if the list lacks them, it was not measured.
 SIEMPRE = {"semana22-operador", "semana22-cargador"}
 
@@ -125,7 +127,38 @@ def cargador(lector: Lector, _cuenta: str | None) -> dict | None:
     return {"ok": informe.get("ok") is True, "informe": informe}
 
 
-COMPROBACIONES = {f.__name__: f for f in (base_de_datos, llaves_de_cuentas, cuenta_de_computo, presupuesto, cargador)}
+def _miembro(lector: Lector, nombre: str) -> str:
+    return f"{INV.PREFIJO}-{nombre}@{lector.proyecto}.iam.gserviceaccount.com"
+
+
+def _servicio(lector: Lector, nombre: str, quien: str, entrada: str) -> dict | None:
+    donde = (f"{INV.PREFIJO}-{nombre}", f"--region={INV.REGION}")
+    servicio = lector.json("run services describe", *donde)
+    politica = lector.json("run services get-iam-policy", *donde)
+    if servicio is None or politica is None:
+        return None
+    corre = _campo(servicio, "spec", "template", "spec") or {}
+    condiciones = {c.get("type"): c.get("status") for c in _campo(servicio, "status", "conditions") or []}
+    partes = {"listo": condiciones.get("Ready") == "True",
+              "cuenta_propia": corre.get("serviceAccountName") == _miembro(lector, nombre),
+              "imagen_por_digest": all("@sha256:" in c.get("image", "") for c in corre.get("containers") or [{}]),
+              "entrada": _campo(servicio, "metadata", "annotations", "run.googleapis.com/ingress") == entrada,
+              # The whole policy, not only the invoker role: any other binding is one this module did not write.
+              "un_solo_invocador": [(e.get("role"), e.get("members")) for e in politica.get("bindings") or []] == [
+                  ("roles/run.invoker", [f"serviceAccount:{_miembro(lector, quien)}"])]}
+    return {"ok": all(partes.values()), **partes}
+
+
+def servicios(lector: Lector, _cuenta: str | None) -> dict | None:
+    """Each service, the one account that may call it and its ingress (ADR 0024 section 4)."""
+    leidos = {n: _servicio(lector, n, quien, entrada) for n, quien, entrada in SERVICIOS}
+    if None in leidos.values():
+        return None
+    return {"ok": all(r["ok"] for r in leidos.values()), **leidos}
+
+
+COMPROBACIONES = {f.__name__: f for f in (base_de_datos, llaves_de_cuentas, cuenta_de_computo, presupuesto, cargador,
+                                          servicios)}
 
 
 def comprobar(consultar: Callable, proyecto: str, cuenta: str | None) -> dict:
