@@ -1,7 +1,9 @@
 # Week 22, activity 4: the Google Cloud module of LegacyBridge on the second cloud (ADR 0024).
 # One region (us-central1): Cloud Run api, worker, herramientas and the cargador job; Cloud SQL PostgreSQL with
 # Private Service Connect; Firestore; Cloud Tasks; API Gateway; Model Armor; Secret Manager; Cloud KMS; Artifact
-# Registry; Cloud Logging and Cloud Trace. State and tfvars stay on the Mac, outside the repository.
+# Registry; Cloud Logging and Cloud Trace. The state and the image digests stay on the Mac, outside the repository.
+# Cloud Tasks and Artifact Registry keep Google's default encryption: the first's key is one setting for the whole region,
+# which this module cannot manage and which each teardown would leave on a dead key; the second holds public code.
 
 provider "google" {
   project = var.proyecto
@@ -353,9 +355,10 @@ resource "google_artifact_registry_repository" "semana22" {
   depends_on    = [google_project_service.apis]
 }
 
-# ---------- Cloud Run: api, worker, herramientas and the one-shot cargador job ----------
+# ---------- Cloud Run: api, worker, herramientas and the one-shot cargador job (each one, once its image exists) ----------
 
 resource "google_cloud_run_v2_service" "api" {
+  count    = var.imagenes.api == null ? 0 : 1
   project  = var.proyecto
   name     = "semana22-api"
   location = var.region
@@ -402,6 +405,7 @@ resource "google_cloud_run_v2_service" "api" {
 }
 
 resource "google_cloud_run_v2_service" "worker" {
+  count    = var.imagenes.worker == null ? 0 : 1
   project  = var.proyecto
   name     = "semana22-worker"
   location = var.region
@@ -466,7 +470,7 @@ resource "google_cloud_run_v2_service" "worker" {
       }
       env {
         name  = "URL_HERRAMIENTAS"
-        value = google_cloud_run_v2_service.herramientas.uri
+        value = google_cloud_run_v2_service.herramientas[0].uri
       }
       env {
         name  = "PLANTILLA_GUARDARRAIL"
@@ -478,6 +482,7 @@ resource "google_cloud_run_v2_service" "worker" {
 }
 
 resource "google_cloud_run_v2_service" "herramientas" {
+  count    = var.imagenes.herramientas == null ? 0 : 1
   project  = var.proyecto
   name     = "semana22-herramientas"
   location = var.region
@@ -525,6 +530,7 @@ resource "google_cloud_run_v2_service" "herramientas" {
 }
 
 resource "google_cloud_run_v2_job" "cargador" {
+  count    = var.imagenes.cargador == null ? 0 : 1
   project  = var.proyecto
   name     = "semana22-cargador"
   location = var.region
@@ -554,12 +560,12 @@ resource "google_cloud_run_v2_job" "cargador" {
           value = "${var.proyecto}:${var.region}:${google_sql_database_instance.bd.name}"
         }
         env {
-          name  = "PROVEEDOR_SECRETOS"
-          value = "archivo"
+          name  = "USUARIO_LECTOR" # the loader gives it copilot_ro
+          value = google_sql_user.herramientas.name
         }
         env {
-          name  = "USUARIO_BD"
-          value = "postgres"
+          name  = "PROVEEDOR_SECRETOS"
+          value = "archivo"
         }
         env {
           name  = "RUTA_SECRETO_BD"
@@ -592,25 +598,28 @@ resource "google_cloud_run_v2_job" "cargador" {
 
 # API Gateway signs its calls with the account its config names (desplegar.sh); this is that account's only role.
 resource "google_cloud_run_v2_service_iam_member" "api_gateway" {
+  count    = var.imagenes.api == null ? 0 : 1
   project  = var.proyecto
   location = var.region
-  name     = google_cloud_run_v2_service.api.name
+  name     = google_cloud_run_v2_service.api[0].name
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_service_account.cuentas["semana22-gateway"].email}"
 }
 
 resource "google_cloud_run_v2_service_iam_member" "worker_tareas" {
+  count    = var.imagenes.worker == null ? 0 : 1
   project  = var.proyecto
   location = var.region
-  name     = google_cloud_run_v2_service.worker.name
+  name     = google_cloud_run_v2_service.worker[0].name
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_service_account.cuentas["semana22-tareas"].email}"
 }
 
 resource "google_cloud_run_v2_service_iam_member" "herramientas_worker" {
+  count    = var.imagenes.herramientas == null ? 0 : 1
   project  = var.proyecto
   location = var.region
-  name     = google_cloud_run_v2_service.herramientas.name
+  name     = google_cloud_run_v2_service.herramientas[0].name
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_service_account.cuentas["semana22-worker"].email}"
 }

@@ -1,8 +1,8 @@
 # Week 22, activity 4: non-sensitive outputs the operator scripts and the next activities read.
 
 output "url_servicio_api" {
-  description = "URL of the api Cloud Run service; the API Gateway config's backend address."
-  value       = google_cloud_run_v2_service.api.uri
+  description = "URL of the api Cloud Run service, the API Gateway config's backend address; empty while it is not deployed."
+  value       = var.imagenes.api == null ? "" : google_cloud_run_v2_service.api[0].uri
 }
 
 output "instancia_bd" {

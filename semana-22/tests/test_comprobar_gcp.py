@@ -1,0 +1,119 @@
+"""Week 22, activity 5: the read-only checks of a live deployment, offline ($0, gcloud replaced by a double)."""
+from __future__ import annotations
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).absolute().parents[2]
+if str(RAIZ / "semana-19") not in sys.path:
+    sys.path.append(str(RAIZ / "semana-19"))
+from comun.cargar import cargar  # noqa: E402
+
+C = cargar("comprobar_s22", RAIZ / "semana-22" / "infra" / "comprobar.py")
+PROYECTO, NUMERO, CUENTA = "lab-prueba-01", "123456789012", "0A0A0A-1B1B1B-2C2C2C"
+CORREO = f"semana22-api@{PROYECTO}.iam.gserviceaccount.com"
+COMPUTO = "@".join((f"{NUMERO}-compute", "developer.gserviceaccount.com"))
+BUENO = {
+    "config get-value project": PROYECTO,
+    "projects describe": NUMERO,
+    "sql instances describe": {
+        "settings": {"ipConfiguration": {"ipv4Enabled": False, "sslMode": "TRUSTED_CLIENT_CERTIFICATE_REQUIRED",
+                                         "pscConfig": {"pscEnabled": True}},
+                     "databaseFlags": [{"name": "cloudsql.iam_authentication", "value": "on"}]},
+        "diskEncryptionConfiguration": {"kmsKeyName": f"projects/{PROYECTO}/locations/x/keyRings/r/cryptoKeys/semana22"}},
+    "iam service-accounts list": [CORREO, COMPUTO, f"ais-gemini-key-1@{NUMERO}.iam.gserviceaccount.com"],
+    "iam service-accounts keys list": [],
+    "projects get-iam-policy": {"bindings": [{"role": "roles/datastore.user", "members": [f"serviceAccount:{CORREO}"]}]},
+    "billing budgets list": [{"displayName": "otro"}, {
+        "displayName": "semana22", "amount": {"specifiedAmount": {"currencyCode": "MXN", "units": "200"}},
+        "budgetFilter": {"projects": [f"projects/{NUMERO}"]},
+        "thresholdRules": [{"thresholdPercent": 0.5}, {"thresholdPercent": 0.9}, {"thresholdPercent": 1.0},
+                           {"thresholdPercent": 1.0, "spendBasis": "FORECASTED_SPEND"}]}],
+    "logging read": [{"jsonPayload": {"cargador": {"ok": True, "filas": {"suppliers": 12}}}}],
+}
+
+
+def _informe(cambios=None):
+    respuestas, pedidas = {**copy.deepcopy(BUENO), **(cambios or {})}, []
+
+    def consultar(orden):
+        pedidas.append(orden)
+        texto = " ".join(orden[1:])
+        valor = respuestas[max((k for k in respuestas if texto.startswith(k)), key=len)]
+        if valor is None or (isinstance(valor, list) and all(isinstance(x, str) for x in valor)):
+            return valor
+        return [valor if isinstance(valor, str) else json.dumps(valor)]
+    return C.comprobar(consultar, PROYECTO, CUENTA), pedidas
+
+
+def _con(clave, cambio):
+    valor = copy.deepcopy(BUENO[clave])
+    cambio(valor)
+    return {clave: valor}
+
+
+def test_un_despliegue_correcto_pasa_y_su_informe_no_lleva_identificadores():
+    informe, pedidas = _informe()
+    assert informe["ok"] is True, informe
+    assert set(informe["comprobaciones"]) == {"base_de_datos", "llaves_de_cuentas", "cuenta_de_computo", "presupuesto",
+                                              "cargador"}
+    assert informe["comprobaciones"]["cargador"]["informe"]["filas"] == {"suppliers": 12}
+    texto = json.dumps(informe)
+    assert PROYECTO not in texto and NUMERO not in texto and CUENTA not in texto
+    assert not [o for o in pedidas if any("ais-gemini" in x for x in o)]       # not this lab's accounts: not touched
+    assert all({"list", "describe", "get-iam-policy", "read", "get-value"} & set(o) for o in pedidas)      # it only reads
+
+
+def _sql(cambio):
+    return _con("sql instances describe", cambio)
+
+
+def _presupuesto(cambio):
+    return _con("billing budgets list", lambda v: cambio(v[1]))
+
+
+@pytest.mark.parametrize("categoria, cambios", [
+    ("base_de_datos", _sql(lambda v: v["settings"]["ipConfiguration"].update(ipv4Enabled=True))),
+    ("base_de_datos", _sql(lambda v: v["settings"]["ipConfiguration"].pop("ipv4Enabled"))),
+    ("base_de_datos", _sql(lambda v: v.update(ipAddresses=[{"type": "PRIMARY", "ipAddress": "34.0.0.1"}]))),
+    ("base_de_datos", _sql(lambda v: v["settings"]["ipConfiguration"].update(sslMode="ENCRYPTED_ONLY"))),
+    ("base_de_datos", _sql(lambda v: v["settings"]["ipConfiguration"].pop("pscConfig"))),
+    ("base_de_datos", _sql(lambda v: v.pop("diskEncryptionConfiguration"))),
+    ("base_de_datos", _sql(lambda v: v["settings"].pop("databaseFlags"))),
+    ("llaves_de_cuentas", {"iam service-accounts keys list": ["una-llave"]}),
+    ("cuenta_de_computo", {"projects get-iam-policy": {"bindings": [
+        {"role": "roles/editor", "members": [f"serviceAccount:{COMPUTO}"]}]}}),
+    ("presupuesto", {"billing budgets list": [{"displayName": "otro"}]}),
+    ("presupuesto", _presupuesto(lambda b: b["budgetFilter"].pop("projects"))),
+    ("presupuesto", _presupuesto(lambda b: b["budgetFilter"]["projects"].append("projects/999999999999"))),
+    ("presupuesto", _presupuesto(lambda b: b["thresholdRules"].pop())),
+    ("cargador", {"logging read": [{"jsonPayload": {"cargador": {"ok": False}}}]}),
+    ("cargador", {"logging read": []}),
+])
+def test_cada_defecto_hace_fallar_su_comprobacion_y_solo_esa(categoria, cambios):
+    informe, _ = _informe(cambios)
+    assert informe["ok"] is False
+    assert [c for c, r in informe["comprobaciones"].items() if not r["ok"]] == [categoria]
+
+
+@pytest.mark.parametrize("clave, categoria", [
+    ("sql instances describe", "base_de_datos"), ("iam service-accounts keys list", "llaves_de_cuentas"),
+    ("iam service-accounts list", "llaves_de_cuentas"), ("projects get-iam-policy", "cuenta_de_computo"),
+    ("billing budgets list", "presupuesto"), ("logging read", "cargador")])
+def test_lo_que_no_se_pudo_leer_no_pasa(clave, categoria):
+    informe, _ = _informe({clave: None})
+    assert informe["ok"] is False and informe["comprobaciones"][categoria] == {"ok": False, "medido": False}
+
+
+def test_main_necesita_proyecto_y_su_codigo_dice_si_paso(monkeypatch, capsys):
+    monkeypatch.setattr(C.INV, "consultar", lambda orden: None)
+    assert C.main(["--cuenta-facturacion", CUENTA]) == 1 and "no active" in capsys.readouterr().err
+    monkeypatch.setattr(C.INV, "proyecto_activo", lambda consultar: PROYECTO)
+    for ok, codigo in ((True, 0), (False, 1)):
+        monkeypatch.setattr(C, "comprobar", lambda *a, ok=ok: {"ok": ok})
+        assert C.main(["--cuenta-facturacion", CUENTA]) == codigo
+        assert json.loads(capsys.readouterr().out) == {"ok": ok}

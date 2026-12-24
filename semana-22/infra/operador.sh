@@ -6,7 +6,8 @@
 #   semana-22/infra/operador.sh --si             creates the account, its roles and the owner's right to impersonate it.
 #                                                It can be repeated: what already exists stays as it is.
 #   semana-22/infra/operador.sh --agentes --si   once, before the first deployment: enables three APIs and creates the
-#                                                Google service agents that encrypt with the KMS key.
+#                                                Google service agents that encrypt with the KMS key; then enables the
+#                                                Compute Engine API and takes the Editor role from its default account.
 #   semana-22/infra/operador.sh --borrar --si    at the end of the week: removes the roles, then the account.
 #
 # Cost: $0. No key is ever created: the owner impersonates the account with short-lived tokens. No identifier is printed.
@@ -14,8 +15,9 @@
 # The operator is neither Owner nor Editor, and it cannot touch the billing account: the budget is created once, by the
 # owner, in activity 5. It manages the project's IAM policy only for the roles in CONCEDIBLES (an IAM condition), so it
 # cannot give itself, or anyone, another project role. What remains: it administers the project's service accounts, so
-# it could act as a stronger one if there were any. Enabling the Compute Engine API can create one (the default account,
-# with Editor where no organization policy forbids it): activity 5 checks it after the first apply.
+# it could act as a stronger one if there were any. Enabling the Compute Engine API creates one: its default account, with
+# Editor in a project without an organization. No service here uses it, so --agentes enables the API as the owner and
+# takes that role away before the operator first deploys; comprobar.py checks it again after each deployment.
 set -euo pipefail
 
 CUENTA="semana22-operador"
@@ -52,6 +54,7 @@ CONCEDIBLES=(
   roles/cloudsql.instanceUser
 )
 AGENTES=(sqladmin firestore secretmanager)
+DOMINIO_COMPUTO="developer.gserviceaccount.com"
 
 ACTUA=0
 MODO="crear"
@@ -71,7 +74,8 @@ if [[ "$ACTUA" == 0 ]]; then
   echo "   $ROL_CONDICIONADO, only to grant or remove:"
   printf '      %s\n' "${CONCEDIBLES[@]}"
   echo "   and lets your own account impersonate it. No key is created."
-  echo "operador.sh --agentes --si: enables these APIs and creates their service agents: ${AGENTES[*]}"
+  echo "operador.sh --agentes --si: enables these APIs and creates their service agents: ${AGENTES[*]};"
+  echo "   then enables compute and removes the Editor role of its default account, which nothing here uses."
   echo "operador.sh --borrar --si: removes the roles, then the account."
   exit 0
 fi
@@ -99,12 +103,30 @@ reintentar() {
   "$@" >/dev/null
 }
 
+es_editora() {   # the default Compute Engine account still has Editor
+  gcloud projects get-iam-policy "$PROYECTO" --flatten="bindings[].members" --format="value(bindings.role)" \
+    --filter="bindings.members:$COMPUTO" | grep -qx "roles/editor"
+}
+
 if [[ "$MODO" == "agentes" ]]; then
   for servicio in "${AGENTES[@]}"; do
     gcloud services enable "$servicio.googleapis.com" --project="$PROYECTO"
     gcloud beta services identity create --service="$servicio.googleapis.com" --project="$PROYECTO" >/dev/null
     echo "   $servicio: API enabled, service agent ready"
   done
+  COMPUTO="${NUMERO}-compute@${DOMINIO_COMPUTO}"
+  gcloud services enable compute.googleapis.com --project="$PROYECTO"
+  reintentar gcloud iam service-accounts describe "$COMPUTO" --project="$PROYECTO"
+  sleep "${S22_ESPERA_S:-10}"   # its role arrives a moment after the account
+  if es_editora; then
+    gcloud projects remove-iam-policy-binding "$PROYECTO" --member="serviceAccount:$COMPUTO" --role=roles/editor --all \
+      --format=none >/dev/null
+  fi
+  if es_editora; then
+    echo "the default Compute Engine account still has Editor: do not deploy yet, and run this again." >&2
+    exit 1
+  fi
+  echo "   compute: API enabled, its default account has no Editor role"
   exit 0
 fi
 

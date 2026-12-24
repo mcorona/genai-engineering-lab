@@ -295,21 +295,13 @@ def test_sanear_reemplaza_proyecto_y_numero():
     assert INV._filtrar(None) is None
 
 
-def test_el_plan_real_se_puede_ver_sin_aplicarlo_y_el_operador_no_sale_del_modulo():
+def test_el_operador_no_sale_del_modulo_y_nada_se_imprime_antes_del_filtro():
     guion = (SCRIPTS / "desplegar.sh").read_text(encoding="utf-8")
-    assert guion.index('" plan ') < guion.index('if [[ "$MODO" == "plan" ]]') < guion.index('" apply ')
     assert '" output -state="$ESTADO" -raw url_servicio_api' in guion      # Terraform takes no option after the name
-    for nombre in ("desplegar.sh", "destruir.sh"):
-        texto = (SCRIPTS / nombre).read_text(encoding="utf-8")
-        # Every gcloud call acts as the operator, and what any tool prints, errors included, goes through the filter.
-        actua = texto.split('export CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT="$OPERADOR"', 1)
-        assert len(actua) == 2 and "exec > >(ocultar) 2>&1" in actua[0], nombre
-        assert "api-gateway" not in actua[0].split('MODO" == "simulacion"', 1)[1].split("exit 0\nfi", 1)[1], nombre
-    [clave] = [x for x in guion.splitlines() if "set-password postgres" in x and "gcloud" in x and "echo" not in x]
-    assert clave.startswith("CLOUDSDK_CORE_DISABLE_FILE_LOGGING=1 ")       # gcloud's own log keeps the arguments
-    assert "umask 077" in guion          # the plan and the state hold the project and the billing account
-    for nombre in ("desplegar.sh", "destruir.sh"):
-        assert "TF_VAR_numero_proyecto" in (SCRIPTS / nombre).read_text(encoding="utf-8"), nombre
+    comun = (SCRIPTS / "comun.sh").read_text(encoding="utf-8")
+    _orden([comun], "exec > >(ocultar) 2>&1")
+    assert comun.index("exec > >(ocultar)") < comun.index("export CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT") \
+        < comun.index("umask 077") < comun.index("print-access-token")
     # The operator runs the module, so the module cannot be what creates it.
     assert '"semana22-operador"' not in (TF / "locals.tf").read_text(encoding="utf-8")
 
@@ -317,12 +309,13 @@ def test_el_plan_real_se_puede_ver_sin_aplicarlo_y_el_operador_no_sale_del_modul
 # ---------- deploy and teardown scripts: simulation never calls a cloud tool ----------
 
 SCRIPTS = RAIZ / "semana-22" / "infra"
+HERRAMIENTAS = ("gcloud", "terraform", "docker", "curl")       # everything that could reach the network
 
 
 def _script(nombre, *args, tmp_path, extra=None):
     bin_falso = tmp_path / "bin"
     bin_falso.mkdir(exist_ok=True)
-    for herramienta in ("gcloud", "terraform"):
+    for herramienta in HERRAMIENTAS:
         ruta = bin_falso / herramienta
         if not ruta.exists():
             ruta.write_text("#!/bin/sh\necho called >&2\nexit 99\n", encoding="utf-8")
@@ -337,7 +330,7 @@ def test_los_scripts_son_ejecutables():
         assert os.access(SCRIPTS / nombre, os.X_OK), nombre
 
 
-@pytest.mark.parametrize("nombre", ["operador.sh", "desplegar.sh", "destruir.sh"])
+@pytest.mark.parametrize("nombre", ["operador.sh", "desplegar.sh", "destruir.sh", "comun.sh"])
 def test_la_sintaxis_del_guion_completo_es_valida(nombre):
     """The simulation exits before the part that acts, and bash reads a script as it goes: only `bash -n` reads it all."""
     r = subprocess.run(["bash", "-n", str(SCRIPTS / nombre)], capture_output=True, text=True, timeout=60)
@@ -359,9 +352,9 @@ def test_destruir_simula_sin_nube_ni_herramientas(tmp_path):
 
 
 @pytest.mark.parametrize("nombre", ["desplegar.sh", "destruir.sh"])
-def test_si_sin_tfvars_se_niega_antes_de_tocar_nada(tmp_path, nombre):
-    r = _script(nombre, "--si", tmp_path=tmp_path, extra={"S22_TFVARS": str(tmp_path / "no-existe.tfvars")})
-    assert r.returncode == 2 and "missing" in r.stderr and "called" not in r.stderr
+def test_si_sin_terraform_se_niega_antes_de_tocar_nada(tmp_path, nombre):
+    r = _script(nombre, "--si", tmp_path=tmp_path, extra={"S22_TF_BIN": str(tmp_path / "no-existe")})
+    assert r.returncode == 2 and "terraform is not installed" in r.stderr and "called" not in r.stderr
 
 
 def test_un_argumento_desconocido_falla(tmp_path):
@@ -369,36 +362,49 @@ def test_un_argumento_desconocido_falla(tmp_path):
     assert _script("destruir.sh", "--raro", tmp_path=tmp_path).returncode == 2
 
 
+DIGEST = "a" * 64
 FALSO = """#!/bin/sh
-# A double of gcloud and terraform: it records who it acts as and its arguments, answers what the scripts read, and
-# writes the project to stderr, as gcloud does when it impersonates.
+# A double of every tool: it records who it acts as and its arguments, answers what the scripts read, and writes the
+# project to stderr, as gcloud does when it impersonates. What arrives through a pipe is kept apart, in $REGISTRO.stdin.
 echo "$(basename "$0") [${CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT:-self}] $*" >> "$REGISTRO"
+if [ -n "$FALLA" ]; then case "$*" in *"$FALLA"*) echo "ERROR on PROYECTO" >&2; exit 1 ;; esac; fi
 case "$*" in
+  *"versions add"*|*"data-binary @-"*) cat >> "$REGISTRO.stdin"; echo >> "$REGISTRO.stdin" ;;
+esac
+case "$*" in
+  *"data-binary @-"*) echo '{"name": "operacion-1"}'; exit 0 ;;
+  "context inspect"*) echo unix:///ficticio.sock; exit 0 ;;
+  "image inspect"*) for a; do i="$a"; done; echo "otro.test/x@sha256:0"; echo "${i%:*}@sha256:DIGEST"; exit 0 ;;
+  "--config "*" push "*) cp "$2/config.json" "$REGISTRO.docker"; exit 0 ;;
+  *" get-iam-policy "*"value(bindings.role)"*)
+    if [ -n "$EDITORA" ] && ! grep -q remove-iam-policy-binding "$REGISTRO"; then echo roles/editor; fi
+    if [ "$EDITORA" = siempre ]; then echo roles/editor; fi; exit 0 ;;
   "config get-value project") echo PROYECTO; exit 0 ;;
   "config get-value account") echo CORREO; exit 0 ;;
   "projects describe"*) echo NUMERO; exit 0 ;;
   "auth print-access-token"*) echo credencial-ficticia; exit 0 ;;
-  output*) echo https://api.ejemplo.test; exit 0 ;;
+  output*) printf '%s' "$URL_API"; exit 0 ;;
   *describe*) exit "$EXISTE" ;;
   *"api-configs list"*) echo projects/PROYECTO/configs/semana22-1; exit 0 ;;
   *get-iam-policy*) echo '{}'; exit 0 ;;
   *"budgets list"*) echo '[]'; exit 0 ;;
 esac
 echo "WARNING: acting on PROYECTO (NUMERO)" >&2
-""".replace("PROYECTO", PROYECTO).replace("NUMERO", NUMERO).replace("CORREO", "@".join(("persona+lab", "ejemplo.test")))
+""".replace("PROYECTO", PROYECTO).replace("NUMERO", NUMERO).replace("DIGEST", DIGEST).replace(
+    "CORREO", "@".join(("persona+lab", "ejemplo.test")))
 
 
-def _actuar(nombre, *args, tmp_path, existe):
+def _actuar(nombre, *args, tmp_path, existe, **extra):
     """The part of a script that acts, whole, with doubles: (process, the commands it ran, in order)."""
-    carpeta, registro, tfvars = tmp_path / "bin", tmp_path / "registro", tmp_path / "lab.tfvars"
-    carpeta.mkdir()
-    for herramienta in ("gcloud", "terraform"):
+    carpeta, registro = tmp_path / "bin", tmp_path / "registro"
+    carpeta.mkdir(exist_ok=True)
+    for herramienta in HERRAMIENTAS:
         (carpeta / herramienta).write_text(FALSO, encoding="utf-8")
         (carpeta / herramienta).chmod(0o755)
-    tfvars.write_text("", encoding="utf-8")
     r = _script(nombre, *args, tmp_path=tmp_path, extra={
-        "REGISTRO": str(registro), "EXISTE": "0" if existe else "1", "S22_TFVARS": str(tfvars),
-        "S22_ESTADO": str(tmp_path / "estado" / "terraform.tfstate"), "S22_CUENTA_FACTURACION": CUENTA, "S22_ESPERA_S": "0"})
+        "REGISTRO": str(registro), "EXISTE": "0" if existe else "1", "FALLA": "", "EDITORA": "", "URL_API": "",
+        "S22_ESTADO": str(tmp_path / "estado" / "terraform.tfstate"), "S22_CUENTA_FACTURACION": CUENTA, "S22_ESPERA_S": "0",
+        **extra})
     return r, registro.read_text(encoding="utf-8").splitlines()
 
 
@@ -423,13 +429,61 @@ def test_desplegar_plan_no_aplica_nada(tmp_path):
 
 def test_desplegar_si_llega_hasta_el_final_en_orden(tmp_path):
     r, comandos = _actuar("desplegar.sh", "--si", tmp_path=tmp_path, existe=False)
-    assert r.returncode == 0 and "== Done." in r.stdout, r.stdout
-    _orden(comandos, " plan ", " apply ", " output ", "apis create", "api-configs create",
-           "gateways create", "set-password postgres", "versions add semana22-bd-admin", "jobs execute semana22-cargador")
+    assert r.returncode == 0 and " Done. " in r.stdout, r.stdout
+    pasos = [c.split("] ", 1)[1] for c in comandos]
+    aplicados = [i for i, c in enumerate(pasos) if c.startswith("apply ")]
+    assert len(aplicados) == 2 and [c.split()[0] for c in pasos].count("plan") == 2
+    # What the first apply creates and the second one needs: the secret's version and the images.
+    entre = "\n".join(pasos[aplicados[0]:aplicados[1]])
+    assert "versions add semana22-bd-admin" in entre and "sql operations wait operacion-1" in entre and " push " in entre
+    assert pasos[-1].startswith("run jobs execute semana22-cargador") and "--wait" in pasos[-1]
+    assert not [c for c in pasos if "api-gateway" in c]          # nothing to put a gateway in front of yet
     _sin_identificadores_y_como_operador(r, comandos)
-    clave = re.search(r"--password=(\S+)", "\n".join(comandos))[1]
-    assert len(clave) >= 43 and clave not in r.stdout + r.stderr
-    assert oct((tmp_path / "estado" / "terraform.tfstate").stat().st_mode)[-3:] == "600"
+    estado = tmp_path / "estado"
+    assert oct((estado / "terraform.tfstate").stat().st_mode)[-3:] == "600"
+    assert not list(estado.glob("*.plan"))
+    imagenes = json.loads((estado / "imagenes.tfvars.json").read_text(encoding="utf-8"))
+    assert imagenes == {"imagenes": {"cargador": f"us-central1-docker.pkg.dev/{PROYECTO}/semana22/cargador@sha256:{DIGEST}"}}
+
+
+def test_la_clave_y_la_credencial_viajan_solo_por_tuberias(tmp_path):
+    """An argument list is readable by every process of the Mac while the command runs."""
+    r, comandos = _actuar("desplegar.sh", "--si", tmp_path=tmp_path, existe=False)
+    guardada, puesta = (tmp_path / "registro.stdin").read_text(encoding="utf-8").splitlines()
+    assert len(guardada) >= 43 and json.loads(puesta) == {"name": "postgres", "password": guardada}
+    todo = "\n".join([*comandos, r.stdout, r.stderr])
+    assert guardada not in todo and "credencial-ficticia" not in todo
+    [curl] = [c for c in comandos if c.startswith("curl ")]
+    assert "--fail" in curl and "users?name=postgres" in curl
+    docker = json.loads((tmp_path / "registro.docker").read_text(encoding="utf-8"))
+    assert list(docker) == ["auths"] and list(docker["auths"]) == ["us-central1-docker.pkg.dev"]      # no keychain, no login
+    assert not [c for c in comandos if c.startswith("docker ") and " login" in c]
+    carpeta = next(c for c in comandos if " push " in c).split("--config ", 1)[1].split()[0]
+    assert not Path(carpeta).exists()              # the token's folder is gone when the script ends
+
+
+def test_con_el_servicio_api_desplegado_se_pone_el_gateway(tmp_path):
+    r, comandos = _actuar("desplegar.sh", "--si", tmp_path=tmp_path, existe=False, URL_API="https://api.ejemplo.test")
+    assert r.returncode == 0, r.stdout
+    _orden(comandos, " output ", "apis create", "api-configs create", "gateways create", "jobs execute semana22-cargador")
+
+
+@pytest.mark.parametrize("falla, nunca", [
+    ("apply ", "versions add"), ("versions add", "operations wait"), ("data-binary", " push "), ("operations wait", " push "),
+    (" push ", "jobs execute"), ("jobs execute", "nada-mas")])
+def test_un_paso_que_falla_detiene_el_despliegue(tmp_path, falla, nunca):
+    r, comandos = _actuar("desplegar.sh", "--si", tmp_path=tmp_path, existe=False, FALLA=falla)
+    assert r.returncode != 0 and " Done. " not in r.stdout and not [c for c in comandos if nunca in c]
+    assert PROYECTO not in r.stdout + r.stderr
+
+
+def test_repetir_el_despliegue_conserva_las_imagenes_en_el_primer_plan(tmp_path):
+    """Without the digests of the session, the first plan of a second run would delete the services."""
+    estado = tmp_path / "estado"
+    estado.mkdir()
+    (estado / "imagenes.tfvars.json").write_text('{"imagenes": {"cargador": "previa"}}', encoding="utf-8")
+    _actuar("desplegar.sh", "--plan", tmp_path=tmp_path, existe=True)
+    assert "previa" in (estado / "imagenes.tfvars.json").read_text(encoding="utf-8")
 
 
 def test_destruir_si_borra_el_gateway_antes_y_termina_con_el_inventario(tmp_path):
@@ -437,6 +491,15 @@ def test_destruir_si_borra_el_gateway_antes_y_termina_con_el_inventario(tmp_path
     _orden(comandos, "gateways delete", "api-configs delete semana22-1", "apis delete", " destroy ", "services list")
     _sin_identificadores_y_como_operador(r, [c for c in comandos if "get-value project" not in c or "[self]" in c])
     assert r.returncode == 0 and "== Clean inventory" in r.stdout, r.stdout
+    assert not (tmp_path / "estado" / "imagenes.tfvars.json").exists()     # the next session starts without images
+
+
+def test_un_desmontaje_incompleto_muestra_el_inventario_y_lo_dice(tmp_path):
+    """Cloud Run keeps the subnet's addresses 1 to 2 hours: the first pass is expected to leave the network."""
+    r, comandos = _actuar("destruir.sh", "--si", tmp_path=tmp_path, existe=False, FALLA="destroy ")
+    assert r.returncode == 3 and "run it again in 2 hours" in r.stdout and "Clean inventory" not in r.stdout
+    _orden(comandos, "destroy ", "services list")
+    assert (tmp_path / "estado" / "imagenes.tfvars.json").exists()
 
 
 # ---------- the operator account ----------
@@ -486,10 +549,21 @@ def test_operador_si_se_puede_repetir(tmp_path):
 
 
 def test_operador_agentes_solo_habilita_y_crea_los_agentes_de_la_llave(tmp_path):
-    r, comandos = _operador("--agentes", "--si", tmp_path=tmp_path)
-    assert r.returncode == 0 and not [c for c in comandos if "iam" in c.replace("iam.gserviceaccount", "")]
+    r, comandos = _operador("--agentes", "--si", tmp_path=tmp_path, existe=True)
+    assert r.returncode == 0 and not [c for c in comandos if "add-iam" in c or "remove-iam" in c or " create " in c.replace(
+        "identity create", "")]
     agentes = {c.split("--service=")[1].split(".")[0] for c in comandos if "identity create" in c}
     assert agentes == {"sqladmin", "firestore", "secretmanager"}
+
+
+@pytest.mark.parametrize("editora, codigo", [("al-principio", 0), ("siempre", 1)])
+def test_operador_agentes_quita_editor_a_la_cuenta_de_computo_o_falla(tmp_path, editora, codigo):
+    """In a project without an organization that account is born with Editor, and the operator could act as it."""
+    r, comandos = _actuar("operador.sh", "--agentes", "--si", tmp_path=tmp_path, existe=True, EDITORA=editora)
+    _orden(comandos, "services enable compute", "service-accounts describe", "remove-iam-policy-binding")
+    [quitado] = [c for c in comandos if "remove-iam-policy-binding" in c]
+    assert f"serviceAccount:{NUMERO}-compute@" in quitado and "--role=roles/editor" in quitado
+    assert r.returncode == codigo and ("has no Editor role" in r.stdout) == (codigo == 0)
 
 
 def test_operador_borrar_quita_todos_los_roles_antes_que_la_cuenta(tmp_path):

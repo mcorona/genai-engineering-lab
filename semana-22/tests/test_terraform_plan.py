@@ -152,6 +152,29 @@ def test_un_segundo_despliegue_no_choca_con_los_nombres_del_primero():
         assert "${terraform_data.sesion.output}" in _bloque(tipo, nombre), tipo
 
 
+def test_cada_servicio_existe_solo_cuando_su_imagen_existe():
+    """The repository that holds the images and the secret the loader mounts are created by this same module: the first
+    apply of a session has no images, and the services come with the second."""
+    servicios = {"api": "google_cloud_run_v2_service", "worker": "google_cloud_run_v2_service",
+                 "herramientas": "google_cloud_run_v2_service", "cargador": "google_cloud_run_v2_job"}
+    for nombre, tipo in servicios.items():
+        bloque = re.sub(r" +", " ", _bloque(tipo, nombre))
+        assert f"count = var.imagenes.{nombre} == null ? 0 : 1" in bloque, nombre
+        assert f"image = var.imagenes.{nombre}\n" in bloque, nombre
+    variables = (TF / "variables.tf").read_text(encoding="utf-8")
+    bloque = variables.split('variable "imagenes" {', 1)[1].split("\n}\n", 1)[0]
+    assert set(re.findall(r"(\w+)\s+= optional\(string\)", bloque)) == set(servicios)
+    assert re.search(r"default\s+= \{\}", bloque)
+
+
+def test_el_cargador_recibe_lo_que_su_codigo_lee():
+    codigo = (RAIZ / "semana-22" / "cargador" / "principal.py").read_text(encoding="utf-8")
+    dadas = set(re.findall(r'name\s+= "([A-Z_]+)"', _bloque("google_cloud_run_v2_job", "cargador")))
+    assert dadas == {"INSTANCIA_CLOUD_SQL", "USUARIO_LECTOR", "PROVEEDOR_SECRETOS", "RUTA_SECRETO_BD"}
+    assert all(variable in codigo for variable in dadas)
+    assert "google_sql_user.herramientas.name" in _bloque("google_cloud_run_v2_job", "cargador")
+
+
 def _bloque(tipo: str, nombre: str) -> str:
     texto = "\n".join(p.read_text(encoding="utf-8") for p in sorted(TF.glob("*.tf")))
     return texto.split(f'resource "{tipo}" "{nombre}" {{', 1)[1].split("\n}\n", 1)[0]
