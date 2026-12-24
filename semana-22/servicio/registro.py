@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 def escribir(linea: dict) -> None:
-    print(json.dumps(linea, ensure_ascii=False), flush=True)
+    print(json.dumps(linea), flush=True)
 
 
 def falla(error: BaseException) -> dict:

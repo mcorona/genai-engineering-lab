@@ -120,6 +120,24 @@ def test_un_cuerpo_sin_largo_valido_o_demasiado_grande_no_llega_al_servicio(leva
     assert lineas[-1]["acceso"]["estado"] == estado
 
 
+@pytest.mark.parametrize("primera", ["POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n",
+                                     "POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 65537\r\n\r\n",
+                                     "PUT / HTTP/1.1\r\nHost: x\r\nContent-Length: 40\r\n\r\n"])
+def test_lo_que_sigue_a_una_peticion_rechazada_no_se_lee_como_otra_peticion(levantar, primera):
+    """Its body was not read: on the same connection it would pass for a request that nobody in front checked."""
+    vistas = []
+    puerto, _ = levantar(lambda p: vistas.append(p) or Respuesta(200, {}))
+    with socket.create_connection(("127.0.0.1", puerto), timeout=5) as s:
+        s.sendall(f"{primera}GET /colada HTTP/1.1\r\nHost: x\r\n\r\n".encode())
+        recibido = b""
+        try:
+            while parte := s.recv(4096):
+                recibido += parte
+        except ConnectionResetError:             # the server closed with bytes unread
+            pass
+    assert vistas == [] and recibido.count(b"HTTP/1.1 ") <= 1
+
+
 def test_un_cuerpo_justo_en_el_limite_entra(levantar):
     puerto, _ = levantar(lambda p: Respuesta(200, {"n": len(p.cuerpo)}))
     assert _pedir(puerto, cuerpo=b"x" * servidor.MAX_CUERPO)[2] == {"n": servidor.MAX_CUERPO}
@@ -166,6 +184,15 @@ def test_cada_linea_del_registro_es_un_json(capsys):
     registro.escribir({"a": "ñ\n"})
     [linea] = capsys.readouterr().out.splitlines()
     assert json.loads(linea) == {"a": "ñ\n"}
+
+
+def test_cada_linea_sale_en_cuanto_se_escribe(monkeypatch):
+    """Held in a buffer, the last lines of an instance would never reach Cloud Logging."""
+    import io
+    crudo = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(io.BufferedWriter(crudo), write_through=False))
+    registro.escribir({"a": 1})
+    assert json.loads(crudo.getvalue()) == {"a": 1}
 
 
 def test_el_cuerpo_json_se_lee_como_objeto_o_no_se_lee():

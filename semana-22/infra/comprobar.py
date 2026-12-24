@@ -178,7 +178,7 @@ def main(argv=None) -> int:
         print("no active Google Cloud project with a project id format", file=sys.stderr)
         return 1
     informe = comprobar(INV.consultar, proyecto, a.cuenta_facturacion)
-    print(json.dumps(informe, indent=2, ensure_ascii=False))
+    print(json.dumps(informe, indent=2))
     return 0 if informe["ok"] else 1
 
 
