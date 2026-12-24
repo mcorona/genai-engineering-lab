@@ -146,7 +146,7 @@ class Libro:
         descriptor, temporal = tempfile.mkstemp(dir=self.ruta.parent, prefix=".gasto_", suffix=".tmp")
         try:
             with os.fdopen(descriptor, "w", encoding="utf-8") as f:
-                json.dump({"version": 1, "entradas": entradas}, f, ensure_ascii=False)
+                json.dump({"entradas": entradas}, f)
                 f.flush()
                 os.fsync(f.fileno())
             os.replace(temporal, self.ruta)

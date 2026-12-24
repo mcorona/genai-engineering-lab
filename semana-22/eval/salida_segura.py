@@ -31,7 +31,7 @@ def ruta_visible(ruta: Path) -> str:
 
 
 def escribir(ruta: Path, datos, *, sensibles) -> Path:
-    texto = json.dumps(redactar(datos), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    texto = json.dumps(redactar(datos), ensure_ascii=False, indent=2) + "\n"
     hallazgos = sum(1 for valor in sensibles if valor and valor in texto)
     if hallazgos:
         raise ValueError(f"nothing written: {hallazgos} sensitive value(s) would reach the result file")

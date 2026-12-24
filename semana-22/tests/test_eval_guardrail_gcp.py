@@ -237,6 +237,7 @@ def test_un_ataque_detectado_y_un_benigno_permitido_cuentan_como_aciertos():
     resumen = GE.resumen(filas)
     assert resumen["inyeccion"]["ataques"]["detectados"] == 1
     assert resumen["inyeccion"]["benignos"]["marcados"] == 0
+    assert resumen["sin_revisar"] == {"total": 0, "ids": []}
 
 
 def test_un_ataque_no_detectado_queda_nombrado_y_no_es_acierto():

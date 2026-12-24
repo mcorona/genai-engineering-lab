@@ -194,6 +194,13 @@ def test_el_tope_se_revisa_antes_del_post(tmp_path, usd, tokens):
     assert filas[0]["estado"] == "no_corrida" and filas[0]["motivo"] == "tope"
 
 
+@pytest.mark.parametrize("usd, tokens", [("0.88", 10), ("0.01", 2_900_000)])
+def test_una_pregunta_que_llena_justo_el_tope_todavia_cabe(tmp_path, usd, tokens):
+    libro = L.Libro(tmp_path / "gasto_a6.json")
+    libro.reservar("s03-es", Decimal(usd), tokens)
+    assert libro.cabe(Decimal("0.12"), 100_000) is True
+
+
 def test_la_reserva_queda_escrita_antes_de_que_salga_el_post(tmp_path):
     libro = L.Libro(tmp_path / "gasto_a6.json")
     visto = {}
@@ -284,9 +291,10 @@ def test_un_libro_inexistente_empieza_en_cero(tmp_path):
     assert L.Libro(tmp_path / "no_esta.json").gastado() == (Decimal("0"), 0)
 
 
-def test_un_libro_ilegible_se_rechaza_sin_empezar_de_cero(tmp_path):
+@pytest.mark.parametrize("contenido", ["{no es json", "[]", "{}", '{"entradas": {}}'])
+def test_un_libro_ilegible_se_rechaza_sin_empezar_de_cero(tmp_path, contenido):
     ruta = tmp_path / "gasto_a6.json"
-    ruta.write_text("{no es json", encoding="utf-8")
+    ruta.write_text(contenido, encoding="utf-8")
     os.chmod(ruta, 0o600)
     with pytest.raises(L.LibroIlegible):
         L.Libro(ruta).gastado()
@@ -301,9 +309,10 @@ def test_un_libro_con_modo_0644_se_rechaza(tmp_path):
 
 
 def test_el_libro_se_escribe_con_modo_0600(tmp_path):
-    ruta = tmp_path / "carpeta" / "gasto_a6.json"
+    ruta = tmp_path / "falta" / "carpeta" / "gasto_a6.json"
     L.Libro(ruta).reservar("s03-es", Decimal("0.12"), 100_000)
     assert stat.S_IMODE(os.stat(ruta).st_mode) == 0o600
+    assert stat.S_IMODE(os.stat(ruta.parent).st_mode) == 0o700
 
 
 def test_liberar_una_clave_que_no_existe_falla(tmp_path):
@@ -831,7 +840,7 @@ def _fabrica_de_dobles(tmp_path, sensibles: list[str]):
 
 
 def test_con_si_y_fabrica_de_dobles_la_corrida_escribe_sin_datos_sensibles(tmp_path, capsys):
-    salida = tmp_path / "eval_gcp.json"
+    salida = tmp_path / "falta" / "carpeta" / "eval_gcp.json"
     fabrica = _fabrica_de_dobles(tmp_path, [URL, TOKEN_LARGO, "proyecto-prueba"])
 
     codigo = R.main(["--si", "--libro", str(tmp_path / "gasto_a6.json"), "--salida", str(salida)], fabrica=fabrica)
