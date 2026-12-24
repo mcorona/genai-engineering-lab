@@ -1,0 +1,230 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Week 22, activity 6: the identity of the second cloud (ADR 0024, section 6). Cognito pool in Essentials with the pre-token trigger V2 (ADR 0009) and its groups, scopes and client. Lab only.",
+  "Resources": {
+    "Usuarios": {
+      "Type": "AWS::Cognito::UserPool",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Delete",
+      "Properties": {
+        "UserPoolName": "semana22-usuarios",
+        "UserPoolTier": "ESSENTIALS",
+        "DeletionProtection": "INACTIVE",
+        "AdminCreateUserConfig": {
+          "AllowAdminCreateUserOnly": true
+        },
+        "MfaConfiguration": "OFF",
+        "Policies": {
+          "PasswordPolicy": {
+            "MinimumLength": 12,
+            "RequireLowercase": true,
+            "RequireUppercase": true,
+            "RequireNumbers": true,
+            "RequireSymbols": true
+          }
+        },
+        "LambdaConfig": {
+          "PreTokenGenerationConfig": {
+            "LambdaArn": {
+              "Fn::GetAtt": [
+                "FuncionTokens",
+                "Arn"
+              ]
+            },
+            "LambdaVersion": "V2_0"
+          }
+        }
+      }
+    },
+    "GrupoAnalistas": {
+      "Type": "AWS::Cognito::UserPoolGroup",
+      "Properties": {
+        "UserPoolId": {
+          "Ref": "Usuarios"
+        },
+        "GroupName": "analistas",
+        "Description": "Read groups of the test users (activity 6)"
+      }
+    },
+    "GrupoCompradores": {
+      "Type": "AWS::Cognito::UserPoolGroup",
+      "Properties": {
+        "UserPoolId": {
+          "Ref": "Usuarios"
+        },
+        "GroupName": "compradores",
+        "Description": "Propose purchase orders; cannot approve (activity 6)"
+      }
+    },
+    "ServidorLegacyBridge": {
+      "Type": "AWS::Cognito::UserPoolResourceServer",
+      "Properties": {
+        "UserPoolId": {
+          "Ref": "Usuarios"
+        },
+        "Identifier": "legacybridge",
+        "Name": "LegacyBridge",
+        "Scopes": [
+          {
+            "ScopeName": "consultas",
+            "ScopeDescription": "Consultas del agente"
+          }
+        ]
+      }
+    },
+    "ServidorLegado": {
+      "Type": "AWS::Cognito::UserPoolResourceServer",
+      "Properties": {
+        "UserPoolId": {
+          "Ref": "Usuarios"
+        },
+        "Identifier": "legado",
+        "Name": "Legado datos",
+        "Scopes": [
+          {
+            "ScopeName": "leer",
+            "ScopeDescription": "Lectura del esquema legado"
+          },
+          {
+            "ScopeName": "proveedores",
+            "ScopeDescription": "Proveedores"
+          },
+          {
+            "ScopeName": "ventas",
+            "ScopeDescription": "Ventas"
+          },
+          {
+            "ScopeName": "compras_proponer",
+            "ScopeDescription": "Proponer ordenes de compra"
+          }
+        ]
+      }
+    },
+    "ClienteApp": {
+      "Type": "AWS::Cognito::UserPoolClient",
+      "DependsOn": [
+        "ServidorLegacyBridge",
+        "ServidorLegado"
+      ],
+      "Properties": {
+        "ClientName": "semana22-app",
+        "UserPoolId": {
+          "Ref": "Usuarios"
+        },
+        "GenerateSecret": false,
+        "ExplicitAuthFlows": [
+          "ALLOW_ADMIN_USER_PASSWORD_AUTH"
+        ],
+        "AllowedOAuthFlowsUserPoolClient": false,
+        "SupportedIdentityProviders": [
+          "COGNITO"
+        ],
+        "PreventUserExistenceErrors": "ENABLED",
+        "AccessTokenValidity": 60,
+        "TokenValidityUnits": {
+          "AccessToken": "minutes"
+        }
+      }
+    },
+    "RegistroTokens": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Delete",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/semana22-identidad-tokens",
+        "RetentionInDays": 7
+      }
+    },
+    "RolTokens": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "registro",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/semana22-identidad-tokens:*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "FuncionTokens": {
+      "Type": "AWS::Lambda::Function",
+      "DependsOn": [
+        "RegistroTokens"
+      ],
+      "Properties": {
+        "FunctionName": "semana22-identidad-tokens",
+        "Description": "Pre-token generation V2: adds the LegacyBridge scopes from the groups (ADR 0009).",
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "RolTokens",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "\"\"\"Week 19, activity 6: pre-token generation trigger (event version 2) of the Cognito pool semana19-usuarios.\n\nADR 0009: Cognito groups become scopes here, so the HTTP API's JWT authorizer enforces them (403 without the scope).\nThe scopes are the resource server's (`legacybridge/consultas`, `legacybridge/aprobaciones`).\n\nData scopes (resource server `legado`) are added the same way. Their names are not in the week 17 form (`legado:leer`):\nthe handler maps them back (agente/handler.py, SCOPES_DE_TOKEN). GAP: Cognito's allowed characters for scope names\nare not verified; `compras_proponer` is chosen to avoid `:`. Check it before the deploy.\n\"\"\"\nfrom __future__ import annotations\n\n# Data scopes come from the resource server `legado` (week 17 vocabulary: legado:leer, ... ; see agente/handler.py).\n# Separation of duties (Manuel's decision, activity 6): `compradores` propose orders and cannot approve; each approval\n# group decides up to its level of the policy (semana-08/corpus/ordenes_de_compra.md) and cannot propose.\n_LECTURA = [\"legacybridge/consultas\", \"legado/leer\", \"legado/proveedores\", \"legado/ventas\"]\n_APROBAR = [*_LECTURA, \"legacybridge/aprobaciones\"]\nGRUPOS_A_SCOPES = {\n    \"analistas\": _LECTURA,\n    \"compradores\": [*_LECTURA, \"legado/compras_proponer\"],\n    \"aprobadores-comprador\": _APROBAR,\n    \"aprobadores-gerente\": _APROBAR,\n    \"aprobadores-director\": _APROBAR,\n}\n# Approval level of each approval group: the values of po_level_rank in the database (comprador 1, gerente 2, director 3).\nGRUPOS_A_NIVEL = {\"aprobadores-comprador\": \"comprador\", \"aprobadores-gerente\": \"gerente\", \"aprobadores-director\": \"director\"}\nRANGO = {\"comprador\": 1, \"gerente\": 2, \"director\": 3}\nCLAIM_NIVEL = \"nivel_aprobacion\"   # read by computo/aprobacion.py from the authorizer's claims, never from the request\n\n\nTENANT = \"legacybridge-lab\"\n\n\ndef scopes_de_grupos(grupos: list[str]) -> list[str]:\n    \"\"\"Unknown groups add nothing (fail closed). Sorted and unique, as the scope claim expects.\"\"\"\n    return sorted({s for g in grupos for s in GRUPOS_A_SCOPES.get(g, [])})\n\n\ndef nivel_de_grupos(grupos: list[str]) -> str | None:\n    \"\"\"The highest approval level among the groups, or None (no approval group: the claim is not added).\"\"\"\n    niveles = [GRUPOS_A_NIVEL[g] for g in grupos if g in GRUPOS_A_NIVEL]\n    return max(niveles, key=RANGO.__getitem__) if niveles else None\n\n\ndef handler(event, context):\n    if event.get(\"version\") != \"2\":\n        raise ValueError(\"el trigger espera el evento de versión 2\")\n    grupos = event.get(\"request\", {}).get(\"groupConfiguration\", {}).get(\"groupsToOverride\", [])\n    scopes = scopes_de_grupos(grupos)\n    # The agent needs a tenant claim (agente/handler.py refuses tokens without one). The lab has one tenant.\n    claims = {\"tenant\": TENANT}\n    nivel = nivel_de_grupos(grupos)\n    if nivel is not None:\n        claims[CLAIM_NIVEL] = nivel\n    event.setdefault(\"response\", {})\n    event[\"response\"][\"claimsAndScopeOverrideDetails\"] = {\n        \"accessTokenGeneration\": {\"scopesToAdd\": scopes, \"claimsToAddOrOverride\": claims},\n    }\n    return event\n"
+        },
+        "Timeout": 5,
+        "MemorySize": 128,
+        "ReservedConcurrentExecutions": 2
+      }
+    },
+    "PermisoCognito": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "FuncionTokens"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "cognito-idp.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "Usuarios",
+            "Arn"
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "EmisorJwt": {
+      "Description": "Issuer of the access tokens (no trailing slash)",
+      "Value": {
+        "Fn::Sub": "https://cognito-idp.${AWS::Region}.amazonaws.com/${Usuarios}"
+      }
+    },
+    "ClienteJwt": {
+      "Description": "App client id of the access tokens",
+      "Value": {
+        "Ref": "ClienteApp"
+      }
+    }
+  }
+}
