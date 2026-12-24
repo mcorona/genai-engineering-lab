@@ -1,0 +1,15 @@
+# The build sees only the files named here: nothing else of the repository can reach the image.
+*
+!semana-22/cargador/requirements.txt
+!semana-19/infra/loader/handler.py
+!semana-19/infra/loader/canarios.py
+!semana-19/infra/loader/ddl_copilot.sql
+!semana-19/infra/loader/legado.sql
+!semana-19/infra/loader/artnot.sql
+!semana-19/infra/loader/red_team.sql
+!semana-19/infra/loader/seed42_datos.sql.gz
+!semana-22/adaptadores/__init__.py
+!semana-22/adaptadores/opciones.py
+!semana-22/adaptadores/secretos.py
+!semana-22/cargador/principal.py
+!semana-22/cargador/dorado.json

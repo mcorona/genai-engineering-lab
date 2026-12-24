@@ -78,8 +78,9 @@ resource "google_model_armor_template" "semana22" {
     }
     sdp_settings {
       advanced_config {
-        inspect_template    = google_data_loss_prevention_inspect_template.semana22.name
-        deidentify_template = google_data_loss_prevention_deidentify_template.semana22.name
+        # The id is the full resource name, which Model Armor asks for; `name` is only its last part.
+        inspect_template    = google_data_loss_prevention_inspect_template.semana22.id
+        deidentify_template = google_data_loss_prevention_deidentify_template.semana22.id
       }
     }
   }

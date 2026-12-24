@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "comprobaciones": {
+    "base_de_datos": {
+      "ok": true,
+      "sin_direccion_publica": true,
+      "private_service_connect": true,
+      "exige_certificado": true,
+      "llave_propia": true,
+      "usuarios_iam": true
+    },
+    "llaves_de_cuentas": {
+      "ok": true,
+      "cuentas_revisadas": 8,
+      "llaves": 0
+    },
+    "cuenta_de_computo": {
+      "ok": true,
+      "roles": []
+    },
+    "presupuesto": {
+      "ok": true,
+      "solo_este_proyecto": true,
+      "alertas": true,
+      "monto": {
+        "currencyCode": "MXN",
+        "units": "200"
+      }
+    },
+    "cargador": {
+      "ok": true,
+      "informe": {
+        "dorado": {
+          "comparadas": 22,
+          "distintas": []
+        },
+        "escritura_de_copilot_ro": "DENEGADO",
+        "filas": {
+          "products": 200,
+          "sales_daily": 36000,
+          "stock": 600,
+          "suppliers": 12,
+          "warehouses": 3
+        },
+        "h5": true,
+        "lector": {
+          "escribe_o_lee_fuera_de_legado": false,
+          "lee_legado": true
+        },
+        "ok": true
+      }
+    }
+  }
+}

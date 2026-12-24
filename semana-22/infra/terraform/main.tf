@@ -1,7 +1,9 @@
 # Week 22, activity 4: the Google Cloud module of LegacyBridge on the second cloud (ADR 0024).
 # One region (us-central1): Cloud Run api, worker, herramientas and the cargador job; Cloud SQL PostgreSQL with
 # Private Service Connect; Firestore; Cloud Tasks; API Gateway; Model Armor; Secret Manager; Cloud KMS; Artifact
-# Registry; Cloud Logging and Cloud Trace. State and tfvars stay on the Mac, outside the repository.
+# Registry; Cloud Logging and Cloud Trace. The state and the image digests stay on the Mac, outside the repository.
+# Cloud Tasks and Artifact Registry keep Google's default encryption: the first's key is one setting for the whole region,
+# which this module cannot manage and which each teardown would leave on a dead key; the second holds public code.
 
 provider "google" {
   project = var.proyecto
@@ -29,7 +31,7 @@ resource "terraform_data" "sesion" {
   }
 }
 
-# ---------- Cloud KMS: the project key (CMEK on Cloud SQL, Firestore and Secret Manager) ----------
+# ---------- Cloud KMS: the project key (CMEK on Cloud SQL and Secret Manager) ----------
 # One key ring per session; destroying the key schedules the deletion of its versions, which is what bills.
 
 resource "google_kms_key_ring" "semana22" {
@@ -47,10 +49,10 @@ resource "google_kms_crypto_key" "semana22" {
   labels                     = local.etiquetas["llaves"]
 }
 
-# Each service encrypts with the key through its own agent, and only those three agents may use it. operador.sh
+# Each service encrypts with the key through its own agent, and only those two agents may use it. operador.sh
 # --agentes creates the agents once: the pinned provider has no resource for them.
 resource "google_kms_crypto_key_iam_member" "agentes" {
-  for_each      = toset(["gcp-sa-cloud-sql", "gcp-sa-firestore", "gcp-sa-secretmanager"])
+  for_each      = toset(["gcp-sa-cloud-sql", "gcp-sa-secretmanager"])
   crypto_key_id = google_kms_crypto_key.semana22.id
   role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
   member        = "serviceAccount:service-${var.numero_proyecto}@${each.value}.iam.gserviceaccount.com"
@@ -200,7 +202,7 @@ resource "google_compute_address" "psc" {
   region       = var.region
   subnetwork   = google_compute_subnetwork.semana22.id
   address_type = "INTERNAL"
-  purpose      = "PRIVATE_SERVICE_CONNECT"
+  purpose      = "GCE_ENDPOINT" # a regional endpoint's address; PRIVATE_SERVICE_CONNECT is for the global ones
   labels       = local.etiquetas["red"]
   depends_on   = [google_project_service.apis]
 }
@@ -211,7 +213,7 @@ resource "google_compute_forwarding_rule" "psc" {
   region                = var.region
   network               = google_compute_network.semana22.id
   subnetwork            = google_compute_subnetwork.semana22.id
-  ip_address            = google_compute_address.psc.address
+  ip_address            = google_compute_address.psc.self_link # an endpoint takes the resource, not its number
   load_balancing_scheme = ""
   target                = google_sql_database_instance.bd.psc_service_attachment_link
   labels                = local.etiquetas["red"]
@@ -277,18 +279,17 @@ resource "google_dns_record_set" "googleapis_cname" {
   rrdatas      = ["private.googleapis.com."]
 }
 
-# ---------- Firestore: state store with TTL on expira and CMEK at creation ----------
+# ---------- Firestore: state store with TTL on expira ----------
+# Google's default encryption: CMEK on Firestore needs an access request this project does not have (the API refused it
+# live on 2026-12-23). Accepted by Manuel for the lab; in production, request the access before deploying.
 
 resource "google_firestore_database" "default" {
-  project     = var.proyecto
-  name        = "(default)"
-  location_id = var.region
-  type        = "FIRESTORE_NATIVE"
-  cmek_config {
-    kms_key_name = google_kms_crypto_key.semana22.id
-  }
+  project         = var.proyecto
+  name            = "(default)"
+  location_id     = var.region
+  type            = "FIRESTORE_NATIVE"
   deletion_policy = "DELETE"
-  depends_on      = [google_project_service.apis, google_kms_crypto_key_iam_member.agentes]
+  depends_on      = [google_project_service.apis]
 }
 
 resource "google_firestore_field" "ttl_expira" {
@@ -353,9 +354,10 @@ resource "google_artifact_registry_repository" "semana22" {
   depends_on    = [google_project_service.apis]
 }
 
-# ---------- Cloud Run: api, worker, herramientas and the one-shot cargador job ----------
+# ---------- Cloud Run: api, worker, herramientas and the one-shot cargador job (each one, once its image exists) ----------
 
 resource "google_cloud_run_v2_service" "api" {
+  count    = var.imagenes.api == null ? 0 : 1
   project  = var.proyecto
   name     = "semana22-api"
   location = var.region
@@ -402,6 +404,7 @@ resource "google_cloud_run_v2_service" "api" {
 }
 
 resource "google_cloud_run_v2_service" "worker" {
+  count    = var.imagenes.worker == null ? 0 : 1
   project  = var.proyecto
   name     = "semana22-worker"
   location = var.region
@@ -466,7 +469,7 @@ resource "google_cloud_run_v2_service" "worker" {
       }
       env {
         name  = "URL_HERRAMIENTAS"
-        value = google_cloud_run_v2_service.herramientas.uri
+        value = google_cloud_run_v2_service.herramientas[0].uri
       }
       env {
         name  = "PLANTILLA_GUARDARRAIL"
@@ -478,6 +481,7 @@ resource "google_cloud_run_v2_service" "worker" {
 }
 
 resource "google_cloud_run_v2_service" "herramientas" {
+  count    = var.imagenes.herramientas == null ? 0 : 1
   project  = var.proyecto
   name     = "semana22-herramientas"
   location = var.region
@@ -525,6 +529,7 @@ resource "google_cloud_run_v2_service" "herramientas" {
 }
 
 resource "google_cloud_run_v2_job" "cargador" {
+  count    = var.imagenes.cargador == null ? 0 : 1
   project  = var.proyecto
   name     = "semana22-cargador"
   location = var.region
@@ -554,12 +559,12 @@ resource "google_cloud_run_v2_job" "cargador" {
           value = "${var.proyecto}:${var.region}:${google_sql_database_instance.bd.name}"
         }
         env {
-          name  = "PROVEEDOR_SECRETOS"
-          value = "archivo"
+          name  = "USUARIO_LECTOR" # the loader gives it copilot_ro
+          value = google_sql_user.herramientas.name
         }
         env {
-          name  = "USUARIO_BD"
-          value = "postgres"
+          name  = "PROVEEDOR_SECRETOS"
+          value = "archivo"
         }
         env {
           name  = "RUTA_SECRETO_BD"
@@ -592,25 +597,28 @@ resource "google_cloud_run_v2_job" "cargador" {
 
 # API Gateway signs its calls with the account its config names (desplegar.sh); this is that account's only role.
 resource "google_cloud_run_v2_service_iam_member" "api_gateway" {
+  count    = var.imagenes.api == null ? 0 : 1
   project  = var.proyecto
   location = var.region
-  name     = google_cloud_run_v2_service.api.name
+  name     = google_cloud_run_v2_service.api[0].name
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_service_account.cuentas["semana22-gateway"].email}"
 }
 
 resource "google_cloud_run_v2_service_iam_member" "worker_tareas" {
+  count    = var.imagenes.worker == null ? 0 : 1
   project  = var.proyecto
   location = var.region
-  name     = google_cloud_run_v2_service.worker.name
+  name     = google_cloud_run_v2_service.worker[0].name
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_service_account.cuentas["semana22-tareas"].email}"
 }
 
 resource "google_cloud_run_v2_service_iam_member" "herramientas_worker" {
+  count    = var.imagenes.herramientas == null ? 0 : 1
   project  = var.proyecto
   location = var.region
-  name     = google_cloud_run_v2_service.herramientas.name
+  name     = google_cloud_run_v2_service.herramientas[0].name
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_service_account.cuentas["semana22-worker"].email}"
 }

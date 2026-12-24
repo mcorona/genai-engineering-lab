@@ -1,0 +1,105 @@
+{
+  "fecha": "2026-12-23",
+  "region": "us-central1",
+  "con_desplegado": false,
+  "por_categoria": {
+    "anillos_kms": 1,
+    "redes": 0,
+    "subredes": 0,
+    "rutas": 0,
+    "firewalls": 0,
+    "direcciones": 0,
+    "reglas_reenvio": 0,
+    "zonas_dns": 0,
+    "instancias_sql": 0,
+    "bases_firestore": 0,
+    "colas_tareas": 0,
+    "secretos": 0,
+    "repositorios_artefacto": 0,
+    "servicios_cloud_run": 0,
+    "trabajos_cloud_run": 0,
+    "apis_gateway": 0,
+    "gateways": 0,
+    "plantillas_model_armor": 0,
+    "servicios_habilitados": 19,
+    "llaves_kms": 1,
+    "enlaces_iam_llave": 0,
+    "versiones_kms_activas": 0,
+    "cuentas_de_servicio": 1,
+    "enlaces_iam": 19,
+    "enlaces_iam_cuenta": 0,
+    "registros_dns": 0,
+    "usuarios_sql": 0,
+    "enlaces_iam_secreto": 0,
+    "enlaces_iam_run": 0,
+    "plantillas_dlp_inspeccion": 0,
+    "plantillas_dlp_anonimizacion": 0,
+    "bucket_logs": 1,
+    "configs_gateway": 0,
+    "auditoria_iam": 0,
+    "presupuestos": 1
+  },
+  "total": 43,
+  "esperados": {
+    "anillos_kms": [
+      "semana22-20261224012039"
+    ],
+    "servicios_habilitados": [
+      "aiplatform.googleapis.com",
+      "apigateway.googleapis.com",
+      "artifactregistry.googleapis.com",
+      "cloudkms.googleapis.com",
+      "cloudresourcemanager.googleapis.com",
+      "cloudtasks.googleapis.com",
+      "compute.googleapis.com",
+      "dlp.googleapis.com",
+      "dns.googleapis.com",
+      "firestore.googleapis.com",
+      "iamcredentials.googleapis.com",
+      "logging.googleapis.com",
+      "modelarmor.googleapis.com",
+      "monitoring.googleapis.com",
+      "run.googleapis.com",
+      "secretmanager.googleapis.com",
+      "servicecontrol.googleapis.com",
+      "sqladmin.googleapis.com",
+      "telemetry.googleapis.com"
+    ],
+    "llaves_kms": [
+      "semana22-20261224012039:semana22"
+    ],
+    "cuentas_de_servicio": [
+      "semana22-operador"
+    ],
+    "enlaces_iam": [
+      "roles/apigateway.admin:semana22-operador",
+      "roles/artifactregistry.admin:semana22-operador",
+      "roles/cloudkms.admin:semana22-operador",
+      "roles/cloudsql.admin:semana22-operador",
+      "roles/cloudtasks.admin:semana22-operador",
+      "roles/compute.networkAdmin:semana22-operador",
+      "roles/compute.securityAdmin:semana22-operador",
+      "roles/datastore.owner:semana22-operador",
+      "roles/dlp.deidentifyTemplatesEditor:semana22-operador",
+      "roles/dlp.inspectTemplatesEditor:semana22-operador",
+      "roles/dns.admin:semana22-operador",
+      "roles/iam.serviceAccountAdmin:semana22-operador",
+      "roles/iam.serviceAccountUser:semana22-operador",
+      "roles/logging.configWriter:semana22-operador",
+      "roles/modelarmor.admin:semana22-operador",
+      "roles/resourcemanager.projectIamAdmin:semana22-operador",
+      "roles/run.admin:semana22-operador",
+      "roles/secretmanager.admin:semana22-operador",
+      "roles/serviceusage.serviceUsageAdmin:semana22-operador"
+    ],
+    "bucket_logs": [
+      "_Default"
+    ],
+    "presupuestos": [
+      "semana22"
+    ]
+  },
+  "inesperados": {},
+  "no_medido": [],
+  "quedan": "nada"
+}

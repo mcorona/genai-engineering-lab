@@ -1,13 +1,13 @@
 # Week 22, activity 3: security parity of the Google Cloud design
 
-Date: 2026-12-23. Cost: $0. This is the design of [ADR 0024](../../semana-19/arquitectura/adr/0024-segunda-nube-google-cloud.md):
-no resource exists on Google Cloud yet and nothing here is measured.
+Date: 2026-12-23. This is the design of [ADR 0024](../../semana-19/arquitectura/adr/0024-segunda-nube-google-cloud.md).
+Activity 5 deployed the foundation, checked it and tore it down: what it measured is in [`fundacion.md`](fundacion.md).
 
 - Rows: the same IDs and STRIDE letters as the week 19 [threat model](../../semana-19/seguridad/threat_model.md), F1 to
   F11 and its 58 rows. **Control** is what holds the row on Google Cloud in the design, or **Not ported** when the
   surface does not exist there. **Gap** is what the control does not cover; its **severity** follows ADR 0022's grid
   (likelihood × impact), lab and production apart when they differ. A dash means no gap.
-- Every row is a design today; activities 4 to 7 add the offline tests and the live evidence. The service facts come
+- A row is a design until an activity measures it; activities 4 to 7 add the offline tests and the live evidence. The service facts come
   from the rows of the [matrix](matriz.md) and [`linea_base.md`](linea_base.md), read on 2026-12-22 and 2026-12-23.
   Matrix rows behind this document: [serverless-compute](matriz.md#serverless-compute), [async-api](matriz.md#async-api),
   [async-state-store](matriz.md#async-state-store), [relational-iam-auth](matriz.md#relational-iam-auth),
@@ -22,7 +22,7 @@ no resource exists on Google Cloud yet and nothing here is measured.
 | Boundary | Rows | Not ported | Gaps | Highest severity |
 |---|---:|---:|---:|---|
 | F1 · The user and the API | 6 | 0 | 1 | low (lab), high (prod) |
-| F2 · The API and the worker | 6 | 0 | 1 | low |
+| F2 · The API and the worker | 6 | 0 | 2 | low (lab), medium (prod) |
 | F3 · The worker and the model | 10 | 4 | 2 | low |
 | F4 · The tools and Cloud SQL | 6 | 0 | 1 | low (lab), medium (prod) |
 | F5 · Gateway and tools | 6 | 6 | 0 | — |
@@ -32,7 +32,7 @@ no resource exists on Google Cloud yet and nothing here is measured.
 | F9 · The network | 5 | 0 | 1 | low (lab), medium (prod) |
 | F10 · Supply chain | 2 | 0 | 0 | — |
 | F11 · Control plane and spend | 3 | 0 | 3 | low (lab), medium (prod) |
-| **Total** | **58** | **20** | **11** | |
+| **Total** | **58** | **20** | **12** | |
 
 ## F1 · The user and the API (API Gateway, the api service, Cognito)
 
@@ -49,7 +49,7 @@ no resource exists on Google Cloud yet and nothing here is measured.
 
 | Row | STRIDE | Google Cloud control | Gap | Severity |
 |---|---|---|---|---|
-| T2.1 | I | The owner is sha256(`sub`) in the Firestore document; another user gets the same 404 `no_encontrada` as a missing id; `GET` treats a document whose `expira` has passed as missing. | — | — |
+| T2.1 | I | The owner is sha256(`sub`) in the Firestore document; another user gets the same 404 `no_encontrada` as a missing id; `GET` treats a document whose `expira` has passed as missing. | Firestore holds the question and the answer under Google's default encryption, not the project key: CMEK on Firestore needs an access request this project does not have (the API refused it live on 2026-12-23). The lab's data is synthetic; in production, request the access before deploying. | low (lab), medium (prod) |
 | T2.2 | T | Body validation before any write or enqueue: a JSON object with `pregunta` of 1 to 1000 characters; 400 `cuerpo_invalido` or `pregunta_invalida` (same code). | — | — |
 | T2.3 | S | The worker refuses claims without `sub` or `tenant` and drops unknown scopes (`alcance_desde_claims`, same code); it validates the task payload before running the loop. | — | — |
 | T2.4 | D | 120 s Cloud Run timeout, loop deadline 98 s with a 22 s margin; a caught exception stores `error`/`crash`, the deadline stores `error`/`tiempo`; the `GET` safety net answers `error`/`vencida` after 210 s without writing; the worker skips a document older than 60 s before the model call. | Cloud Tasks has no on-failure destination: a worker timeout or crash leaves the document `en_curso` in Firestore until its TTL; the client reads `vencida` at 210 s and the motivo `timeout` is never written. | low |
@@ -76,7 +76,7 @@ no resource exists on Google Cloud yet and nothing here is measured.
 | Row | STRIDE | Google Cloud control | Gap | Severity |
 |---|---|---|---|---|
 | T4.1 | S | Cloud SQL IAM database authentication: the tools service account is the database user (email as username, OAuth token as password valid 1 h) with SELECT on the `legado` views only; the loader is a separate one-shot job with the admin secret. The project-level binding covers every instance in the project; the lab has one. | — | — |
-| T4.2 | T | The same sqlglot guard (SELECT only, schema `legado`), read-only transaction, `default_transaction_read_only`, SELECT-only grants, 5 s statement timeout and LIMIT 200 with the truncation mark. | — | — |
+| T4.2 | T | The same sqlglot guard (SELECT only, schema `legado`), read-only transaction, SELECT-only grants (measured in activity 5), `default_transaction_read_only` set by the service when it connects (activity 6), 5 s statement timeout and LIMIT 200 with the truncation mark. | — | — |
 | T4.3 | I | The Cloud SQL connector opens the connection to the Private Service Connect endpoint over TLS with the server certificate it manages; the instance has no public IP; the VPC firewall allows only that endpoint. No certificate fingerprint is pinned as with the RDS bundle. | — | — |
 | T4.4 | I | The deterministic layer checks the token's scopes against tables and columns before the call; the red-team fixtures are under the ADR 0023 row-level security policy (`legado.red_team` is never set by a token). | H5 inherited: one read-only database user for every reader; ordinary tables rely on application scopes; no per-scope roles. | low (lab), medium (prod) |
 | T4.5 | E | The deterministic layer blocks a proposal without an explicit request; the proposal tool is removed from the catalog, and no route or writer exists to complete one. | — | — |
@@ -111,14 +111,14 @@ no resource exists on Google Cloud yet and nothing here is measured.
 |---|---|---|---|---|
 | T7.1 | T | Not ported: no documents, no vector store, no `Retrieve`; `describir_esquema` returns the catalog alone. | — | — |
 | T7.2 | E | Not ported: no documents bucket and no write path. | — | — |
-| T7.3 | I | Not ported: no vector store or documents bucket; the project key encrypts Cloud SQL, Firestore and Secret Manager. | — | — |
+| T7.3 | I | Not ported: no vector store or documents bucket; the project key encrypts Cloud SQL and Secret Manager. | — | — |
 
 ## F8 · Logs, traces and audit
 
 | Row | STRIDE | Google Cloud control | Gap | Severity |
 |---|---|---|---|---|
 | T8.1 | I | The same exporter drops undeclared free-text attributes and counts them; the OTLP copy is built from the filtered spans; Model Armor receives only the question and the final answer; Vertex request and response logging stays off; content capture is off. | — | — |
-| T8.2 | I | Log bucket retention 14 days in the lab (365 in production); logs carry no question or answer; the span schema keeps no free text. | Cloud Logging buckets stay on Google-managed encryption; CMEK for Cloud Logging was not verified (N); the AWS log groups were on the project key. Cloud Tasks, which holds the question and the claims until the worker takes them, and Artifact Registry support CMEK but activity 4 left them on Google-managed keys. | low |
+| T8.2 | I | Log bucket retention 14 days in the lab (365 in production); logs carry no question or answer; the span schema keeps no free text. | Cloud Logging buckets stay on Google-managed encryption; CMEK for Cloud Logging was not verified (N); the AWS log groups were on the project key. Cloud Tasks, which holds the question and the claims until the worker takes them, and Artifact Registry stay on Google-managed keys (decided in activity 5): the key of Cloud Tasks is one setting for the whole region, outside Terraform, which each teardown would leave on a dead key; the registry holds public code. | low |
 | T8.3 | R | Cloud Audit Logs Admin Activity always on (400 days); Data Access logs enabled for `aiplatform.googleapis.com` record each model call (method, model, caller IP and identity, never prompt or answer) at Cloud Logging prices. | Model Armor calls are not in the audit trail (Data Access for other services stays off for cost); H11's gap for guardrail calls carries over. | low |
 | T8.4 | E | Not applicable: no key-policy statement for log delivery (Cloud Logging uses a Google-managed service agent); the project key's IAM bindings grant encrypt and decrypt only to the service agents of the services that use it. | — | — |
 
@@ -143,7 +143,7 @@ no resource exists on Google Cloud yet and nothing here is measured.
 
 | Row | STRIDE | Google Cloud control | Gap | Severity |
 |---|---|---|---|---|
-| T11.1 | E | Six service accounts with fixed roles (api, worker, herramientas, tareas, cargador, gateway) plus the impersonated operator, which is neither Owner nor Editor and can grant only the module's eight project roles (an IAM condition); every Cloud Run service names its own account, never the default Compute Engine account; `roles/iam.serviceAccountUser` only where an OIDC token is attached; Terraform state local outside git; no key files. | No permissions boundary: this design has no GCP IAM equivalent; least-privilege roles and impersonation are the controls (N). | low |
+| T11.1 | E | Six service accounts with fixed roles (api, worker, herramientas, tareas, cargador, gateway) plus the impersonated operator, which is neither Owner nor Editor and can grant only the module's eight project roles (an IAM condition); every Cloud Run service names its own account, never the default Compute Engine account, which loses its Editor role before the first deployment (activity 5); `roles/iam.serviceAccountUser` only where an OIDC token is attached; Terraform state local outside git; no key files. | No permissions boundary: this design has no GCP IAM equivalent; least-privilege roles and impersonation are the controls (N). | low |
 | T11.2 | D | Budget `semana22` project-scoped with alerts at 50, 90 and 100% of actual and 100% of forecast (200 MXN proposed); one spend cap budget on the model service pauses that service; per-task cap 0.12 USD and 100,000 tokens, session cap 3.00 USD and 3,000,000 tokens in code. | The spend cap pauses one eligible service only (not storage or running compute), is not instant, and the page does not say whether Claude usage counts (N); overages are billed as normal. | low (lab), medium (prod) |
 | T11.3 | E | Terraform `validate` and a test that reads the plan and fails on a public database address, a user-managed key, a bucket without uniform access or a resource without the `proyecto` and `componente` labels (activity 4); IAM roles reviewed in the plan. | No policy-validation service equivalent to Access Analyzer ValidatePolicy or cdk-nag; the plan tests cover the named rules only (N). | low |
 
@@ -159,7 +159,7 @@ no resource exists on Google Cloud yet and nothing here is measured.
 | H6 lab settings | Inherited: the same Cognito pool and test users (T1.5). | ADR 0024 section 6 |
 | H7 log delivery key statement | Not applicable: there is no delivery key statement on Google Cloud. | ADR 0024 section 7 |
 | H8 vendored packages | Same CI: osv-scanner over `uv.lock` and the vendored lists. | week 21 CI |
-| H10 resources not on the CMK | Partly closed: Cloud SQL, Firestore and Secret Manager on the project key; Cloud Run metadata and environment variables on a Google-managed key; CMEK for Logging not verified (T8.2). | ADR 0024 section 7 |
+| H10 resources not on the CMK | Partly closed: Cloud SQL and Secret Manager on the project key; Firestore (T2.1), Cloud Tasks and Artifact Registry (T8.2) on Google's; Cloud Run metadata and environment variables on a Google-managed key; CMEK for Logging not verified (T8.2). | ADR 0024 section 7 |
 | H11 data events | Improved for the model: Data Access logs enabled for `aiplatform` (T8.3); Model Armor calls are not audited (low). | ADR 0024 section 7 |
 | H12 S3 gateway endpoint | Not applicable: no S3 gateway endpoint; the tools account has no storage role and the firewall denies egress. | ADR 0024 section 4 |
 | H13 tool results sanitizer | Inherited: the same deterministic layer; the `iny-d3` residual reaches the model (T3.6). | ADR 0024 section 5 |

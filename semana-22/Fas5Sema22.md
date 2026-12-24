@@ -460,3 +460,12 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   account with Editor, which the operator could act as; `gcloud sql users set-password` takes the password as an
   argument, visible for a moment to other processes on the Mac; and the second private DNS zone adds 0.20 USD a month
   to ADR 0024's quotation while it exists.
+- 2026-12-23: activity 5, the foundation on Google Cloud, in [`resultados/fundacion.md`](resultados/fundacion.md): deployed,
+  checked and torn down, about 0.02 USD calculated of the 0.50 authorized. The loader of week 19 runs unchanged in a Cloud
+  Run job (`semana-22/cargador/`, image pinned by digest and hashes) and checks its own load: the 22 reference answers of the
+  golden tasks equal AWS's. `desplegar.sh` applies the module twice, because a service exists once its image does;
+  `comprobar.py` reads what is deployed; `destruir.sh` needs a second pass for the network, which Cloud Run holds for 1 to 2
+  hours. Manuel created the budget and accepted Google's encryption for Firestore. Decisions: no customer-managed key on Cloud
+  Tasks or Artifact Registry; the default Compute Engine account loses Editor before the first deployment; the password and the
+  tokens travel through pipes, not arguments. Moved to activity 6: the spend cap budget, the Telemetry API's encoding check, and
+  the reader's session defaults, which the tools service sets when it connects.
