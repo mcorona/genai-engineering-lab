@@ -102,7 +102,7 @@ This activity cost **$0** (R): no cloud resource was created and no model was ca
   adapter encodes the same request in protobuf with the standard encoder.
 - **Front door: API Gateway in front of Cloud Run, or the Cloud Run URL alone.** API Gateway (chosen): a managed
   front door with path routing and a deadline, and an OIDC token to the Cloud Run service, which keeps the service
-  with IAM invoker only for API Gateway's service agent. Trade-off: 3.00 USD per million calls after two million
+  with IAM invoker only for the account API Gateway signs with. Trade-off: 3.00 USD per million calls after two million
   free, and it does not validate the Cognito token.
 - **What is not ported, one matrix row each:** the approval workflow (Workflows callbacks are the equivalent: GA,
   default wait 12 hours, the caller needs `workflows.callbacks.send`, 0.025 USD per 1,000 external steps); the gateway
@@ -204,7 +204,7 @@ hold the rest of the stack.
   timeout 60 s, Direct VPC egress with all traffic through `semana22-red` (D). The subnet has Private Google Access
   (D) and a route only to the `private.googleapis.com` range (199.36.153.8/30), for the Cloud SQL Admin API
   (`sqladmin.googleapis.com`, 443) that the connector calls; the firewall allows egress only to that range on 443 and
-  to the PSC endpoint on port 5432, and denies the rest; there is no default Internet route and no NAT (D: a new VPC
+  to the PSC endpoint on port 3307 (the one the connector dials; corrected in activity 4), and denies the rest; there is no default Internet route and no NAT (D: a new VPC
   gets a default route and an implied allow-egress rule; both are removed). The `cargador` job uses the same
   network. `herramientas` is the only service in the VPC, as the tools Lambda is the only function in the AWS VPC.
 - **The database users.** Cloud SQL IAM database authentication: the user is the service account's own email and the
@@ -237,7 +237,7 @@ hold the rest of the stack.
   adapter for Gemini translates the loop's body to `generateContent` with `google-genai` (pinned 3.7.0) on
   `aiplatform.us.rep.googleapis.com`, location `us`: system, messages with text, `tool_use` and `tool_result` blocks,
   and function declarations from the tool schemas; response function calls become `tool_use` blocks with generated
-  ids; `promptTokenCount` becomes `input_tokens`, `candidatesTokenCount` plus `thoughtsTokenCount` become
+  ids; `promptTokenCount` minus the cached tokens it includes becomes `input_tokens` (corrected in activity 4), `candidatesTokenCount` plus `thoughtsTokenCount` become
   `output_tokens` (thinking is billed as output, R), `cachedContentTokenCount` becomes `cache_read_input_tokens`;
   stop reasons map to the loop's (tool use, end of turn, max tokens).
 - **Effort, cache and budget.** The loop runs with `esfuerzo="low"` as on AWS; the Claude adapter passes
@@ -284,8 +284,9 @@ hold the rest of the stack.
 - **API Gateway does not check the token.** Its JWT validation compares the `aud` claim (D); a Cognito access token
   carries `client_id` and `scope`, not `aud`. API Gateway routes the two paths to the `api` service, calls it with
   its own OIDC token (`jwt_audience` defaults to the backend address, D) and forwards the user's `Authorization`
-  header in `X-Forwarded-Authorization` (D). The `api` service grants `roles/run.invoker` only to API Gateway's
-  service agent, so the service URL is not reachable directly. The deadline (15 s default, 600 s at most, D) is far
+  header in `X-Forwarded-Authorization` (D). The `api` service grants `roles/run.invoker` only to the account API
+  Gateway signs with, `semana22-gateway` (corrected in activity 4: it is not its service agent), so the service URL
+  is not reachable directly. The deadline (15 s default, 600 s at most, D) is far
   above the two routes, which only touch Firestore and the queue.
 - **Trade-off.** A client on Google Cloud alone would use Identity Platform: an OIDC ID token with scopes and tenant
   as custom claims (at most 1000 bytes) set by the Admin SDK or a blocking function (D). It is not built in the lab

@@ -58,19 +58,27 @@ def test_grupo_semana22_igual_a_versiones_json():
 def test_cada_pin_viene_de_la_semana_21_o_es_nuevo_y_esta_revisado():
     """A pin is either week 21's, or a new dependency with the facts that were checked before adding it."""
     nuevos = VERSIONES["nuevos"]
-    assert set(nuevos) == {"google-auth", "google-genai"}
+    assert set(nuevos) == {"google-auth", "google-genai", "anthropic[vertex]", "google-cloud-firestore",
+                           "google-cloud-modelarmor", "cloud-sql-python-connector[pg8000]"}
     ajenos = [p for p, v in VERSIONES["python"].items()
               if p not in nuevos and f"{p}=={v}" not in S20T._grupo("semana21")]
     assert ajenos == []
+    prefijos = ("https://github.com/googleapis/", "https://github.com/anthropics/",
+                "https://github.com/GoogleCloudPlatform/")
     for paquete, ficha in nuevos.items():
-        assert ficha["repositorio"].startswith("https://github.com/googleapis/"), paquete
+        assert any(ficha["repositorio"].startswith(p) for p in prefijos), paquete
         assert re.fullmatch(r"\d{4}-\d\d-\d\d", ficha["publicado"]) and ficha["licencia"] and ficha["para"], paquete
 
 
-def test_lo_que_decide_el_adr_0024_no_entra_al_lock_todavia():
+def test_lo_que_el_adr_0024_descarto_no_entra_al_lock_y_lo_que_eligio_ya_esta():
+    """Activity 4 added what ADR 0024 chose and left out the two items it discarded."""
     pendientes = VERSIONES["pendientes"]
-    assert {"anthropic[vertex]", "google-cloud-secret-manager", "opentelemetry-exporter-gcp-trace"} <= set(pendientes)
-    assert [p for p in pendientes if p.startswith("google-cloud") and S21T._version_en_lock(p)] == []
+    assert set(pendientes) == {"google-cloud-secret-manager", "opentelemetry-exporter-gcp-trace"}
+    assert [p for p in pendientes if S21T._version_en_lock(p)] == []
+    elegidos = {"anthropic[vertex]", "google-cloud-firestore", "google-cloud-modelarmor",
+                "cloud-sql-python-connector[pg8000]"}
+    assert elegidos <= set(VERSIONES["python"])
+    assert [p for p in elegidos if S21T._version_en_lock(p) != VERSIONES["python"][p]] == []
 
 
 # ---------- Terraform ----------
@@ -102,8 +110,11 @@ def test_regresion_incluye_semana22():
 
 def test_eval_semana_22_sin_credenciales_sin_skips_con_pines_y_acciones_fijas():
     flujo = FLUJO.read_text(encoding="utf-8")
+    # The offline plan needs the provider to believe it has a token: this literal, once, is the only one allowed.
+    ficticio = 'GOOGLE_OAUTH_ACCESS_TOKEN=offline "$RUNNER_TEMP/tfbin/terraform" plan '
+    assert flujo.count(ficticio) == 1
     assert not re.search(r"aws-actions|google-github-actions|azure/login|AWS_|GOOGLE_|ARM_|gcloud|\baz login|secrets\.|"
-                         r"id-token", flujo)
+                         r"id-token", flujo.replace(ficticio, ""))
     assert "\npermissions:\n  contents: read\n" in flujo
     usos = re.findall(r"uses: (\S+)", flujo)
     assert usos and all(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", u) for u in usos), usos
