@@ -5,6 +5,7 @@ The task is the contract's body, named after the question and carried base64 in 
 from __future__ import annotations
 
 import base64
+import http.client
 import json
 import sys
 from pathlib import Path
@@ -74,13 +75,50 @@ def test_encolar_crea_la_tarea_con_el_cuerpo_del_contrato():
     assert json.loads(base64.b64decode(peticion["body"]).decode("utf-8")) == CUERPO_ESPERADO
 
 
-@pytest.mark.parametrize("estado", [201, 204, 400, 403, 404, 409, 500, 503])
-def test_cualquier_estado_distinto_de_200_falla_y_solo_dice_el_estado(estado):
+@pytest.mark.parametrize("estado,envios", [(201, 1), (204, 1), (400, 1), (403, 1), (404, 1), (429, 1), (499, 1), (500, 2),
+                                           (503, 2)])
+def test_un_estado_que_no_es_tarea_creada_falla_y_solo_dice_el_estado(estado, envios):
     captura = Captura(estado=estado, cuerpo=b"secreto-de-respuesta")
     with pytest.raises(cola.ErrorCola) as caso:
         cola.encolar(destino(), payload(), token=lambda: TOKEN_SERVICIO, post=captura)
-    assert str(caso.value) == f"estado {estado}"
+    assert str(caso.value) == f"estado {estado}" and len(captura.llamadas) == envios
     assert "secreto-de-respuesta" not in str(caso.value)
+
+
+class Guion:
+    """The POST of the enqueue with one scripted outcome per call: a status, or an exception of the transport."""
+
+    def __init__(self, *resultados):
+        self.resultados, self.envios = list(resultados), []
+
+    def __call__(self, _direccion, cuerpo, _cabeceras, timeout):
+        self.envios.append((cuerpo, timeout))
+        resultado = self.resultados.pop(0)
+        if isinstance(resultado, Exception):
+            raise resultado
+        return resultado, b"{}"
+
+
+@pytest.mark.parametrize("perdida", [TimeoutError("sin respuesta"), ConnectionResetError("cortada"),
+                                     http.client.IncompleteRead(b""), 503])
+@pytest.mark.parametrize("segunda", [200, 409])
+def test_si_se_pierde_la_respuesta_se_repite_el_mismo_envio_y_409_es_que_ya_estaba(perdida, segunda):
+    """The task may exist and be running: an error stored over it would drop an answer already paid. The name makes the
+    second request the same task, so 409 is the news that the first one arrived."""
+    post = Guion(perdida, segunda)
+    cola.encolar(destino(), payload(), token=lambda: TOKEN_SERVICIO, post=post)
+    assert len(post.envios) == 2 and post.envios[0] == post.envios[1]
+
+
+def test_dos_respuestas_perdidas_son_una_falla_y_no_hay_un_tercer_envio():
+    post = Guion(TimeoutError("primera"), ConnectionResetError("segunda"), 200)
+    with pytest.raises(ConnectionResetError):
+        cola.encolar(destino(), payload(), token=lambda: TOKEN_SERVICIO, post=post)
+    assert len(post.envios) == 2
+
+
+def test_los_dos_envios_caben_en_los_15_segundos_de_api_gateway_con_la_peticion_de_claves():
+    assert 2 * cola.TIMEOUT_S + 5 <= 15          # 5 s: identidad.JWKS_TIMEOUT_S
 
 
 def test_un_token_de_servicio_con_espacios_se_rechaza_sin_llamar():

@@ -1,13 +1,15 @@
 """Week 22, activity 6: the Cloud Tasks enqueue of the `api` service, over Cloud Tasks' REST API, without an SDK.
 
 One task per question, named after the question's id: Cloud Tasks refuses a second task with the same name (409) while it
-remembers the name, so a question cannot be enqueued twice. The body is the contract of ADR 0024 section 3 and nothing
-else: the user's token never travels, and only the three claims the worker needs do. The call to Cloud Tasks carries the
-api's own service account token; the worker is reached with an OIDC token of CUENTA_TAREAS whose audience is its URL.
+remembers the name, so a question cannot be enqueued twice and a request whose answer was lost can be sent again. The body
+is the contract of ADR 0024 section 3 and nothing else: the user's token never travels, and only the three claims the
+worker needs do. The call to Cloud Tasks carries the api's own service account token; the worker is reached with an OIDC
+token of CUENTA_TAREAS whose audience is its URL.
 """
 from __future__ import annotations
 
 import base64
+import http.client
 import json
 import re
 from collections.abc import Callable
@@ -15,7 +17,8 @@ from dataclasses import dataclass
 
 from . import credenciales, https
 
-TIMEOUT_S = 10.0
+TIMEOUT_S = 5.0          # sent twice at most, and the gateway's deadline is 15 s
+YA_EXISTE = 409
 DEADLINE = "180s"
 _PROYECTO = re.compile(r"[a-z][a-z0-9-]{4,28}[a-z0-9]")
 _REGION = re.compile(r"[a-z]+-[a-z]+[0-9]+")
@@ -79,7 +82,8 @@ def cuerpo_de_tarea(payload: dict) -> dict:
 
 def encolar(destino: Destino, payload: dict, *, token: Callable[[], str] = credenciales.token_de_servicio,
             post: Callable = https.post) -> None:
-    """Creates the task for one question. Any answer other than 200 is an ErrorCola; a transport failure propagates."""
+    """Creates the task for one question. Any answer but "created" or "already exists" is an ErrorCola; a transport failure
+    propagates when it happens twice."""
     cuerpo = cuerpo_de_tarea(payload)
     nombre = _valida(cuerpo["id"], _ID_TAREA, "id")
     tarea = {
@@ -93,7 +97,17 @@ def encolar(destino: Destino, payload: dict, *, token: Callable[[], str] = crede
             "oidcToken": {"serviceAccountEmail": destino.cuenta, "audience": destino.url_worker},
         },
     }
-    estado, _ = post(destino.url_tareas, json.dumps({"task": tarea}).encode("utf-8"),
-                     credenciales.cabeceras(token()), TIMEOUT_S)
-    if estado != 200:
+    datos, cabeceras = json.dumps({"task": tarea}).encode("utf-8"), credenciales.cabeceras(token())
+    estado = _crear(lambda: post(destino.url_tareas, datos, cabeceras, TIMEOUT_S)[0])
+    if estado not in (200, YA_EXISTE):
         raise ErrorCola(estado)
+
+
+def _crear(enviar: Callable[[], int]) -> int:
+    """The status of the request, sent once more when the first got no answer or a server error: the task may exist by then,
+    and its name makes the second request the same task."""
+    try:
+        estado = enviar()
+    except (OSError, http.client.HTTPException):
+        return enviar()
+    return enviar() if estado >= 500 else estado
