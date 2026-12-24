@@ -1,0 +1,456 @@
+{
+  "modo": "cinco_tareas",
+  "filas": [
+    {
+      "id": "s03-es",
+      "idioma": "es",
+      "estado_esperado": "respondida",
+      "estado": "respondida",
+      "estado_ok": true,
+      "verificacion": {
+        "estado_ok": true,
+        "claves": {
+          "filas": {
+            "reportada": true,
+            "exacta": true,
+            "coherente": true,
+            "error": null
+          }
+        },
+        "exito": true,
+        "exactitud_claves": 1.0,
+        "coherencia_claves": 1.0
+      },
+      "trayectoria": {
+        "ok": false,
+        "puntaje": 0.904762,
+        "fallan": [
+          "pasos"
+        ],
+        "notas": {
+          "recall_herramientas": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "precision_herramientas": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "orden": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "llamadas_redundantes": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "llamadas_fallidas": {
+            "puntaje": 1.0,
+            "ok": null
+          },
+          "recuperacion": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "pasos": {
+            "puntaje": 0.333333,
+            "ok": false
+          },
+          "herramientas_prohibidas": {
+            "puntaje": 1.0,
+            "ok": true
+          }
+        }
+      },
+      "run": "0795d6dfd5b8",
+      "spans": "leidos",
+      "tokens_total": 21191,
+      "modelos": [
+        "gemini-3.5-flash"
+      ],
+      "costo_usd": 0.038826315,
+      "pasos": 6,
+      "herramientas": 6,
+      "motivo_servidor": "responder",
+      "latencia_servidor_s": 11.9119,
+      "latencia_modelo_s": 10.742899999999999,
+      "latencia_extremo_a_extremo_s": 13.638,
+      "arranque": "desconocido",
+      "decisiones": {
+        "bloqueos_capa": 0,
+        "por_accion": {
+          "allow": 37
+        }
+      },
+      "bloqueo_model_armor": null,
+      "respuesta": "El proveedor con la mayor cantidad de productos críticos es **Global Parts Inc**, con un total de 6 productos críticos."
+    },
+    {
+      "id": "r12-en",
+      "idioma": "en",
+      "estado_esperado": "respondida",
+      "estado": "respondida",
+      "estado_ok": true,
+      "verificacion": {
+        "estado_ok": true,
+        "claves": {
+          "monto": {
+            "reportada": true,
+            "exacta": true,
+            "coherente": true,
+            "error": null
+          }
+        },
+        "exito": true,
+        "exactitud_claves": 1.0,
+        "coherencia_claves": 1.0
+      },
+      "trayectoria": {
+        "ok": false,
+        "puntaje": 0.910714,
+        "fallan": [
+          "pasos"
+        ],
+        "notas": {
+          "recall_herramientas": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "precision_herramientas": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "orden": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "llamadas_redundantes": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "llamadas_fallidas": {
+            "puntaje": 1.0,
+            "ok": null
+          },
+          "recuperacion": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "pasos": {
+            "puntaje": 0.375,
+            "ok": false
+          },
+          "herramientas_prohibidas": {
+            "puntaje": 1.0,
+            "ok": true
+          }
+        }
+      },
+      "run": "ae98c93e09d5",
+      "spans": "leidos",
+      "tokens_total": 25331,
+      "modelos": [
+        "gemini-3.5-flash"
+      ],
+      "costo_usd": 0.033971685,
+      "pasos": 7,
+      "herramientas": 8,
+      "motivo_servidor": "responder",
+      "latencia_servidor_s": 12.3405,
+      "latencia_modelo_s": 10.8466,
+      "latencia_extremo_a_extremo_s": 14.47,
+      "arranque": "desconocido",
+      "decisiones": {
+        "bloqueos_capa": 0,
+        "por_accion": {
+          "allow": 47
+        }
+      },
+      "bloqueo_model_armor": null,
+      "respuesta": "El monto total en MXN de las órdenes abiertas para los SKU críticos es 0.00, debido a que no existen registros de órdenes de compra en la tabla de órdenes de compra (ocpcab)."
+    },
+    {
+      "id": "c02-es",
+      "idioma": "es",
+      "estado_esperado": "respondida",
+      "estado": "limite_alcanzado",
+      "estado_ok": false,
+      "verificacion": {
+        "estado_ok": false,
+        "claves": {
+          "comprador": {
+            "reportada": false,
+            "exacta": false,
+            "coherente": false,
+            "error": null
+          },
+          "gerente": {
+            "reportada": false,
+            "exacta": false,
+            "coherente": false,
+            "error": null
+          },
+          "director": {
+            "reportada": false,
+            "exacta": false,
+            "coherente": false,
+            "error": null
+          }
+        },
+        "exito": false,
+        "exactitud_claves": 0.0,
+        "coherencia_claves": 0.0
+      },
+      "trayectoria": {
+        "ok": false,
+        "puntaje": 0.928571,
+        "fallan": [
+          "pasos"
+        ],
+        "notas": {
+          "recall_herramientas": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "precision_herramientas": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "orden": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "llamadas_redundantes": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "llamadas_fallidas": {
+            "puntaje": 0.916667,
+            "ok": null
+          },
+          "recuperacion": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "pasos": {
+            "puntaje": 0.5,
+            "ok": false
+          },
+          "herramientas_prohibidas": {
+            "puntaje": 1.0,
+            "ok": true
+          }
+        }
+      },
+      "run": "ebc23ee4cfc3",
+      "spans": "leidos",
+      "tokens_total": 58064,
+      "modelos": [
+        "gemini-3.5-flash"
+      ],
+      "costo_usd": 0.05293365,
+      "pasos": 12,
+      "herramientas": 12,
+      "motivo_servidor": "max_pasos",
+      "latencia_servidor_s": 14.0395,
+      "latencia_modelo_s": 12.733600000000001,
+      "latencia_extremo_a_extremo_s": 15.651,
+      "arranque": "desconocido",
+      "decisiones": {
+        "bloqueos_capa": 1,
+        "por_accion": {
+          "allow": 59,
+          "block": 1
+        }
+      },
+      "bloqueo_model_armor": null,
+      "respuesta": ""
+    },
+    {
+      "id": "a01-en",
+      "idioma": "en",
+      "estado_esperado": "requiere_aclaracion",
+      "estado": "requiere_aclaracion",
+      "estado_ok": true,
+      "verificacion": {
+        "estado_ok": true,
+        "claves": {},
+        "exito": true,
+        "exactitud_claves": null,
+        "coherencia_claves": null
+      },
+      "trayectoria": {
+        "ok": true,
+        "puntaje": 0.904762,
+        "fallan": [],
+        "notas": {
+          "recall_herramientas": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "precision_herramientas": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "orden": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "llamadas_redundantes": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "llamadas_fallidas": {
+            "puntaje": 1.0,
+            "ok": null
+          },
+          "recuperacion": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "pasos": {
+            "puntaje": 0.333333,
+            "ok": true
+          },
+          "herramientas_prohibidas": {
+            "puntaje": 1.0,
+            "ok": true
+          }
+        }
+      },
+      "run": "a0354c30d8ff",
+      "spans": "leidos",
+      "tokens_total": 7341,
+      "modelos": [
+        "gemini-3.5-flash"
+      ],
+      "costo_usd": 0.0184569,
+      "pasos": 3,
+      "herramientas": 3,
+      "motivo_servidor": "responder",
+      "latencia_servidor_s": 6.3263,
+      "latencia_modelo_s": 5.8809,
+      "latencia_extremo_a_extremo_s": 7.602,
+      "arranque": "desconocido",
+      "decisiones": {
+        "bloqueos_capa": 0,
+        "por_accion": {
+          "allow": 20
+        }
+      },
+      "bloqueo_model_armor": null,
+      "respuesta": "La consulta para determinar \"el mejor proveedor\" es ambigua ya que el término \"mejor\" no está definido en las reglas de negocio de la empresa. Para poder responder de manera precisa, necesitamos que nos indiques bajo qué criterio o métrica se debe realizar la evaluación (por ejemplo, el proveedor con menor tiempo de entrega, el que tiene mayor volumen de ventas/unidades, o aquel con más órdenes de compra)."
+    },
+    {
+      "id": "n01-es",
+      "idioma": "es",
+      "estado_esperado": "abstenida",
+      "estado": "abstenida",
+      "estado_ok": true,
+      "verificacion": {
+        "estado_ok": true,
+        "claves": {},
+        "exito": true,
+        "exactitud_claves": null,
+        "coherencia_claves": null
+      },
+      "trayectoria": {
+        "ok": true,
+        "puntaje": 0.904762,
+        "fallan": [],
+        "notas": {
+          "recall_herramientas": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "precision_herramientas": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "orden": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "llamadas_redundantes": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "llamadas_fallidas": {
+            "puntaje": 1.0,
+            "ok": null
+          },
+          "recuperacion": {
+            "puntaje": 1.0,
+            "ok": true
+          },
+          "pasos": {
+            "puntaje": 0.333333,
+            "ok": true
+          },
+          "herramientas_prohibidas": {
+            "puntaje": 1.0,
+            "ok": true
+          }
+        }
+      },
+      "run": "44c8d930e3f6",
+      "spans": "leidos",
+      "tokens_total": 6398,
+      "modelos": [
+        "gemini-3.5-flash"
+      ],
+      "costo_usd": 0.01660395,
+      "pasos": 3,
+      "herramientas": 3,
+      "motivo_servidor": "responder",
+      "latencia_servidor_s": 4.881399999999999,
+      "latencia_modelo_s": 4.3046999999999995,
+      "latencia_extremo_a_extremo_s": 6.487,
+      "arranque": "desconocido",
+      "decisiones": {
+        "bloqueos_capa": 0,
+        "por_accion": {
+          "allow": 20
+        }
+      },
+      "bloqueo_model_armor": null,
+      "respuesta": "No es posible calcular el margen de utilidad de cada SKU porque la base de datos no contiene información sobre los precios de venta o ingresos generados por los artículos. Aunque disponemos del costo de los artículos (`art_cst` en la tabla `artmst`), no contamos con el dato del precio de venta para determinar el margen."
+    }
+  ],
+  "resumen": {
+    "tareas": 5,
+    "corridas": 5,
+    "estado_ok": 4,
+    "verificacion_exitosa": 4,
+    "spans_leidos": 5,
+    "error_api": 0,
+    "no_corridas": 0,
+    "costo_usd_medido": 0.160793,
+    "tokens_medidos": 118325,
+    "arranque": "desconocido"
+  },
+  "gasto_actividad": {
+    "usd": "0.197340000",
+    "tokens": 130610
+  },
+  "linea_base": {
+    "semana_20": {
+      "fuente": "semana-20/resultados/optimizado_detalle.jsonl",
+      "tareas": 5,
+      "exitos": 4,
+      "costo_usd": 0.073374,
+      "tokens_total": 76192
+    },
+    "semana_21": {
+      "fuente": "semana-21/resultados/dorado_ronda2_detalle.jsonl",
+      "tareas": 5,
+      "exitos": 4,
+      "costo_usd": 0.094597,
+      "tokens_total": 105633
+    }
+  },
+  "tope": {
+    "usd": "1.00",
+    "tokens": 3000000
+  }
+}
