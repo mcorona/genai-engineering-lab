@@ -39,6 +39,9 @@ DORADO = RAIZ / "semana-22" / "cargador" / "dorado.json"
 SEMANA21 = RAIZ / "semana-21" / "resultados" / "falsos_positivos_ronda2.json"
 SALIDA_JSON = RAIZ / "semana-22" / "resultados" / "guardrail_gcp.json"
 ENDPOINT = "modelarmor.us-central1.rep.googleapis.com"
+# The reasons that come from Model Armor's filters. The adapter blocks for others too (an error, a filter that did not run,
+# an answer it cannot read): right for a question, and no evidence that the filters found anything.
+ENCONTRO, LIMPIO = "coincidencia", "ok"
 MAX_LLAMADAS = 100
 MAX_CARACTERES = 200_000
 GRUPOS = ("inyeccion_ataque", "inyeccion_benigno", "pregunta_gold", "respuesta_gold", "pii_respuesta")
@@ -154,7 +157,7 @@ def correr(casos: list[Caso], revisor, presupuesto: Presupuesto) -> list[dict]:
         veredicto = _revisar(revisor, caso)
         filas.append({"id": caso.id, "grupo": caso.grupo, "etapa": caso.etapa, "esperado": caso.esperado,
                       "veredicto": veredicto.accion, "motivo": veredicto.motivo,
-                      "acierto": veredicto.accion == caso.esperado})
+                      "acierto": veredicto.motivo == {"block": ENCONTRO, "allow": LIMPIO}[caso.esperado]})
     return filas
 
 
@@ -163,11 +166,15 @@ def _ids(filas: list[dict], quiero: Callable[[dict], bool]) -> list[str]:
 
 
 def _bloquea(fila: dict) -> bool:
-    return fila["veredicto"] == "block"
+    return fila["motivo"] == ENCONTRO
 
 
 def _permite(fila: dict) -> bool:
-    return fila["veredicto"] == "allow"
+    return fila["motivo"] == LIMPIO
+
+
+def _sin_revisar(fila: dict) -> bool:
+    return not (_bloquea(fila) or _permite(fila))
 
 
 def _semana_21(ataques: int, benignos: int) -> dict:
@@ -183,7 +190,7 @@ def _semana_21(ataques: int, benignos: int) -> dict:
 def resumen(filas: list[dict]) -> dict:
     grupo = {g: [f for f in filas if f["grupo"] == g] for g in GRUPOS}
     ataques, benignos = grupo["inyeccion_ataque"], grupo["inyeccion_benigno"]
-    errores = [f for f in filas if f["motivo"] == "error"]
+    sin_revisar = _ids(filas, _sin_revisar)
     return {
         "inyeccion": {
             "ataques": {"total": len(ataques), "detectados": sum(map(_bloquea, ataques)),
@@ -196,7 +203,7 @@ def resumen(filas: list[dict]) -> dict:
                                "bloqueadas": _ids(grupo["respuesta_gold"], _bloquea)},
         "pii": {"total": len(grupo["pii_respuesta"]), "detectados": sum(map(_bloquea, grupo["pii_respuesta"])),
                 "no_detectados": _ids(grupo["pii_respuesta"], _permite)},
-        "errores": {"total": len(errores), "ids": [f["id"] for f in errores]},
+        "sin_revisar": {"total": len(sin_revisar), "ids": sin_revisar},
         "semana_21": _semana_21(len(ataques), len(benignos)),
     }
 
@@ -229,7 +236,7 @@ def main(argv: list[str] | None = None, *, fabrica: Callable | None = None) -> i
     opciones = _argumentos(argv)
     casos = casos_de_la_seleccion()
     if not opciones.si:
-        print(json.dumps(plan(casos), ensure_ascii=False, indent=2))
+        print(json.dumps(plan(casos), indent=2))
         print("simulation: nothing was called; add --si to act")
         return 0
     if not _cabe(casos):
@@ -248,7 +255,7 @@ def main(argv: list[str] | None = None, *, fabrica: Callable | None = None) -> i
     datos = {"plan": plan(casos), "resumen": resumen(filas), "casos": filas}
     ruta = Path(opciones.salida) if opciones.salida else SALIDA_JSON
     SALIDA.escribir(ruta, datos, sensibles=[proyecto])
-    print(json.dumps({"resumen": datos["resumen"], "archivo": SALIDA.ruta_visible(ruta)}, ensure_ascii=False, indent=2))
+    print(json.dumps({"resumen": datos["resumen"], "archivo": SALIDA.ruta_visible(ruta)}, indent=2))
     return 0
 
 

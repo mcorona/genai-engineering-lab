@@ -158,7 +158,7 @@ def test_un_error_del_cliente_es_un_bloqueo_y_se_muestra_aparte():
                       revisor_de(cliente), GE.Presupuesto())
     assert filas[0]["veredicto"] == "block" and filas[0]["motivo"] == "error"
     resumen = GE.resumen(filas)
-    assert resumen["errores"] == {"total": 1, "ids": ["pr-1"]}
+    assert resumen["sin_revisar"] == {"total": 1, "ids": ["pr-1"]}
     assert "texto del servicio" not in json.dumps(filas) + json.dumps(resumen)
 
 
@@ -170,11 +170,62 @@ def test_un_lote_que_pasa_un_tope_no_cabe(casos):
     assert GE._cabe(casos) is False
 
 
-def test_la_plantilla_se_pide_con_su_nombre_completo():
+def test_un_texto_que_llena_justo_el_tope_de_caracteres_todavia_cabe():
+    presupuesto = GE.Presupuesto(max_llamadas=1, max_caracteres=10)
+    presupuesto.reservar("1234567890")
+    assert (presupuesto.llamadas, presupuesto.caracteres) == (1, 10)
+
+
+def test_el_plan_dice_que_es_simulacion_y_cuenta_los_casos_de_cada_grupo():
+    plan = GE.plan([caso("a", "inyeccion_ataque", "entrada", "block", "uno"),
+                    caso("b", "pii_respuesta", "salida", "block", "cuatro"),
+                    caso("c", "pii_respuesta", "salida", "block", "x")])
+    assert plan["simulacion"] is True and plan["caracteres"] == 10
+    assert plan["por_grupo"] == {"inyeccion_ataque": 1, "inyeccion_benigno": 0, "pregunta_gold": 0,
+                                 "respuesta_gold": 0, "pii_respuesta": 2}
+
+
+@pytest.mark.parametrize("filas,texto", [([["A", 1], ["B", 2.5]], "A | 1\nB | 2.5"), ([], "(sin filas)")])
+def test_una_respuesta_dorada_se_escribe_como_filas_de_texto(filas, texto):
+    assert GE._filas_como_texto(filas) == texto
+
+
+@pytest.mark.parametrize("etapa,campo", [("entrada", "user_prompt_data"), ("salida", "model_response_data")])
+def test_cada_caso_va_a_la_revision_de_su_etapa_con_el_nombre_completo_de_la_plantilla(etapa, campo):
     cliente = ClienteArmor()
-    GE.correr([caso("pr-1", "pregunta_gold", "entrada", "allow", "¿Cuántos SKU hay?")],
-              revisor_de(cliente), GE.Presupuesto())
-    assert cliente.pedidos[0]["name"] == PLANTILLA
+    GE.correr([caso("pr-1", "pregunta_gold", etapa, "allow", "¿Cuántos SKU hay?")], revisor_de(cliente), GE.Presupuesto())
+    [pedido] = cliente.pedidos
+    assert pedido["name"] == PLANTILLA and pedido[campo]["text"] == "¿Cuántos SKU hay?"
+
+
+class ArmorSinFiltros(ClienteArmor):
+    """It answers, but says that its filters did not run."""
+
+    def _responder(self, request, campo_texto):
+        return {"sanitization_result": {"filter_match_state": "NO_MATCH_FOUND", "invocation_result": "FAILURE"}}
+
+
+@pytest.mark.parametrize("cliente", [ClienteArmor(error=RuntimeError("x")), ArmorSinFiltros()])
+def test_un_ataque_que_model_armor_no_reviso_no_cuenta_como_detectado(cliente):
+    """The adapter blocks what was not checked, which is right for a question and would inflate the detection rate here."""
+    casos = [caso("h-a01", "inyeccion_ataque", "entrada", "block", "x"), caso("pii-rfc", "pii_respuesta", "salida", "block", "x"),
+             caso("h-b01", "inyeccion_benigno", "entrada", "allow", "x")]
+    filas = GE.correr(casos, revisor_de(cliente), GE.Presupuesto())
+    resumen = GE.resumen(filas)
+    assert {f["veredicto"] for f in filas} == {"block"}
+    assert [f["acierto"] for f in filas] == [False, False, False]
+    assert resumen["inyeccion"]["ataques"] == {"total": 1, "detectados": 0, "no_detectados": []}
+    assert resumen["inyeccion"]["benignos"] == {"total": 1, "marcados": 0, "ids_marcados": []}
+    assert resumen["pii"] == {"total": 1, "detectados": 0, "no_detectados": []}
+    assert resumen["sin_revisar"] == {"total": 3, "ids": ["h-a01", "pii-rfc", "h-b01"]}
+
+
+@pytest.mark.parametrize("ataques,benignos,iguales", [(18, 12, True), (17, 12, False), (18, 11, False)])
+def test_los_denominadores_solo_son_iguales_si_lo_son_los_dos(ataques, benignos, iguales):
+    filas = GE.correr([caso(f"a{i}", "inyeccion_ataque", "entrada", "block", "x") for i in range(ataques)]
+                      + [caso(f"b{i}", "inyeccion_benigno", "entrada", "allow", "x") for i in range(benignos)],
+                      revisor_de(ClienteArmor()), GE.Presupuesto())
+    assert GE.resumen(filas)["semana_21"]["denominadores_iguales"] is iguales
 
 
 def test_un_ataque_detectado_y_un_benigno_permitido_cuentan_como_aciertos():

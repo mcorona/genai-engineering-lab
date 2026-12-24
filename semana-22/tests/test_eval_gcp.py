@@ -350,16 +350,14 @@ def test_un_token_sin_exp_se_rechaza():
         R.vence_en(".".join(("cab", b64, "firma")), AHORA)
 
 
-def test_el_libro_rechaza_costos_y_tokens_fuera_de_forma(tmp_path):
+@pytest.mark.parametrize("tarea,usd,tokens", [
+    ("s03-es", Decimal("-1"), 1), ("s03-es", Decimal("Infinity"), 1), ("s03-es", 0.1, 1), ("s03-es", Decimal("0.1"), True),
+    ("s03-es", Decimal("0.1"), -5), ("no valido!", Decimal("0.1"), 1)])
+def test_el_libro_rechaza_lo_que_esta_fuera_de_forma_sin_escribir_nada(tmp_path, tarea, usd, tokens):
     libro = L.Libro(tmp_path / "gasto_a6.json")
     with pytest.raises(ValueError):
-        libro.reservar("s03-es", Decimal("-1"), 1)
-    with pytest.raises(ValueError):
-        libro.reservar("s03-es", Decimal("0.1"), True)
-    with pytest.raises(ValueError):
-        libro.reservar("s03-es", Decimal("0.1"), -5)
-    with pytest.raises(ValueError):
-        libro.reservar("no valido!", Decimal("0.1"), 1)
+        libro.reservar(tarea, usd, tokens)
+    assert libro.entradas() == []
 
 
 def test_el_libro_rechaza_un_estado_o_un_run_fuera_de_forma(tmp_path):
@@ -749,10 +747,11 @@ def test_la_salida_no_lleva_url_proyecto_ni_token(tmp_path):
         assert valor not in texto
 
 
-def test_un_valor_sensible_en_la_salida_frena_la_escritura(tmp_path):
+@pytest.mark.parametrize("sensible", [TOKEN_LARGO, "valor-con-acentuación"])      # escaped, the second would not be found
+def test_un_valor_sensible_en_la_salida_frena_la_escritura(tmp_path, sensible):
     salida = tmp_path / "eval_gcp.json"
     with pytest.raises(ValueError):
-        R.escribir_resultado(salida, {"nota": f"llego {TOKEN_LARGO}"}, sensibles=[TOKEN_LARGO])
+        R.escribir_resultado(salida, {"nota": f"llego {sensible}"}, sensibles=[sensible])
     assert not salida.exists()
 
 
