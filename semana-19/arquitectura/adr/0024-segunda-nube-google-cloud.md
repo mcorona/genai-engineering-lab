@@ -161,6 +161,8 @@ hold the rest of the stack.
 - **Rate limit.** API Gateway has no per-route throttling; the `api` service keeps one token bucket per route in
   Firestore, read and written in one transaction: `POST /consultas` 0.066 requests per second, burst 4; `GET
   /consultas/{id}` 8 requests per second, burst 16 (the values ADR 0017 deployed), and answers 429 when empty.
+  The bucket is shared by all users, as the route limit is on AWS: it bounds the spending, and one user can use it up for
+  the others. A deployment with real clients adds a second bucket per user under this one.
 - **Cloud Tasks queue `consultas`.** `max_attempts = 1` (a retry would be a new paid run, as `retry_attempts=0` on
   AWS); `max_concurrent_dispatches = 2` (the agent's reserved concurrency on AWS; a queue limit is strict where Cloud
   Run's maximum instances can be exceeded briefly); `max_dispatches_per_second` from ADR 0017; `dispatch_deadline =
