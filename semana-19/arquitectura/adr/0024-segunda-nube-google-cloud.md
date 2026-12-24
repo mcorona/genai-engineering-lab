@@ -287,7 +287,9 @@ hold the rest of the stack.
   cached by `PyJWKClient`), the issuer, the app client id (`client_id`), `token_use = access` and `exp`; it then
   checks `scope` per route (`legacybridge/consultas` on POST and GET; 403 otherwise) and reads `sub` and `tenant`
   from the claims. An invalid token gets 401 `no_autorizado` before any write or enqueue. The approval scope and
-  `nivel_aprobacion` are not used because the route is not ported.
+  `nivel_aprobacion` are not used because the route is not ported. Week 19's pool was deleted with its stack, so
+  activity 6 issues the tokens from a pool of its own with the same trigger, unchanged: one CloudFormation stack of ten
+  resources, `semana22-identidad`, written by hand instead of CDK (ADR 0001) because it needs no bootstrap.
 - **API Gateway does not check the token.** Its JWT validation compares the `aud` claim (D); a Cognito access token
   carries `client_id` and `scope`, not `aud`. API Gateway routes the two paths to the `api` service, calls it with
   its own OIDC token (`jwt_audience` defaults to the backend address, D) and forwards the user's `Authorization`
