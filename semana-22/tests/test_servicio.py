@@ -11,6 +11,7 @@ import json
 import socket
 import sys
 import threading
+import time
 import urllib.error
 from pathlib import Path
 
@@ -33,7 +34,8 @@ def levantar():
 
     def _levantar(atender, **opciones):
         lineas: list[dict] = []
-        s = servidor.crear(atender, servicio="prueba", puerto=0, direccion="127.0.0.1", escribir=lineas.append, **opciones)
+        opciones = {"escribir": lineas.append, **opciones}
+        s = servidor.crear(atender, servicio="prueba", puerto=0, direccion="127.0.0.1", **opciones)
         threading.Thread(target=s.serve_forever, daemon=True).start()
         abiertos.append(s)
         return s.server_address[1], lineas
@@ -70,7 +72,24 @@ def test_entrega_la_peticion_y_devuelve_la_respuesta_en_json(levantar):
     assert (p.metodo, p.ruta, p.cuerpo) == ("POST", "/x", b'{"a": 1}') and p.cabeceras["x-dato"] == "v"
     [linea] = lineas
     assert linea["acceso"]["ruta"] == "POST /x" and linea["acceso"]["estado"] == 202 and linea["servicio"] == "prueba"
-    assert linea["acceso"]["ms"] >= 0 and set(linea["acceso"]) == {"ruta", "estado", "ms"}
+    assert set(linea["acceso"]) == {"ruta", "estado", "ms"}
+
+
+def test_la_linea_de_acceso_se_escribe_antes_de_contestar(levantar):
+    """Cloud Run gives CPU only while a request is open: a line written after the answer can be lost."""
+    lineas = []
+
+    def lenta(linea):
+        time.sleep(0.2)
+        lineas.append(linea)
+    puerto, _ = levantar(lambda p: Respuesta(200, {}), escribir=lenta)
+    assert _pedir(puerto, "GET")[0] == 200 and len(lineas) == 1
+
+
+def test_la_linea_de_acceso_mide_lo_que_tarda_el_servicio(levantar):
+    puerto, lineas = levantar(lambda p: time.sleep(0.05) or Respuesta(200, {}))
+    _pedir(puerto, "GET")
+    assert isinstance(lineas[0]["acceso"]["ms"], int) and 50 <= lineas[0]["acceso"]["ms"] < 5000
 
 
 def test_un_get_sin_cuerpo_llega_vacio_y_otro_metodo_no_llega(levantar):

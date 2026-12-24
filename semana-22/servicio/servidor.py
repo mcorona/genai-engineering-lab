@@ -34,14 +34,14 @@ class Respuesta:
     ruta: str = "otra"               # the route's fixed name, for the log
 
 
-def _largo(cabeceras: Mapping[str, str]) -> tuple[int, int]:
-    """(length, 0) of a body that can be read, or (0, HTTP status) of one that cannot."""
+def _largo(cabeceras: Mapping[str, str]) -> tuple[int | None, int | None]:
+    """(length, None) of a body that can be read, or (None, HTTP status) of one that cannot."""
     if "transfer-encoding" in cabeceras:
-        return 0, 411
+        return None, 411
     largo = cabeceras.get("content-length", "0")
     if not (largo.isascii() and largo.isdigit()):
-        return 0, 400
-    return (int(largo), 0) if int(largo) <= MAX_CUERPO else (0, 413)
+        return None, 400
+    return (int(largo), None) if int(largo) <= MAX_CUERPO else (None, 413)
 
 
 def crear(atender: Callable[[Peticion], Respuesta], *, servicio: str, puerto: int, direccion: str = "",
@@ -63,10 +63,11 @@ def crear(atender: Callable[[Peticion], Respuesta], *, servicio: str, puerto: in
             else:
                 cuerpo = self.rfile.read(largo)
                 respuesta = self._llamar(Peticion(self.command, self.path.partition("?")[0], cabeceras, cuerpo))
-            self._responder(respuesta)
+            ms = int((time.monotonic() - inicio) * 1000)
+            # Before the answer: Cloud Run gives CPU only while the request is open, and a later line can be lost.
             escribir({"severity": "INFO", "servicio": servicio,
-                      "acceso": {"ruta": respuesta.ruta, "estado": respuesta.estado,
-                                 "ms": round((time.monotonic() - inicio) * 1000, 1)}})
+                      "acceso": {"ruta": respuesta.ruta, "estado": respuesta.estado, "ms": ms}})
+            self._responder(respuesta)
 
         do_GET = do_POST = _atender  # noqa: N815 - the standard library's names
 
@@ -78,7 +79,7 @@ def crear(atender: Callable[[Peticion], Respuesta], *, servicio: str, puerto: in
                 return Respuesta(500, {"error": "interno"})
 
         def _responder(self, respuesta: Respuesta) -> None:
-            datos = json.dumps(respuesta.cuerpo, ensure_ascii=False).encode("utf-8")
+            datos = json.dumps(respuesta.cuerpo).encode("ascii")
             self.send_response(respuesta.estado)
             for nombre, valor in (("Content-Type", "application/json"), ("Content-Length", str(len(datos))),
                                   ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")):
