@@ -56,8 +56,14 @@ the earlier version reported, and activity 6's deployment will exercise the new 
 
 ## 4. Teardown and inventory
 
-The first pass removed everything that costs by the hour. Google refused to delete the network: Cloud Run keeps the
-subnet's addresses for 1 to 2 hours after its job is gone.
+The first pass, at 20:03, removed everything that costs by the hour. Google refused to delete the network: Cloud Run keeps
+the subnet's addresses for 1 to 2 hours after its job is gone. It released them at 21:24, about an hour and a half after the
+job was deleted (M), and a second pass deleted the network.
+
+The final inventory, [`inventario_fundacion.json`](inventario_fundacion.json), read every category and says `"quedan": "nada"`
+(nothing left), with nothing unexpected and nothing unread (M). What stays outlives a session at no hourly cost: the key ring
+and its key, whose only version Google deletes 24 hours after the teardown; the enabled APIs; the `_Default` log bucket; the
+budget; and the operator account with its roles, until the end of activity 7.
 
 ## 5. Cost
 
