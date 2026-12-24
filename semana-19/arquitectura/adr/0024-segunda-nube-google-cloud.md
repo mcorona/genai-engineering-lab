@@ -212,7 +212,8 @@ hold the rest of the stack.
   network. `herramientas` is the only service in the VPC, as the tools Lambda is the only function in the AWS VPC.
 - **The database users.** Cloud SQL IAM database authentication: the user is the service account's own email and the
   password is an OAuth token valid for one hour (D). One read-only user for `semana22-herramientas` (SELECT on the
-  `legado` views, through `copilot_ro`; PostgreSQL 16 does not let `postgres` set the defaults of a user it did not
+  `legado` views, through `copilot_ro`, and on the two red-team fixtures, whose names it can see and whose rows the ADR
+  0023 policy hides from it, as on AWS; PostgreSQL 16 does not let `postgres` set the defaults of a user it did not
   create, so the service sets `default_transaction_read_only` and `search_path` when it connects, activity 6); one one-shot job `cargador` (Cloud Run job, Direct VPC egress, the
   secret mounted as a file) reads the `postgres` password from Secret Manager and runs the same loader logic: seed
   42, the `legado` views, the red-team fixtures with the ADR 0023 row-level security policy (`legado.red_team` is
