@@ -377,6 +377,8 @@ case "$*" in
   "image inspect"*) for a; do i="$a"; done; echo "otro.test/x@sha256:0"; echo "${i%:*}@sha256:DIGEST"; exit 0 ;;
   "--config "*" push "*) cp "$2/config.json" "$REGISTRO.docker"; exit 0 ;;
   *" get-iam-policy "*"value(bindings.role)"*)
+    preguntas="$(grep -c 'value(bindings.role)' "$REGISTRO")"
+    if [ "$EDITORA" = tarde ] && [ "$preguntas" -lt 4 ]; then exit 0; fi
     if [ -n "$EDITORA" ] && ! grep -q remove-iam-policy-binding "$REGISTRO"; then echo roles/editor; fi
     if [ "$EDITORA" = siempre ]; then echo roles/editor; fi; exit 0 ;;
   "config get-value project") echo PROYECTO; exit 0 ;;
@@ -556,9 +558,10 @@ def test_operador_agentes_solo_habilita_y_crea_los_agentes_de_la_llave(tmp_path)
     assert agentes == {"sqladmin", "firestore", "secretmanager"}
 
 
-@pytest.mark.parametrize("editora, codigo", [("al-principio", 0), ("siempre", 1)])
+@pytest.mark.parametrize("editora, codigo", [("al-principio", 0), ("tarde", 0), ("siempre", 1)])
 def test_operador_agentes_quita_editor_a_la_cuenta_de_computo_o_falla(tmp_path, editora, codigo):
-    """In a project without an organization that account is born with Editor, and the operator could act as it."""
+    """In a project without an organization that account is born with Editor, and the operator could act as it. The role
+    arrives a while after the account (seen live 2026-12-23): one look too early would call it clean."""
     r, comandos = _actuar("operador.sh", "--agentes", "--si", tmp_path=tmp_path, existe=True, EDITORA=editora)
     _orden(comandos, "services enable compute", "service-accounts describe", "remove-iam-policy-binding")
     [quitado] = [c for c in comandos if "remove-iam-policy-binding" in c]

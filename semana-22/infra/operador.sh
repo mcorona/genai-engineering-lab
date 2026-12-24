@@ -117,7 +117,13 @@ if [[ "$MODO" == "agentes" ]]; then
   COMPUTO="${NUMERO}-compute@${DOMINIO_COMPUTO}"
   gcloud services enable compute.googleapis.com --project="$PROYECTO"
   reintentar gcloud iam service-accounts describe "$COMPUTO" --project="$PROYECTO"
-  sleep "${S22_ESPERA_S:-10}"   # its role arrives a moment after the account
+  # Its role arrives a while after the account: one look too early would call it clean. Up to 2 minutes, always if the
+  # role was already taken away.
+  echo "   compute: API enabled; waiting for its default account's Editor role, to remove it"
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    if es_editora; then break; fi
+    sleep "${S22_ESPERA_S:-10}"
+  done
   if es_editora; then
     gcloud projects remove-iam-policy-binding "$PROYECTO" --member="serviceAccount:$COMPUTO" --role=roles/editor --all \
       --format=none >/dev/null
