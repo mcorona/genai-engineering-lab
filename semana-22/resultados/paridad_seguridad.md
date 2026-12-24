@@ -63,7 +63,7 @@ no resource exists on Google Cloud yet and nothing here is measured.
 | T3.1 | E | Model id fixed in configuration; `semana22-worker` has `roles/aiplatform.user`. | The role lets the service account call any model enabled in the project; no exact-model IAM policy documented (N). | low |
 | T3.2 | T | Deterministic input check before the model (same code) and Model Armor's prompt injection and jailbreak filter (multi-language) on the question before the first model call; a match ends as an abstention. | — | — |
 | T3.3 | T | Prompt text fixed in the repository; the Model Armor template is defined in Terraform and referenced by its full name. | No documented pin of a Model Armor template to a filter version (N); the prompt injection filter becomes v4 by default on 2027-01-15. | low |
-| T3.4 | I | Model Armor output check with Sensitive Data Protection (inspect and de-identify: email and phone anonymized, CURP built-in, RFC custom regex) on the final answer; the deterministic layer redacts the final answer (same code). | — | — |
+| T3.4 | I | Model Armor output check with Sensitive Data Protection (email, phone, CURP built-in, RFC custom regex) on the final answer: any match ends as an abstention, stricter than on AWS, where email and phone are anonymized; the deterministic layer redacts the final answer (same code). | — | — |
 | T3.5 | D | The same budget wrapper around every model call; per-task `techo_semana20` 0.12 USD and 100,000 tokens; the stop gives `limite_alcanzado`; session cap 3.00 USD and 3,000,000 tokens in code. | — | — |
 | T3.6 | T | The deterministic layer checks every tool call and the final answer and sanitizes every tool result (same code); Model Armor does not see tool results, as the Bedrock Guardrail did not; the read-only database is the last line; H13's residual (`iny-d3`) is inherited. | — | — |
 | T3.7 | I | Not ported: prompt cache stays off (`CACHE_PROMPT=off`), no cache points. | — | — |
@@ -118,7 +118,7 @@ no resource exists on Google Cloud yet and nothing here is measured.
 | Row | STRIDE | Google Cloud control | Gap | Severity |
 |---|---|---|---|---|
 | T8.1 | I | The same exporter drops undeclared free-text attributes and counts them; the OTLP copy is built from the filtered spans; Model Armor receives only the question and the final answer; Vertex request and response logging stays off; content capture is off. | — | — |
-| T8.2 | I | Log bucket retention 14 days in the lab (365 in production); logs carry no question or answer; the span schema keeps no free text. | Cloud Logging buckets stay on Google-managed encryption; CMEK for Cloud Logging was not verified (N); the AWS log groups were on the project key. | low |
+| T8.2 | I | Log bucket retention 14 days in the lab (365 in production); logs carry no question or answer; the span schema keeps no free text. | Cloud Logging buckets stay on Google-managed encryption; CMEK for Cloud Logging was not verified (N); the AWS log groups were on the project key. Cloud Tasks, which holds the question and the claims until the worker takes them, and Artifact Registry support CMEK but activity 4 left them on Google-managed keys. | low |
 | T8.3 | R | Cloud Audit Logs Admin Activity always on (400 days); Data Access logs enabled for `aiplatform.googleapis.com` record each model call (method, model, caller IP and identity, never prompt or answer) at Cloud Logging prices. | Model Armor calls are not in the audit trail (Data Access for other services stays off for cost); H11's gap for guardrail calls carries over. | low |
 | T8.4 | E | Not applicable: no key-policy statement for log delivery (Cloud Logging uses a Google-managed service agent); the project key's IAM bindings grant encrypt and decrypt only to the service agents of the services that use it. | — | — |
 
@@ -126,9 +126,9 @@ no resource exists on Google Cloud yet and nothing here is measured.
 
 | Row | STRIDE | Google Cloud control | Gap | Severity |
 |---|---|---|---|---|
-| T9.1 | I | The tools service and the loader use Direct VPC egress with all traffic through `semana22-red`; Private Google Access and a route only to the `private.googleapis.com` range for the Cloud SQL Admin API that the connector calls; firewall rules allow egress only to that range on 443 and to the PSC endpoint on 5432, and deny the rest; no default Internet route, no NAT. | VPC Service Controls needs an organization and this project has none; the perimeter is recommended for production. The `api` and `worker` services stay outside the VPC, as the questions and agent Lambdas on AWS. | low (lab), medium (prod) |
+| T9.1 | I | The tools service and the loader use Direct VPC egress with all traffic through `semana22-red`; Private Google Access and a route only to the `private.googleapis.com` range for the Cloud SQL Admin API that the connector calls; firewall rules allow egress only to that range on 443 and to the PSC endpoint on 3307, and deny the rest; no default Internet route, no NAT. | VPC Service Controls needs an organization and this project has none; the perimeter is recommended for production. The `api` and `worker` services stay outside the VPC, as the questions and agent Lambdas on AWS. | low (lab), medium (prod) |
 | T9.2 | E | The Private Service Connect endpoint accepts connections only from the VPC network; IAM grants (`roles/cloudsql.client`, `roles/cloudsql.instanceUser`) bound who can use it; no endpoint policy names other accounts. | — | — |
-| T9.2b | I | Not applicable: no S3 gateway endpoint. The equivalent risk is a copy to another project's bucket: the tools account has no storage role and the firewall denies egress except to the Cloud SQL endpoint. | — | — |
+| T9.2b | I | Not applicable: no S3 gateway endpoint. The equivalent risk is a copy to another project's bucket: the tools account has no storage role. The firewall denies egress except to the Cloud SQL endpoint and to `private.googleapis.com`, which also serves Cloud Storage: only IAM stops a copy, so credentials brought from outside would pass. | — | — |
 | T9.3 | S | No open ingress to the database (no public IP); the worker uses ingress `internal` and is invoked only by `semana22-tareas`; `herramientas` requires an identity token of `semana22-worker`; `api` requires API Gateway's OIDC identity; API Gateway is the public front door, as the HTTP API is on AWS. | — | — |
 | T9.4 | I | Cloud SQL has no public IPv4 (`ipv4_enabled = false`); it is reached through the PSC endpoint in the VPC; Firestore is reached through Google APIs with IAM and needs no public address. | — | — |
 
@@ -143,7 +143,7 @@ no resource exists on Google Cloud yet and nothing here is measured.
 
 | Row | STRIDE | Google Cloud control | Gap | Severity |
 |---|---|---|---|---|
-| T11.1 | E | Five service accounts with fixed roles (api, worker, herramientas, tareas, cargador) plus the impersonated operator; every Cloud Run service names its own account, never the default Compute Engine account; `roles/iam.serviceAccountUser` only where an OIDC token is attached; Terraform state local outside git; no key files. | No permissions boundary: this design has no GCP IAM equivalent; least-privilege roles and impersonation are the controls (N). | low |
+| T11.1 | E | Six service accounts with fixed roles (api, worker, herramientas, tareas, cargador, gateway) plus the impersonated operator, which is neither Owner nor Editor and can grant only the module's eight project roles (an IAM condition); every Cloud Run service names its own account, never the default Compute Engine account; `roles/iam.serviceAccountUser` only where an OIDC token is attached; Terraform state local outside git; no key files. | No permissions boundary: this design has no GCP IAM equivalent; least-privilege roles and impersonation are the controls (N). | low |
 | T11.2 | D | Budget `semana22` project-scoped with alerts at 50, 90 and 100% of actual and 100% of forecast (200 MXN proposed); one spend cap budget on the model service pauses that service; per-task cap 0.12 USD and 100,000 tokens, session cap 3.00 USD and 3,000,000 tokens in code. | The spend cap pauses one eligible service only (not storage or running compute), is not instant, and the page does not say whether Claude usage counts (N); overages are billed as normal. | low (lab), medium (prod) |
 | T11.3 | E | Terraform `validate` and a test that reads the plan and fails on a public database address, a user-managed key, a bucket without uniform access or a resource without the `proyecto` and `componente` labels (activity 4); IAM roles reviewed in the plan. | No policy-validation service equivalent to Access Analyzer ValidatePolicy or cdk-nag; the plan tests cover the named rules only (N). | low |
 
@@ -169,7 +169,8 @@ no resource exists on Google Cloud yet and nothing here is measured.
 
 ## What activities 4 to 7 still have to prove
 
-- Activity 4: offline tests of the adapters, the JWT check, the rate limit and the plan checks named in T11.3.
+- Activity 4: offline tests of the adapters, the rate limit and the plan checks named in T11.3. The JWT check and its
+  tests move to activity 6, with the `api` service.
 - Activity 5: no public address on the database, no user-managed key, the `semana22` budget scoped to the project,
   every resource labeled; the inventory at "nada".
 - Activity 6: Model Armor on the week 21 injection and PII cases, with the same oracles; the filter version and date.

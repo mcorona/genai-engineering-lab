@@ -1,6 +1,6 @@
 {
   "consultado": "2026-12-22",
-  "criterio": "The week 22 preparation reuses week 21's group whole, because the second cloud runs the same deterministic layer, the same graders and the same harness. It adds two libraries the plan's default decisions need whatever ADR 0024 chooses: google-auth (Application Default Credentials and impersonation, no key files) and google-genai (Gemini on Vertex AI, the native model variant). Each new pin was published at least two weeks before the check, comes from the vendor's repository and had no known vulnerability on PyPI. What depends on ADR 0024 stays in `pendientes`. Terraform is the version week 19 already verified; its checksums are HashiCorp's published ones. No pin is 'latest'.",
+  "criterio": "The week 22 preparation reuses week 21's group whole, because the second cloud runs the same deterministic layer, the same graders and the same harness. It adds two libraries the plan's default decisions need whatever ADR 0024 chooses: google-auth (Application Default Credentials and impersonation, no key files) and google-genai (Gemini on Vertex AI, the native model variant). Activity 4 adds what ADR 0024 chose: anthropic[vertex] for Claude on Vertex AI, google-cloud-firestore for the state store, google-cloud-modelarmor for the explicit guardrail calls, and cloud-sql-python-connector[pg8000] for Cloud SQL; the two pending items of the preparation that ADR 0024 discarded stay in `pendientes`. Each new pin was published at least two weeks before the check, comes from the vendor's repository and had no known vulnerability on PyPI. Terraform is the version week 19 already verified; its checksums are HashiCorp's published ones. No pin is 'latest'.",
   "python": {
     "boto3": "1.43.122",
     "botocore": "1.43.122",
@@ -10,6 +10,10 @@
     "coverage": "7.17.4",
     "google-auth": "2.63.3",
     "google-genai": "3.7.0",
+    "anthropic[vertex]": "1.15.0",
+    "google-cloud-firestore": "2.34.2",
+    "google-cloud-modelarmor": "0.7.5",
+    "cloud-sql-python-connector[pg8000]": "1.24.2",
     "jsonschema": "4.26.0",
     "mcp": "2.3.0",
     "opentelemetry-api": "1.45.2",
@@ -32,6 +36,30 @@
       "licencia": "Apache-2.0",
       "repositorio": "https://github.com/googleapis/python-genai",
       "para": "Gemini on Vertex AI, the native model variant of activities 6 and 7"
+    },
+    "anthropic[vertex]": {
+      "publicado": "2026-10-15",
+      "licencia": "Apache-2.0",
+      "repositorio": "https://github.com/anthropics/anthropic-sdk-python",
+      "para": "Claude on Vertex AI through the Anthropic SDK: the extra adds google-auth[requests] and the base 1.15.0 was already in the lock; billed through Google Cloud, never with an Anthropic API key"
+    },
+    "google-cloud-firestore": {
+      "publicado": "2026-12-03",
+      "licencia": "Apache-2.0",
+      "repositorio": "https://github.com/googleapis/google-cloud-python",
+      "para": "Firestore as the state store: consultas, owner hash, TTL on expira, transactions for the rate limit and conditional writes"
+    },
+    "google-cloud-modelarmor": {
+      "publicado": "2026-11-05",
+      "licencia": "Apache-2.0",
+      "repositorio": "https://github.com/googleapis/google-cloud-python",
+      "para": "Model Armor called explicitly on the question and the final answer (sanitizeUserPrompt, sanitizeModelResponse), read fail closed"
+    },
+    "cloud-sql-python-connector[pg8000]": {
+      "publicado": "2026-12-03",
+      "licencia": "Apache-2.0",
+      "repositorio": "https://github.com/GoogleCloudPlatform/cloud-sql-python-connector",
+      "para": "the Cloud SQL connector with the pg8000 extra for the tools service and the loader: IAM authentication (enable_iam_auth) and ip_type=psc"
     }
   },
   "terraform": {
@@ -52,11 +80,7 @@
     }
   },
   "pendientes": {
-    "anthropic[vertex]": "Claude on Vertex AI through the Anthropic SDK (already in the lock at 1.15.0, without the extra); ADR 0024 chooses between this extra and a direct call with google-auth. Billed through Google Cloud, never with an Anthropic API key",
-    "google-cloud-secret-manager": "only if ADR 0024 reads secrets from code and not from the service's configuration",
-    "google-cloud-modelarmor": "only if ADR 0024 keeps Model Armor",
-    "google-cloud-firestore": "only if ADR 0024 chooses Firestore as the state store",
-    "opentelemetry-exporter-gcp-trace": "only if ADR 0024 does not send the traces to Cloud Trace over OTLP",
-    "controlador de PostgreSQL": "ADR 0024 chooses between the vendored pg8000 of week 19 and the Cloud SQL connector"
+    "google-cloud-secret-manager": "discarded by ADR 0024: the Cloud SQL password is a file mounted in the cargador job, never read by code",
+    "opentelemetry-exporter-gcp-trace": "discarded by ADR 0024: the lab's OTLP sender posts to the Telemetry API with google-auth"
   }
 }

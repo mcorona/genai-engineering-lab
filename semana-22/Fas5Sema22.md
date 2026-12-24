@@ -397,3 +397,66 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   hour at rest (0.0232 with Private Service Connect), 0.04 or 0.07 USD per 3-hour session, 0.49 USD for the 20
   gold-set tasks with Claude Haiku 4.5 or 1.28 USD with Gemini 3.5 Flash without cache; session cap 3.00 USD and
   3,000,000 tokens in code. New tests: `semana-22/tests/test_diseno.py`; the ADR count test expects 24.
+- 2026-12-23: activity 4, portability, offline ($0): adapters behind the existing interfaces, each selected by one
+  environment variable with AWS as the default (`PROVEEDOR_MODELO`, `PROVEEDOR_GUARDARRAIL`, `PROVEEDOR_ESTADO`,
+  `PROVEEDOR_SECRETOS`, `PROVEEDOR_TRAZAS`), in `semana-22/adaptadores/`. Model: Claude on Vertex AI
+  (`anthropic[vertex]`, `claude-haiku-4-5` in `us-east5`, `output_config.effort` kept only for Haiku 5.5) and Gemini
+  3.5 Flash on the `us` multi-region endpoint (`google-genai`: system, text, `tool_use` and `tool_result` translated;
+  function calls as `tool_use` with generated ids; `promptTokenCount` minus `cachedContentTokenCount` (it includes
+  them, which ADR 0024's mapping did not say: they would be charged twice), `candidatesTokenCount` plus
+  `thoughtsTokenCount`, `cachedContentTokenCount` into the four usage fields; SDK errors mapped to `ErrorModelo` with
+  `cuota` for 429 and 529, `servidor`, `peticion` or `conexion`, the SDK's message dropped). Guardrail: Model Armor on
+  the question and the final answer with multi-language detection on, read fail closed (a match, EXECUTION_SKIPPED or
+  FAILURE, an unclear answer or an exception is a block); `ninguno` leaves the deterministic layer alone. State store:
+  Firestore `EstadoFirestore` (`guardar`, `obtener`, `actualizar`, an expired `expira` read as missing, conditional
+  writes and the per-route token bucket 0.066/s burst 4 and 8/s burst 16 in transactions), run with week 19's
+  unchanged `consultas/api.py` and `worker.py` handlers in tests. Secrets: the mounted file for the `postgres` password
+  (one printable value, at most 4 KiB) next to the Secrets Manager read. Traces: `EnvioOtlpGcp` posts week 20's
+  OTLP/JSON to the Telemetry API with a Bearer token from Application Default Credentials and `x-goog-user-project`,
+  HTTPS only, no redirects, the week 20 caps and counters. Packages added to the `semana22` group with pins and lock:
+  `anthropic[vertex]==1.15.0`, `google-cloud-firestore==2.34.2`, `google-cloud-modelarmor==0.7.5`,
+  `cloud-sql-python-connector[pg8000]==1.24.2`; `google-cloud-secret-manager` and
+  `opentelemetry-exporter-gcp-trace` stay out (ADR 0024's discarded items). Terraform module: 19 APIs, the KMS key
+  `semana22` (24-hour scheduled deletion window, usable only by the agents of Cloud SQL, Firestore and Secret Manager),
+  six service accounts with least privilege (the five of ADR 0024 and API Gateway's), `semana22-red` without a
+  default route or NAT (a route only to `private.googleapis.com` 199.36.153.8/30 on 443, egress firewall only to that
+  range and to the Private Service Connect endpoint on 3307, Private Google Access), Cloud SQL `semana22-bd`
+  (Enterprise, `db-f1-micro`, 10 GiB SSD, no public IP, Private Service Connect endpoint and internal DNS zone, CMEK,
+  IAM database user for the tools service), Firestore `(default)` with CMEK at creation and a TTL policy on `expira`,
+  Cloud Tasks `consultas` (`max_attempts = 1`, concurrency 2, 0.066/s), Secret Manager `semana22-bd-admin`
+  with CMEK, Artifact Registry `semana22`, Cloud Run `api`, `worker` (internal ingress, 120 s, concurrency 1,
+  `PLAZO_BUCLE_S=98`), `herramientas` and the job `cargador` (Direct VPC egress for the last two), the DLP inspect and de-identify templates (email,
+  phone, CURP, RFC regex) and the Model Armor template (RAI, prompt injection and jailbreak, SDP advanced),
+  `_Default` log bucket 14 days and Data Access audit logs only for `aiplatform`. The two budgets stay out of the module:
+  they outlive every session and need billing permissions, so the owner creates them once, in activity 5. The KMS key
+  ring and the queue carry a suffix per session (`terraform_data.sesion`), because Google Cloud never gives back the
+  name of a deleted key, and that of a deleted queue only after 3 days (docs read 2026-12-23); `(default)` in Firestore
+  needs about 5 minutes. `operador.sh` creates `semana22-operador`, which runs the module: 18 predefined roles, plus
+  Project IAM Admin with a condition that admits only the 8 project roles the module grants; no key, no billing.
+  `verificar_plan.py` reads the offline plan and fails on a public database address, a user-managed service account
+  key, a bucket without uniform bucket-level access, a SQL password in Terraform, or a labelable resource without the
+  `proyecto` and `componente` labels; the CI terraform job runs the plan with a fake token and checks it.
+  `desplegar.sh` and `destruir.sh` simulate by default without calling gcloud or Terraform; `--plan` shows the real plan
+  without applying it, and `--si` acts, both impersonating the operator. The pinned provider has no API Gateway
+  resources, so `desplegar.sh` creates the gateway with gcloud from an OpenAPI template (15 s deadline, `jwt_audience`
+  = the api URL). `inventario.py` is read-only and covers every resource type the module creates, plus the gateway;
+  after a teardown it allows only what outlives a session at no cost: the KMS rings and keys without a live version, the
+  shared `_Default` log bucket, the enabled APIs, the budget and the operator account. Nothing here has run against Google Cloud: `validate` and the offline plan passed with
+  errors that only the documentation, the pinned libraries and an independent review showed (key grants, a private DNS
+  zone for `googleapis.com`, the TTL field's type, Gemini 3's thought signatures, an infoType name, the IAM
+  authentication flag, the connector's port 3307, the account API Gateway signs with, Cloud Run's deletion
+  protection), now fixed and tested, so activity 5 should expect more. ADR 0024 and the security parity carry the
+  corrections. Decisions:
+  images are built locally with Docker, not Cloud Build (not priced in activity 1), and their Dockerfile arrives with
+  the services in activity 6; the live check of the Telemetry API's JSON encoding and the protobuf fallback move to
+  activity 5 or 6 (this activity makes no cloud call); the JWT check and the Cloud Tasks enqueue wiring arrive in
+  activity 6. Finding for activity 6: the non-routed `Presupuesto` calls week 17's `decidir`, whose price table
+  (`semana-07/prices.json`) has no Gemini entry; the Gemini price must reach the budget before the paid run. Also for
+  activity 6: the `api` service needs the Cognito issuer and client id, and the worker has to refuse a Google Cloud
+  model with `PROVEEDOR_GUARDARRAIL=aws`, which would run without an explicit guardrail. For
+  activity 5: decide whether Cloud Tasks (it holds the question and the claims) and Artifact Registry go on the
+  project key; split the first apply in two, because Cloud Run needs images in a repository, and the `cargador` job a
+  secret version, that the same apply creates; check whether enabling the Compute Engine API created a default service
+  account with Editor, which the operator could act as; `gcloud sql users set-password` takes the password as an
+  argument, visible for a moment to other processes on the Mac; and the second private DNS zone adds 0.20 USD a month
+  to ADR 0024's quotation while it exists.

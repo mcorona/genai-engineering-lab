@@ -1,0 +1,62 @@
+# Week 22, activity 4: the API Gateway front door of ADR 0024 section 6.
+# API Gateway does not validate the Cognito token (its JWT validation checks `aud`, which a Cognito access token does
+# not carry): it forwards the Authorization header in X-Forwarded-Authorization and calls the api service with its
+# own OIDC token, audience = the backend address (jwt_audience defaults to it; made explicit). The api service
+# verifies the user's token and grants roles/run.invoker only to API Gateway's service agent.
+swagger: "2.0"
+info:
+  title: LegacyBridge
+  version: "1.0"
+schemes:
+  - https
+produces:
+  - application/json
+paths:
+  /consultas:
+    post:
+      operationId: crearConsulta
+      x-google-backend:
+        address: ${url_api}
+        jwt_audience: ${url_api}
+        path_translation: APPEND_PATH_TO_ADDRESS
+        deadline: 15
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            properties:
+              pregunta:
+                type: string
+      responses:
+        "202":
+          description: Accepted
+        "400":
+          description: Invalid body
+        "401":
+          description: Not authorized
+        "429":
+          description: Rate limit exceeded
+  /consultas/{id}:
+    get:
+      operationId: leerConsulta
+      x-google-backend:
+        address: ${url_api}
+        jwt_audience: ${url_api}
+        path_translation: APPEND_PATH_TO_ADDRESS
+        deadline: 15
+      parameters:
+        - in: path
+          name: id
+          required: true
+          type: string
+      responses:
+        "200":
+          description: The question and its state
+        "401":
+          description: Not authorized
+        "404":
+          description: Not found
+        "429":
+          description: Rate limit exceeded

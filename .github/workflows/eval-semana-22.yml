@@ -3,8 +3,8 @@ name: eval-semana-22
 # Week 22 (the second cloud). No cloud credentials ($0): no job calls Google Cloud, Azure, AWS or a model; what is
 # deployed runs from the Mac, estimated and authorized first. No skipped tests.
 # - sin-nube: the readiness check in CI mode and the tests of semana-22/tests, with the semana22 group's pins.
-# - terraform: the pinned binary, checked against the sha256 in this file, then fmt and validate with the provider the
-#   committed lock file names. The check of the plan arrives with the resources, in activity 4.
+# - terraform: the pinned binary, checked against the sha256 in this file, then fmt, validate and an offline plan
+#   (fake token, no credentials, no state) checked by semana-22/infra/verificar_plan.py against the provider schema.
 #
 # When: any change under semana-22/, or in a file the jobs read or reuse: week 21's hand-off, corpus, oracles, harness
 # and preparation tests; week 20's readiness module and results; week 19's agent, threat model, quote model and
@@ -54,7 +54,8 @@ jobs:
       - name: Dependencies (the semana22 group pins of pyproject.toml)
         run: |
           pip install "boto3==1.43.122" "botocore==1.43.122" "moto==5.2.5" "pytest==9.2.0" "pytest-cov==7.1.0" "coverage==7.17.4" "opentelemetry-api==1.45.2" "opentelemetry-sdk==1.45.2" "opentelemetry-semantic-conventions==0.66b2" "opentelemetry-util-genai==1.3b0" \
-            "jsonschema==4.26.0" "mcp==2.3.0" "pydantic==2.14.1" "pyjwt[crypto]==2.15.1" "sqlglot==30.26.0" "google-auth==2.63.3" "google-genai==3.7.0"
+            "jsonschema==4.26.0" "mcp==2.3.0" "pydantic==2.14.1" "pyjwt[crypto]==2.15.1" "sqlglot==30.26.0" "google-auth==2.63.3" "google-genai==3.7.0" \
+            "anthropic[vertex]==1.15.0" "google-cloud-firestore==2.34.2" "google-cloud-modelarmor==0.7.5" "cloud-sql-python-connector[pg8000]==1.24.2"
       - name: Readiness check in CI mode (no cloud)
         run: python semana-22/preparar/verificar_entorno.py --ci
       - name: Tests without a cloud
@@ -74,9 +75,13 @@ jobs:
           curl -sSfLO https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_linux_amd64.zip
           echo "e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b  terraform_1.17.2_linux_amd64.zip" | sha256sum -c -
           unzip -q terraform_1.17.2_linux_amd64.zip -d "$RUNNER_TEMP/tfbin"
-      - name: Format and validate (no credentials, no state)
+      - name: Format, validate and offline plan check (no credentials, no state)
         working-directory: semana-22/infra/terraform
         run: |
           "$RUNNER_TEMP/tfbin/terraform" fmt -check -recursive -diff
           "$RUNNER_TEMP/tfbin/terraform" init -backend=false -input=false -lockfile=readonly -no-color
           "$RUNNER_TEMP/tfbin/terraform" validate -no-color
+          GOOGLE_OAUTH_ACCESS_TOKEN=offline "$RUNNER_TEMP/tfbin/terraform" plan -input=false -lock=false -refresh=false -no-color -out="$RUNNER_TEMP/plan.bin" -var="proyecto=lab-offline" -var="numero_proyecto=000000000000" -var='imagenes={"api":"us-central1-docker.pkg.dev/lab-offline/semana22/api@sha256:0000000000000000000000000000000000000000000000000000000000000000","worker":"us-central1-docker.pkg.dev/lab-offline/semana22/worker@sha256:0000000000000000000000000000000000000000000000000000000000000000","herramientas":"us-central1-docker.pkg.dev/lab-offline/semana22/herramientas@sha256:0000000000000000000000000000000000000000000000000000000000000000","cargador":"us-central1-docker.pkg.dev/lab-offline/semana22/cargador@sha256:0000000000000000000000000000000000000000000000000000000000000000"}'
+          "$RUNNER_TEMP/tfbin/terraform" show -json "$RUNNER_TEMP/plan.bin" > "$RUNNER_TEMP/plan.json"
+          "$RUNNER_TEMP/tfbin/terraform" providers schema -json > "$RUNNER_TEMP/tf_schema.json"
+          python3 "$GITHUB_WORKSPACE/semana-22/infra/verificar_plan.py" "$RUNNER_TEMP/plan.json" --schema "$RUNNER_TEMP/tf_schema.json"
