@@ -134,7 +134,7 @@ hold the rest of the stack.
 | Guardrail | Bedrock Guardrail v3 on Converse, `ApplyGuardrail` on KB passages | Model Armor called explicitly on the question (input) and on the final answer (output); deterministic layer always on | input and output only, for Claude and Gemini alike |
 | Identity | Cognito pool, pre-token trigger V2, HTTP API JWT authorizer | Cognito access tokens verified in the `api` service (PyJWT and JWKS): issuer, `client_id`, `token_use`, `exp`, `scope` per route; `sub` and `tenant` claims; API Gateway OIDC to the service | same token shape and same harness token file |
 | Secrets | Secrets Manager (RDS master secret); IAM authentication for the functions | Secret Manager: one secret, the Cloud SQL `postgres` password, mounted as a file in the `cargador` job only; the services use IAM database authentication | least privilege; no client library |
-| Keys | KMS customer-managed key on every resource that supports it | Cloud KMS key `semana22` (us-central1, software, one version) as CMEK on Cloud SQL, Firestore (at creation) and Secret Manager; Cloud Run metadata and environment variables stay on a Google-managed key | CMEK where the service supports it |
+| Keys | KMS customer-managed key on every resource that supports it | Cloud KMS key `semana22` (us-central1, software, one version) as CMEK on Cloud SQL and Secret Manager; Firestore on Google's default encryption (corrected in activity 5: CMEK needs an access request); Cloud Run metadata and environment variables stay on a Google-managed key | CMEK where the service supports it |
 | Logs, traces, audit | CloudWatch Logs on the key, X-Ray OTLP, four alarms, dashboard | Cloud Logging structured lines without question or answer, 14-day retention; Cloud Trace through the Telemetry API, locked span shape, content capture off; Admin Activity logs and Data Access logs for `aiplatform` | plan default |
 | Budget | AWS Budget USD 50 with a freeze action | budget `semana22` (project-scoped, alerts at 50, 90 and 100% and on forecast; 200 MXN proposed) and one spend cap budget on the model service; per-task and session caps in code | plan default |
 | IaC and CI | CDK in Python; CI with OIDC | Terraform 1.17.2 and the google provider 8.12.0 (pinned by sha256), state local outside git; scripts simulate by default; CI offline without credentials | plan default; week 12's federation was measured and deleted on 2026-10-29 |
@@ -190,8 +190,10 @@ hold the rest of the stack.
 
 ### 4. The data path
 
-- **Firestore.** Native mode, database `(default)` in `us-central1`, created with CMEK on the project key (CMEK
-  cannot be added to an existing database, D). Collection `consultas`; a single-field TTL policy on `expira`;
+- **Firestore.** Native mode, database `(default)` in `us-central1`, on Google's default encryption. The design asked
+  for CMEK on the project key; the API refused it live in activity 5, because Google gives it only to projects that
+  request the access, and Manuel accepted the default for the lab. In production, request it before deploying: CMEK
+  cannot be added to an existing database (D). Collection `consultas`; a single-field TTL policy on `expira`;
   conditional writes in a transaction that reads first. The `api` and `worker` service accounts have
   `roles/datastore.user`; no client reaches Firestore directly.
 - **Cloud SQL for PostgreSQL.** Enterprise edition (PostgreSQL 16 creates Enterprise Plus by default; `ENTERPRISE`
@@ -209,7 +211,8 @@ hold the rest of the stack.
   network. `herramientas` is the only service in the VPC, as the tools Lambda is the only function in the AWS VPC.
 - **The database users.** Cloud SQL IAM database authentication: the user is the service account's own email and the
   password is an OAuth token valid for one hour (D). One read-only user for `semana22-herramientas` (SELECT on the
-  `legado` views, `default_transaction_read_only`); one one-shot job `cargador` (Cloud Run job, Direct VPC egress, the
+  `legado` views, through `copilot_ro`; PostgreSQL 16 does not let `postgres` set the defaults of a user it did not
+  create, so the service sets `default_transaction_read_only` and `search_path` when it connects, activity 6); one one-shot job `cargador` (Cloud Run job, Direct VPC egress, the
   secret mounted as a file) reads the `postgres` password from Secret Manager and runs the same loader logic: seed
   42, the `legado` views, the red-team fixtures with the ADR 0023 row-level security policy (`legado.red_team` is
   never set by a token) and the grants. The driver is the Cloud SQL connector (`cloud-sql-python-connector[pg8000]`,
@@ -300,7 +303,9 @@ hold the rest of the stack.
   `us-central1`.
 - **Keys.** One Cloud KMS key ring and one software key in `us-central1`, `semana22` (0.06 USD per version-month,
   0.03 USD per 10,000 operations; one version in the lab; rotation off in the lab and on in production). CMEK on
-  Cloud SQL, Firestore (at creation) and Secret Manager; Cloud Run's metadata and environment variables stay on a
+  Cloud SQL and Secret Manager; Firestore, Cloud Tasks and Artifact Registry stay on Google's default encryption
+  (activity 5: the first needs an access request; the key of the second is one setting for the whole region, which
+  Terraform cannot manage and each teardown would leave on a dead key; the third holds public code). Cloud Run's metadata and environment variables stay on a
   Google-managed key (D), the documented gap against H10 on AWS. Cloud SQL is not re-encrypted when the key rotates,
   and the original version has to be kept while the instance exists (D). The key is created with the 24-hour
   scheduled deletion window in the lab (30 days in production) so a teardown stops billing a day later; a version
@@ -389,7 +394,8 @@ hold the rest of the stack.
 - **At rest, per hour.** Cloud SQL `db-f1-micro` 0.0105 + 10 GiB SSD (10 × 0.17 / 730 = 0.002329) + one KMS key
   version (0.06 / 730 = 0.000082) = **0.012911 USD per hour**. Cloud Run at zero instances, Firestore, Secret Manager
   (one version, free up to six), logs and traces at rest: 0. With Private Service Connect (+0.01 per hour) and the
-  DNS zone (0.20 a month = 0.000274 per hour): **0.023185 USD per hour**.
+  DNS zone (0.20 a month = 0.000274 per hour): **0.023185 USD per hour**. The module has a second private zone, for
+  `googleapis.com` (activity 4): 0.023459 USD per hour.
 - **A busy instance.** Cloud Run with 1 vCPU and 0.5 GiB: 3600 × 0.000024 + 1800 × 0.0000025 = **0.0909 USD per
   hour**, before the monthly free tier (180,000 vCPU-s and 360,000 GiB-s, 50 hours of one vCPU).
 - **Per 3-hour session, fixed.** 3 × 0.012911 = **0.038733 USD** without Private Service Connect; 3 × 0.023185 =

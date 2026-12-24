@@ -10,7 +10,7 @@ flowchart LR
   subgraph F2["F2 · Front door"]
     apigw[API Gateway<br/>routes POST and GET /consultas<br/>no JWT check, OIDC token to the service]
     api[Cloud Run api<br/>Cognito JWT via JWKS, scope per route<br/>rate limit token bucket in Firestore]
-    fs[(Firestore consultas<br/>CMEK, TTL expira, owner hash)]
+    fs[(Firestore consultas<br/>TTL expira, owner hash)]
   end
 
   cola[[Cloud Tasks queue consultas<br/>max attempts 1, concurrency 2, OIDC token of semana22-tareas]]
