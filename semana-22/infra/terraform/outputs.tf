@@ -12,7 +12,7 @@ output "instancia_bd" {
 
 output "plantilla_model_armor" {
   description = "Full resource name of the Model Armor template."
-  value       = google_model_armor_template.semana22.name
+  value       = google_model_armor_template.semana22.id
 }
 
 output "repositorio_imagenes" {

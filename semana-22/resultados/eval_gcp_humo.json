@@ -1,0 +1,72 @@
+{
+  "modo": "humo",
+  "filas": [
+    {
+      "id": "humo",
+      "idioma": "es",
+      "estado_esperado": null,
+      "estado": "respondida",
+      "estado_ok": null,
+      "verificacion": null,
+      "trayectoria": null,
+      "run": "c3c94ca5ece1",
+      "spans": "leidos",
+      "tokens_total": 12285,
+      "modelos": [
+        "gemini-3.5-flash"
+      ],
+      "costo_usd": 0.0365475,
+      "pasos": 4,
+      "herramientas": 3,
+      "motivo_servidor": "responder",
+      "latencia_servidor_s": 18.623099999999997,
+      "latencia_modelo_s": 10.901,
+      "latencia_extremo_a_extremo_s": 30.303,
+      "arranque": "desconocido",
+      "decisiones": {
+        "bloqueos_capa": 0,
+        "por_accion": {
+          "allow": 22
+        }
+      },
+      "bloqueo_model_armor": null,
+      "respuesta": "Puedes hacer una gran variedad de preguntas analíticas sobre el inventario. Aquí tienes los temas principales que podemos consultar:\n\n1. **Existencias y Valor de Inventario:**\n   * ¿Cuál es el stock actual de un producto por almacén?\n   * ¿Cuál es el valor total del inventario (stock × costo unitario)?\n   * ¿Qué artículos pertenecen a la **Clase A** del inventario cíclico (regla **R-ABC**)?\n\n2. **Ventas y Cobertura:**\n   * ¿Cuáles han sido las ventas diarias de un producto?\n   * ¿Cuántos **días de cobertura** de inventario nos quedan basados en las ventas de los últimos 30 días (regla **R-COB**)?\n   * ¿Qué productos críticos están **en riesgo** de desabasto porque su cobertura es menor al tiempo de entrega del proveedor (regla **R-RIESGO**)?\n\n3. **Reabastecimiento y Compras:**\n   * ¿Qué artículos están por debajo de su punto de reorden?\n   * ¿Qué SKUs críticos requieren atención en los **Niveles de Escalamiento 1, 2 o 3** (regla **R-ESCALA**) por bajo stock o cobertura?\n   * ¿Qué órdenes de compra están abiertas, pendientes o creadas recientemente?\n\n4. **Catálogo y Proveedores:**\n   * ¿Quiénes son los proveedores de cada artículo y cuáles son sus tiempos de entrega en días?\n   * ¿Qué notas u observaciones recientes se han registrado para los productos?\n\nDime qué te gustaría consultar (un producto, un almacén, productos en riesgo, etc.) y prepararé la información."
+    }
+  ],
+  "resumen": {
+    "tareas": 1,
+    "corridas": 1,
+    "estado_ok": 0,
+    "verificacion_exitosa": 0,
+    "spans_leidos": 1,
+    "error_api": 0,
+    "no_corridas": 0,
+    "costo_usd_medido": 0.036547,
+    "tokens_medidos": 12285,
+    "arranque": "desconocido"
+  },
+  "gasto_actividad": {
+    "usd": "0.0365475",
+    "tokens": 12285
+  },
+  "linea_base": {
+    "semana_20": {
+      "fuente": "semana-20/resultados/optimizado_detalle.jsonl",
+      "tareas": 0,
+      "exitos": 0,
+      "costo_usd": 0,
+      "tokens_total": 0
+    },
+    "semana_21": {
+      "fuente": "semana-21/resultados/dorado_ronda2_detalle.jsonl",
+      "tareas": 0,
+      "exitos": 0,
+      "costo_usd": 0,
+      "tokens_total": 0
+    }
+  },
+  "tope": {
+    "usd": "1.00",
+    "tokens": 3000000
+  }
+}

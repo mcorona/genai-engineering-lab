@@ -19,6 +19,7 @@ LUGAR = "us"                              # multi-region endpoint: aiplatform.us
 # Gemini 3 answers 400 if a function call goes back without the signature it came with (thought-signatures docs, read
 # 2026-12-23). The loop returns the model's blocks unchanged, so the signature travels inside the tool_use block.
 FIRMA = "thought_signature"
+_NIVEL = {"low": "LOW", "medium": "MEDIUM", "high": "HIGH"}
 _STOP = {"STOP": "end_turn", "MAX_TOKENS": "max_tokens", "FINISH_REASON_UNSPECIFIED": "end_turn",
          "SAFETY": "end_turn", "RECITATION": "end_turn", "BLOCKLIST": "end_turn", "PROHIBITED_CONTENT": "end_turn",
          "SPII": "end_turn", "OTHER": "end_turn"}
@@ -71,9 +72,20 @@ def declaracion(herramienta: dict) -> dict:
             "parameters_json_schema": dict(herramienta.get("input_schema") or {"type": "object"})}
 
 
+def _razonamiento(cuerpo: dict) -> dict:
+    """The loop's effort as Gemini's thinking level. Without one, Gemini 3.5 Flash thinks at MEDIUM (thinking docs, read
+    2026-12-24); its thinking tokens are billed as output and count toward the output cap."""
+    esfuerzo = (cuerpo.get("output_config") or {}).get("effort")
+    if esfuerzo is None:
+        return {}
+    if esfuerzo not in _NIVEL:
+        raise ValueError(f"effort without a thinking level: {esfuerzo}")
+    return {"thinking_config": {"thinking_level": _NIVEL[esfuerzo]}}
+
+
 def config(cuerpo: dict) -> dict:
-    """GenerateContentConfig as a dict: system instruction, output cap and the function declarations."""
-    cfg: dict[str, Any] = {"max_output_tokens": cuerpo.get("max_tokens", 4000)}
+    """GenerateContentConfig as a dict: system instruction, output cap, thinking level and the function declarations."""
+    cfg: dict[str, Any] = {"max_output_tokens": cuerpo.get("max_tokens", 4000), **_razonamiento(cuerpo)}
     if cuerpo.get("system"):
         cfg["system_instruction"] = cuerpo["system"]
     herramientas = cuerpo.get("tools") or []
@@ -83,7 +95,7 @@ def config(cuerpo: dict) -> dict:
 
 
 def peticion(cuerpo: dict, *, modelo_id: str) -> dict:
-    """The keyword arguments of `generate_content`. The effort hint has no Gemini equivalent and is dropped."""
+    """The keyword arguments of `generate_content`."""
     return {"model": modelo_id, "contents": contents(cuerpo), "config": config(cuerpo)}
 
 

@@ -91,4 +91,4 @@ def test_cada_brecha_de_la_paridad_lleva_su_severidad_de_la_rejilla():
         if not SEVERIDAD.match(severidad) or (brecha == "—") != (severidad == "—"):
             malas.append((rid, brecha, severidad))
     assert malas == []
-    assert sum(1 for c in filas.values() if c[4] != "—") == 12
+    assert sum(1 for c in filas.values() if c[4] != "—") == 13      # activity 6 added T1.6: one bucket for all users

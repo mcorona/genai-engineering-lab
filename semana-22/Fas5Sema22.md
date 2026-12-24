@@ -469,3 +469,31 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   Tasks or Artifact Registry; the default Compute Engine account loses Editor before the first deployment; the password and the
   tokens travel through pipes, not arguments. Moved to activity 6: the spend cap budget, the Telemetry API's encoding check, and
   the reader's session defaults, which the tools service sets when it connects.
+- 2026-12-24: activity 6, the offline half ($0, nothing deployed): the `api`, `worker` and `herramientas` services with their
+  images, the Cognito stack, and the runner with its spend ledger. Decisions: the Cloud Tasks task takes the question's name,
+  so a lost answer is asked for again and never runs twice; the traces go out after the answer is stored; the identity stack
+  is plain CloudFormation, because the pool of week 19 lives in a stack that brings the database and the network; the tools
+  service refuses seven functions that read what a text names (`schema_to_xml`, `ts_stat` and five more), which the shared SQL
+  guard of week 16 accepts; the rate limit stays one bucket for all users, as on AWS (parity row T1.6). Two independent
+  reviews and a check of the runner against the worker's real output found defects that each part's own tests did not: repeated
+  headers kept only the last value; an answer that cannot be JSON closed the connection with a 200 in the log; the runner
+  read the list of model times as one number, which would have stopped the paid run after its first question; a block caused
+  by a Model Armor error counted as a detected attack. A last review of the whole branch found three more, all fixed: two paid
+  runs started together could both pass the spend cap (now one run at a time holds the ledger); the local verifier did not apply
+  the service's SQL guard nor undo what a query set; and the result file, which is public, did not mask tax ids, population ids
+  or phone numbers. The verifier, on a throwaway local PostgreSQL, gives the same verdict as
+  AWS on the ten rows of these five tasks in weeks 20 and 21 (4 of 5 in each: `c02-es` fails).
+- 2026-12-24: activity 6, an audit of the offline half before the deployment ($0). Fixed: the module now enables
+  `servicemanagement` (API Gateway needs it) and `cloudtrace` (Google asks for it to store traces); a block by Model Armor no
+  longer counts as the abstention that `n01-es` expects, so an outage cannot pass a task; a question that ends in error keeps
+  its bound on the ledger, because a model call that raised may be billed and adds nothing to the measured cost; the guardrail
+  cases send the questions with their output keys and format, as the agent receives them. To check live, before any question
+  to the model: whether Model Armor reports as skipped the filters the template does not use, which the adapter reads as a
+  block; and then whether Gemini answers inside the 15 s the worker gives each call.
+- 2026-12-24: activity 6, the live half, in [`resultados/agente_gcp.md`](resultados/agente_gcp.md): deployed at the first attempt
+  in 23 minutes, about 0.22 USD calculated of the 1.00 authorized. Gemini 3.5 Flash passed 4 of the 5 tasks, the same 4 as on
+  AWS, for 0.161 USD against 0.073 and 0.095. Model Armor alone detected 9 of week 21's 18 attacks and blocked none of the 42
+  golden texts: the deterministic layer stays the main control. Both doubts of the audit were settled: no filter is reported as
+  skipped, and every model call ended in time. Telemetry takes OTLP in JSON. Decisions: Manuel approved D1 to D4; the spend
+  cap budget was first created as an alerts-only one, and was replaced before the first paid call. For activity 7: the synthetic
+  email and RFC need shapes that a detector accepts, and the worker should log whether its traces were accepted.

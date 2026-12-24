@@ -7,6 +7,7 @@ raises, and sends no prompt or answer text (only the locked shape's kept attribu
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -18,7 +19,7 @@ if str(RAIZ / "semana-19") not in sys.path:
 if str(RAIZ / "semana-22") not in sys.path:
     sys.path.insert(0, str(RAIZ / "semana-22"))
 
-from adaptadores import secretos, trazas  # noqa: E402
+from adaptadores import credenciales, https, secretos, trazas  # noqa: E402
 from agente import exportador, otlp  # noqa: E402
 
 ROOT = "5759e988bd862e3fe1be46a994272793"
@@ -123,12 +124,12 @@ def test_la_url_es_la_de_telemetria_o_su_base_regional():
 
 
 def test_cabeceras_llevan_bearer_y_proyecto_de_cuota_y_rechazan_tokens_raros():
-    assert trazas.cabeceras("tok", "proyecto-prueba") == {
+    assert credenciales.cabeceras("tok", "proyecto-prueba") == {
         "Content-Type": "application/json", "Authorization": "Bearer tok", "x-goog-user-project": "proyecto-prueba"}
-    assert "x-goog-user-project" not in trazas.cabeceras("tok")
+    assert "x-goog-user-project" not in credenciales.cabeceras("tok")
     for malo in ("", "tok con espacio", "tok\r\nX: y", None):
         with pytest.raises(ValueError):
-            trazas.cabeceras(malo)
+            credenciales.cabeceras(malo)
 
 
 def test_el_envio_posta_el_mismo_otlp_json_con_bearer_y_tope_de_tiempo():
@@ -141,6 +142,10 @@ def test_el_envio_posta_el_mismo_otlp_json_con_bearer_y_tope_de_tiempo():
     assert llamada["cabeceras"]["x-goog-user-project"] == "proyecto-prueba"
     cuerpo = json.loads(llamada["cuerpo"])
     [rs] = cuerpo["resourceSpans"]
+    # The Telemetry API stores a trace in the project its resource names.
+    assert {a["key"]: a["value"]["stringValue"] for a in rs["resource"]["attributes"]} == {
+        **RECURSO, "gcp.project_id": "proyecto-prueba"}
+    assert RECURSO == {"service.name": "legacybridge"}
     [span] = rs["scopeSpans"][0]["spans"]
     assert span["traceId"] == ROOT and span["name"] == "invoke_agent legacybridge"
     assert envio.enviados == 1 and not envio.descartes
@@ -197,7 +202,8 @@ def test_topes_de_spans_y_bytes_y_span_invalido():
     assert t.llamadas == []
     assert envio.enviar([], recurso=RECURSO) is True
     # Exactly at the caps, it is sent.
-    justo = len(json.dumps(otlp.peticion([_span()], recurso=RECURSO), separators=(",", ":")).encode("utf-8"))
+    completo = {**RECURSO, "gcp.project_id": "proyecto-prueba"}
+    justo = len(json.dumps(otlp.peticion([_span()], recurso=completo), separators=(",", ":")).encode("utf-8"))
     assert _envio(t, max_spans=1, max_bytes=justo).enviar([_span()], recurso=RECURSO) is True
     assert _envio(t, max_bytes=justo - 1).enviar([_span()], recurso=RECURSO) is False
 
@@ -211,7 +217,7 @@ def test_token_de_servicio_refresca_las_credenciales_por_omision(monkeypatch):
 
     import google.auth
     monkeypatch.setattr(google.auth, "default", lambda: (Credenciales(), "proyecto-prueba"))
-    assert trazas.token_de_servicio() == "tok-refrescado"
+    assert credenciales.token_de_servicio() == "tok-refrescado"
 
     class Vacias(Credenciales):
         def refresh(self, request):
@@ -219,7 +225,14 @@ def test_token_de_servicio_refresca_las_credenciales_por_omision(monkeypatch):
 
     monkeypatch.setattr(google.auth, "default", lambda: (Vacias(), "proyecto-prueba"))
     with pytest.raises(RuntimeError):
-        trazas.token_de_servicio()
+        credenciales.token_de_servicio()
+
+
+def test_la_credencial_de_servicio_no_trae_el_sdk_de_aws():
+    """The api signs its calls to Cloud Tasks with it, and its image has no botocore."""
+    orden = "import sys; from adaptadores import credenciales; sys.exit('botocore' in sys.modules)"
+    r = subprocess.run([sys.executable, "-B", "-c", orden], cwd=RAIZ / "semana-22", timeout=60)
+    assert r.returncode == 0
 
 
 def test_el_transporte_real_solo_acepta_https():
@@ -247,9 +260,9 @@ def test_el_transporte_real_no_sigue_una_redireccion_con_el_token(monkeypatch):
 
     servidor = http.server.HTTPServer(("127.0.0.1", 0), Servidor)
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
-    original = trazas.urllib.request.Request
+    original = https.urllib.request.Request
     # The scheme check runs on the https address; only the connection goes to the local server.
-    monkeypatch.setattr(trazas.urllib.request, "Request", lambda direccion, **kw: original(
+    monkeypatch.setattr(https.urllib.request, "Request", lambda direccion, **kw: original(
         direccion.replace("https://telemetria.test", f"http://127.0.0.1:{servidor.server_port}"), **kw))
     try:
         cabeceras = {"Authorization": "Bearer tok"}

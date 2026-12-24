@@ -201,6 +201,19 @@ def test_gemini_traduce_sistema_mensajes_herramientas_y_tool_result():
     assert declaracion == {"name": "describir_esquema", "description": "d",
                            "parameters_json_schema": CUERPO["tools"][0]["input_schema"]}
     assert "output_config" not in str(req) and "effort" not in str(req)
+    assert req["config"]["thinking_config"] == {"thinking_level": "LOW"}
+
+
+def test_gemini_traduce_el_esfuerzo_del_bucle_a_su_nivel_de_razonamiento():
+    """Gemini 3.5 Flash thinks at MEDIUM unless it is told otherwise, and thinking is billed as output."""
+    from google.genai import types
+    for esfuerzo, nivel in (("low", "LOW"), ("medium", "MEDIUM"), ("high", "HIGH")):
+        cfg = modelo_gemini.config({**CUERPO, "output_config": {"effort": esfuerzo}})
+        assert cfg["thinking_config"] == {"thinking_level": nivel}
+        assert types.GenerateContentConfig(**cfg).thinking_config.thinking_level.name == nivel
+    assert "thinking_config" not in modelo_gemini.config({"messages": []})
+    with pytest.raises(ValueError, match="effort"):
+        modelo_gemini.config({"messages": [], "output_config": {"effort": "extremo"}})
 
 
 def test_gemini_respuesta_convierte_funciones_y_suma_thoughts_a_la_salida():
@@ -264,11 +277,11 @@ def test_gemini_un_bloque_que_no_conoce_se_rechaza_como_en_converse():
 
 
 @pytest.mark.parametrize("proveedor, cliente, respuesta, modelo_por_omision", [
-    ("vertex", "ClienteVertex", _respuesta_vertex, "claude-haiku-4-5"),
-    ("gemini", "ClienteGemini", _respuesta_gemini, "gemini-3.5-flash"),
+    ("vertex", ClienteVertex, _respuesta_vertex, "claude-haiku-4-5"),
+    ("gemini", ClienteGemini, _respuesta_gemini, "gemini-3.5-flash"),
 ])
 def test_cada_proveedor_usa_su_modelo_por_omision_o_el_que_se_le_da(proveedor, cliente, respuesta, modelo_por_omision):
-    doble = globals()[cliente](respuesta=respuesta())
+    doble = cliente(respuesta=respuesta())
     assert modelo.crear(proveedor, cliente=doble)(CUERPO)["stop_reason"] == "tool_use"
     modelo.crear(proveedor, cliente=doble, modelo_id="otro")(CUERPO)
     assert [p["model"] for p in doble.pedidos] == [modelo_por_omision, "otro"]

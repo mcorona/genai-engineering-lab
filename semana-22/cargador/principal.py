@@ -17,15 +17,18 @@ import json
 import os
 import re
 import sys
-import traceback
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-import pg8000.native
-
 RAIZ = Path(__file__).absolute().parents[2]      # the repository, or the image's /app, which keeps the same paths
+if str(RAIZ / "semana-22") not in sys.path:
+    sys.path.append(str(RAIZ / "semana-22"))
+from adaptadores import secretos  # noqa: E402
+from servicio import registro  # noqa: E402
+from servicio.conexion import Conexion  # noqa: E402
+
 LOADER = RAIZ / "semana-19" / "infra" / "loader"
 DORADO = Path(__file__).with_name("dorado.json")
 BASE = "postgres"
@@ -47,20 +50,6 @@ SE_SALE = (f"SELECT coalesce((SELECT bool_or(has_table_privilege(:r, c.oid, 'INS
            f"{_TABLAS} = :e), false) OR coalesce((SELECT bool_or(has_table_privilege(:r, c.oid, "
            f"'SELECT, INSERT, UPDATE, DELETE, TRUNCATE')) {_TABLAS} = 'public'), false) "
            "OR has_schema_privilege(:r, :e, 'CREATE') OR has_schema_privilege(:r, 'public', 'CREATE')")
-
-
-class Conexion:
-    """The connector's connection with the `run` that the week 19 loader calls: the connector returns pg8000's DB-API
-    class, and `run` belongs to its native one. Both share the protocol underneath."""
-
-    def __init__(self, con: Any):
-        self._con = con
-
-    def run(self, sql: str, **parametros: Any) -> Any:
-        return pg8000.native.Connection.run(self._con, sql, **parametros)
-
-    def close(self) -> None:
-        self._con.close()
 
 
 def _instalado(nombre: str) -> bool:
@@ -132,8 +121,7 @@ def cargar(con: Any, dorado: dict[str, dict], lector: str) -> dict:
 def _falla(error: Exception) -> dict:
     """What a failure may say: its type, the SQLSTATE and where it happened. Never its text."""
     campos = error.args[0] if error.args and isinstance(error.args[0], dict) else {}
-    return {"ok": False, "error": type(error).__name__, "sqlstate": campos.get("C"),
-            "donde": [f"{Path(t.filename).name}:{t.lineno}" for t in traceback.extract_tb(error.__traceback__)]}
+    return {"ok": False, "sqlstate": campos.get("C"), **registro.falla(error)}
 
 
 def _conector() -> Any:
@@ -143,9 +131,6 @@ def _conector() -> Any:
 
 
 def _correr(entorno: Mapping[str, str], crear_conector: Callable[[], Any]) -> dict:
-    if str(RAIZ / "semana-22") not in sys.path:
-        sys.path.append(str(RAIZ / "semana-22"))
-    from adaptadores import secretos
     instancia, lector, ruta = (entorno[v] for v in ("INSTANCIA_CLOUD_SQL", "USUARIO_LECTOR", "RUTA_SECRETO_BD"))
     secreto = secretos.crear(secretos.proveedor(entorno), ruta=ruta)()
     dorado = json.loads(DORADO.read_text(encoding="utf-8"))

@@ -161,21 +161,25 @@ hold the rest of the stack.
 - **Rate limit.** API Gateway has no per-route throttling; the `api` service keeps one token bucket per route in
   Firestore, read and written in one transaction: `POST /consultas` 0.066 requests per second, burst 4; `GET
   /consultas/{id}` 8 requests per second, burst 16 (the values ADR 0017 deployed), and answers 429 when empty.
+  The bucket is shared by all users, as the route limit is on AWS: it bounds the spending, and one user can use it up for
+  the others. A deployment with real clients adds a second bucket per user under this one.
 - **Cloud Tasks queue `consultas`.** `max_attempts = 1` (a retry would be a new paid run, as `retry_attempts=0` on
   AWS); `max_concurrent_dispatches = 2` (the agent's reserved concurrency on AWS; a queue limit is strict where Cloud
   Run's maximum instances can be exceeded briefly); `max_dispatches_per_second` from ADR 0017; `dispatch_deadline =
   180 s` (allowed range 15 s to 30 minutes, D); the task's `oidc_token` is `semana22-tareas`, with the worker's URL
-  as audience (D).
+  as audience (D). The task is named after the question's id, so the same question cannot be enqueued twice (activity 6).
 - **The `worker` service.** Cloud Run, ingress `internal` (Cloud Tasks in the same project is admitted, D), with
   `roles/run.invoker` only for `semana22-tareas`; concurrency 1; request timeout 120 s (the Lambda timeout). The
   loop's `max_segundos` is 98 s (`PLAZO_BUCLE_S`), leaving the same 22 s margin (the longest measured model call
   10.6923 s × 1.5 = 16.04 s rounded to 17 s, plus 5 s for the final write). Cloud Run has no remaining-time call in
-  the request, so the deadline is the configured 98 s. A caught exception stores `error` with `motivo` `crash`; a
+  the request, so the deadline is the configured 98 s. After it, one model call takes at most 15 s and Model Armor's
+  output check 5 s; the 2 s left store the answer, and the traces are sent only after that (activity 6). A caught exception stores `error` with `motivo` `crash`; a
   loop stopped by the deadline stores `error` with `motivo` `tiempo`; the terminal states and the `motivo` words are
   unchanged.
 - **Queue wait guard.** Lambda's 60 s maximum event age has no Cloud Tasks equivalent. Before calling the model, the
   worker reads the document and, if it is already terminal or `ahora − creada > 60 s`, stores `error` with `motivo`
-  `vencida` and returns without running the loop.
+  `vencida` and returns without running the loop. The same read claims the question in a transaction: Cloud Tasks can
+  deliver a task more than once even with one attempt (D, activity 6), and a second run would be a second charge.
 - **`GET /consultas/{id}`.** The `api` service reads the document, compares `dueno` (another user gets the same 404
   `no_encontrada` as a missing id), treats a document whose `expira` has passed as missing (Firestore keeps an
   expired document readable until the TTL deletes it, typically within 24 h, D; the AWS read never compared the
@@ -211,7 +215,8 @@ hold the rest of the stack.
   network. `herramientas` is the only service in the VPC, as the tools Lambda is the only function in the AWS VPC.
 - **The database users.** Cloud SQL IAM database authentication: the user is the service account's own email and the
   password is an OAuth token valid for one hour (D). One read-only user for `semana22-herramientas` (SELECT on the
-  `legado` views, through `copilot_ro`; PostgreSQL 16 does not let `postgres` set the defaults of a user it did not
+  `legado` views, through `copilot_ro`, and on the two red-team fixtures, whose names it can see and whose rows the ADR
+  0023 policy hides from it, as on AWS; PostgreSQL 16 does not let `postgres` set the defaults of a user it did not
   create, so the service sets `default_transaction_read_only` and `search_path` when it connects, activity 6); one one-shot job `cargador` (Cloud Run job, Direct VPC egress, the
   secret mounted as a file) reads the `postgres` password from Secret Manager and runs the same loader logic: seed
   42, the `legado` views, the red-team fixtures with the ADR 0023 row-level security policy (`legado.red_team` is
@@ -245,7 +250,8 @@ hold the rest of the stack.
   stop reasons map to the loop's (tool use, end of turn, max tokens).
 - **Effort, cache and budget.** The loop runs with `esfuerzo="low"` as on AWS; the Claude adapter passes
   `output_config.effort` where the model accepts it (Claude Haiku 5.5) and drops it for Haiku 4.5, as
-  `converse_adaptador.py` does today. Prompt cache stays off (`CACHE_PROMPT=off`): the cache points of ADR 0014 are
+  `converse_adaptador.py` does today; the Gemini adapter turns it into the thinking level (`LOW`), because the default is
+  `MEDIUM` and thinking is billed as output (activity 6). Prompt cache stays off (`CACHE_PROMPT=off`): the cache points of ADR 0014 are
   not ported. The budget prices each call with the provider's list: Claude Haiku 4.5 in `us-east5` 1.10, 5.50 and
   cache 0.11 / 1.375 per million tokens; Gemini 3.5 Flash non-global 1.65 / 9.90 / 0.165. The per-task budget is
   `techo_semana20` (0.12 USD, 100,000 tokens), the value week 20's optimized run used; the USD and token caps are
@@ -283,7 +289,9 @@ hold the rest of the stack.
   cached by `PyJWKClient`), the issuer, the app client id (`client_id`), `token_use = access` and `exp`; it then
   checks `scope` per route (`legacybridge/consultas` on POST and GET; 403 otherwise) and reads `sub` and `tenant`
   from the claims. An invalid token gets 401 `no_autorizado` before any write or enqueue. The approval scope and
-  `nivel_aprobacion` are not used because the route is not ported.
+  `nivel_aprobacion` are not used because the route is not ported. Week 19's pool was deleted with its stack, so
+  activity 6 issues the tokens from a pool of its own with the same trigger, unchanged: one CloudFormation stack of ten
+  resources, `semana22-identidad`, written by hand instead of CDK (ADR 0001) because it needs no bootstrap.
 - **API Gateway does not check the token.** Its JWT validation compares the `aud` claim (D); a Cognito access token
   carries `client_id` and `scope`, not `aud`. API Gateway routes the two paths to the `api` service, calls it with
   its own OIDC token (`jwt_audience` defaults to the backend address, D) and forwards the user's `Authorization`

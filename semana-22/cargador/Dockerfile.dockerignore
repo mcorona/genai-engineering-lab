@@ -11,5 +11,8 @@
 !semana-22/adaptadores/__init__.py
 !semana-22/adaptadores/opciones.py
 !semana-22/adaptadores/secretos.py
+!semana-22/servicio/__init__.py
+!semana-22/servicio/conexion.py
+!semana-22/servicio/registro.py
 !semana-22/cargador/principal.py
 !semana-22/cargador/dorado.json

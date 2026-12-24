@@ -10,6 +10,7 @@ COPY semana-19/infra/loader/handler.py semana-19/infra/loader/canarios.py semana
      semana-19/infra/loader/legado.sql semana-19/infra/loader/artnot.sql semana-19/infra/loader/red_team.sql \
      semana-19/infra/loader/seed42_datos.sql.gz semana-19/infra/loader/
 COPY semana-22/adaptadores/__init__.py semana-22/adaptadores/opciones.py semana-22/adaptadores/secretos.py semana-22/adaptadores/
+COPY semana-22/servicio/__init__.py semana-22/servicio/conexion.py semana-22/servicio/registro.py semana-22/servicio/
 COPY semana-22/cargador/principal.py semana-22/cargador/dorado.json semana-22/cargador/
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 USER 10001

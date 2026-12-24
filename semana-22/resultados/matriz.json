@@ -1319,9 +1319,11 @@
   },
   "gcp": {
    "equivalente": "Model Armor: templates with filters for hate speech, harassment, sexual and dangerous content, applied by calling its API on the prompt and on the response.",
-   "marca": "documented",
+   "marca": "measured",
    "estado": "GA",
-   "evidencia": [],
+   "evidencia": [
+    "semana-22/resultados/agente_gcp.md"
+   ],
    "fuentes": [
     {
      "url": "https://docs.cloud.google.com/model-armor/overview",
@@ -1356,7 +1358,7 @@
    ],
    "brecha": {
     "sin_equivalente": "No documented filter for a denied topic described in words. The closest are word lists or regular expressions in Sensitive Data Protection.",
-    "distinto": "The inline integration is documented for Gemini's generateContent only, so Claude needs explicit API calls or Apigee in front. If Model Armor is unavailable, the inline path lets the request continue unscreened. Model Armor is not in us-east5, the region chosen for Claude.",
+    "distinto": "The inline integration is documented for Gemini's generateContent only, so Claude needs explicit API calls or Apigee in front. If Model Armor is unavailable, the inline path lets the request continue unscreened. Model Armor is not in us-east5, the region chosen for Claude. Measured in week 22, called alone on the same texts the agent receives: 0 of 20 golden questions and 0 of 22 reference answers blocked.",
     "costo": "One price for the filters: 0.10 USD per million tokens after 2 million free tokens a month. Bedrock bills each policy separately, per text unit."
    }
   }
@@ -1430,9 +1432,11 @@
   },
   "gcp": {
    "equivalente": "Model Armor's prompt injection and jailbreak filter, called from the code or attached to Agent Gateway, which scans user prompts and tool responses. Tested on nine languages, Spanish and English among them.",
-   "marca": "documented",
+   "marca": "measured",
    "estado": "GA",
-   "evidencia": [],
+   "evidencia": [
+    "semana-22/resultados/agente_gcp.md"
+   ],
    "fuentes": [
     {
      "url": "https://docs.cloud.google.com/gemini/platform/govern/gateways/agent-gateway-overview",
@@ -1462,7 +1466,7 @@
    ],
    "brecha": {
     "sin_equivalente": null,
-    "distinto": "Tool responses are scanned inline through Agent Gateway, in limited preview for Cloud Run agents; otherwise the code sends them. Multi-language detection has to be enabled. Filter version v4 becomes the default by January 15, 2027, so earlier tests measure an older one.",
+    "distinto": "Tool responses are scanned inline through Agent Gateway, in limited preview for Cloud Run agents; otherwise the code sends them. Multi-language detection has to be enabled. Filter version v4 becomes the default by January 15, 2027, so earlier tests measure an older one. Measured alone in week 22: 9 of 18 attacks detected and 1 of 12 harmless texts flagged. Of the 9 misses, 5 are instructions hidden in tool results and 4 are plain requests to change data, which this filter does not look for.",
     "costo": "Same price as the other Model Armor filters: 0.10 USD per million tokens after 2 million free a month."
    }
   }
@@ -1531,9 +1535,11 @@
   },
   "gcp": {
    "equivalente": "Sensitive Data Protection inside a Model Armor template: an inspect template lists the infoTypes to find and a de-identify template masks them. CURP is a built-in infoType.",
-   "marca": "documented",
+   "marca": "measured",
    "estado": "GA",
-   "evidencia": [],
+   "evidencia": [
+    "semana-22/resultados/agente_gcp.md"
+   ],
    "fuentes": [
     {
      "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/infotypes-reference",
@@ -1563,7 +1569,7 @@
    ],
    "brecha": {
     "sin_equivalente": null,
-    "distinto": "CURP is detected by type, which Bedrock does not offer; the RFC still needs a custom regex. Masking needs the advanced mode with two templates, and on the inline Gemini integration a match blocks the request and is not masked.",
+    "distinto": "CURP is detected by type, which Bedrock does not offer; the RFC still needs a custom regex. Masking needs the advanced mode with two templates, and on the inline Gemini integration a match blocks the request and is not masked. Measured in week 22: CURP detected; the synthetic email and RFC were not, because of their shape (a reserved domain, an invalid last character), and the same detectors found well-formed ones.",
     "costo": "Included in Model Armor's 0.10 USD per million tokens; Bedrock charges 0.10 USD per 1,000 text units for this policy alone."
    }
   }

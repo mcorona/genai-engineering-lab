@@ -1,0 +1,17 @@
+# The build sees only the files named here: nothing else of the repository can reach the image.
+*
+!semana-22/api/requirements.txt
+!semana-19/agente/traza.py
+!semana-19/consultas/__init__.py
+!semana-19/consultas/api.py
+!semana-22/adaptadores/__init__.py
+!semana-22/adaptadores/cola.py
+!semana-22/adaptadores/credenciales.py
+!semana-22/adaptadores/estado.py
+!semana-22/adaptadores/https.py
+!semana-22/adaptadores/opciones.py
+!semana-22/api/identidad.py
+!semana-22/api/principal.py
+!semana-22/servicio/__init__.py
+!semana-22/servicio/registro.py
+!semana-22/servicio/servidor.py

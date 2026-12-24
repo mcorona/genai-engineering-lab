@@ -258,6 +258,12 @@ def test_las_apis_del_inventario_son_las_del_modulo():
     assert sorted(re.findall(r'"([^"]+)"', bloque)) == sorted(INV.APIS)
 
 
+def test_el_modulo_habilita_lo_que_piden_api_gateway_y_cloud_trace():
+    """API Gateway needs these three services to create a config; Google asks for Cloud Trace to store OTLP traces."""
+    assert {"apigateway.googleapis.com", "servicemanagement.googleapis.com", "servicecontrol.googleapis.com",
+            "telemetry.googleapis.com", "cloudtrace.googleapis.com"} <= set(INV.APIS)
+
+
 def test_sin_cuenta_de_facturacion_el_presupuesto_es_no_medido():
     consultar, _ = _cli(LIMPIO)
     informe = INV.inventario(consultar, PROYECTO, cuenta=None)
@@ -409,17 +415,24 @@ echo "WARNING: acting on PROYECTO (NUMERO)" >&2
     "CORREO", "@".join(("persona+lab", "ejemplo.test")))
 
 
-def _actuar(nombre, *args, tmp_path, existe, **extra):
+EMISOR = "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_Ficticio1"
+IDENTIDAD = f"EMISOR_JWT={EMISOR}\nCLIENTE_JWT=clienteficticio123\n"
+SERVICIOS = ("api", "cargador", "herramientas", "worker")
+
+
+def _actuar(nombre, *args, tmp_path, existe, identidad: str | None = IDENTIDAD, **extra):
     """The part of a script that acts, whole, with doubles: (process, the commands it ran, in order)."""
     carpeta, registro = tmp_path / "bin", tmp_path / "registro"
     carpeta.mkdir(exist_ok=True)
+    if identidad is not None:
+        (tmp_path / "identidad.env").write_text(identidad, encoding="utf-8")
     for herramienta in HERRAMIENTAS:
         (carpeta / herramienta).write_text(FALSO, encoding="utf-8")
         (carpeta / herramienta).chmod(0o755)
     r = _script(nombre, *args, tmp_path=tmp_path, extra={
         "REGISTRO": str(registro), "EXISTE": "0" if existe else "1", "FALLA": "", "EDITORA": "", "URL_API": "", "RETENIDA": "",
         "S22_ESTADO": str(tmp_path / "estado" / "terraform.tfstate"), "S22_CUENTA_FACTURACION": CUENTA, "S22_ESPERA_S": "0",
-        **extra})
+        "S22_IDENTIDAD": str(tmp_path / "identidad.env"), **extra})
     return r, registro.read_text(encoding="utf-8").splitlines()
 
 
@@ -458,7 +471,21 @@ def test_desplegar_si_llega_hasta_el_final_en_orden(tmp_path):
     assert oct((estado / "terraform.tfstate").stat().st_mode)[-3:] == "600"
     assert not list(estado.glob("*.plan"))
     imagenes = json.loads((estado / "imagenes.tfvars.json").read_text(encoding="utf-8"))
-    assert imagenes == {"imagenes": {"cargador": f"us-central1-docker.pkg.dev/{PROYECTO}/semana22/cargador@sha256:{DIGEST}"}}
+    assert imagenes == {"imagenes": {s: f"us-central1-docker.pkg.dev/{PROYECTO}/semana22/{s}@sha256:{DIGEST}" for s in SERVICIOS},
+                        "emisor_jwt": EMISOR, "cliente_jwt": "clienteficticio123"}     # the teardown reads them from here
+    assert EMISOR not in r.stdout + r.stderr
+
+
+@pytest.mark.parametrize("identidad", [
+    None, "", IDENTIDAD.splitlines()[0], IDENTIDAD.replace("https://", "http://"), IDENTIDAD.replace("amazonaws.com", "otro.test"),
+    IDENTIDAD.replace("Ficticio1", "Ficticio1/"), IDENTIDAD.replace("clienteficticio123", 'x", "imagenes": "'),
+    IDENTIDAD.replace("clienteficticio123", "$(touch ejecutado)"), IDENTIDAD + IDENTIDAD.replace("Ficticio1", "Otro2")])
+def test_sin_quien_emite_los_tokens_no_se_despliega_nada(tmp_path, identidad):
+    """Without the issuer the api cannot start, and the database would already be billing when Terraform says so."""
+    r, comandos = _actuar("desplegar.sh", "--si", tmp_path=tmp_path, existe=False, identidad=identidad)
+    assert r.returncode == 2 and "identidad.env" in r.stdout + r.stderr
+    assert not [c for c in comandos if c.startswith(("terraform", "docker", "curl"))]
+    assert not (RAIZ / "semana-22" / "infra" / "terraform" / "ejecutado").exists() and "Ficticio1" not in r.stdout + r.stderr
 
 
 def test_la_clave_y_la_credencial_viajan_solo_por_tuberias(tmp_path):

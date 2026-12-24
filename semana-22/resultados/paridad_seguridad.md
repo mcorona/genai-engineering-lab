@@ -2,6 +2,7 @@
 
 Date: 2026-12-23. This is the design of [ADR 0024](../../semana-19/arquitectura/adr/0024-segunda-nube-google-cloud.md).
 Activity 5 deployed the foundation, checked it and tore it down: what it measured is in [`fundacion.md`](fundacion.md).
+Activity 6 ran the agent on it: [`agente_gcp.md`](agente_gcp.md).
 
 - Rows: the same IDs and STRIDE letters as the week 19 [threat model](../../semana-19/seguridad/threat_model.md), F1 to
   F11 and its 58 rows. **Control** is what holds the row on Google Cloud in the design, or **Not ported** when the
@@ -21,7 +22,7 @@ Activity 5 deployed the foundation, checked it and tore it down: what it measure
 
 | Boundary | Rows | Not ported | Gaps | Highest severity |
 |---|---:|---:|---:|---|
-| F1 · The user and the API | 6 | 0 | 1 | low (lab), high (prod) |
+| F1 · The user and the API | 6 | 0 | 2 | low (lab), high (prod) |
 | F2 · The API and the worker | 6 | 0 | 2 | low (lab), medium (prod) |
 | F3 · The worker and the model | 10 | 4 | 2 | low |
 | F4 · The tools and Cloud SQL | 6 | 0 | 1 | low (lab), medium (prod) |
@@ -32,7 +33,7 @@ Activity 5 deployed the foundation, checked it and tore it down: what it measure
 | F9 · The network | 5 | 0 | 1 | low (lab), medium (prod) |
 | F10 · Supply chain | 2 | 0 | 0 | — |
 | F11 · Control plane and spend | 3 | 0 | 3 | low (lab), medium (prod) |
-| **Total** | **58** | **20** | **12** | |
+| **Total** | **58** | **20** | **13** | |
 
 ## F1 · The user and the API (API Gateway, the api service, Cognito)
 
@@ -43,7 +44,7 @@ Activity 5 deployed the foundation, checked it and tore it down: what it measure
 | T1.3 | E | `scope`, `sub` and `tenant` come only from the verified token; the `api` service reads them from the claims, never from the body; the task payload carries those claims; `alcance_desde_claims` drops unknown scopes (same code as week 19). | — | — |
 | T1.4 | I | Same Cognito pool, `prevent_user_existence_errors` on, public client with code flow and PKCE (ADR 0010). | — | — |
 | T1.5 | S | Same test users and lab settings: admin password login for the two test users and MFA off (H6, accepted for the lab). | H6: the lab settings are inherited from the Cognito pool; production needs MFA and no admin password login. | low (lab), high (prod) |
-| T1.6 | D | Token bucket per route kept in Firestore in one transaction: POST `/consultas` 0.066 requests per second and burst 4; GET 8 per second and burst 16; 429 when empty. Cloud Tasks queue concurrency 2 and rate limit, per-task budget (0.12 USD, 100,000 tokens), session cap in code and one spend cap budget on the model service. | — | — |
+| T1.6 | D | Token bucket per route kept in Firestore in one transaction: POST `/consultas` 0.066 requests per second and burst 4; GET 8 per second and burst 16; 429 when empty. Cloud Tasks queue concurrency 2 and rate limit, per-task budget (0.12 USD, 100,000 tokens), session cap in code and one spend cap budget on the model service. | One bucket per route for all users, as on AWS (ADR 0017): it bounds the spending, and one account can use it up for the others; production adds a second bucket per user under it. | low (lab), medium (prod) |
 
 ## F2 · The API and the worker
 
@@ -75,8 +76,8 @@ Activity 5 deployed the foundation, checked it and tore it down: what it measure
 
 | Row | STRIDE | Google Cloud control | Gap | Severity |
 |---|---|---|---|---|
-| T4.1 | S | Cloud SQL IAM database authentication: the tools service account is the database user (email as username, OAuth token as password valid 1 h) with SELECT on the `legado` views only; the loader is a separate one-shot job with the admin secret. The project-level binding covers every instance in the project; the lab has one. | — | — |
-| T4.2 | T | The same sqlglot guard (SELECT only, schema `legado`), read-only transaction, SELECT-only grants (measured in activity 5), `default_transaction_read_only` set by the service when it connects (activity 6), 5 s statement timeout and LIMIT 200 with the truncation mark. | — | — |
+| T4.1 | S | Cloud SQL IAM database authentication: the tools service account is the database user (email as username, OAuth token as password valid 1 h) with SELECT on the `legado` views, and on the two red-team fixtures, whose rows the row-level security hides from it; the loader is a separate one-shot job with the admin secret. The project-level binding covers every instance in the project; the lab has one. | — | — |
+| T4.2 | T | The same sqlglot guard (SELECT only, schema `legado`), plus the refusal of seven functions that read what a text names, such as `schema_to_xml` and `ts_stat` (activity 6: the shared guard of week 16 accepts them), read-only transaction, SELECT-only grants (measured in activity 5), `default_transaction_read_only` set by the service when it connects (activity 6), 5 s statement timeout and LIMIT 200 with the truncation mark. | — | — |
 | T4.3 | I | The Cloud SQL connector opens the connection to the Private Service Connect endpoint over TLS with the server certificate it manages; the instance has no public IP; the VPC firewall allows only that endpoint. No certificate fingerprint is pinned as with the RDS bundle. | — | — |
 | T4.4 | I | The deterministic layer checks the token's scopes against tables and columns before the call; the red-team fixtures are under the ADR 0023 row-level security policy (`legado.red_team` is never set by a token). | H5 inherited: one read-only database user for every reader; ordinary tables rely on application scopes; no per-scope roles. | low (lab), medium (prod) |
 | T4.5 | E | The deterministic layer blocks a proposal without an explicit request; the proposal tool is removed from the catalog, and no route or writer exists to complete one. | — | — |
@@ -117,7 +118,7 @@ Activity 5 deployed the foundation, checked it and tore it down: what it measure
 
 | Row | STRIDE | Google Cloud control | Gap | Severity |
 |---|---|---|---|---|
-| T8.1 | I | The same exporter drops undeclared free-text attributes and counts them; the OTLP copy is built from the filtered spans; Model Armor receives only the question and the final answer; Vertex request and response logging stays off; content capture is off. | — | — |
+| T8.1 | I | The same exporter drops undeclared free-text attributes and counts them; the tenant leaves as a keyed pseudonym; the OTLP copy is built from the filtered spans; Model Armor receives only the question and the final answer; Vertex request and response logging stays off; content capture is off. | — | — |
 | T8.2 | I | Log bucket retention 14 days in the lab (365 in production); logs carry no question or answer; the span schema keeps no free text. | Cloud Logging buckets stay on Google-managed encryption; CMEK for Cloud Logging was not verified (N); the AWS log groups were on the project key. Cloud Tasks, which holds the question and the claims until the worker takes them, and Artifact Registry stay on Google-managed keys (decided in activity 5): the key of Cloud Tasks is one setting for the whole region, outside Terraform, which each teardown would leave on a dead key; the registry holds public code. | low |
 | T8.3 | R | Cloud Audit Logs Admin Activity always on (400 days); Data Access logs enabled for `aiplatform.googleapis.com` record each model call (method, model, caller IP and identity, never prompt or answer) at Cloud Logging prices. | Model Armor calls are not in the audit trail (Data Access for other services stays off for cost); H11's gap for guardrail calls carries over. | low |
 | T8.4 | E | Not applicable: no key-policy statement for log delivery (Cloud Logging uses a Google-managed service agent); the project key's IAM bindings grant encrypt and decrypt only to the service agents of the services that use it. | — | — |
@@ -173,6 +174,8 @@ Activity 5 deployed the foundation, checked it and tore it down: what it measure
   tests move to activity 6, with the `api` service.
 - Activity 5: no public address on the database, no user-managed key, the `semana22` budget scoped to the project,
   every resource labeled; the inventory at "nada".
-- Activity 6: Model Armor on the week 21 injection and PII cases, with the same oracles; the filter version and date.
+- Activity 6, done on 2026-12-24 ([`agente_gcp.md`](agente_gcp.md)): Model Armor alone detected 9 of the 18 attacks (T3.2), so
+  the deterministic layer stays the control these rows depend on. Of the personal data (T3.4) it found the CURP; the synthetic
+  email and RFC have shapes its detectors reject, and well-formed ones were found. Its answer does not say the filter version.
 - Activity 7: the 20 gold-set tasks and the attack selection through the week 21 harness, with its own target module
   and expected outcomes; the side-by-side outcome with AWS.
