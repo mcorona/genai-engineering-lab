@@ -85,6 +85,21 @@ semana21 = [
 # Week 22, activity 5: the only package of the loader's image, and its dependencies (semana-22/cargador/requirements.txt is
 # `uv export` of this group)
 semana22-cargador = ["cloud-sql-python-connector[pg8000]==1.24.2"]
+# Week 22, activity 6: one group per service image, the same way (semana-22/<service>/requirements.txt)
+semana22-api = ["google-auth==2.63.3", "google-cloud-firestore==2.34.2", "pyjwt[crypto]==2.15.1"]
+semana22-herramientas = ["cloud-sql-python-connector[pg8000]==1.24.2", "pydantic==2.14.1", "sqlglot==30.26.0"]
+semana22-worker = [
+    "anthropic[vertex]==1.15.0",
+    "google-auth==2.63.3",
+    "google-cloud-firestore==2.34.2",
+    "google-cloud-modelarmor==0.7.5",
+    "google-genai==3.7.0",
+    "jsonschema==4.26.0",
+    "mcp==2.3.0",
+    "pydantic==2.14.1",
+    "pyjwt[crypto]==2.15.1",
+    "sqlglot==30.26.0",
+]
 # Week 22: the second cloud (preparation: week 21's group whole, because the same layer, graders and harness run there,
 # plus google-auth and google-genai; what depends on ADR 0024 is listed as pending in semana-22/preparar/versiones.json)
 semana22 = [

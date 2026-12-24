@@ -11,13 +11,12 @@ from __future__ import annotations
 
 import json
 import re
-import urllib.error
-import urllib.request
 from collections import Counter
 from typing import Any, Callable
 
 from agente.otlp import MAX_BYTES, MAX_SPANS, TIMEOUT_S, EnvioOtlp, SpanInvalido, peticion
 
+from . import https
 from .opciones import opcion
 
 PROVEEDOR_TRAZAS = "PROVEEDOR_TRAZAS"
@@ -25,11 +24,6 @@ PROVEEDORES = ("aws", "gcp")
 POR_OMISION = "aws"
 URL = "https://telemetry.googleapis.com/v1/traces"
 _REGION = re.compile(r"[a-z]+-[a-z]+[0-9]+")
-
-
-class _SinRedireccion(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *_):
-        """None: a redirect is an answer, not a new destination for the token."""
 
 
 def proveedor(entorno) -> str:
@@ -67,15 +61,8 @@ def token_de_servicio() -> str:
 
 
 def post_https(direccion: str, cuerpo: bytes, cabeceras_: dict, timeout: float) -> int:
-    """The real transport: HTTPS only, no redirects, default TLS verification. The URL comes from `url`, never data."""
-    if not direccion.startswith("https://"):
-        raise ValueError("HTTPS only")
-    peticion = urllib.request.Request(direccion, data=cuerpo, headers=cabeceras_, method="POST")
-    try:
-        with urllib.request.build_opener(_SinRedireccion).open(peticion, timeout=timeout) as r:
-            return r.status
-    except urllib.error.HTTPError as e:
-        return e.code
+    """The real transport: the shared HTTPS client, of which the sender reads the status only."""
+    return https.post(direccion, cuerpo, cabeceras_, timeout)[0]
 
 
 class EnvioOtlpGcp(EnvioOtlp):

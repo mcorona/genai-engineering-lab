@@ -18,7 +18,7 @@ if str(RAIZ / "semana-19") not in sys.path:
 if str(RAIZ / "semana-22") not in sys.path:
     sys.path.insert(0, str(RAIZ / "semana-22"))
 
-from adaptadores import secretos, trazas  # noqa: E402
+from adaptadores import https, secretos, trazas  # noqa: E402
 from agente import exportador, otlp  # noqa: E402
 
 ROOT = "5759e988bd862e3fe1be46a994272793"
@@ -247,9 +247,9 @@ def test_el_transporte_real_no_sigue_una_redireccion_con_el_token(monkeypatch):
 
     servidor = http.server.HTTPServer(("127.0.0.1", 0), Servidor)
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
-    original = trazas.urllib.request.Request
+    original = https.urllib.request.Request
     # The scheme check runs on the https address; only the connection goes to the local server.
-    monkeypatch.setattr(trazas.urllib.request, "Request", lambda direccion, **kw: original(
+    monkeypatch.setattr(https.urllib.request, "Request", lambda direccion, **kw: original(
         direccion.replace("https://telemetria.test", f"http://127.0.0.1:{servidor.server_port}"), **kw))
     try:
         cabeceras = {"Authorization": "Bearer tok"}

@@ -163,6 +163,19 @@ def test_condicional_escribe_solo_si_sigue_en_curso_y_lee_en_la_transaccion():
     assert e.actualizar_si_en_curso("no-existe", {"estado": "error"}) is False
 
 
+def test_una_consulta_se_toma_una_sola_vez():
+    """Cloud Tasks delivers at least once: the second delivery of a question must not pay for a second run."""
+    db = BaseFalsa()
+    e = _estado(db, ahora=1000.0)
+    e.guardar({"id": "q1", "dueno": "d", "estado": "en_curso", "creada": 990, "expira": 5000})
+    tomada = e.tomar("q1")
+    assert tomada["creada"] == 990 and db.docs[("consultas", "q1")]["tomada"] == 1000.0
+    assert db.docs[("consultas", "q1")]["estado"] == "en_curso"
+    assert e.tomar("q1") is None and e.tomar("no-existe") is None
+    e.guardar({"id": "q2", "dueno": "d", "estado": "error", "creada": 990, "expira": 5000})
+    assert e.tomar("q2") is None and "tomada" not in db.docs[("consultas", "q2")]
+
+
 def test_sin_ejecutor_propio_la_transaccion_es_la_de_la_libreria_y_se_repite_si_choca():
     """The real decorator over a double of its Transaction: a commit that collides is run again from the read."""
     from google.api_core.exceptions import Aborted

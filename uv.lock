@@ -109,8 +109,30 @@ semana22 = [
     { name = "pytest-cov" },
     { name = "sqlglot" },
 ]
+semana22-api = [
+    { name = "google-auth" },
+    { name = "google-cloud-firestore" },
+    { name = "pyjwt", extra = ["crypto"] },
+]
 semana22-cargador = [
     { name = "cloud-sql-python-connector", extra = ["pg8000"] },
+]
+semana22-herramientas = [
+    { name = "cloud-sql-python-connector", extra = ["pg8000"] },
+    { name = "pydantic" },
+    { name = "sqlglot" },
+]
+semana22-worker = [
+    { name = "anthropic", extra = ["vertex"] },
+    { name = "google-auth" },
+    { name = "google-cloud-firestore" },
+    { name = "google-cloud-modelarmor" },
+    { name = "google-genai" },
+    { name = "jsonschema" },
+    { name = "mcp" },
+    { name = "pydantic" },
+    { name = "pyjwt", extra = ["crypto"] },
+    { name = "sqlglot" },
 ]
 
 [package.metadata]
@@ -207,7 +229,29 @@ semana22 = [
     { name = "pytest-cov", specifier = "==7.1.0" },
     { name = "sqlglot", specifier = "==30.26.0" },
 ]
+semana22-api = [
+    { name = "google-auth", specifier = "==2.63.3" },
+    { name = "google-cloud-firestore", specifier = "==2.34.2" },
+    { name = "pyjwt", extras = ["crypto"], specifier = "==2.15.1" },
+]
 semana22-cargador = [{ name = "cloud-sql-python-connector", extras = ["pg8000"], specifier = "==1.24.2" }]
+semana22-herramientas = [
+    { name = "cloud-sql-python-connector", extras = ["pg8000"], specifier = "==1.24.2" },
+    { name = "pydantic", specifier = "==2.14.1" },
+    { name = "sqlglot", specifier = "==30.26.0" },
+]
+semana22-worker = [
+    { name = "anthropic", extras = ["vertex"], specifier = "==1.15.0" },
+    { name = "google-auth", specifier = "==2.63.3" },
+    { name = "google-cloud-firestore", specifier = "==2.34.2" },
+    { name = "google-cloud-modelarmor", specifier = "==0.7.5" },
+    { name = "google-genai", specifier = "==3.7.0" },
+    { name = "jsonschema", specifier = "==4.26.0" },
+    { name = "mcp", specifier = "==2.3.0" },
+    { name = "pydantic", specifier = "==2.14.1" },
+    { name = "pyjwt", extras = ["crypto"], specifier = "==2.15.1" },
+    { name = "sqlglot", specifier = "==30.26.0" },
+]
 
 [[package]]
 name = "aiohappyeyeballs"

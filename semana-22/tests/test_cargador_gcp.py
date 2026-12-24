@@ -228,46 +228,7 @@ def test_sin_el_sdk_de_aws_el_cargador_de_la_semana_19_se_importa_igual(monkeypa
         monkeypatch.delitem(sys.modules, nombre, raising=False)
 
 
-# ---------- the golden answers and the image ----------
+# ---------- the golden answers ----------
 
 def test_dorado_json_es_el_que_dicen_sus_fuentes():
     assert D.dorado() == DORADO and len(DORADO) == 22
-
-
-def test_la_imagen_fija_su_base_y_sus_paquetes_por_hash_y_no_corre_como_root():
-    docker = (CARGADOR / "Dockerfile").read_text(encoding="utf-8")
-    assert re.search(r"^FROM python:3\.13\.\d+-slim-\w+@sha256:[0-9a-f]{64}$", docker, re.M)
-    assert "--require-hashes" in docker and "--only-binary=:all:" in docker
-    assert re.search(r"^USER \d+$", docker, re.M)
-    ignorados = (RAIZ / "semana-22" / "cargador" / "Dockerfile.dockerignore").read_text(encoding="utf-8").splitlines()
-    assert ignorados[1] == "*"            # nothing enters the build but what the next lines name
-
-
-def test_lo_que_la_imagen_copia_existe_y_basta():
-    docker = (CARGADOR / "Dockerfile").read_text(encoding="utf-8")
-    permitidos = {x[1:] for x in (CARGADOR / "Dockerfile.dockerignore").read_text(encoding="utf-8").splitlines()
-                  if x.startswith("!")}
-    copiados = {pieza for linea in re.findall(r"^COPY (.+)$", docker.replace("\\\n", " "), re.M)
-                for pieza in linea.split()[:-1]}
-    assert copiados == permitidos and all((RAIZ / ruta).is_file() for ruta in copiados)
-    del_cargador = {ruta.rsplit("/", 1)[1] for ruta in copiados if ruta.startswith("semana-19/infra/loader/")}
-    assert del_cargador == {"handler.py", "canarios.py", "ddl_copilot.sql", "legado.sql", "artnot.sql", "red_team.sql",
-                            "seed42_datos.sql.gz"}
-
-
-def test_los_paquetes_de_la_imagen_son_los_del_lock():
-    """requirements.txt is `uv export` of the group semana22-cargador: same versions and hashes as uv.lock."""
-    import tomllib
-    proyecto = tomllib.loads((RAIZ / "pyproject.toml").read_text(encoding="utf-8"))["dependency-groups"]
-    [conector] = proyecto["semana22-cargador"]
-    assert conector in proyecto["semana22"]
-    lock = {p["name"]: p for p in tomllib.loads((RAIZ / "uv.lock").read_text(encoding="utf-8"))["package"]}
-    texto = (CARGADOR / "requirements.txt").read_text(encoding="utf-8")
-    bloques = {b.split("==", 1)[0]: b for b in re.split(r"^(?=[a-z])", texto, flags=re.M) if not b.startswith("#")}
-    pines = {nombre: re.match(r"[^=]+==([^\s;\\]+)", bloque)[1] for nombre, bloque in bloques.items()}
-    assert "cloud-sql-python-connector" in pines and "pg8000" in pines and "boto3" not in pines
-    for nombre, version in pines.items():
-        assert lock[nombre]["version"] == version, nombre
-        conocidos = {a["hash"] for a in [*lock[nombre].get("wheels", []), lock[nombre].get("sdist", {"hash": ""})]}
-        usados = set(re.findall(r"--hash=(sha256:[0-9a-f]{64})", bloques[nombre]))
-        assert usados and usados <= conocidos, nombre

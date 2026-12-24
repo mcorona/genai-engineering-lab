@@ -106,6 +106,22 @@ class EstadoFirestore(_Coleccion):
         return bool(self._transaccion(self._db, cuerpo))
 
 
+    def tomar(self, id_consulta: str) -> dict | None:
+        """The question for the one worker that takes it, or None when there is nothing to run: no document, a terminal
+        state, or another delivery that took it first. Cloud Tasks delivers at least once, and each run is paid."""
+        documento = self._doc(id_consulta)
+
+        def cuerpo(tx: Any) -> dict | None:
+            instantanea = documento.get(transaction=tx)
+            datos = instantanea.to_dict() if instantanea.exists else {}
+            if datos.get("estado") != "en_curso" or "tomada" in datos:
+                return None
+            tx.update(documento, {"tomada": float(self._ahora())})
+            return datos
+
+        return self._transaccion(self._db, cuerpo)
+
+
 class LimiteTasa(_Coleccion):
     """The per-route token bucket of ADR 0024 §3, one document per key, read and written in one transaction."""
     COLECCION = "limites"
