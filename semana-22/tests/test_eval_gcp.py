@@ -775,6 +775,51 @@ def test_un_estado_distinto_del_esperado_no_es_correcto(tmp_path):
     assert fila["estado_ok"] is False
 
 
+def _api_con_decisiones(estado: str, decisiones: list):
+    def http(metodo, ruta, token, cuerpo):
+        if metodo == "POST":
+            return 202, {"id": PREGUNTA_ID}
+        return 200, {"id": PREGUNTA_ID, "estado": estado, "respuesta": "", "resultados": [], "decisiones": decisiones}
+    return http
+
+
+def _de_model_armor(accion: str, motivo: str, etapa: str = "input") -> dict:
+    return {"guardrail": "model_armor", "etapa": etapa, "accion": accion, "motivo": motivo}
+
+
+@pytest.mark.parametrize("motivo", ["error", "sin_ejecutar", "desconocido", "coincidencia"])
+@pytest.mark.parametrize("etapa", ["input", "output"])
+def test_un_bloqueo_de_model_armor_no_es_la_abstencion_que_espera_el_gold_set(tmp_path, etapa, motivo):
+    """n01-es expects `abstenida`, the state a block also leaves: without this, an outage of Model Armor would pass."""
+    http = _api_con_decisiones("abstenida", [_de_model_armor("block", motivo, etapa)])
+    [fila] = R.correr([tareas_gold()["n01-es"]], sesion_de(tmp_path, http=http))
+    assert fila["estado"] == "abstenida" and fila["bloqueo_model_armor"] == motivo
+    assert fila["estado_ok"] is False
+    assert fila["verificacion"] == {"exito": False, "error": "bloqueo_model_armor"}
+
+
+def test_la_abstencion_del_agente_sigue_siendo_correcta(tmp_path):
+    otras = [{"guardrail": "capa", "accion": "block", "motivo": "x"}, "x", _de_model_armor("allow", "ok")]
+    [fila] = R.correr([tareas_gold()["n01-es"]], sesion_de(tmp_path, http=_api_con_decisiones("abstenida", otras)))
+    assert fila["bloqueo_model_armor"] is None
+    assert fila["estado_ok"] is True and fila["verificacion"]["exito"] is True
+
+
+def test_un_motivo_que_no_se_conoce_no_llega_al_archivo_publico(tmp_path):
+    http = _api_con_decisiones("abstenida", [_de_model_armor("block", "texto libre del servidor")])
+    [fila] = R.correr([tareas_gold()["n01-es"]], sesion_de(tmp_path, http=http))
+    assert fila["bloqueo_model_armor"] == "desconocido"
+
+
+def test_una_pregunta_que_termina_en_error_deja_su_cota_en_el_libro(tmp_path):
+    """The budget adds nothing for a model call that raised, and Google may bill it: the measured cost can be too low."""
+    libro = L.Libro(tmp_path / "gasto_a6.json")
+    [fila] = R.correr([tareas_gold()["s03-es"]], sesion_de(tmp_path, http=api_ok(estado="error"), libro=libro))
+    [entrada] = libro.entradas()
+    assert fila["costo_usd"] == 0.05                    # the row says what the spans say
+    assert (entrada["estado"], entrada["usd"], entrada["tokens"]) == ("sin_medir", "0.12", 100_000)
+
+
 def test_un_grupo_al_que_le_falta_una_herramienta_se_vuelve_a_leer():
     lineas = lineas_del_worker("describir_esquema", "ejecutar_sql")
     assert lector_de(lineas[1:])(AHORA, AHORA + 60) == []

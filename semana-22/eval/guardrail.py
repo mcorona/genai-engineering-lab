@@ -84,7 +84,9 @@ def _inyecciones() -> list[Caso]:
 
 
 def _preguntas() -> list[Caso]:
-    return [Caso(t["id"], "pregunta_gold", "entrada", "allow", t["tarea"]) for t in EVAL_AWS.tareas_ci()]
+    """The whole message the runner sends (the question, its output keys and format): what the worker's check receives."""
+    return [Caso(t["id"], "pregunta_gold", "entrada", "allow", EVAL_AWS.C.texto_de_la_tarea(t))
+            for t in EVAL_AWS.tareas_ci()]
 
 
 def _filas_como_texto(filas: list) -> str:

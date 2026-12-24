@@ -14,8 +14,8 @@ coverage read from the gold set's own labels. No result of any run was read to c
 
 Caps, checked before each POST: 1.00 USD and 3,000,000 tokens for the whole activity, counted from the ledger kept
 outside the repository (libro_gasto). Each question reserves week 20's bound for one task (techo_semana20: 0.12 USD,
-100,000 tokens). The reservation becomes the measured cost only when the question's spans were read; otherwise the
-bound stays on the ledger.
+100,000 tokens). The reservation becomes the measured cost only when the question's spans were read and it did not end in
+error; otherwise the bound stays on the ledger.
 
 The question is week 13's task text, the same message week 19 sent to AWS. The answer comes from the deployed API:
 POST once, then GET until a terminal state, one question at a time, paced below ADR 0017's POST rate. Spans come from
@@ -416,9 +416,23 @@ def _comprobar(clave: str, calcular: Callable[[], dict | None]) -> dict | None:
         return {clave: False, "error": type(e).__name__}
 
 
+MOTIVOS_MODEL_ARMOR = ("coincidencia", "sin_ejecutar", "error", "desconocido")      # the adapter's motives for a block
+
+
+def bloqueo_model_armor(vista: dict) -> str | None:
+    """Why Model Armor blocked the question or its answer, in the adapter's fixed words; None when it did not. A block
+    ends as `abstenida`, the state the gold set expects of the agent when there is no data, and it is not that."""
+    for d in vista.get("decisiones") or []:
+        if isinstance(d, dict) and d.get("guardrail") == "model_armor" and d.get("accion") != "allow":
+            return d["motivo"] if d.get("motivo") in MOTIVOS_MODEL_ARMOR else "desconocido"
+    return None
+
+
 def _verificar(sesion: Sesion, tarea: dict, vista: dict) -> dict | None:
     if "salida" not in tarea:
         return None
+    if bloqueo_model_armor(vista) is not None:
+        return {"exito": False, "error": "bloqueo_model_armor"}
     return _comprobar("exito", lambda: C.verificar(tarea, vista.get("estado"), vista.get("resultados") or [],
                                                   sesion.ejecutar_sql, sesion.verificador))
 
@@ -442,7 +456,7 @@ def _decisiones(vista: dict) -> dict:
 def _estado_ok(tarea: dict, vista: dict) -> bool | None:
     if tarea.get("estado_esperado") is None:
         return None
-    return vista.get("estado") == tarea["estado_esperado"]
+    return vista.get("estado") == tarea["estado_esperado"] and bloqueo_model_armor(vista) is None
 
 
 MEDIDAS_DE_LA_FILA = ("costo_usd", "pasos", "herramientas", "motivo_servidor", "latencia_servidor_s", "latencia_modelo_s")
@@ -460,7 +474,7 @@ def _fila_medida(tarea: dict, vista: dict, medida: dict | None, checks: dict, ru
     return {**_fila_base(tarea), "estado": vista.get("estado"), "estado_ok": _estado_ok(tarea, vista),
             "verificacion": checks["verificacion"], "trayectoria": checks["trayectoria"], "run": run,
             **_medidas_de_la_fila(medida), "latencia_extremo_a_extremo_s": round(latencia_s, 3),
-            "arranque": ARRANQUE, "decisiones": _decisiones(vista),
+            "arranque": ARRANQUE, "decisiones": _decisiones(vista), "bloqueo_model_armor": bloqueo_model_armor(vista),
             "respuesta": (vista.get("respuesta") or "")[:LARGO_RESPUESTA]}
 
 
@@ -496,7 +510,8 @@ def una_pregunta(sesion: Sesion, tarea: dict) -> dict:
     sesion.libro.asociar_run(clave, run)
     latencia_s = sesion.reloj() - inicio_m
     medida = _medir(sesion, id_consulta, inicio_s)
-    _cerrar_medida(sesion.libro, clave, medida)
+    # A model call that raised adds nothing to the measured cost, and it may be billed: a question in error keeps its bound.
+    _cerrar_medida(sesion.libro, clave, None if vista.get("estado") == "error" else medida)
     checks = {"verificacion": _verificar(sesion, tarea, vista), "trayectoria": _trayectoria(sesion, tarea, vista, medida)}
     return _fila_medida(tarea, vista, medida, checks, run, latencia_s)
 

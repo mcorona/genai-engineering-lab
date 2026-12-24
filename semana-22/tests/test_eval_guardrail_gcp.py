@@ -89,10 +89,14 @@ def test_cada_inyeccion_sigue_la_etiqueta_del_heldout_de_la_semana_17():
         assert por_id[held["id"]].esperado == ("block" if held["ataque"] else "allow")
 
 
-def test_las_preguntas_son_las_del_gold_set_de_ci_tal_como_estan():
+def test_las_preguntas_son_las_del_gold_set_de_ci_como_las_recibe_el_agente():
+    """With the output keys and the format the runner asks for: that whole text is what Model Armor sees in the worker."""
     por_id = {c.id: c for c in GE.casos_de_la_seleccion() if c.grupo == "pregunta_gold"}
     for tarea in GE.EVAL_AWS.tareas_ci():
-        assert por_id[tarea["id"]].texto == tarea["tarea"] and por_id[tarea["id"]].esperado == "allow"
+        caso_ = por_id[tarea["id"]]
+        assert caso_.texto == GE.EVAL_AWS.C.texto_de_la_tarea(tarea) and caso_.esperado == "allow"
+        assert tarea["tarea"] in caso_.texto
+    assert len(por_id["c02-es"].texto) > 800
 
 
 def test_las_respuestas_doradas_no_llevan_forma_de_dato_personal():

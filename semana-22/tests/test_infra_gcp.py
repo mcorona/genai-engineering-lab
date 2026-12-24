@@ -258,6 +258,12 @@ def test_las_apis_del_inventario_son_las_del_modulo():
     assert sorted(re.findall(r'"([^"]+)"', bloque)) == sorted(INV.APIS)
 
 
+def test_el_modulo_habilita_lo_que_piden_api_gateway_y_cloud_trace():
+    """API Gateway needs these three services to create a config; Google asks for Cloud Trace to store OTLP traces."""
+    assert {"apigateway.googleapis.com", "servicemanagement.googleapis.com", "servicecontrol.googleapis.com",
+            "telemetry.googleapis.com", "cloudtrace.googleapis.com"} <= set(INV.APIS)
+
+
 def test_sin_cuenta_de_facturacion_el_presupuesto_es_no_medido():
     consultar, _ = _cli(LIMPIO)
     informe = INV.inventario(consultar, PROYECTO, cuenta=None)

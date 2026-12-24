@@ -30,7 +30,8 @@ APIS = ("run.googleapis.com", "sqladmin.googleapis.com", "firestore.googleapis.c
         "dlp.googleapis.com", "secretmanager.googleapis.com", "cloudkms.googleapis.com",
         "artifactregistry.googleapis.com", "telemetry.googleapis.com", "logging.googleapis.com",
         "monitoring.googleapis.com", "aiplatform.googleapis.com", "compute.googleapis.com", "dns.googleapis.com",
-        "iamcredentials.googleapis.com", "cloudresourcemanager.googleapis.com")
+        "iamcredentials.googleapis.com", "cloudresourcemanager.googleapis.com", "servicemanagement.googleapis.com",
+        "cloudtrace.googleapis.com")
 PROYECTO = re.compile(r"[a-z][a-z0-9-]{4,28}[a-z0-9]")
 NUMERO = re.compile(r"(?<![0-9])\d{12}(?![0-9])")
 

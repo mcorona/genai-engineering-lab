@@ -483,3 +483,10 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   the service's SQL guard nor undo what a query set; and the result file, which is public, did not mask tax ids, population ids
   or phone numbers. The verifier, on a throwaway local PostgreSQL, gives the same verdict as
   AWS on the ten rows of these five tasks in weeks 20 and 21 (4 of 5 in each: `c02-es` fails).
+- 2026-12-24: activity 6, an audit of the offline half before the deployment ($0). Fixed: the module now enables
+  `servicemanagement` (API Gateway needs it) and `cloudtrace` (Google asks for it to store traces); a block by Model Armor no
+  longer counts as the abstention that `n01-es` expects, so an outage cannot pass a task; a question that ends in error keeps
+  its bound on the ledger, because a model call that raised may be billed and adds nothing to the measured cost; the guardrail
+  cases send the questions with their output keys and format, as the agent receives them. To check live, before any question
+  to the model: whether Model Armor reports as skipped the filters the template does not use, which the adapter reads as a
+  block; and then whether Gemini answers inside the 15 s the worker gives each call.
