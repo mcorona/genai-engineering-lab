@@ -85,18 +85,19 @@ def llamador_de_herramientas(dep: Dependencias, vence: float) -> Callable[[str, 
     (`herramienta_no_disponible`)."""
     destino = dep.url_herramientas.rstrip("/") + "/herramientas"
 
-    def llamar(nombre: str, args: dict) -> dict:
-        if time.monotonic() >= vence:           # the loop stops after this step: its tools would only delay the end
-            return construccion._al_contrato_semana13(None, fallo=True)
+    def pedir(nombre: str, args: dict) -> dict | None:
         try:
             cuerpo = json.dumps(contrato.entrada_de_herramienta(nombre, args), ensure_ascii=False).encode("utf-8")
             cabeceras = {"Content-Type": "application/json",
                          "Authorization": "Bearer " + dep.identidad(dep.url_herramientas)}
             estado, datos = dep.post(destino, cuerpo, cabeceras, _plazo(vence))
         except Exception:
-            # Whatever failed, the model learns only that the tool did not answer: no text of the failure leaves here.
-            return construccion._al_contrato_semana13(None, fallo=True)
-        objeto = registro.objeto_json(datos) if estado == 200 else None
+            return None      # whatever failed, the model learns only that the tool did not answer
+        return registro.objeto_json(datos) if estado == 200 else None
+
+    def llamar(nombre: str, args: dict) -> dict:
+        # Past the deadline the loop stops after this step: its tools would only delay the end.
+        objeto = pedir(nombre, args) if time.monotonic() < vence else None
         return construccion._al_contrato_semana13(objeto, fallo=objeto is None)
 
     return llamar

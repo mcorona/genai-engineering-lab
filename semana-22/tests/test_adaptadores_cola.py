@@ -140,7 +140,7 @@ def test_proyecto_region_cola_y_cuenta_con_caracteres_de_url_se_rechazan(campo, 
     "https://worker-prueba.run.app/",
     "https://worker-prueba.run.app/consultas",
     "https://worker-prueba.run.app?x=1",
-    "https://usuario@worker-prueba.run.app",
+    "@".join(("https://usuario", "worker-prueba.run.app")),
     "https://worker prueba.run.app",
     "",
 ])

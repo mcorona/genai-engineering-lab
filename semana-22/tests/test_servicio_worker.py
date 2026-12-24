@@ -546,13 +546,14 @@ def test_la_llamada_a_herramientas_no_pasa_del_plazo_del_bucle():
     assert herramientas.peticiones[1][3] == 1.0
 
 
-def test_con_el_plazo_agotado_no_se_llama_a_ninguna_herramienta():
+def test_con_el_plazo_agotado_no_se_llama_a_ninguna_herramienta(monkeypatch):
     """The model may ask for many tools in its last step: with a second for each, the request would run past its 120 s."""
+    monkeypatch.setattr(agente_gcp.time, "monotonic", lambda: 98.0)
     herramientas, audiencias = HerramientasFalsas(), []
     montaje = montar()
     montaje["clientes"]["identidad"] = lambda audiencia: audiencias.append(audiencia) or TOKEN
     dependencias = dependencias_de(montaje, herramientas=herramientas)
-    resultado = agente_gcp.llamador_de_herramientas(dependencias, vence=time.monotonic() - 0.001)("describir_esquema", {})
+    resultado = agente_gcp.llamador_de_herramientas(dependencias, vence=98.0)("describir_esquema", {})
     assert resultado["error"]["tipo"] == "herramienta_no_disponible"
     assert herramientas.peticiones == [] and audiencias == []
 
