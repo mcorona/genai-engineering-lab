@@ -654,6 +654,16 @@ def _escribir_corrida(opciones: argparse.Namespace, contexto: Contexto, filas: l
                       "archivo": SALIDA.ruta_visible(ruta)}, ensure_ascii=False, indent=2))
 
 
+def _corrida_pagada(opciones: argparse.Namespace, fabrica: Callable) -> None:
+    contexto = fabrica(opciones)
+    filas: list[dict] = []
+    try:
+        correr(contexto.tareas, contexto.sesion, filas)
+    finally:                      # whatever ends the run, the questions already paid for are written
+        contexto.cerrar()
+        _escribir_corrida(opciones, contexto, filas)
+
+
 def main(argv: list[str] | None = None, *, fabrica: Callable | None = None) -> int:
     """Simulation by default: the plan, nothing called. `--si` acts. Returns 0 when the run completes (each task's
     result is in the file), 2 when it is refused before anything is sent."""
@@ -669,16 +679,11 @@ def main(argv: list[str] | None = None, *, fabrica: Callable | None = None) -> i
         print("simulation: nothing was called; add --si to act")
         return 0
     try:
-        contexto = (fabrica or construir_real)(opciones)
-    except Negativa as e:
+        with libro.exclusivo():
+            _corrida_pagada(opciones, fabrica or construir_real)
+    except (Negativa, L.LibroOcupado) as e:
         print(f"refused: {e}")
         return 2
-    filas: list[dict] = []
-    try:
-        correr(contexto.tareas, contexto.sesion, filas)
-    finally:                      # whatever ends the run, the questions already paid for are written
-        contexto.cerrar()
-        _escribir_corrida(opciones, contexto, filas)
     return 0
 
 

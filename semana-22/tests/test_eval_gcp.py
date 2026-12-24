@@ -316,6 +316,35 @@ def test_el_libro_se_escribe_con_modo_0600(tmp_path):
     assert stat.S_IMODE(os.stat(ruta.parent).st_mode) == 0o700
 
 
+def test_mientras_una_corrida_tiene_el_libro_otra_no_lo_toma(tmp_path):
+    ruta = tmp_path / "falta" / "gasto_a6.json"
+    with L.Libro(ruta).exclusivo():
+        with pytest.raises(L.LibroOcupado):
+            with L.Libro(ruta).exclusivo():
+                raise AssertionError("two runs held the ledger at once")
+        [candado] = ruta.parent.iterdir()
+        assert stat.S_IMODE(os.stat(candado).st_mode) == 0o600
+        assert stat.S_IMODE(os.stat(ruta.parent).st_mode) == 0o700
+
+
+def test_el_libro_se_suelta_aunque_la_corrida_falle(tmp_path):
+    libro = L.Libro(tmp_path / "gasto_a6.json")
+    with pytest.raises(KeyboardInterrupt):
+        with libro.exclusivo():
+            raise KeyboardInterrupt
+    with libro.exclusivo():
+        assert libro.entradas() == []
+
+
+def test_un_candado_que_es_un_enlace_no_se_sigue(tmp_path):
+    ajeno = tmp_path / "ajeno"
+    (tmp_path / "gasto_a6.json.lock").symlink_to(ajeno)
+    with pytest.raises(OSError):
+        with L.Libro(tmp_path / "gasto_a6.json").exclusivo():
+            pass
+    assert not ajeno.exists()
+
+
 def test_liberar_una_clave_que_no_existe_falla(tmp_path):
     with pytest.raises(KeyError):
         L.Libro(tmp_path / "gasto_a6.json").liberar("f" * 32)
@@ -973,6 +1002,20 @@ def test_con_si_y_fabrica_de_dobles_la_corrida_escribe_sin_datos_sensibles(tmp_p
     assert codigo == 0 and salida.exists()
     texto = capsys.readouterr().out + salida.read_text(encoding="utf-8")
     assert PREGUNTA_ID not in texto and TOKEN_LARGO not in texto and "proyecto-prueba" not in texto
+
+
+def test_dos_corridas_pagadas_a_la_vez_no_pasan_el_tope_la_segunda_se_refusa(tmp_path, capsys):
+    argumentos = ["--libro", str(tmp_path / "gasto_a6.json"), "--salida", str(tmp_path / "eval.json")]
+    segundas = []
+
+    def fabrica(opciones):                                      # the first run is under way when the second one starts
+        segundas.append(R.main(["--si", *argumentos], fabrica=_fallar_si_se_llama))
+        segundas.append(R.main(argumentos, fabrica=_fallar_si_se_llama))                        # the simulation still works
+        return _fabrica_de_dobles(tmp_path, [])(opciones)
+
+    assert R.main(["--si", *argumentos], fabrica=fabrica) == 0
+    assert segundas == [2, 0] and "refused: another run holds the ledger" in capsys.readouterr().out
+    assert R.main(["--si", *argumentos], fabrica=_fabrica_de_dobles(tmp_path, [])) == 0
 
 
 def test_si_la_corrida_se_interrumpe_las_preguntas_ya_pagadas_quedan_escritas(tmp_path):

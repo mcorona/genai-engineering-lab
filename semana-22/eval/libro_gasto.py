@@ -8,6 +8,7 @@ another mode, or whose entries have another shape stops the caller: an unreadabl
 from __future__ import annotations
 
 import contextlib
+import fcntl
 import json
 import os
 import re
@@ -28,6 +29,10 @@ _RUN = re.compile(r"[0-9a-f]{12}")
 
 class LibroIlegible(Exception):
     """The ledger cannot be trusted: unreadable, another mode, or entries outside their shape. The text names no value."""
+
+
+class LibroOcupado(Exception):
+    """Another paid run holds the ledger."""
 
 
 def _usd_valido(valor) -> bool:
@@ -70,11 +75,33 @@ def _cifras(usd: Decimal, tokens: int) -> None:
         raise ValueError("the tokens are a non-negative integer")
 
 
+def _tomar(descriptor: int) -> None:
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise LibroOcupado("another run holds the ledger") from None
+
+
 class Libro:
     """The ledger file: reservations, their closing and the sum that every cap is checked against."""
 
     def __init__(self, ruta: Path, *, tope_usd: Decimal = TECHO_USD, tope_tokens: int = TECHO_TOKENS):
         self.ruta, self.tope_usd, self.tope_tokens = Path(ruta), tope_usd, tope_tokens
+
+    @contextlib.contextmanager
+    def exclusivo(self):
+        """One paid run at a time: two would each see room under the cap and pass it together. The system drops the lock
+        when the process ends, so a crash leaves nothing to clean."""
+        self._crear_carpeta()
+        descriptor = os.open(f"{self.ruta}.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        try:
+            _tomar(descriptor)
+            yield
+        finally:
+            os.close(descriptor)
+
+    def _crear_carpeta(self) -> None:
+        self.ruta.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
 
     def entradas(self) -> list[dict]:
         try:
@@ -142,7 +169,7 @@ class Libro:
         raise KeyError("no reservation with that key")
 
     def _escribir(self, entradas: list[dict]) -> None:
-        self.ruta.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self._crear_carpeta()
         descriptor, temporal = tempfile.mkstemp(dir=self.ruta.parent, prefix=".gasto_", suffix=".tmp")
         try:
             with os.fdopen(descriptor, "w", encoding="utf-8") as f:
