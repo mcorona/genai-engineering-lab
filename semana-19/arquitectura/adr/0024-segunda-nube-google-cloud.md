@@ -175,7 +175,8 @@ hold the rest of the stack.
   unchanged.
 - **Queue wait guard.** Lambda's 60 s maximum event age has no Cloud Tasks equivalent. Before calling the model, the
   worker reads the document and, if it is already terminal or `ahora − creada > 60 s`, stores `error` with `motivo`
-  `vencida` and returns without running the loop.
+  `vencida` and returns without running the loop. The same read claims the question in a transaction: Cloud Tasks can
+  deliver a task more than once even with one attempt (D, activity 6), and a second run would be a second charge.
 - **`GET /consultas/{id}`.** The `api` service reads the document, compares `dueno` (another user gets the same 404
   `no_encontrada` as a missing id), treats a document whose `expira` has passed as missing (Firestore keeps an
   expired document readable until the TTL deletes it, typically within 24 h, D; the AWS read never compared the
@@ -245,7 +246,8 @@ hold the rest of the stack.
   stop reasons map to the loop's (tool use, end of turn, max tokens).
 - **Effort, cache and budget.** The loop runs with `esfuerzo="low"` as on AWS; the Claude adapter passes
   `output_config.effort` where the model accepts it (Claude Haiku 5.5) and drops it for Haiku 4.5, as
-  `converse_adaptador.py` does today. Prompt cache stays off (`CACHE_PROMPT=off`): the cache points of ADR 0014 are
+  `converse_adaptador.py` does today; the Gemini adapter turns it into the thinking level (`LOW`), because the default is
+  `MEDIUM` and thinking is billed as output (activity 6). Prompt cache stays off (`CACHE_PROMPT=off`): the cache points of ADR 0014 are
   not ported. The budget prices each call with the provider's list: Claude Haiku 4.5 in `us-east5` 1.10, 5.50 and
   cache 0.11 / 1.375 per million tokens; Gemini 3.5 Flash non-global 1.65 / 9.90 / 0.165. The per-task budget is
   `techo_semana20` (0.12 USD, 100,000 tokens), the value week 20's optimized run used; the USD and token caps are
