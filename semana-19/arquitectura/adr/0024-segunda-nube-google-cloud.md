@@ -170,7 +170,8 @@ hold the rest of the stack.
   `roles/run.invoker` only for `semana22-tareas`; concurrency 1; request timeout 120 s (the Lambda timeout). The
   loop's `max_segundos` is 98 s (`PLAZO_BUCLE_S`), leaving the same 22 s margin (the longest measured model call
   10.6923 s × 1.5 = 16.04 s rounded to 17 s, plus 5 s for the final write). Cloud Run has no remaining-time call in
-  the request, so the deadline is the configured 98 s. A caught exception stores `error` with `motivo` `crash`; a
+  the request, so the deadline is the configured 98 s. After it, one model call takes at most 15 s and Model Armor's
+  output check 5 s; the 2 s left store the answer, and the traces are sent only after that (activity 6). A caught exception stores `error` with `motivo` `crash`; a
   loop stopped by the deadline stores `error` with `motivo` `tiempo`; the terminal states and the `motivo` words are
   unchanged.
 - **Queue wait guard.** Lambda's 60 s maximum event age has no Cloud Tasks equivalent. Before calling the model, the
