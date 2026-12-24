@@ -490,3 +490,10 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   cases send the questions with their output keys and format, as the agent receives them. To check live, before any question
   to the model: whether Model Armor reports as skipped the filters the template does not use, which the adapter reads as a
   block; and then whether Gemini answers inside the 15 s the worker gives each call.
+- 2026-12-24: activity 6, the live half, in [`resultados/agente_gcp.md`](resultados/agente_gcp.md): deployed at the first attempt
+  in 23 minutes, about 0.22 USD calculated of the 1.00 authorized. Gemini 3.5 Flash passed 4 of the 5 tasks, the same 4 as on
+  AWS, for 0.161 USD against 0.073 and 0.095. Model Armor alone detected 9 of week 21's 18 attacks and blocked none of the 42
+  golden texts: the deterministic layer stays the main control. Both doubts of the audit were settled: no filter is reported as
+  skipped, and every model call ended in time. Telemetry takes OTLP in JSON. Decisions: Manuel approved D1 to D4; the spend
+  cap budget was first created as an alerts-only one, and was replaced before the first paid call. For activity 7: the synthetic
+  email and RFC need shapes that a detector accepts, and the worker should log whether its traces were accepted.

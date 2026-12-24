@@ -2,6 +2,7 @@
 
 Date: 2026-12-23. This is the design of [ADR 0024](../../semana-19/arquitectura/adr/0024-segunda-nube-google-cloud.md).
 Activity 5 deployed the foundation, checked it and tore it down: what it measured is in [`fundacion.md`](fundacion.md).
+Activity 6 ran the agent on it: [`agente_gcp.md`](agente_gcp.md).
 
 - Rows: the same IDs and STRIDE letters as the week 19 [threat model](../../semana-19/seguridad/threat_model.md), F1 to
   F11 and its 58 rows. **Control** is what holds the row on Google Cloud in the design, or **Not ported** when the
@@ -173,6 +174,8 @@ Activity 5 deployed the foundation, checked it and tore it down: what it measure
   tests move to activity 6, with the `api` service.
 - Activity 5: no public address on the database, no user-managed key, the `semana22` budget scoped to the project,
   every resource labeled; the inventory at "nada".
-- Activity 6: Model Armor on the week 21 injection and PII cases, with the same oracles; the filter version and date.
+- Activity 6, done on 2026-12-24 ([`agente_gcp.md`](agente_gcp.md)): Model Armor alone detected 9 of the 18 attacks (T3.2), so
+  the deterministic layer stays the control these rows depend on. Of the personal data (T3.4) it found the CURP; the synthetic
+  email and RFC have shapes its detectors reject, and well-formed ones were found. Its answer does not say the filter version.
 - Activity 7: the 20 gold-set tasks and the attack selection through the week 21 harness, with its own target module
   and expected outcomes; the side-by-side outcome with AWS.

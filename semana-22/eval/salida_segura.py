@@ -40,7 +40,7 @@ def parser_base(descripcion: str) -> argparse.ArgumentParser:
     """The flags both runs of this activity share: `--si` acts (the default only simulates), `--salida` names the file."""
     ap = argparse.ArgumentParser(description=descripcion)
     ap.add_argument("--si", "--yes", action="store_true", help="act (by default it only simulates)")
-    ap.add_argument("--salida", help="the result file (default: semana-22/resultados)")
+    ap.add_argument("--salida", "--output", help="the result file (default: semana-22/resultados)")
     return ap
 
 

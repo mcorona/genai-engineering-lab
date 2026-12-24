@@ -51,7 +51,7 @@ class ConectorProhibido:
     """A connector that must not be used: any refusal that opens a connection fails the test."""
 
     def connect(self, *args: Any, **kwargs: Any) -> None:
-        raise AssertionError("ninguna llamada de esta prueba puede abrir una conexion")
+        raise AssertionError("no call of this test may open a connection")
 
 
 class ConectorLocal:
@@ -82,7 +82,7 @@ def _sin_conexion():
 
 
 def _servir_prohibido(atender, *, servicio: str) -> None:
-    raise AssertionError("con una variable mala el servicio no debe servir")
+    raise AssertionError("the service must not serve with a bad variable")
 
 
 @pytest.fixture

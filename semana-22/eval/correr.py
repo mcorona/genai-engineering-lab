@@ -660,7 +660,7 @@ def _argumentos(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--humo", action="store_true", help="one harmless question instead of the five tasks")
     ap.add_argument("--url", help="the API's base URL (or S22_API_URL)")
     ap.add_argument("--tokens", help="the token file, usuario:token lines, mode 0600 (or S22_TOKENS)")
-    ap.add_argument("--usuario", default="analista")
+    ap.add_argument("--usuario", "--user", default="analista")
     ap.add_argument("--libro", help="the spend ledger (default: outside the repository)")
     return ap.parse_args(argv)
 

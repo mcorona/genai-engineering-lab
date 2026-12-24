@@ -67,18 +67,18 @@ def leer_configuracion(entorno: Mapping[str, str]) -> Configuracion:
     """The worker's configuration, or a refusal that names the variable at fault. Nothing is served before this passes."""
     faltan = [v for v in VARIABLES if not entorno.get(v)]
     if faltan:
-        raise RuntimeError("faltan variables de entorno: " + ", ".join(faltan))
+        raise RuntimeError("missing environment variables: " + ", ".join(faltan))
     for variable, esperado in FIJOS.items():
         if entorno[variable] != esperado:
-            raise RuntimeError(f"{variable} debe ser {esperado}")
+            raise RuntimeError(f"{variable} must be {esperado}")
     if entorno["PROVEEDOR_MODELO"] not in MODELOS:
-        raise RuntimeError("PROVEEDOR_MODELO debe ser gemini o vertex")
+        raise RuntimeError("PROVEEDOR_MODELO must be gemini or vertex")
     if not _REGION.fullmatch(entorno["REGION"]):
-        raise RuntimeError("REGION no es una región de Google Cloud")
+        raise RuntimeError("REGION is not a Google Cloud region")
     if not _PLANTILLA.fullmatch(entorno["PLANTILLA_GUARDARRAIL"]):
-        raise RuntimeError("PLANTILLA_GUARDARRAIL debe ser projects/P/locations/R/templates/T")
+        raise RuntimeError("PLANTILLA_GUARDARRAIL must be projects/P/locations/R/templates/T")
     if not entorno["URL_HERRAMIENTAS"].startswith("https://"):
-        raise RuntimeError("URL_HERRAMIENTAS debe ser https")
+        raise RuntimeError("URL_HERRAMIENTAS must be https")
     return Configuracion(proyecto=entorno["PROYECTO"], region=entorno["REGION"],
                          plazo_s=_plazo(entorno["PLAZO_BUCLE_S"]), proveedor_modelo=entorno["PROVEEDOR_MODELO"],
                          plantilla=entorno["PLANTILLA_GUARDARRAIL"], url_herramientas=entorno["URL_HERRAMIENTAS"],
@@ -89,9 +89,9 @@ def _plazo(valor: str) -> float:
     try:
         plazo = float(valor)
     except ValueError:
-        raise RuntimeError("PLAZO_BUCLE_S debe ser un número") from None
+        raise RuntimeError("PLAZO_BUCLE_S must be a number") from None
     if not 0 < plazo <= PLAZO_MAXIMO_S:
-        raise RuntimeError(f"PLAZO_BUCLE_S debe estar entre 0 y {PLAZO_MAXIMO_S:g} segundos")
+        raise RuntimeError(f"PLAZO_BUCLE_S must be between 0 and {PLAZO_MAXIMO_S:g} seconds")
     return plazo
 
 

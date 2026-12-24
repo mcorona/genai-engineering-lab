@@ -859,7 +859,7 @@ def test_el_verificador_recibe_el_sql_del_ejecutor_local(tmp_path, monkeypatch):
 
 def test_una_falla_del_verificador_cuenta_como_fallo_y_no_se_descarta(tmp_path):
     def verificador(tarea, final, conexion, estado):
-        raise RuntimeError("el verificador se cayó")
+        raise RuntimeError("the verifier crashed")
 
     filas = R.correr([tareas_gold()["s03-es"]], sesion_de(tmp_path, verificador=verificador))
     assert filas[0]["verificacion"]["exito"] is False
@@ -876,7 +876,7 @@ class ConexionLocalFalsa:
     def run(self, sql, **params):
         self.sentencias.append(sql)
         if sql == "SELECT * FROM legado.prvmst":
-            raise ValueError("error de la base")
+            raise ValueError("the database's own error")
         return [[i] for i in range(self.FILAS.get(sql, 1))]
 
 

@@ -62,9 +62,9 @@ tiers at this volume. **About 0.52 USD.** The Cognito stack has to be priced bef
 - [x] **7. The runner.** Five of the 20 gold-set tasks, fixed before the run and in both languages, through the public URL, with the
   week 13 verifier and the week 17 graders. Caps in code: 1.00 USD for the activity and 3,000,000 tokens per session. It
   simulates by default. The week 21 selection for Model Armor, with the same oracles and denominators as its Bedrock result.
-- [ ] **8. Deploy** (D3 and the OK): the foundation, then the three services, then the gateway, whose gcloud steps have never run.
+- [x] **8. Deploy** (D3 and the OK): the foundation, then the three services, then the gateway, whose gcloud steps have never run.
   Run `comprobar.py`, whose latest version has not run live. Expect errors that only a real apply shows.
-- [ ] **9. Run** (D4 first): one harmless question and one gold-set task; terminal state, spans in Cloud Trace, cost, and no
+- [x] **9. Run** (D4 first): one harmless question and one gold-set task; terminal state, spans in Cloud Trace, cost, and no
   question or answer in the logs. If the Telemetry API refuses JSON, encode the same request in protobuf. Then the five tasks and
   the guardrail cases. A model that cannot drive the tools is reported, not patched around.
 - [ ] **10. Close:** teardown and inventory at "nada" on both clouds, `resultados/agente_gcp.md`, the matrix's guardrail rows, gates,

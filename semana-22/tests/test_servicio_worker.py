@@ -372,7 +372,7 @@ def test_un_fallo_al_guardar_no_responde_200():
             return montaje["estado"].tomar(id_consulta)
 
         def actualizar_si_en_curso(self, id_consulta, campos):
-            raise RuntimeError("la base no responde")
+            raise RuntimeError("the database does not answer")
 
     with pytest.raises(RuntimeError):
         principal.atender(peticion(cuerpo_valido()), estado=EstadoQueNoGuarda(), correr=montaje["correr"],
@@ -384,11 +384,11 @@ def test_un_corredor_que_falla_guarda_error_crash_sin_texto_del_fallo():
     montaje["db"].documentos[("consultas", ID)] = documento_en_curso()
 
     def correr(_evento):
-        raise ValueError("texto de la pregunta dentro del fallo: " + PREGUNTA)
+        raise ValueError("a failure that carries the question: " + PREGUNTA)
 
     atender_con(montaje, correr=correr)
     assert fila(montaje)["estado"] == "error" and fila(montaje)["motivo"] == "crash"
-    assert "fallo" not in json.dumps(fila(montaje), ensure_ascii=False)
+    assert "a failure that carries" not in json.dumps(fila(montaje), ensure_ascii=False)
     assert PREGUNTA not in json.dumps(fila(montaje), ensure_ascii=False)
 
 
@@ -583,7 +583,7 @@ def test_si_la_respuesta_no_se_puede_guardar_las_trazas_salen_igual_y_no_quedan_
     clientes["db"].documentos[("consultas", ID)] = documento_en_curso()
 
     def no_guarda(_id, _campos):
-        raise RuntimeError("la base no responde")
+        raise RuntimeError("the database does not answer")
 
     clientes["estado"].actualizar_si_en_curso = no_guarda
     atender = principal.armar(principal.leer_configuracion(ENTORNO), clientes, ahora=lambda: AHORA)
