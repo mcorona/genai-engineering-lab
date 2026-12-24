@@ -67,7 +67,7 @@ tiers at this volume. **About 0.52 USD.** The Cognito stack has to be priced bef
 - [x] **9. Run** (D4 first): one harmless question and one gold-set task; terminal state, spans in Cloud Trace, cost, and no
   question or answer in the logs. If the Telemetry API refuses JSON, encode the same request in protobuf. Then the five tasks and
   the guardrail cases. A model that cannot drive the tools is reported, not patched around.
-- [ ] **10. Close:** teardown and inventory at "nada" on both clouds, `resultados/agente_gcp.md`, the matrix's guardrail rows, gates,
+- [x] **10. Close:** teardown and inventory at "nada" on both clouds, `resultados/agente_gcp.md`, the matrix's guardrail rows, gates,
   PR. Then remind Manuel that `semana22-operador` stays until activity 7 ends.
 
 Tasks 2, 3, 4 and 6 touch separate folders and can run in parallel; 1 comes before 3, and `Conexion` moves before 2.

@@ -83,7 +83,13 @@ character passes this filter, and the deterministic layer redacts it.
 
 ## 4. Teardown and inventory
 
-PENDING
+The first pass ended at 13:48 and removed everything that costs by the hour. As in activity 5, Cloud Run kept an address of the
+subnet: Google released it by 15:26, and a second pass, ended at 15:45, deleted the network (M).
+
+The final inventory, [`inventario_agente_gcp.json`](inventario_agente_gcp.json), read its 35 categories and says
+`"quedan": "nada"` (nothing left), with nothing unexpected and nothing unread (M). What stays outlives a session at no hourly
+cost: the key rings and keys, the enabled APIs, the `_Default` log bucket, the budgets and the operator account, until the end
+of activity 7. On AWS, the Cognito stack was deleted as well: no user pool is left in its region (M).
 
 ## 5. Cost
 
