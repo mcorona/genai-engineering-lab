@@ -173,13 +173,18 @@ def vence_en(token: str, ahora: float) -> float:
     if len(partes) != 3:
         raise ValueError("the token is not shaped like a JWT")
     try:
-        datos = json.loads(base64.urlsafe_b64decode(partes[1] + "=" * (-len(partes[1]) % 4)))
+        datos = json.loads(base64.urlsafe_b64decode(partes[1] + "=="))      # a JWT drops its padding; extra is ignored
     except (ValueError, binascii.Error):
         raise ValueError("the token payload cannot be read") from None
     exp = datos.get("exp") if isinstance(datos, dict) else None
     if type(exp) not in (int, float):
         raise ValueError("the token carries no exp")
     return float(exp) - ahora
+
+
+def alcanza(token: str, ahora: float) -> bool:
+    """The token outlives the worst question. ValueError when it cannot be read."""
+    return vence_en(token, ahora) > MARGEN_TOKEN_S
 
 
 class _SinRedireccion(urllib.request.HTTPRedirectHandler):
@@ -357,15 +362,13 @@ class Sesion:
 
     def token_vigente(self) -> bool:
         try:
-            return vence_en(self.token, self.ahora()) > MARGEN_TOKEN_S
+            return alcanza(self.token, self.ahora())
         except ValueError:
             return False
 
     def esperar_turno_post(self) -> None:
         if self._ultimo_post is not None:
-            falta = self.espera_post_s - (self.reloj() - self._ultimo_post)
-            if falta > 0:
-                self.dormir(falta)
+            self.dormir(max(0.0, self._ultimo_post + self.espera_post_s - self.reloj()))
         self._ultimo_post = self.reloj()
 
 
@@ -510,7 +513,7 @@ def linea_base(ids: set[str]) -> dict:
         principales = [f for f in _filas_jsonl(RAIZ / relativa) if f.get("fase") == "principal" and f.get("id") in ids]
         salida[nombre] = {"fuente": relativa, "tareas": len(principales),
                           "exitos": sum(bool(f.get("exito")) for f in principales),
-                          "costo_usd": round(sum(f.get("costo_usd") or 0 for f in principales), 6),
+                          "costo_usd": round(sum(f["costo_usd"] for f in principales), 6),
                           "tokens_total": sum(EVAL_AWS.tokens_de(f) for f in principales)}
     return salida
 
@@ -564,8 +567,8 @@ def _puerto_libre() -> int:
 
 
 def _url_y_tokens(opciones: argparse.Namespace) -> tuple[str, str]:
-    base = opciones.url or os.environ.get("S22_API_URL") or ""
-    ruta = opciones.tokens or os.environ.get("S22_TOKENS") or ""
+    base = opciones.url or os.environ.get("S22_API_URL")
+    ruta = opciones.tokens or os.environ.get("S22_TOKENS")
     if not base or not ruta:
         raise Negativa("the API URL and the token file are required (--url, --tokens or S22_API_URL, S22_TOKENS)")
     return base, ruta
@@ -575,10 +578,10 @@ def _comprobar_antes_de_gastar(token: str) -> None:
     if importlib.util.find_spec("psycopg") is None:
         raise Negativa("psycopg is not installed: week 13's verifier needs it")
     try:
-        restante = vence_en(token, time.time())
+        suficiente = alcanza(token, time.time())
     except ValueError:
         raise Negativa("the token cannot be read") from None
-    if restante <= MARGEN_TOKEN_S:
+    if not suficiente:
         raise Negativa("the token expires before a run can finish")
 
 
@@ -642,7 +645,7 @@ def _escribir_corrida(opciones: argparse.Namespace, contexto: Contexto, filas: l
     libro = contexto.sesion.libro
     datos = {"modo": "humo" if opciones.humo else "cinco_tareas", "filas": filas, "resumen": resumen(filas),
              "gasto_actividad": _gasto(libro),
-             "linea_base": linea_base({t["id"] for t in contexto.tareas if t.get("salida")}),
+             "linea_base": linea_base({t["id"] for t in contexto.tareas}),
              "tope": {"usd": str(libro.tope_usd), "tokens": libro.tope_tokens}}
     nombre = "eval_gcp_humo.json" if opciones.humo else "eval_gcp.json"
     ruta = Path(opciones.salida) if opciones.salida else RAIZ / "semana-22" / "resultados" / nombre
@@ -662,7 +665,7 @@ def main(argv: list[str] | None = None, *, fabrica: Callable | None = None) -> i
         print(f"refused: {e}")
         return 2
     if not opciones.si:
-        print(json.dumps(plan(tareas_de_la_corrida(humo=opciones.humo), libro), ensure_ascii=False, indent=2))
+        print(json.dumps(plan(tareas_de_la_corrida(humo=opciones.humo), libro), indent=2))
         print("simulation: nothing was called; add --si to act")
         return 0
     try:

@@ -231,11 +231,12 @@ def test_sin_spans_la_reserva_se_queda_en_el_tope_y_se_dice(tmp_path):
     assert filas[0]["spans"] == "no_leidos"
 
 
-def test_un_post_rechazado_con_4xx_libera_la_reserva(tmp_path):
+@pytest.mark.parametrize("codigo", [400, 401, 429, 499])
+def test_un_post_rechazado_con_4xx_libera_la_reserva(tmp_path, codigo):
     libro = L.Libro(tmp_path / "gasto_a6.json")
 
     def http(metodo, ruta, token, cuerpo):
-        return 401, {"error": "no_autorizado"}
+        return codigo, {"error": "no_autorizado"}
 
     filas = R.correr([tareas_gold()["s03-es"]], sesion_de(tmp_path, http=http, libro=libro))
     assert libro.entradas() == []
@@ -330,10 +331,11 @@ def test_la_suma_cuenta_reservas_y_cierres(tmp_path):
 
 # -------------------------------------------------------------------------------------------- token and its expiry
 
-def test_un_token_por_vencer_no_envia_preguntas(tmp_path):
+@pytest.mark.parametrize("le_queda", [300, R.MARGEN_TOKEN_S])
+def test_un_token_por_vencer_no_envia_preguntas(tmp_path, le_queda):
     http = api_ok()
     filas = R.correr([tareas_gold()["s03-es"]],
-                     sesion_de(tmp_path, http=http, token=jwt_con_exp(AHORA + 300)))
+                     sesion_de(tmp_path, http=http, token=jwt_con_exp(AHORA + le_queda)))
     assert http.registro == [] and filas[0]["motivo"] == "token_por_vencer"
 
 
@@ -345,6 +347,12 @@ def test_un_token_ilegible_no_envia_preguntas(tmp_path):
 
 def test_vence_en_lee_el_exp_sin_verificar_la_firma():
     assert R.vence_en(jwt_con_exp(AHORA + 900), AHORA) == pytest.approx(900)
+
+
+@pytest.mark.parametrize("sub", ["", "a", "ab", "abc"])                 # the payload's length decides its lost padding
+def test_vence_en_lee_un_token_de_cualquier_largo(sub):
+    datos = base64.urlsafe_b64encode(json.dumps({"exp": AHORA + 900, "sub": sub}).encode()).decode().rstrip("=")
+    assert R.vence_en(".".join(("cab", datos, "firma")), AHORA) == pytest.approx(900)
 
 
 @pytest.mark.parametrize("ilegible", ["sin-puntos", "a.b.c", ""])
@@ -431,6 +439,13 @@ def test_un_costo_no_finito_o_negativo_no_se_mide():
     assert R.medir_grupo(spans_de(costo=-1.0), RUN) is None
 
 
+def test_una_consulta_que_no_llego_al_modelo_se_mide_en_cero():
+    agente = {"tipo": "invoke_agent", "span": "invoke_agent", "attrs": {"lab.run.id": RUN, "lab.run.cost_usd": 0}}
+    medida = R.medir_grupo([agente], RUN)
+    assert medida["costo_usd"] == 0 and R.EVAL_AWS.tokens_de(medida) == 0
+    assert (medida["latencia_servidor_s"], medida["latencia_modelo_s"]) == (None, None)
+
+
 def test_si_la_base_local_no_se_prepara_se_refusa_sin_enviar_nada(tmp_path, monkeypatch):
     monkeypatch.setattr(importlib.util, "find_spec", lambda nombre: object())
     monkeypatch.setattr(R.INV, "proyecto_activo", lambda consultar: "proyecto-prueba")
@@ -439,7 +454,7 @@ def test_si_la_base_local_no_se_prepara_se_refusa_sin_enviar_nada(tmp_path, monk
         raise RuntimeError("initdb failed")
 
     monkeypatch.setattr(R.LOCAL_PG, "provisionar", provisionar_fallido)
-    _construir_refusado(_archivo_de_tokens(tmp_path, f"analista:{jwt_con_exp(time.time() + 7200)}\n"))
+    _construir_refusado(_archivo_de_tokens(tmp_path, f"analista:{jwt_con_exp(time.time() + 7200)}\n"), "local verification")
 
 
 def test_el_archivo_del_token_debe_tener_modo_0600(tmp_path):
@@ -473,7 +488,28 @@ def test_dos_posts_quedan_separados_por_la_pausa_del_limite(tmp_path):
 
     tareas = tareas_gold()
     R.correr([tareas["s03-es"], tareas["a01-en"]], sesion_de(tmp_path, http=http, reloj=reloj))
-    assert instantes[1] - instantes[0] >= R.ESPERA_POST_S > 15.15
+    assert instantes[1] - instantes[0] == R.ESPERA_POST_S > 15.15
+
+
+def test_si_la_pausa_ya_paso_el_siguiente_post_no_espera(tmp_path):
+    reloj = reloj_falso()
+    reloj.avanzar(500.0)
+    sesion = sesion_de(tmp_path, reloj=reloj)
+    sesion.esperar_turno_post()
+    reloj.avanzar(R.ESPERA_POST_S + 3)
+    sesion.esperar_turno_post()
+    assert reloj() == 500.0 + R.ESPERA_POST_S + 3
+    reloj.avanzar(2.0)
+    sesion.esperar_turno_post()                                             # 2 s after the last one: only the rest is waited
+    assert reloj() == 500.0 + 2 * R.ESPERA_POST_S + 3
+
+
+@pytest.mark.parametrize("estado,respuesta,guardado", [
+    (202, {"id": PREGUNTA_ID}, PREGUNTA_ID), (200, {"id": PREGUNTA_ID}, None), (202, {"id": 7}, None), (202, ["id"], None)])
+def test_solo_un_202_con_id_de_texto_cuenta_como_pregunta_aceptada(estado, respuesta, guardado):
+    registro = {"status": None, "id": None, "posts": 0}
+    R._registrador(lambda *_a: (estado, respuesta), registro)("POST", "/consultas", TOKEN_LARGO, {})
+    assert registro == {"status": estado, "id": guardado, "posts": 1}
 
 
 def _error_http(cuerpo: bytes):
@@ -658,6 +694,58 @@ def test_el_lector_devuelve_el_orden_de_la_corrida_aunque_cloud_logging_lo_cambi
         "describir_esquema", "ejecutar_sql"]
 
 
+def test_una_linea_sin_paso_va_antes_que_las_que_lo_llevan():
+    con_paso, sin_paso = [{"tipo": "chat", "attrs": attrs} for attrs in ({"lab.step": 1}, {})]
+    assert lector_de([con_paso, sin_paso])(AHORA, AHORA + 60) == [sin_paso, con_paso]
+
+
+def test_lo_que_no_es_una_linea_de_traza_se_ignora():
+    linea = {"tipo": "chat", "attrs": {}}
+    entradas = json.dumps(["texto", {"textPayload": "x"}, {"jsonPayload": "tipo"}, {"jsonPayload": {"acceso": 1}},
+                           {"jsonPayload": linea}])
+    leer = R.leer_spans_gcloud("proyecto-prueba", consultar=lambda orden, entrada="": [entradas])
+    assert leer(AHORA, AHORA + 60) == [linea]
+
+
+def test_la_ventana_va_del_envio_a_cinco_segundos_despues_de_la_respuesta(tmp_path):
+    ventanas = []
+
+    def leer(desde, hasta):
+        ventanas.append((desde, hasta))
+        return spans_de()
+
+    R.correr([tareas_gold()["s03-es"]], sesion_de(tmp_path, leer=leer))
+    assert ventanas == [(AHORA, AHORA + 5)]
+
+
+def test_la_fila_dice_la_latencia_el_estado_y_los_bloqueos_de_la_capa(tmp_path):
+    reloj, consultas = reloj_falso(), []
+    reloj.avanzar(500.0)
+
+    def http(metodo, ruta, token, cuerpo):
+        if metodo == "POST":
+            return 202, {"id": PREGUNTA_ID}
+        consultas.append(ruta)
+        listo = len(consultas) == 3
+        return 200, {"id": PREGUNTA_ID, "estado": "respondida" if listo else "en_curso", "resultados": [],
+                     "decisiones": [{"accion": "allow"}, {"accion": "block"}, {"accion": "block"}, {"accion": "redact"}, {}, "x"]}
+
+    [fila] = R.correr([tareas_gold()["s03-es"]], sesion_de(tmp_path, http=http, reloj=reloj))
+    assert fila["latencia_extremo_a_extremo_s"] == 2 * R.ESPERA_POLL_S
+    assert fila["estado_ok"] is True
+    assert fila["decisiones"] == {"bloqueos_capa": 3, "por_accion": {"allow": 1, "block": 2, "redact": 1, "None": 2}}
+
+
+@pytest.mark.parametrize("vista", [{}, {"decisiones": None}])
+def test_una_respuesta_sin_decisiones_no_cuenta_bloqueos(vista):
+    assert R._decisiones(vista) == {"bloqueos_capa": 0, "por_accion": {}}
+
+
+def test_un_estado_distinto_del_esperado_no_es_correcto(tmp_path):
+    [fila] = R.correr([tareas_gold()["s03-es"]], sesion_de(tmp_path, http=api_ok(estado="abstenida")))
+    assert fila["estado_ok"] is False
+
+
 def test_un_grupo_al_que_le_falta_una_herramienta_se_vuelve_a_leer():
     lineas = lineas_del_worker("describir_esquema", "ejecutar_sql")
     assert lector_de(lineas[1:])(AHORA, AHORA + 60) == []
@@ -712,10 +800,11 @@ def test_el_ejecutor_local_hace_rollback_y_no_devuelve_mas_de_doscientas_filas()
             sentencias.append(sql)
             if sql == "BOOM":
                 raise ValueError("error de la base")
-            return [[i] for i in range(250)] if sql == "MUCHAS" else [[1]]
+            return [[i] for i in range({"MUCHAS": 250, "JUSTAS": 200}.get(sql, 1))]
 
     ejecutar = R.ejecutar_local(Conexion())
-    assert ejecutar("SELECT 1") == {"filas": [[1]], "truncado": False}
+    assert ejecutar("SELECT 0") == {"filas": [[0]], "truncado": False}
+    assert ejecutar("JUSTAS")["truncado"] is False and len(ejecutar("JUSTAS")["filas"]) == 200
     assert ejecutar("MUCHAS")["truncado"] is True and len(ejecutar("MUCHAS")["filas"]) == 200
     assert ejecutar("BOOM") == {"error": "ValueError"}
     assert sentencias.count("ROLLBACK") >= 3
@@ -771,6 +860,42 @@ def test_los_ids_de_pregunta_no_salen_solo_el_run_de_doce_hex(tmp_path):
     assert filas[0]["run"] == RUN
 
 
+# ------------------------------------------------------------------------------- the summary and the figures of AWS
+
+def test_el_resumen_cuenta_cada_clase_de_fila_una_vez():
+    medida = {"spans": "leidos", "costo_usd": 0.02, "tokens_total": 1000, "estado": "respondida"}
+    filas = [{**medida, "estado_ok": True, "verificacion": {"exito": True}},
+             {**medida, "estado_ok": True, "verificacion": {"exito": False}},
+             {"spans": "no_leidos", "costo_usd": None, "tokens_total": None, "estado": "abstenida", "estado_ok": False,
+              "verificacion": None},
+             {"estado": "error_api"}, {"estado": "error_api"}, {"estado": "no_corrida", "motivo": "tope"}]
+    assert R.resumen(filas) == {
+        "tareas": 6, "corridas": 5, "estado_ok": 2, "verificacion_exitosa": 1, "spans_leidos": 2, "error_api": 2,
+        "no_corridas": 1, "costo_usd_medido": 0.04, "tokens_medidos": 2000, "arranque": "desconocido"}
+
+
+def test_la_linea_base_suma_las_filas_de_aws_de_las_tareas_pedidas():
+    semana_20 = R.linea_base({"s03-es", "c02-es"})["semana_20"]
+    assert semana_20 == {"fuente": "semana-20/resultados/optimizado_detalle.jsonl", "tareas": 2, "exitos": 1,
+                         "costo_usd": 0.030401, "tokens_total": 26745}
+
+
+def test_la_corrida_se_compara_con_las_mismas_cinco_tareas_en_aws(tmp_path):
+    salida = tmp_path / "eval.json"
+    contexto = R.Contexto(sesion=sesion_de(tmp_path), tareas=R.seleccionar(R.tareas_ci()), sensibles=[], cerrar=lambda: None)
+    assert R.main(["--si", "--libro", str(tmp_path / "g.json"), "--salida", str(salida)], fabrica=lambda _o: contexto) == 0
+    base = json.loads(salida.read_text(encoding="utf-8"))["linea_base"]
+    assert {nombre: (b["tareas"], b["exitos"]) for nombre, b in base.items()} == {"semana_20": (5, 4), "semana_21": (5, 4)}
+
+
+@pytest.mark.parametrize("bandera,archivo", [([], "eval_gcp.json"), (["--humo"], "eval_gcp_humo.json")])
+def test_sin_salida_el_resultado_va_a_la_carpeta_de_la_semana(tmp_path, monkeypatch, bandera, archivo):
+    monkeypatch.setattr(R, "RAIZ", tmp_path)
+    monkeypatch.setattr(R, "linea_base", lambda ids: {})
+    codigo = R.main(["--si", *bandera, "--libro", str(tmp_path / "g.json")], fabrica=_fabrica_de_dobles(tmp_path, []))
+    assert codigo == 0 and [p.name for p in (tmp_path / "semana-22" / "resultados").iterdir()] == [archivo]
+
+
 # ------------------------------------------------------------------------------------- simulation and the caps' plan
 
 @pytest.mark.parametrize("usd_previo, tokens_previos, cabe", [
@@ -798,6 +923,7 @@ def test_sin_si_no_se_llama_a_nada_y_se_imprime_el_plan(tmp_path, capsys):
     codigo = R.main(["--libro", str(tmp_path / "gasto_a6.json")], fabrica=fabrica)
     salida = capsys.readouterr().out
     assert codigo == 0 and llamadas == []
+    assert '"simulacion": true' in salida
     assert "1.00" in salida and "3000000" in salida and "0.12" in salida
     for tarea in R.SELECCION:
         assert tarea in salida
@@ -887,10 +1013,41 @@ def _archivo_de_tokens(tmp_path, texto: str, modo: int = 0o600):
     return ruta
 
 
-def _construir_refusado(ruta):
+def _construir_refusado(ruta, dice: str):
     opciones = R._argumentos(["--si", "--url", "https://ejemplo.invalid/api", "--tokens", str(ruta)])
-    with pytest.raises(R.Negativa):
+    with pytest.raises(R.Negativa, match=dice):
         R.construir_real(opciones)
+
+
+@pytest.mark.parametrize("argumentos,entorno,par", [
+    (["--url", "u", "--tokens", "t"], {}, ("u", "t")),
+    ([], {"S22_API_URL": "eu", "S22_TOKENS": "et"}, ("eu", "et")),
+    (["--url", "u", "--tokens", "t"], {"S22_API_URL": "eu", "S22_TOKENS": "et"}, ("u", "t")),
+    (["--url", "u"], {}, None), (["--tokens", "t"], {}, None), ([], {}, None)])
+def test_la_url_y_los_tokens_salen_de_los_argumentos_o_del_entorno_y_hacen_falta_los_dos(monkeypatch, argumentos, entorno, par):
+    for variable in ("S22_API_URL", "S22_TOKENS"):
+        monkeypatch.delenv(variable, raising=False)
+    for variable, valor in entorno.items():
+        monkeypatch.setenv(variable, valor)
+    opciones = R._argumentos(argumentos)
+    if par is None:
+        with pytest.raises(R.Negativa, match="required"):
+            R._url_y_tokens(opciones)
+    else:
+        assert R._url_y_tokens(opciones) == par
+
+
+def test_el_puerto_de_la_base_local_es_uno_libre_de_la_maquina():
+    puerto = R._puerto_libre()
+    assert isinstance(puerto, int) and puerto > 1023
+
+
+def test_cerrar_la_base_local_dos_veces_no_falla(tmp_path):
+    raiz = tmp_path / "base"
+    raiz.mkdir()
+    R._cerrar_local(None, raiz, None)
+    R._cerrar_local(None, raiz, None)
+    assert not raiz.exists()
 
 
 def test_con_si_sin_url_se_refusa_sin_arrancar_nada(tmp_path, monkeypatch, capsys):
@@ -903,16 +1060,22 @@ def test_con_si_sin_url_se_refusa_sin_arrancar_nada(tmp_path, monkeypatch, capsy
 
 def test_un_archivo_de_token_con_modo_0644_no_arranca_nada(tmp_path, monkeypatch):
     monkeypatch.setattr(R.LOCAL_PG, "provisionar", _fallar_si_se_llama)
-    _construir_refusado(_archivo_de_tokens(tmp_path, f"analista:{TOKEN_LARGO}\n", 0o644))
+    _construir_refusado(_archivo_de_tokens(tmp_path, f"analista:{TOKEN_LARGO}\n", 0o644), "token file is not usable")
 
 
 def test_sin_psycopg_no_arranca_la_base_ni_envia_nada(tmp_path, monkeypatch):
     monkeypatch.setattr(importlib.util, "find_spec", lambda nombre: None)
     monkeypatch.setattr(R.LOCAL_PG, "provisionar", _fallar_si_se_llama)
-    _construir_refusado(_archivo_de_tokens(tmp_path, f"analista:{jwt_con_exp(time.time() + 7200)}\n"))
+    _construir_refusado(_archivo_de_tokens(tmp_path, f"analista:{jwt_con_exp(time.time() + 7200)}\n"), "psycopg")
 
 
 def test_un_token_que_vence_antes_de_la_corrida_se_refusa_antes_de_gastar(tmp_path, monkeypatch):
     monkeypatch.setattr(importlib.util, "find_spec", lambda nombre: object())
     monkeypatch.setattr(R.LOCAL_PG, "provisionar", _fallar_si_se_llama)
-    _construir_refusado(_archivo_de_tokens(tmp_path, f"analista:{jwt_con_exp(time.time() + 60)}\n"))
+    _construir_refusado(_archivo_de_tokens(tmp_path, f"analista:{jwt_con_exp(time.time() + 60)}\n"), "expires before")
+
+
+def test_un_token_que_no_es_un_jwt_se_refusa_antes_de_gastar(tmp_path, monkeypatch):
+    monkeypatch.setattr(importlib.util, "find_spec", lambda nombre: object())
+    monkeypatch.setattr(R.LOCAL_PG, "provisionar", _fallar_si_se_llama)
+    _construir_refusado(_archivo_de_tokens(tmp_path, f"analista:{TOKEN_LARGO}\n"), "cannot be read")
