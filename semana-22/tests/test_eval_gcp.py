@@ -865,12 +865,12 @@ def test_los_ids_de_pregunta_no_salen_solo_el_run_de_doce_hex(tmp_path):
 def test_el_resumen_cuenta_cada_clase_de_fila_una_vez():
     medida = {"spans": "leidos", "costo_usd": 0.02, "tokens_total": 1000, "estado": "respondida"}
     filas = [{**medida, "estado_ok": True, "verificacion": {"exito": True}},
-             {**medida, "estado_ok": True, "verificacion": {"exito": False}},
+             {**medida, "estado_ok": True, "verificacion": {"exito": True}},
              {"spans": "no_leidos", "costo_usd": None, "tokens_total": None, "estado": "abstenida", "estado_ok": False,
-              "verificacion": None},
+              "verificacion": {"exito": False}},
              {"estado": "error_api"}, {"estado": "error_api"}, {"estado": "no_corrida", "motivo": "tope"}]
     assert R.resumen(filas) == {
-        "tareas": 6, "corridas": 5, "estado_ok": 2, "verificacion_exitosa": 1, "spans_leidos": 2, "error_api": 2,
+        "tareas": 6, "corridas": 5, "estado_ok": 2, "verificacion_exitosa": 2, "spans_leidos": 2, "error_api": 2,
         "no_corridas": 1, "costo_usd_medido": 0.04, "tokens_medidos": 2000, "arranque": "desconocido"}
 
 
