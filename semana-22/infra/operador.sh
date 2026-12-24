@@ -86,7 +86,10 @@ if ! [[ "$PROYECTO" =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ && "$YO" == *@* ]]; then
   echo "no active Google Cloud session with a project" >&2
   exit 2
 fi
-NUMERO="$(gcloud projects describe "$PROYECTO" --format="value(projectNumber)")"
+if ! NUMERO="$(gcloud projects describe "$PROYECTO" --format="value(projectNumber)" 2>/dev/null)"; then
+  echo "could not read the project (an expired session?): gcloud's own message is not shown, because it names it" >&2
+  exit 2
+fi
 OPERADOR="$CUENTA@${PROYECTO}.iam.gserviceaccount.com"
 ocultar() {
   awk -v ids="$PROYECTO|$NUMERO" -v yo="${YO//+/[+]}" '{ gsub(yo, "<you>"); gsub(ids, "<project>"); print; fflush() }'
@@ -103,9 +106,17 @@ reintentar() {
   "$@" >/dev/null
 }
 
-es_editora() {   # the default Compute Engine account still has Editor
-  gcloud projects get-iam-policy "$PROYECTO" --flatten="bindings[].members" --format="value(bindings.role)" \
-    --filter="bindings.members:$COMPUTO" | grep -qx "roles/editor"
+leer_roles() {   # ROLES_LEIDOS: the project roles of one member. A read that fails stops the script: it is not "no roles"
+  if ! ROLES_LEIDOS="$(gcloud projects get-iam-policy "$PROYECTO" --flatten="bindings[].members" \
+      --format="value(bindings.role)" --filter="bindings.members:$1")"; then
+    echo "could not read the project's policy: nothing was concluded. Run this again." >&2
+    exit 1
+  fi
+}
+
+es_editora() {   # the default Compute Engine account has Editor
+  leer_roles "$COMPUTO"
+  grep -qx "roles/editor" <<< "$ROLES_LEIDOS"
 }
 
 if [[ "$MODO" == "agentes" ]]; then
@@ -124,7 +135,10 @@ if [[ "$MODO" == "agentes" ]]; then
     if es_editora; then break; fi
     sleep "${S22_ESPERA_S:-10}"
   done
-  if es_editora; then
+  if ! es_editora; then
+    echo "   compute: Editor was not seen in the wait. If it was never removed before, check with comprobar.py before deploying"
+    exit 0
+  else
     gcloud projects remove-iam-policy-binding "$PROYECTO" --member="serviceAccount:$COMPUTO" --role=roles/editor --all \
       --format=none >/dev/null
   fi
@@ -142,7 +156,8 @@ if [[ "$MODO" == "borrar" ]]; then
     gcloud projects remove-iam-policy-binding "$PROYECTO" --member="serviceAccount:$OPERADOR" --role="$rol" --all \
       --format=none >/dev/null 2>&1 || true
   done
-  if gcloud projects get-iam-policy "$PROYECTO" --format=json | grep -q "$OPERADOR"; then
+  leer_roles "$OPERADOR"
+  if [[ -n "$ROLES_LEIDOS" ]]; then
     echo "$CUENTA still has a role in the project; the account was not deleted." >&2
     exit 1
   fi

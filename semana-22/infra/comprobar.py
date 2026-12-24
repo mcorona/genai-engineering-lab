@@ -2,10 +2,10 @@
 
     python semana-22/infra/comprobar.py [--cuenta-facturacion <billing-account>]
 
-The plan check reads what Terraform means to do; this reads what exists: the database has no public address and takes only
-certificates and IAM users, no service account of the lab has a user-managed key, the default Compute Engine account has
-no role, the `semana22` budget covers this project alone, and the loader's own report. What cannot be read does not pass.
-The labels are checked on the plan (verificar_plan.py): with no changes pending, the plan is what is deployed.
+The plan check reads what Terraform means to do; this reads what exists: the database has no public address, requires a
+client certificate and admits IAM users; no service account of the lab has a user-managed key; the default Compute Engine
+account has no role; the `semana22` budget covers this project alone; and the last loader execution's own report. What
+cannot be read does not pass. The labels are not read here: verificar_plan.py checks them on a plan.
 No project id, project number or billing account appears in the report.
 """
 from __future__ import annotations
@@ -25,7 +25,10 @@ _spec.loader.exec_module(INV)
 INSTANCIA, TRABAJO, PRESUPUESTO = "semana22-bd", "semana22-cargador", "semana22"
 BANDERA_IAM = {"name": "cloudsql.iam_authentication", "value": "on"}
 UMBRALES = {(0.5, "CURRENT_SPEND"), (0.9, "CURRENT_SPEND"), (1.0, "CURRENT_SPEND"), (1.0, "FORECASTED_SPEND")}
-FILTRO_CARGADOR = (f'resource.type="cloud_run_job" AND resource.labels.job_name="{TRABAJO}" AND jsonPayload.cargador:*')
+FILTRO_CARGADOR = ('resource.type="cloud_run_job" AND labels."run.googleapis.com/execution_name"="{}" '
+                   'AND jsonPayload.cargador:*')
+# Accounts that exist in every deployment: if the list lacks them, it was not measured.
+SIEMPRE = {"semana22-operador", "semana22-cargador"}
 
 
 class Lector:
@@ -77,7 +80,8 @@ def llaves_de_cuentas(lector: Lector, _cuenta: str | None) -> dict | None:
                             formato="value(name)") for c in revisadas]
     if None in llaves:
         return None
-    return {"ok": not any(llaves), "cuentas_revisadas": len(revisadas), "llaves": sum(map(len, llaves))}
+    estan = SIEMPRE <= {c.split("@", 1)[0] for c in revisadas}
+    return {"ok": estan and not any(llaves), "cuentas_revisadas": len(revisadas), "llaves": sum(map(len, llaves))}
 
 
 def cuenta_de_computo(lector: Lector, _cuenta: str | None) -> dict | None:
@@ -105,8 +109,16 @@ def presupuesto(lector: Lector, cuenta: str | None) -> dict | None:
 
 
 def cargador(lector: Lector, _cuenta: str | None) -> dict | None:
-    """The report of the job's last execution, which the job writes after checking its own load."""
-    entradas = lector.json("logging read", FILTRO_CARGADOR, "--limit=1", "--freshness=1d", tipo=list)
+    """The report the job writes after checking its own load. Only its last execution's: the log outlives a teardown, and
+    a report of an earlier session must not pass for this one's."""
+    ejecuciones = lector.json("run jobs executions list", f"--job={TRABAJO}", f"--region={INV.REGION}",
+                              "--sort-by=~metadata.creationTimestamp", "--limit=1", tipo=list)
+    if ejecuciones is None:
+        return None
+    if not ejecuciones or _campo(ejecuciones[0], "status", "succeededCount") != 1:
+        return {"ok": False, "ultima_ejecucion": "fallida o en curso" if ejecuciones else "ninguna"}
+    entradas = lector.json("logging read", FILTRO_CARGADOR.format(_campo(ejecuciones[0], "metadata", "name")), "--limit=1",
+                           "--freshness=1d", tipo=list)
     if entradas is None:
         return None
     informe = entradas[0]["jsonPayload"]["cargador"] if entradas else {}

@@ -231,6 +231,7 @@ def test_consultar_no_pregunta_no_habilita_apis_y_no_distingue_un_fallo_de_un_va
     assert INV.consultar(guion("cat"), entrada="por la entrada") == ["por la entrada"]
     assert INV.consultar(guion('read x && echo entrada; '
                                'echo "$CLOUDSDK_CORE_DISABLE_PROMPTS $CLOUDSDK_CORE_SHOULD_PROMPT_TO_ENABLE_API"')) == ["1 false"]
+    assert INV.consultar(guion("echo; echo")) is None       # resources whose name the format did not find: not zero
     assert INV.consultar(guion("exit 0")) == [] and INV.consultar(guion("echo parcial; exit 3")) is None
     assert INV.consultar([str(tmp_path / "no-existe")]) is None
     monkeypatch.setattr(INV, "ESPERA_S", 0.2)
@@ -401,6 +402,7 @@ case "$*" in
   *get-iam-policy*) echo '{}'; exit 0 ;;
   *"budgets list"*|*"buckets list"*) echo '[]'; exit 0 ;;
   *dlp.googleapis.com*) echo '{}'; exit 0 ;;
+  *"name~^serverless-ipv4"*) printf '%s' "$RETENIDA"; exit 0 ;;
 esac
 echo "WARNING: acting on PROYECTO (NUMERO)" >&2
 """.replace("PROYECTO", PROYECTO).replace("NUMERO", NUMERO).replace("DIGEST", DIGEST).replace(
@@ -415,7 +417,7 @@ def _actuar(nombre, *args, tmp_path, existe, **extra):
         (carpeta / herramienta).write_text(FALSO, encoding="utf-8")
         (carpeta / herramienta).chmod(0o755)
     r = _script(nombre, *args, tmp_path=tmp_path, extra={
-        "REGISTRO": str(registro), "EXISTE": "0" if existe else "1", "FALLA": "", "EDITORA": "", "URL_API": "",
+        "REGISTRO": str(registro), "EXISTE": "0" if existe else "1", "FALLA": "", "EDITORA": "", "URL_API": "", "RETENIDA": "",
         "S22_ESTADO": str(tmp_path / "estado" / "terraform.tfstate"), "S22_CUENTA_FACTURACION": CUENTA, "S22_ESPERA_S": "0",
         **extra})
     return r, registro.read_text(encoding="utf-8").splitlines()
@@ -507,9 +509,12 @@ def test_destruir_si_borra_el_gateway_antes_y_termina_con_el_inventario(tmp_path
     assert not (tmp_path / "estado" / "imagenes.tfvars.json").exists()     # the next session starts without images
 
 
-def test_un_desmontaje_incompleto_muestra_el_inventario_y_lo_dice(tmp_path):
-    """Cloud Run keeps the subnet's addresses 1 to 2 hours: the first pass is expected to leave the network."""
-    r, comandos = _actuar("destruir.sh", "--si", tmp_path=tmp_path, existe=False, FALLA="destroy ")
+@pytest.mark.parametrize("retenida", ["", "serverless-ipv4-cloudrun-1"])
+def test_un_desmontaje_incompleto_muestra_el_inventario_y_lo_dice(tmp_path, retenida):
+    """Cloud Run keeps the subnet's addresses 1 to 2 hours: the first pass is expected to leave the network. The script
+    says so only when an address is there: any other failure must not look normal."""
+    r, comandos = _actuar("destruir.sh", "--si", tmp_path=tmp_path, existe=False, FALLA="destroy ", RETENIDA=retenida)
+    assert ("Cloud Run still holds" in r.stdout) == bool(retenida)
     assert r.returncode == 3 and "run it again in 2 hours" in r.stdout and "Clean inventory" not in r.stdout
     _orden(comandos, "destroy ", "services list")
     assert (tmp_path / "estado" / "imagenes.tfvars.json").exists()
@@ -578,6 +583,25 @@ def test_operador_agentes_quita_editor_a_la_cuenta_de_computo_o_falla(tmp_path, 
     [quitado] = [c for c in comandos if "remove-iam-policy-binding" in c]
     assert f"serviceAccount:{NUMERO}-compute@" in quitado and "--role=roles/editor" in quitado
     assert r.returncode == codigo and ("has no Editor role" in r.stdout) == (codigo == 0)
+
+
+def test_operador_agentes_no_declara_limpia_una_cuenta_que_no_vio(tmp_path):
+    r, comandos = _actuar("operador.sh", "--agentes", "--si", tmp_path=tmp_path, existe=True)
+    assert r.returncode == 0 and "has no Editor role" not in r.stdout and "was not seen" in r.stdout
+
+
+@pytest.mark.parametrize("args", [("--agentes", "--si"), ("--borrar", "--si")])
+def test_operador_sin_poder_leer_la_politica_falla_y_no_borra_la_cuenta(tmp_path, args):
+    """A read that fails looks like an answer without the role: it must stop the script, not clear the account."""
+    r, comandos = _actuar("operador.sh", *args, tmp_path=tmp_path, existe=True, FALLA=" get-iam-policy ")
+    assert r.returncode == 1 and "could not read the project's policy" in r.stdout
+    assert "has no Editor role" not in r.stdout and not [c for c in comandos if "service-accounts delete" in c]
+
+
+@pytest.mark.parametrize("nombre, args", [("desplegar.sh", ["--plan"]), ("destruir.sh", ["--si"]), ("operador.sh", ["--si"])])
+def test_un_proyecto_que_no_se_puede_leer_no_imprime_su_nombre(tmp_path, nombre, args):
+    r, _ = _actuar(nombre, *args, tmp_path=tmp_path, existe=True, FALLA="projects describe")
+    assert r.returncode == 2 and "could not read the project" in r.stderr and PROYECTO not in r.stdout + r.stderr
 
 
 def test_operador_borrar_quita_todos_los_roles_antes_que_la_cuenta(tmp_path):

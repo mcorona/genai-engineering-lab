@@ -24,7 +24,10 @@ entrar_como_operador() {
     echo "no active Google Cloud project with a project id format" >&2
     exit 2
   fi
-  NUMERO="$(gcloud projects describe "$PROYECTO" --format="value(projectNumber)")"
+  if ! NUMERO="$(gcloud projects describe "$PROYECTO" --format="value(projectNumber)" 2>/dev/null)"; then
+    echo "could not read the project (an expired session?): gcloud's own message is not shown, because it names it" >&2
+    exit 2
+  fi
   export TF_VAR_proyecto="$PROYECTO" TF_VAR_numero_proyecto="$NUMERO"
   ocultar() { awk -v ids="$PROYECTO|$NUMERO" '{ gsub(ids, "<project>"); print; fflush() }'; }
   exec > >(ocultar) 2>&1   # everything any tool prints, its warnings and errors included

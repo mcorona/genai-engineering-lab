@@ -63,6 +63,10 @@ echo "== $(date +%T) Inventory"
 limpio=1
 inventario || limpio=0
 if [[ "$completo" == 0 ]]; then
+  retenidas="$(gcloud compute addresses list --project="$PROYECTO" --filter="name~^serverless-ipv4" --format="value(name)" || true)"
+  if [[ -n "$retenidas" ]]; then
+    echo "Cloud Run still holds an address of the subnet: until it is released, Google refuses to delete the network."
+  fi
   echo "The teardown is not complete. If only the network is left (redes, subredes), run it again in 2 hours; anything else, review now." >&2
   exit 3
 fi

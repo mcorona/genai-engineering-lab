@@ -1,5 +1,5 @@
 # Week 22, activity 4: the inputs of the Google Cloud module (ADR 0024). Whatever names the account or an image
-# digest comes at run time (desplegar.sh sets the first and imagenes.sh writes the second); none of it is committed.
+# digest comes at run time (desplegar.sh sets the first and writes a file with the second); none of it is committed.
 
 variable "proyecto" {
   description = "Google Cloud project id of the week 12 project (never written to the repository)."
@@ -20,7 +20,7 @@ variable "region" {
 }
 
 # A service without an image is not deployed. This module creates the repository the images live in, so a session starts
-# with none: imagenes.sh pushes them after the first apply and writes this variable's file for the second.
+# with none: desplegar.sh pushes them after the first apply and writes this variable's file for the second.
 variable "imagenes" {
   description = "Container images by service, deployed by digest: us-central1-docker.pkg.dev/<project>/semana22/<name>@sha256:<digest>."
   type = object({

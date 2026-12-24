@@ -69,7 +69,7 @@ def test_la_carga_pasa_todas_sus_comprobaciones_y_se_puede_repetir(nube):
         assert informe["filas"] == {"suppliers": 12, "warehouses": 3, "products": 200, "stock": 600,
                                     "sales_daily": 36000}
         assert informe["dorado"] == {"comparadas": 22, "distintas": []}
-        assert informe["h5"] is True and informe["escritura_de_copilot_ro"] == "DENEGADO"
+        assert informe["h5"] is True and informe["copilot_ro_no_escribe"] is True
 
 
 def test_el_informe_no_lleva_canarios_ni_el_proyecto(nube):
@@ -118,6 +118,16 @@ def test_una_respuesta_distinta_de_la_de_aws_hace_fallar_la_carga(nube):
     alterado = {**DORADO, clave: {**DORADO[clave], "filas": [["otra"]]}}
     informe = P.cargar(nube.con, alterado, LECTOR)
     assert informe["ok"] is False and informe["dorado"]["distintas"] == [clave]
+
+
+def test_un_error_que_no_es_falta_de_permiso_no_cuenta_como_denegado(nube):
+    """The loader calls any exception a denial: only insufficient privilege is one."""
+    nube.con.run("ALTER TABLE legado.artnot RENAME COLUMN not_txt TO otro")
+    try:
+        assert P._escritura_denegada(nube.con, P._loader()) is False
+    finally:
+        nube.con.run("ALTER TABLE legado.artnot RENAME COLUMN otro TO not_txt")
+    assert P._escritura_denegada(nube.con, P._loader()) is True
 
 
 def test_un_privilegio_de_mas_en_el_lector_hace_fallar_la_carga(nube):

@@ -45,7 +45,10 @@ def consultar(orden: list[str], entrada: str = "") -> Lineas:
                            encoding="utf-8", errors="replace", timeout=ESPERA_S)
     except (OSError, subprocess.TimeoutExpired):
         return None
-    return [x.strip() for x in r.stdout.splitlines() if x.strip()] if r.returncode == 0 else None
+    lineas = [x.strip() for x in r.stdout.splitlines()]
+    if r.returncode != 0 or (lineas and not any(lineas)):      # only blank lines: resources without the field asked for
+        return None
+    return [x for x in lineas if x]
 
 
 def sanear(valor: str, proyecto: str) -> str:

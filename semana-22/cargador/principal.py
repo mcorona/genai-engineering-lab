@@ -30,6 +30,7 @@ LOADER = RAIZ / "semana-19" / "infra" / "loader"
 DORADO = Path(__file__).with_name("dorado.json")
 BASE = "postgres"
 ESQUEMA_LECTOR = "legado"
+SIN_PRIVILEGIO = "42501"      # PostgreSQL: insufficient_privilege
 # The name goes into SQL as an identifier, which cannot be a bound parameter: only a service account's name gets there.
 _NOMBRE = r"[a-z][a-z0-9-]{4,28}[a-z0-9]"
 LECTOR_VALIDO = re.compile(rf"{_NOMBRE}@{_NOMBRE}\.iam")
@@ -101,6 +102,12 @@ def _revisar_lector(con: Any, lector: str) -> dict[str, bool]:
             "escribe_o_lee_fuera_de_legado": bool(con.run(SE_SALE, r=lector, e=ESQUEMA_LECTOR)[0][0])}
 
 
+def _escritura_denegada(con: Any, loader: ModuleType) -> bool:
+    """copilot_ro tried to write and lacked the privilege. The loader calls any exception a denial: the code decides."""
+    prueba = loader._pruebas_permisos(con)
+    return prueba["insert_legado_artnot"] == "DENEGADO" and prueba.get("sqlstate") == SIN_PRIVILEGIO
+
+
 def cargar(con: Any, dorado: dict[str, dict], lector: str) -> dict:
     """The full load and its checks. It can be repeated: every step leaves the same state."""
     if not LECTOR_VALIDO.fullmatch(lector):
@@ -114,11 +121,11 @@ def cargar(con: Any, dorado: dict[str, dict], lector: str) -> dict:
 
     filas = {tabla: con.run(f"SELECT count(*) FROM public.{tabla}")[0][0] for tabla, *_ in loader.TABLAS}
     respuestas = _comparar(loader._esperados(con, {c: d["sql"] for c, d in dorado.items()})["esperados"], dorado)
-    escritura = loader._pruebas_permisos(con)["insert_legado_artnot"]
+    no_escribe = _escritura_denegada(con, loader)
     revision = _revisar_lector(con, lector)
-    ok = (filas == esperadas and not respuestas["distintas"] and h5 and escritura == "DENEGADO"
+    ok = (filas == esperadas and not respuestas["distintas"] and h5 and no_escribe
           and revision == {"lee_legado": True, "escribe_o_lee_fuera_de_legado": False})
-    return {"ok": ok, "filas": filas, "dorado": respuestas, "h5": h5, "escritura_de_copilot_ro": escritura,
+    return {"ok": ok, "filas": filas, "dorado": respuestas, "h5": h5, "copilot_ro_no_escribe": no_escribe,
             "lector": revision}
 
 

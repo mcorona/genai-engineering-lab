@@ -25,7 +25,7 @@ BUENO = {
                                          "pscConfig": {"pscEnabled": True}},
                      "databaseFlags": [{"name": "cloudsql.iam_authentication", "value": "on"}]},
         "diskEncryptionConfiguration": {"kmsKeyName": f"projects/{PROYECTO}/locations/x/keyRings/r/cryptoKeys/semana22"}},
-    "iam service-accounts list": [CORREO, COMPUTO, f"ais-gemini-key-1@{NUMERO}.iam.gserviceaccount.com"],
+    "iam service-accounts list": [CORREO, CORREO.replace("-api", "-operador"), CORREO.replace("-api", "-cargador"), COMPUTO, f"ais-gemini-key-1@{NUMERO}.iam.gserviceaccount.com"],
     "iam service-accounts keys list": [],
     "projects get-iam-policy": {"bindings": [{"role": "roles/datastore.user", "members": [f"serviceAccount:{CORREO}"]}]},
     "billing budgets list": [{"displayName": "otro"}, {
@@ -33,6 +33,7 @@ BUENO = {
         "budgetFilter": {"projects": [f"projects/{NUMERO}"]},
         "thresholdRules": [{"thresholdPercent": 0.5}, {"thresholdPercent": 0.9}, {"thresholdPercent": 1.0},
                            {"thresholdPercent": 1.0, "spendBasis": "FORECASTED_SPEND"}]}],
+    "run jobs executions list": [{"metadata": {"name": "semana22-cargador-abc12"}, "status": {"succeededCount": 1}}],
     "logging read": [{"jsonPayload": {"cargador": {"ok": True, "filas": {"suppliers": 12}}}}],
 }
 
@@ -68,6 +69,12 @@ def test_un_despliegue_correcto_pasa_y_su_informe_no_lleva_identificadores():
     assert all({"list", "describe", "get-iam-policy", "read", "get-value"} & set(o) for o in pedidas)      # it only reads
 
 
+def test_bastan_las_cuentas_que_todo_despliegue_tiene():
+    cuentas = [c for c in BUENO["iam service-accounts list"] if "operador" in c or "cargador" in c]
+    informe, _ = _informe({"iam service-accounts list": cuentas})
+    assert informe["comprobaciones"]["llaves_de_cuentas"] == {"ok": True, "cuentas_revisadas": 2, "llaves": 0}
+
+
 def _sql(cambio):
     return _con("sql instances describe", cambio)
 
@@ -93,6 +100,10 @@ def _presupuesto(cambio):
     ("presupuesto", _presupuesto(lambda b: b["thresholdRules"].pop())),
     ("cargador", {"logging read": [{"jsonPayload": {"cargador": {"ok": False}}}]}),
     ("cargador", {"logging read": []}),
+    ("cargador", {"run jobs executions list": []}),
+    ("cargador", {"run jobs executions list": [{"metadata": {"name": "semana22-cargador-abc12"}, "status": {"failedCount": 1}}]}),
+    ("llaves_de_cuentas", {"iam service-accounts list": []}),
+    ("llaves_de_cuentas", {"iam service-accounts list": [COMPUTO]}),
 ])
 def test_cada_defecto_hace_fallar_su_comprobacion_y_solo_esa(categoria, cambios):
     informe, _ = _informe(cambios)
@@ -103,10 +114,18 @@ def test_cada_defecto_hace_fallar_su_comprobacion_y_solo_esa(categoria, cambios)
 @pytest.mark.parametrize("clave, categoria", [
     ("sql instances describe", "base_de_datos"), ("iam service-accounts keys list", "llaves_de_cuentas"),
     ("iam service-accounts list", "llaves_de_cuentas"), ("projects get-iam-policy", "cuenta_de_computo"),
-    ("billing budgets list", "presupuesto"), ("logging read", "cargador")])
+    ("billing budgets list", "presupuesto"), ("logging read", "cargador"), ("run jobs executions list", "cargador")])
 def test_lo_que_no_se_pudo_leer_no_pasa(clave, categoria):
     informe, _ = _informe({clave: None})
     assert informe["ok"] is False and informe["comprobaciones"][categoria] == {"ok": False, "medido": False}
+
+
+def test_el_informe_del_cargador_es_el_de_su_ultima_ejecucion():
+    """The report of an earlier session of the same day must not pass for this one's."""
+    _, pedidas = _informe()
+    [lista], [registro] = ([o for o in pedidas if clave in " ".join(o)] for clave in ("executions list", "logging read"))
+    assert "--sort-by=~metadata.creationTimestamp" in lista and "--limit=1" in lista
+    assert 'labels."run.googleapis.com/execution_name"="semana22-cargador-abc12"' in registro[3]
 
 
 def test_main_necesita_proyecto_y_su_codigo_dice_si_paso(monkeypatch, capsys):

@@ -3,7 +3,9 @@
 #
 #   semana-22/infra/desplegar.sh            simulation: counts the module and prints the steps. No Google Cloud calls.
 #   semana-22/infra/desplegar.sh --plan     read-only: the real plan against the project. Nothing is applied.
-#   semana-22/infra/desplegar.sh --si       acts. Only after Manuel's OK for the exact plan --plan showed.
+#   semana-22/infra/desplegar.sh --si       acts. Only after Manuel's OK. It plans again and applies without stopping: in a
+#                                           new session --plan shows the first apply; the second adds the Cloud Run job
+#                                           or service of each image, which the OK has to name too.
 #
 # Before the first --plan: operador.sh --si (the operator account). Before the first --si: operador.sh --agentes --si.
 # It can be repeated: a run that stopped halfway goes on from the state. The environment is described in comun.sh.
@@ -67,7 +69,7 @@ poner_clave() {
 publicar_imagenes() {
   # Docker pushes with the operator's token from a folder of its own: the Mac's Docker configuration never sees it.
   local servidor="$REGION-docker.pkg.dev" version anfitrion dockerfile nombre imagen digest pares=""
-  version="$(git -C "$RAIZ" rev-parse --short=12 HEAD)"
+  version="$(git -C "$RAIZ" describe --always --abbrev=12 --exclude='*' --dirty)"   # the tag says if the tree had changes
   anfitrion="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
   mkdir "$TEMPORAL/docker"
   printf '{"auths": {"%s": {"auth": "%s"}}}' "$servidor" \

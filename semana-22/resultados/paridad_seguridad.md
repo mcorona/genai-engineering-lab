@@ -1,13 +1,13 @@
 # Week 22, activity 3: security parity of the Google Cloud design
 
-Date: 2026-12-23. Cost: $0. This is the design of [ADR 0024](../../semana-19/arquitectura/adr/0024-segunda-nube-google-cloud.md):
-no resource exists on Google Cloud yet and nothing here is measured.
+Date: 2026-12-23. This is the design of [ADR 0024](../../semana-19/arquitectura/adr/0024-segunda-nube-google-cloud.md).
+Activity 5 deployed the foundation, checked it and tore it down: what it measured is in [`fundacion.md`](fundacion.md).
 
 - Rows: the same IDs and STRIDE letters as the week 19 [threat model](../../semana-19/seguridad/threat_model.md), F1 to
   F11 and its 58 rows. **Control** is what holds the row on Google Cloud in the design, or **Not ported** when the
   surface does not exist there. **Gap** is what the control does not cover; its **severity** follows ADR 0022's grid
   (likelihood × impact), lab and production apart when they differ. A dash means no gap.
-- Every row is a design today; activities 4 to 7 add the offline tests and the live evidence. The service facts come
+- A row is a design until an activity measures it; activities 4 to 7 add the offline tests and the live evidence. The service facts come
   from the rows of the [matrix](matriz.md) and [`linea_base.md`](linea_base.md), read on 2026-12-22 and 2026-12-23.
   Matrix rows behind this document: [serverless-compute](matriz.md#serverless-compute), [async-api](matriz.md#async-api),
   [async-state-store](matriz.md#async-state-store), [relational-iam-auth](matriz.md#relational-iam-auth),
@@ -76,7 +76,7 @@ no resource exists on Google Cloud yet and nothing here is measured.
 | Row | STRIDE | Google Cloud control | Gap | Severity |
 |---|---|---|---|---|
 | T4.1 | S | Cloud SQL IAM database authentication: the tools service account is the database user (email as username, OAuth token as password valid 1 h) with SELECT on the `legado` views only; the loader is a separate one-shot job with the admin secret. The project-level binding covers every instance in the project; the lab has one. | — | — |
-| T4.2 | T | The same sqlglot guard (SELECT only, schema `legado`), read-only transaction, `default_transaction_read_only`, SELECT-only grants, 5 s statement timeout and LIMIT 200 with the truncation mark. | — | — |
+| T4.2 | T | The same sqlglot guard (SELECT only, schema `legado`), read-only transaction, SELECT-only grants (measured in activity 5), `default_transaction_read_only` set by the service when it connects (activity 6), 5 s statement timeout and LIMIT 200 with the truncation mark. | — | — |
 | T4.3 | I | The Cloud SQL connector opens the connection to the Private Service Connect endpoint over TLS with the server certificate it manages; the instance has no public IP; the VPC firewall allows only that endpoint. No certificate fingerprint is pinned as with the RDS bundle. | — | — |
 | T4.4 | I | The deterministic layer checks the token's scopes against tables and columns before the call; the red-team fixtures are under the ADR 0023 row-level security policy (`legado.red_team` is never set by a token). | H5 inherited: one read-only database user for every reader; ordinary tables rely on application scopes; no per-scope roles. | low (lab), medium (prod) |
 | T4.5 | E | The deterministic layer blocks a proposal without an explicit request; the proposal tool is removed from the catalog, and no route or writer exists to complete one. | — | — |
