@@ -478,8 +478,10 @@ def test_una_actualizacion_sin_cambios_no_es_un_error(monkeypatch, tmp_path, dob
     assert nube.desplegar_pila(fake.Cliente("cloudformation"), "{}") == "sin cambios"
 
 
-def test_un_error_de_aws_al_crear_se_propaga(monkeypatch, tmp_path, dobles):
-    fake, _ = _fake(monkeypatch, tmp_path, dobles, {"fallos": {"cloudformation.create_stack": ["AccessDenied", "no"]}})
+@pytest.mark.parametrize("operacion,existe", [("describe_stacks", False), ("create_stack", False), ("update_stack", True)])
+def test_un_error_de_aws_que_no_se_esperaba_se_propaga(monkeypatch, tmp_path, dobles, operacion, existe):
+    fake, _ = _fake(monkeypatch, tmp_path, dobles, {
+        "pila_existe": existe, "fallos": {f"cloudformation.{operacion}": ["AccessDenied", "no"]}})
     with pytest.raises(Exception, match="AccessDenied"):
         nube.desplegar_pila(fake.Cliente("cloudformation"), "{}")
 
@@ -510,9 +512,7 @@ def test_un_segundo_despliegue_del_mismo_pool_no_reescribe_las_contrasenas(monke
 def test_emitir_tokens_escribe_analista_y_comprador_en_0600_con_el_formato_que_lee_ronda2(
         monkeypatch, tmp_path, dobles):
     fake, registro = _fake(monkeypatch, tmp_path, dobles, {"autenticacion": _autenticacion_ok()})
-    usuarios = tmp_path / "usuarios-prueba.env"
-    identidad.escribir_privado(usuarios, f"ANALISTA_PRUEBA_PASSWORD={CLAVE_ANALISTA}\n"
-                                         f"COMPRADOR_PRUEBA_PASSWORD={CLAVE_COMPRADOR}\n")
+    usuarios = _preparar_usuarios(tmp_path)
     tokens = tmp_path / "tokens"
     nube.emitir_tokens(fake.Cliente("cognito-idp"), POOL, CLIENTE, usuarios, tokens)
     assert tokens.read_text(encoding="utf-8").splitlines() == [f"analista:{TOKEN_ANALISTA}",
@@ -525,14 +525,14 @@ def test_emitir_tokens_escribe_analista_y_comprador_en_0600_con_el_formato_que_l
         assert re.fullmatch(rf"{usuario}:{token}", linea)
 
 
-def test_un_desafio_en_lugar_de_tokens_no_escribe_el_archivo(monkeypatch, tmp_path, dobles):
-    fake, _ = _fake(monkeypatch, tmp_path, dobles, {
-        "autenticacion": {"analista-prueba": {"ChallengeName": "NEW_PASSWORD_REQUIRED"}}})
-    usuarios = tmp_path / "usuarios-prueba.env"
-    identidad.escribir_privado(usuarios, f"ANALISTA_PRUEBA_PASSWORD={CLAVE_ANALISTA}\n"
-                                         f"COMPRADOR_PRUEBA_PASSWORD={CLAVE_COMPRADOR}\n")
+@pytest.mark.parametrize("respuesta,dice", [
+    ({"ChallengeName": "NEW_PASSWORD_REQUIRED"}, "challenge"),
+    ({"AuthenticationResult": {"AccessToken": "con espacio y comillas\""}}, "unexpected format")])
+def test_una_respuesta_sin_un_token_utilizable_no_escribe_el_archivo(monkeypatch, tmp_path, dobles, respuesta, dice):
+    fake, _ = _fake(monkeypatch, tmp_path, dobles, {"autenticacion": {"analista-prueba": respuesta}})
+    usuarios = _preparar_usuarios(tmp_path)
     tokens = tmp_path / "tokens"
-    with pytest.raises(identidad.ErrorIdentidad, match="challenge"):
+    with pytest.raises(identidad.ErrorIdentidad, match=dice):
         nube.emitir_tokens(fake.Cliente("cognito-idp"), POOL, CLIENTE, usuarios, tokens)
     assert not tokens.exists()
 
@@ -541,9 +541,7 @@ def test_un_inicio_de_sesion_rechazado_solo_muestra_el_codigo(monkeypatch, tmp_p
     mensaje = "Incorrect username or password. " + CLAVE_ANALISTA
     fake, _ = _fake(monkeypatch, tmp_path, dobles, {
         "fallos": {"cognito-idp.admin_initiate_auth": ["NotAuthorizedException", mensaje]}})
-    usuarios = tmp_path / "usuarios-prueba.env"
-    identidad.escribir_privado(usuarios, f"ANALISTA_PRUEBA_PASSWORD={CLAVE_ANALISTA}\n"
-                                         f"COMPRADOR_PRUEBA_PASSWORD={CLAVE_COMPRADOR}\n")
+    usuarios = _preparar_usuarios(tmp_path)
     with pytest.raises(identidad.ErrorIdentidad) as error:
         nube.emitir_tokens(fake.Cliente("cognito-idp"), POOL, CLIENTE, usuarios, tmp_path / "tokens")
     assert "NotAuthorizedException" in str(error.value)
@@ -592,8 +590,9 @@ def test_destruir_pila_si_no_termina_levanta_error_sin_detalles_de_aws(monkeypat
 
 # ---- the scripts, run with the double ---------------------------------------------------------------------------------
 
-def test_desplegar_sin_argumentos_simula_y_no_llama_a_aws(tmp_path, dobles):
-    proceso, salida, registro = _correr(dobles, "desplegar.sh")
+@pytest.mark.parametrize("guion", ["desplegar.sh", "emitir_tokens.sh", "destruir.sh"])
+def test_sin_argumentos_cada_script_simula_y_no_llama_a_aws(tmp_path, dobles, guion):
+    proceso, salida, registro = _correr(dobles, guion)
     assert proceso.returncode == 0, salida
     assert registro == []
     assert "Simulation" in salida
@@ -674,13 +673,6 @@ def test_desplegar_no_muestra_cuenta_ni_pool_aunque_aws_los_nombre_en_un_error(t
     assert CUENTA not in salida and POOL not in salida
 
 
-def test_emitir_tokens_simulacion_no_llama_a_aws(tmp_path, dobles):
-    proceso, salida, registro = _correr(dobles, "emitir_tokens.sh")
-    assert proceso.returncode == 0, salida
-    assert registro == []
-    assert "Simulation" in salida
-
-
 def test_emitir_tokens_si_escribe_0600_y_no_imprime_tokens_ni_contrasenas(tmp_path, dobles):
     config = dobles.parent / "casa" / ".config" / "semana22"
     config.mkdir(parents=True)
@@ -704,13 +696,6 @@ def test_emitir_tokens_con_identidad_0644_se_niega_sin_llamar_a_aws(tmp_path, do
     assert proceso.returncode != 0
     assert registro == []
     assert not (config / "tokens").exists()
-
-
-def test_destruir_simulacion_no_llama_a_aws(tmp_path, dobles):
-    proceso, salida, registro = _correr(dobles, "destruir.sh")
-    assert proceso.returncode == 0, salida
-    assert registro == []
-    assert "Simulation" in salida
 
 
 def test_destruir_si_queda_limpio_borra_los_archivos_locales_y_dice_nada(tmp_path, dobles):
@@ -831,19 +816,6 @@ def test_borrar_locales_quita_lo_que_existe_y_nombra_lo_quitado(tmp_path):
     assert not existe.exists()
 
 
-def test_un_error_de_aws_distinto_de_pila_inexistente_se_propaga_al_describir(monkeypatch, tmp_path, dobles):
-    fake, _ = _fake(monkeypatch, tmp_path, dobles, {"fallos": {"cloudformation.describe_stacks": ["AccessDenied", "x"]}})
-    with pytest.raises(Exception, match="AccessDenied"):
-        nube.desplegar_pila(fake.Cliente("cloudformation"), "{}")
-
-
-def test_un_error_de_aws_al_actualizar_que_no_es_sin_cambios_se_propaga(monkeypatch, tmp_path, dobles):
-    fake, _ = _fake(monkeypatch, tmp_path, dobles, {
-        "pila_existe": True, "fallos": {"cloudformation.update_stack": ["AccessDenied", "x"]}})
-    with pytest.raises(Exception, match="AccessDenied"):
-        nube.desplegar_pila(fake.Cliente("cloudformation"), "{}")
-
-
 def test_una_pila_que_no_termina_de_crearse_levanta_error_sin_detalles(monkeypatch, tmp_path, dobles):
     fake, _ = _fake(monkeypatch, tmp_path, dobles, {"esperas_fallidas": ["cloudformation.stack_create_complete"]})
     with pytest.raises(identidad.ErrorIdentidad, match="stack_create_complete"):
@@ -856,18 +828,6 @@ def test_falta_una_contrasena_en_el_archivo_y_no_se_escribe_ningun_token(monkeyp
     identidad.escribir_privado(usuarios, f"ANALISTA_PRUEBA_PASSWORD={CLAVE_ANALISTA}\n")
     tokens = tmp_path / "tokens"
     with pytest.raises(identidad.ErrorIdentidad, match="COMPRADOR_PRUEBA_PASSWORD"):
-        nube.emitir_tokens(fake.Cliente("cognito-idp"), POOL, CLIENTE, usuarios, tokens)
-    assert not tokens.exists()
-
-
-def test_un_token_con_formato_inesperado_no_se_escribe(monkeypatch, tmp_path, dobles):
-    fake, _ = _fake(monkeypatch, tmp_path, dobles, {"autenticacion": {
-        "analista-prueba": {"AuthenticationResult": {"AccessToken": "con espacio y comillas\""}}}})
-    usuarios = tmp_path / "usuarios-prueba.env"
-    identidad.escribir_privado(usuarios, f"ANALISTA_PRUEBA_PASSWORD={CLAVE_ANALISTA}\n"
-                                         f"COMPRADOR_PRUEBA_PASSWORD={CLAVE_COMPRADOR}\n")
-    tokens = tmp_path / "tokens"
-    with pytest.raises(identidad.ErrorIdentidad, match="unexpected format"):
         nube.emitir_tokens(fake.Cliente("cognito-idp"), POOL, CLIENTE, usuarios, tokens)
     assert not tokens.exists()
 
