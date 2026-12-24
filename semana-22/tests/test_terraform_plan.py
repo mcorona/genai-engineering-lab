@@ -130,7 +130,7 @@ def test_sin_el_esquema_no_se_aprueba_un_plan(tmp_path):
 def test_el_modulo_tiene_los_recursos_y_los_topes_de_la_decision():
     texto = "\n".join(p.read_text(encoding="utf-8") for p in sorted(TF.glob("*.tf")))
     piezas = ("google_sql_database_instance", "ipv4_enabled = false", "psc_config", "google_kms_crypto_key",
-              "destroy_scheduled_duration", "google_firestore_database", "cmek_config", "google_cloud_tasks_queue",
+              "destroy_scheduled_duration", "google_firestore_database", "encryption_key_name", "google_cloud_tasks_queue",
               "max_attempts = 1", "max_concurrent_dispatches = 2", "google_model_armor_template",
               "google_secret_manager_secret", "google_artifact_registry_repository",
               "google_cloud_run_v2_service", "google_cloud_run_v2_job", "google_cloud_run_v2_service_iam_member",
@@ -185,12 +185,13 @@ def test_lo_que_validate_y_el_plan_sin_nube_no_detectan():
     texto = "\n".join(p.read_text(encoding="utf-8") for p in sorted(TF.glob("*.tf")))
     # The key is useless to a service whose agent cannot encrypt with it.
     permiso = _bloque("google_kms_crypto_key_iam_member", "agentes")
-    assert set(re.findall(r'"(gcp-sa-[a-z-]+)"', permiso)) == {"gcp-sa-cloud-sql", "gcp-sa-firestore",
-                                                               "gcp-sa-secretmanager"}
+    assert set(re.findall(r'"(gcp-sa-[a-z-]+)"', permiso)) == {"gcp-sa-cloud-sql", "gcp-sa-secretmanager"}
     assert "roles/cloudkms.cryptoKeyEncrypterDecrypter" in permiso
-    for tipo, nombre in (("google_sql_database_instance", "bd"), ("google_firestore_database", "default"),
-                         ("google_secret_manager_secret", "bd_admin")):
+    for tipo, nombre in (("google_sql_database_instance", "bd"), ("google_secret_manager_secret", "bd_admin")):
         assert "google_kms_crypto_key_iam_member.agentes" in _bloque(tipo, nombre), tipo
+        assert "google_kms_crypto_key.semana22.id" in _bloque(tipo, nombre), tipo
+    # Google gives CMEK on Firestore only to projects on its allowlist (seen live 2026-12-23): Google's own encryption.
+    assert "cmek_config" not in _bloque("google_firestore_database", "default")
     # The worker is not in the VPC: internal ingress would refuse its calls. IAM is the control.
     assert "INGRESS_TRAFFIC_ALL" in _bloque("google_cloud_run_v2_service", "herramientas")
     assert "INGRESS_TRAFFIC_INTERNAL_ONLY" in _bloque("google_cloud_run_v2_service", "worker")
@@ -213,6 +214,12 @@ def test_lo_que_validate_y_el_plan_sin_nube_no_detectan():
     assert 'value = "archivo"' in _bloque("google_cloud_run_v2_job", "cargador")
     assert "VENCIMIENTO_EN_CURSO_S" in _bloque("google_cloud_run_v2_service", "api")
     assert "@sha256:[0-9a-f]{64}$" in texto          # an image by tag is refused before the plan
+    # Refused live on 2026-12-23: an internal endpoint's address has this purpose (the other one is for global addresses),
+    # and Model Armor wants the full name of each template, which is the id: `name` is only its last part.
+    assert re.search(r'purpose\s+= "GCE_ENDPOINT"', _bloque("google_compute_address", "psc"))
+    assert re.search(r"ip_address\s+= google_compute_address\.psc\.self_link\b", _bloque("google_compute_forwarding_rule", "psc"))
+    armor = _bloque("google_model_armor_template", "semana22")
+    assert len(re.findall(r"_template\s+= google_data_loss_prevention_\w+_template\.semana22\.id\n", armor)) == 2
     # Values of the APIs that the provider does not check.
     assert "MEXICO_CURP_NUMBER" in texto and '"MEXICO_CURP"' not in texto
     assert set(re.findall(r'log_type\s+= "([A-Z_]+)"', texto)) == {"DATA_READ", "DATA_WRITE"}

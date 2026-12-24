@@ -31,7 +31,7 @@ resource "terraform_data" "sesion" {
   }
 }
 
-# ---------- Cloud KMS: the project key (CMEK on Cloud SQL, Firestore and Secret Manager) ----------
+# ---------- Cloud KMS: the project key (CMEK on Cloud SQL and Secret Manager) ----------
 # One key ring per session; destroying the key schedules the deletion of its versions, which is what bills.
 
 resource "google_kms_key_ring" "semana22" {
@@ -49,10 +49,10 @@ resource "google_kms_crypto_key" "semana22" {
   labels                     = local.etiquetas["llaves"]
 }
 
-# Each service encrypts with the key through its own agent, and only those three agents may use it. operador.sh
+# Each service encrypts with the key through its own agent, and only those two agents may use it. operador.sh
 # --agentes creates the agents once: the pinned provider has no resource for them.
 resource "google_kms_crypto_key_iam_member" "agentes" {
-  for_each      = toset(["gcp-sa-cloud-sql", "gcp-sa-firestore", "gcp-sa-secretmanager"])
+  for_each      = toset(["gcp-sa-cloud-sql", "gcp-sa-secretmanager"])
   crypto_key_id = google_kms_crypto_key.semana22.id
   role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
   member        = "serviceAccount:service-${var.numero_proyecto}@${each.value}.iam.gserviceaccount.com"
@@ -202,7 +202,7 @@ resource "google_compute_address" "psc" {
   region       = var.region
   subnetwork   = google_compute_subnetwork.semana22.id
   address_type = "INTERNAL"
-  purpose      = "PRIVATE_SERVICE_CONNECT"
+  purpose      = "GCE_ENDPOINT" # a regional endpoint's address; PRIVATE_SERVICE_CONNECT is for the global ones
   labels       = local.etiquetas["red"]
   depends_on   = [google_project_service.apis]
 }
@@ -213,7 +213,7 @@ resource "google_compute_forwarding_rule" "psc" {
   region                = var.region
   network               = google_compute_network.semana22.id
   subnetwork            = google_compute_subnetwork.semana22.id
-  ip_address            = google_compute_address.psc.address
+  ip_address            = google_compute_address.psc.self_link # an endpoint takes the resource, not its number
   load_balancing_scheme = ""
   target                = google_sql_database_instance.bd.psc_service_attachment_link
   labels                = local.etiquetas["red"]
@@ -279,18 +279,17 @@ resource "google_dns_record_set" "googleapis_cname" {
   rrdatas      = ["private.googleapis.com."]
 }
 
-# ---------- Firestore: state store with TTL on expira and CMEK at creation ----------
+# ---------- Firestore: state store with TTL on expira ----------
+# Google's default encryption: CMEK on Firestore needs an access request this project does not have (the API refused it
+# live on 2026-12-23). Accepted by Manuel for the lab; in production, request the access before deploying.
 
 resource "google_firestore_database" "default" {
-  project     = var.proyecto
-  name        = "(default)"
-  location_id = var.region
-  type        = "FIRESTORE_NATIVE"
-  cmek_config {
-    kms_key_name = google_kms_crypto_key.semana22.id
-  }
+  project         = var.proyecto
+  name            = "(default)"
+  location_id     = var.region
+  type            = "FIRESTORE_NATIVE"
   deletion_policy = "DELETE"
-  depends_on      = [google_project_service.apis, google_kms_crypto_key_iam_member.agentes]
+  depends_on      = [google_project_service.apis]
 }
 
 resource "google_firestore_field" "ttl_expira" {

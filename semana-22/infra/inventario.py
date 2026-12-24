@@ -22,6 +22,7 @@ REGION = "us-central1"
 PREFIJO = "semana22"
 OPERADOR = "semana22-operador"
 ESPERA_S = 60
+DLP = "https://dlp.googleapis.com/v2"
 SIN_PREGUNTAS = {"CLOUDSDK_CORE_DISABLE_PROMPTS": "1", "CLOUDSDK_CORE_SHOULD_PROMPT_TO_ENABLE_API": "false"}
 # The APIs of locals.tf (a test holds them equal).
 APIS = ("run.googleapis.com", "sqladmin.googleapis.com", "firestore.googleapis.com", "cloudtasks.googleapis.com",
@@ -36,11 +37,11 @@ NUMERO = re.compile(r"(?<![0-9])\d{12}(?![0-9])")
 Lineas = list[str] | None      # None: gcloud could not read it, which is not evidence of absence
 
 
-def consultar(orden: list[str]) -> Lineas:
-    """The non-empty output lines of a read-only gcloud command; None if the tool failed or does not answer. Its error
-    text is dropped: it can name the account."""
+def consultar(orden: list[str], entrada: str = "") -> Lineas:
+    """The non-empty output lines of a read-only command; None if the tool failed or does not answer. Its error text is
+    dropped: it can name the account. `entrada` is its standard input: a credential goes there, never in `orden`."""
     try:
-        r = subprocess.run(orden, env={**os.environ, **SIN_PREGUNTAS}, stdin=subprocess.DEVNULL, capture_output=True,
+        r = subprocess.run(orden, env={**os.environ, **SIN_PREGUNTAS}, input=entrada, capture_output=True,
                            encoding="utf-8", errors="replace", timeout=ESPERA_S)
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -89,15 +90,16 @@ def _por_cada(padres: Lineas, leer: Callable[[str], Lineas]) -> Lineas:
 
 
 EN_REGION, EN_LUGAR, GLOBAL = f"--region={REGION}", f"--location={REGION}", "--location=global"
+REGIONES = f"--regions={REGION}"      # the compute lists take a list of regions
 # Categories one list command answers: category -> (command, flags of its place, which names count).
 LISTAS: dict[str, tuple] = {
     "anillos_kms": ("kms keyrings list", (EN_LUGAR,), _es_nuestro),
     "redes": ("compute networks list", (), _es_nuestro),
-    "subredes": ("compute subnetworks list", (EN_REGION,), _es_nuestro),
+    "subredes": ("compute networks subnets list", (REGIONES,), _es_nuestro),
     "rutas": ("compute routes list", (), _es_nuestro),
     "firewalls": ("compute firewall-rules list", (), _es_nuestro),
-    "direcciones": ("compute addresses list", (EN_REGION,), _es_nuestro),
-    "reglas_reenvio": ("compute forwarding-rules list", (EN_REGION,), _es_nuestro),
+    "direcciones": ("compute addresses list", (REGIONES,), _es_nuestro),
+    "reglas_reenvio": ("compute forwarding-rules list", (REGIONES,), _es_nuestro),
     "zonas_dns": ("dns managed-zones list", (), _es_nuestro),
     "instancias_sql": ("sql instances list", (), _es_nuestro),
     "bases_firestore": ("firestore databases list", (), lambda x: x == "(default)"),
@@ -108,10 +110,7 @@ LISTAS: dict[str, tuple] = {
     "trabajos_cloud_run": ("run jobs list", (EN_REGION,), _es_nuestro),
     "apis_gateway": ("api-gateway apis list", (), _es_nuestro),
     "gateways": ("api-gateway gateways list", (EN_LUGAR,), _es_nuestro),
-    "plantillas_dlp_inspeccion": ("dlp inspect-templates list", (EN_LUGAR,), _es_nuestro),
-    "plantillas_dlp_anonimizacion": ("dlp deidentify-templates list", (EN_LUGAR,), _es_nuestro),
     "plantillas_model_armor": ("model-armor templates list", (EN_LUGAR,), _es_nuestro),
-    "bucket_logs": ("logging buckets list", (GLOBAL,), lambda x: x == "_Default" or _es_nuestro(x)),
 }
 
 
@@ -128,6 +127,27 @@ class Lector:
     def lista(self, categoria: str) -> Lineas:
         orden, lugar, criterio = LISTAS[categoria]
         return _filtrar(self._gcloud(orden, *lugar), criterio)
+
+    def _dlp(self, coleccion: str) -> Lineas:
+        """From the API itself: gcloud has no command for these templates."""
+        token = self._consultar(["gcloud", "auth", "print-access-token"])
+        if not token:
+            return None
+        datos = _json(self._consultar(
+            ["curl", "--silent", "--fail", "--header", "@-", f"{DLP}/projects/{self.proyecto}/locations/{REGION}/{coleccion}"],
+            entrada=f"Authorization: Bearer {token[0]}\nx-goog-user-project: {self.proyecto}\n"), dict)
+        return _filtrar(None if datos is None else [t["name"] for t in datos.get(coleccion, [])])
+
+    def plantillas_inspeccion(self) -> Lineas:
+        return self._dlp("inspectTemplates")
+
+    def plantillas_anonimizacion(self) -> Lineas:
+        return self._dlp("deidentifyTemplates")
+
+    def depositos_logs(self) -> Lineas:
+        """As JSON: `value(name)` prints the place of a log bucket, not its name (seen live 2026-12-23)."""
+        datos = _json(self._gcloud("logging buckets list", GLOBAL, formato="json"), list)
+        return _filtrar(None if datos is None else [d["name"] for d in datos], lambda x: x == "_Default" or _es_nuestro(x))
 
     def _politica(self, orden: str, *banderas: str) -> dict | None:
         return _json(self._gcloud(orden, *banderas, formato="json"), dict)
@@ -218,6 +238,8 @@ COMPUESTAS = {
     "cuentas_de_servicio": Lector.cuentas, "enlaces_iam": Lector.enlaces, "enlaces_iam_cuenta": Lector.enlaces_cuenta,
     "registros_dns": Lector.registros, "usuarios_sql": Lector.usuarios_sql,
     "enlaces_iam_secreto": Lector.enlaces_secreto, "enlaces_iam_run": Lector.enlaces_run,
+    "plantillas_dlp_inspeccion": Lector.plantillas_inspeccion,
+    "plantillas_dlp_anonimizacion": Lector.plantillas_anonimizacion, "bucket_logs": Lector.depositos_logs,
     "configs_gateway": Lector.configs_gateway, "auditoria_iam": Lector.auditoria, "presupuestos": Lector.presupuestos,
 }
 CATEGORIAS = (*LISTAS, *COMPUESTAS)

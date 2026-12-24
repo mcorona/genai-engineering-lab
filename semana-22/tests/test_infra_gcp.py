@@ -28,6 +28,8 @@ CUENTA = "0A0A0A-1B1B1B-2C2C2C"
 NUMERO = "123456789012"
 TF = RAIZ / "semana-22" / "infra" / "terraform"
 EMPTY = {"bindings": [], "auditConfigs": []}
+# The one category gcloud has no command for: its API, with the credential through the standard input.
+DLP = f"--silent --fail --header @- https://dlp.googleapis.com/v2/projects/{PROYECTO}/locations/us-central1"
 
 VACIO = {
     "config get-value project": PROYECTO,
@@ -40,7 +42,7 @@ VACIO = {
     "iam service-accounts get-iam-policy": EMPTY,
     "projects get-iam-policy": EMPTY,
     "compute networks list": [],
-    "compute subnetworks list": [],
+    "compute networks subnets list": [],
     "compute routes list": [],
     "compute firewall-rules list": [],
     "compute addresses list": [],
@@ -60,10 +62,11 @@ VACIO = {
     "api-gateway apis list": [],
     "api-gateway api-configs list": [],
     "api-gateway gateways list": [],
-    "dlp inspect-templates list": [],
-    "dlp deidentify-templates list": [],
+    "auth print-access-token": ["credencial-ficticia"],
+    f"{DLP}/inspectTemplates": {},
+    f"{DLP}/deidentifyTemplates": {},
     "model-armor templates list": [],
-    "logging buckets list": [],
+    "logging buckets list": json.dumps([]),
     "billing budgets list": json.dumps([]),
 }
 LUGAR = f"projects/{PROYECTO}/locations/us-central1"     # gcloud answers some lists with full resource names
@@ -80,15 +83,17 @@ LIMPIO = {"kms keyrings list": [f"{LUGAR}/keyRings/{ANILLO}"],
                "members": [f"serviceAccount:service-{NUMERO}@gcp-sa-cloud-sql.iam.gserviceaccount.com"]},
               {"role": "roles/run.admin",
                "members": [f"serviceAccount:semana22-operador@{PROYECTO}.iam.gserviceaccount.com"]}]},
-          "logging buckets list": [f"projects/{PROYECTO}/locations/global/buckets/_Default"]}
+          "logging buckets list": json.dumps([{"name": f"projects/{PROYECTO}/locations/global/buckets/{b}"}
+                                              for b in ("_Default", "_Required")])}
 
 
 def _cli(cambios: dict | None = None):
     respuestas = {**VACIO, **(cambios or {})}
     pedidas: list[list[str]] = []
 
-    def consultar(orden):
+    def consultar(orden, entrada=""):
         pedidas.append(orden)
+        assert (orden[0] == "curl") == ("Bearer credencial-ficticia" in entrada)
         texto = " ".join(orden[1:])
         clave = next((k for k in sorted(respuestas, key=len, reverse=True) if texto.startswith(k)), None)
         if clave is None:
@@ -141,7 +146,7 @@ PLANTADO = {
                                                        "domain:ejemplo.test"]}],
         "auditConfigs": [{"service": "aiplatform.googleapis.com",
                           "auditLogConfigs": [{"logType": "DATA_ACCESS"}]}]},
-    "compute networks list": ["semana22-red"], "compute subnetworks list": ["semana22-red"],
+    "compute networks list": ["semana22-red"], "compute networks subnets list": ["semana22-red"],
     "compute routes list": ["semana22-private-googleapis"], "compute firewall-rules list": ["semana22-deny-egress"],
     "compute addresses list": ["semana22-psc"], "compute forwarding-rules list": ["semana22-psc"],
     "dns managed-zones list": ["semana22-internal"],
@@ -159,8 +164,8 @@ PLANTADO = {
                                                   "members": [f"serviceAccount:semana22-tareas@{PROYECTO}.iam.gserviceaccount.com"]}]},
     "api-gateway apis list": ["semana22"], "api-gateway api-configs list": ["semana22"],
     "api-gateway gateways list": ["semana22"],
-    "dlp inspect-templates list": [f"projects/{PROYECTO}/locations/us-central1/inspectTemplates/semana22"],
-    "dlp deidentify-templates list": [f"projects/{PROYECTO}/locations/us-central1/deidentifyTemplates/semana22"],
+    f"{DLP}/inspectTemplates": {"inspectTemplates": [{"name": f"{LUGAR}/inspectTemplates/semana22"}]},
+    f"{DLP}/deidentifyTemplates": {"deidentifyTemplates": [{"name": f"{LUGAR}/deidentifyTemplates/semana22"}]},
     "model-armor templates list": [f"projects/{PROYECTO}/locations/us-central1/templates/semana22"],
     "billing budgets list": json.dumps([{"displayName": "semana22"}, {"displayName": "otra"}]),
 }
@@ -194,6 +199,9 @@ def test_cada_categoria_encuentra_lo_sembrado_y_con_desplegado_todo_es_esperado(
 @pytest.mark.parametrize("clave, categorias", [
     ("services list --enabled", {"servicios_habilitados"}),
     ("tasks queues list", {"colas_tareas"}),
+    ("logging buckets list", {"bucket_logs"}),
+    ("auth print-access-token", {"plantillas_dlp_inspeccion", "plantillas_dlp_anonimizacion"}),
+    (f"{DLP}/inspectTemplates", {"plantillas_dlp_inspeccion"}),
     ("kms keyrings list", {"anillos_kms", "llaves_kms", "enlaces_iam_llave", "versiones_kms_activas"}),
     ("kms keys versions list", {"versiones_kms_activas"}),
     ("kms keys get-iam-policy", {"enlaces_iam_llave"}),
@@ -220,6 +228,7 @@ def test_consultar_no_pregunta_no_habilita_apis_y_no_distingue_un_fallo_de_un_va
         ruta.chmod(0o755)
         return [str(ruta)]
     assert INV.consultar(guion("echo '  a  '; echo; echo b; echo persona >&2")) == ["a", "b"]
+    assert INV.consultar(guion("cat"), entrada="por la entrada") == ["por la entrada"]
     assert INV.consultar(guion('read x && echo entrada; '
                                'echo "$CLOUDSDK_CORE_DISABLE_PROMPTS $CLOUDSDK_CORE_SHOULD_PROMPT_TO_ENABLE_API"')) == ["1 false"]
     assert INV.consultar(guion("exit 0")) == [] and INV.consultar(guion("echo parcial; exit 3")) is None
@@ -239,7 +248,8 @@ def test_sin_un_proyecto_valido_no_se_consulta_nada_mas(monkeypatch, capsys, pro
 def test_el_inventario_solo_lee():
     consultar, pedidas = _cli(PLANTADO)
     INV.inventario(consultar, PROYECTO, cuenta=CUENTA)
-    assert pedidas and all({"list", "get-iam-policy"} & set(o) for o in pedidas)
+    assert pedidas and all({"list", "get-iam-policy", "print-access-token", "curl"} & set(o) for o in pedidas)
+    assert not [o for o in pedidas if {"--request", "-X", "--data"} & set(o) or "credencial" in " ".join(o)]
 
 
 def test_las_apis_del_inventario_son_las_del_modulo():
@@ -389,7 +399,8 @@ case "$*" in
   *describe*) exit "$EXISTE" ;;
   *"api-configs list"*) echo projects/PROYECTO/configs/semana22-1; exit 0 ;;
   *get-iam-policy*) echo '{}'; exit 0 ;;
-  *"budgets list"*) echo '[]'; exit 0 ;;
+  *"budgets list"*|*"buckets list"*) echo '[]'; exit 0 ;;
+  *dlp.googleapis.com*) echo '{}'; exit 0 ;;
 esac
 echo "WARNING: acting on PROYECTO (NUMERO)" >&2
 """.replace("PROYECTO", PROYECTO).replace("NUMERO", NUMERO).replace("DIGEST", DIGEST).replace(
