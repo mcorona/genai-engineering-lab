@@ -6,6 +6,7 @@ and one access line per request, never a body, a header or a path that a client 
 """
 from __future__ import annotations
 
+import datetime
 import http.client
 import json
 import socket
@@ -90,6 +91,14 @@ def test_la_linea_de_acceso_mide_lo_que_tarda_el_servicio(levantar):
     puerto, lineas = levantar(lambda p: time.sleep(0.05) or Respuesta(200, {}))
     _pedir(puerto, "GET")
     assert isinstance(lineas[0]["acceso"]["ms"], int) and 50 <= lineas[0]["acceso"]["ms"] < 5000
+
+
+def test_un_cuerpo_que_no_se_puede_escribir_en_json_es_un_500_y_asi_queda_en_el_registro(levantar):
+    """A SELECT can return an interval: the caller got a closed connection and the log said 200."""
+    puerto, lineas = levantar(lambda p: Respuesta(200, {"filas": [[datetime.timedelta(days=1)]]}))
+    estado, _, cuerpo = _pedir(puerto, "GET", "/")
+    assert (estado, cuerpo) == (500, {"error": "interno"})
+    assert lineas[0]["falla"]["error"] == "TypeError" and lineas[1]["acceso"]["estado"] == 500
 
 
 def test_un_get_sin_cuerpo_llega_vacio_y_otro_metodo_no_llega(levantar):

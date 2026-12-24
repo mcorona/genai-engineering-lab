@@ -11,7 +11,7 @@ import os
 import re
 import time
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import registro
@@ -30,9 +30,15 @@ class Peticion:
 
 @dataclass(frozen=True)
 class Respuesta:
+    """An answer that can be sent: its body is written as JSON when it is made, so one that cannot be is a failure of the
+    service that made it, answered and logged as a 500."""
     estado: int
     cuerpo: dict
     ruta: str = "otra"               # the route's fixed name, for the log
+    datos: bytes = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "datos", json.dumps(self.cuerpo).encode("ascii"))
 
 
 def _cabeceras(pares: Iterable[tuple[str, str]]) -> dict[str, str]:
@@ -90,13 +96,12 @@ def crear(atender: Callable[[Peticion], Respuesta], *, servicio: str, puerto: in
                 return Respuesta(500, {"error": "interno"})
 
         def _responder(self, respuesta: Respuesta) -> None:
-            datos = json.dumps(respuesta.cuerpo).encode("ascii")
             self.send_response(respuesta.estado)
-            for nombre, valor in (("Content-Type", "application/json"), ("Content-Length", str(len(datos))),
+            for nombre, valor in (("Content-Type", "application/json"), ("Content-Length", str(len(respuesta.datos))),
                                   ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")):
                 self.send_header(nombre, valor)
             self.end_headers()
-            self.wfile.write(datos)
+            self.wfile.write(respuesta.datos)
 
         def send_error(self, code, message=None, explain=None) -> None:
             """What the standard library refuses by itself (another method, a malformed request) also answers JSON: its
