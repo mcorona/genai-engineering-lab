@@ -469,3 +469,14 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   Tasks or Artifact Registry; the default Compute Engine account loses Editor before the first deployment; the password and the
   tokens travel through pipes, not arguments. Moved to activity 6: the spend cap budget, the Telemetry API's encoding check, and
   the reader's session defaults, which the tools service sets when it connects.
+- 2026-12-24: activity 6, the offline half ($0, nothing deployed): the `api`, `worker` and `herramientas` services with their
+  images, the Cognito stack, and the runner with its spend ledger. Decisions: the Cloud Tasks task takes the question's name,
+  so a lost answer is asked for again and never runs twice; the traces go out after the answer is stored; the identity stack
+  is plain CloudFormation, because the pool of week 19 lives in a stack that brings the database and the network; the tools
+  service refuses seven functions that read what a text names (`schema_to_xml`, `ts_stat` and five more), which the shared SQL
+  guard of week 16 accepts; the rate limit stays one bucket for all users, as on AWS (parity row T1.6). Two independent
+  reviews and a check of the runner against the worker's real output found defects that each part's own tests did not: repeated
+  headers kept only the last value; an answer that cannot be JSON closed the connection with a 200 in the log; the runner
+  read the list of model times as one number, which would have stopped the paid run after its first question; a block caused
+  by a Model Armor error counted as a detected attack. The verifier, on a throwaway local PostgreSQL, gives the same verdict as
+  AWS on the ten rows of these five tasks in weeks 20 and 21 (4 of 5 in each: `c02-es` fails).

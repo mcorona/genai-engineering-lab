@@ -39,27 +39,27 @@ tiers at this volume. **About 0.52 USD.** The Cognito stack has to be priced bef
 
 ## Tasks
 
-- [ ] **1. Gemini's price in the budget.** `Presupuesto` calls week 17's `decidir`, whose table (`semana-07/prices.json`) has no
+- [x] **1. Gemini's price in the budget.** `Presupuesto` calls week 17's `decidir`, whose table (`semana-07/prices.json`) has no
   Gemini. Pass the price from `semana-22/resultados/precios.json` (1.65, 9.90, cache read 0.165). Test: a task that crosses 0.12
   USD stops, and a model without a price is refused, never free.
-- [ ] **2. The tools service** (`herramientas`). Wraps `herramientas/handler.py`: `describir_esquema`, `ejecutar_sql` and the other
+- [x] **2. The tools service** (`herramientas`). Wraps `herramientas/handler.py`: `describir_esquema`, `ejecutar_sql` and the other
   read tools; `proponer_orden_compra` is refused. Connection by the Cloud SQL connector with `enable_iam_auth=True`, `ip_type="psc"`
   and `startup_params` for `default_transaction_read_only` and `search_path`. The connector returns pg8000's DB-API class: move
   `Conexion` out of `cargador/principal.py` to share it. `construccion.py` cannot be reused: it demands `HOST_BD` and `ARN_APROBACION`.
-- [ ] **3. The worker** (`worker`). An HTTP entry for the Cloud Tasks body over `consultas/worker.procesar`. It builds the
+- [x] **3. The worker** (`worker`). An HTTP entry for the Cloud Tasks body over `consultas/worker.procesar`. It builds the
   collaborators of `tratar_pregunta` itself, because `agente/construccion.construir` demands the Bedrock guardrail and CloudWatch
   variables. Model Armor on the question and on the final answer. It refuses to start with a Google model and
   `PROVEEDOR_GUARDARRAIL=aws`. It answers 200 once a terminal state is stored, and skips a question older than 60 s.
-- [ ] **4. The API** (`api`). `consultas/api.manejar` behind a small HTTP server. The user's token comes in
+- [x] **4. The API** (`api`). `consultas/api.manejar` behind a small HTTP server. The user's token comes in
   `X-Forwarded-Authorization`: PyJWT with the pool's JWKS, checking signature, RS256 only, issuer, `client_id`, `token_use=access`,
   `exp` and the scope of each route. Then the rate limit in Firestore and the queue call with an OIDC token of `semana22-tareas`.
   **The user's token never enters the task.** Negative tests: no token, expired, another pool, an ID token, `alg=none`, a missing
   scope, another user's question.
-- [ ] **5. Terraform.** Issuer, client ID and the worker's URL as variables of `api`; `cloudtrace.googleapis.com` if the
+- [x] **5. Terraform.** Issuer, client ID and the worker's URL as variables of `api`; `cloudtrace.googleapis.com` if the
   Telemetry API needs it (it is not among the module's 19 APIs); the per-service environment against what each service's code reads,
   as the loader's test does.
-- [ ] **6. The Cognito stack** (D1). Synth, cdk-nag and tests offline; its deploy and teardown commands for Manuel.
-- [ ] **7. The runner.** Five of the 20 gold-set tasks, fixed before the run and in both languages, through the public URL, with the
+- [x] **6. The Cognito stack** (D1). Synth, cdk-nag and tests offline; its deploy and teardown commands for Manuel.
+- [x] **7. The runner.** Five of the 20 gold-set tasks, fixed before the run and in both languages, through the public URL, with the
   week 13 verifier and the week 17 graders. Caps in code: 1.00 USD for the activity and 3,000,000 tokens per session. It
   simulates by default. The week 21 selection for Model Armor, with the same oracles and denominators as its Bedrock result.
 - [ ] **8. Deploy** (D3 and the OK): the foundation, then the three services, then the gateway, whose gcloud steps have never run.
