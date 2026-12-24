@@ -90,6 +90,7 @@ semana22-api = ["google-auth==2.63.3", "google-cloud-firestore==2.34.2", "pyjwt[
 semana22-herramientas = ["cloud-sql-python-connector[pg8000]==1.24.2", "pydantic==2.14.1", "sqlglot==30.26.0"]
 semana22-worker = [
     "anthropic[vertex]==1.15.0",
+    "botocore==1.43.122",
     "google-auth==2.63.3",
     "google-cloud-firestore==2.34.2",
     "google-cloud-modelarmor==0.7.5",

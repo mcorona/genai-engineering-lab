@@ -17,6 +17,7 @@ from typing import Any, Callable
 from agente.otlp import MAX_BYTES, MAX_SPANS, TIMEOUT_S, EnvioOtlp, SpanInvalido, peticion
 
 from . import https
+from .credenciales import cabeceras, token_de_servicio
 from .opciones import opcion
 
 PROVEEDOR_TRAZAS = "PROVEEDOR_TRAZAS"
@@ -39,27 +40,6 @@ def url(region: str | None = None) -> str:
     return f"https://telemetry.{region}.rep.googleapis.com/v1/traces"
 
 
-def cabeceras(token: str, proyecto: str | None = None) -> dict[str, str]:
-    """The request's headers. A token with blanks or line breaks is refused before it reaches a header."""
-    if not isinstance(token, str) or not token or any(ord(c) <= 32 or ord(c) == 127 for c in token):
-        raise ValueError("invalid access token")
-    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {token}"}
-    if proyecto:
-        headers["x-goog-user-project"] = proyecto
-    return headers
-
-
-def token_de_servicio() -> str:
-    """An OAuth access token from the runtime's Application Default Credentials (metadata server on Cloud Run)."""
-    import google.auth
-    from google.auth.transport.requests import Request
-    credenciales, _ = google.auth.default()
-    credenciales.refresh(Request())
-    if not credenciales.token:
-        raise RuntimeError("no access token")
-    return credenciales.token
-
-
 def post_https(direccion: str, cuerpo: bytes, cabeceras_: dict, timeout: float) -> int:
     """The real transport: the shared HTTPS client, of which the sender reads the status only."""
     return https.post(direccion, cuerpo, cabeceras_, timeout)[0]
@@ -73,6 +53,7 @@ class EnvioOtlpGcp(EnvioOtlp):
                  proyecto: str | None = None, post: Callable = post_https, max_spans: int = MAX_SPANS,
                  max_bytes: int = MAX_BYTES):
         self._url, self._token, self._proyecto, self._post = direccion, token, proyecto, post
+        self._del_proyecto = {"gcp.project_id": proyecto} if proyecto else {}     # where the spans are stored (trace docs)
         self._max_spans, self._max_bytes = max_spans, max_bytes
         self.enviados = 0
         self.descartes: Counter = Counter()
@@ -81,7 +62,8 @@ class EnvioOtlpGcp(EnvioOtlp):
         if len(spans) > self._max_spans:
             return "spans"
         try:
-            cuerpo = json.dumps(peticion(spans, recurso=recurso), separators=(",", ":")).encode("utf-8")
+            cuerpo = json.dumps(peticion(spans, recurso={**recurso, **self._del_proyecto}),
+                                separators=(",", ":")).encode("utf-8")
         except SpanInvalido:
             return "span_invalido"
         if len(cuerpo) > self._max_bytes:

@@ -124,6 +124,7 @@ semana22-herramientas = [
 ]
 semana22-worker = [
     { name = "anthropic", extra = ["vertex"] },
+    { name = "botocore" },
     { name = "google-auth" },
     { name = "google-cloud-firestore" },
     { name = "google-cloud-modelarmor" },
@@ -242,6 +243,7 @@ semana22-herramientas = [
 ]
 semana22-worker = [
     { name = "anthropic", extras = ["vertex"], specifier = "==1.15.0" },
+    { name = "botocore", specifier = "==1.43.122" },
     { name = "google-auth", specifier = "==2.63.3" },
     { name = "google-cloud-firestore", specifier = "==2.34.2" },
     { name = "google-cloud-modelarmor", specifier = "==0.7.5" },
