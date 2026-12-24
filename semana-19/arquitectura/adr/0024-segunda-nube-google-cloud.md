@@ -165,7 +165,7 @@ hold the rest of the stack.
   AWS); `max_concurrent_dispatches = 2` (the agent's reserved concurrency on AWS; a queue limit is strict where Cloud
   Run's maximum instances can be exceeded briefly); `max_dispatches_per_second` from ADR 0017; `dispatch_deadline =
   180 s` (allowed range 15 s to 30 minutes, D); the task's `oidc_token` is `semana22-tareas`, with the worker's URL
-  as audience (D).
+  as audience (D). The task is named after the question's id, so the same question cannot be enqueued twice (activity 6).
 - **The `worker` service.** Cloud Run, ingress `internal` (Cloud Tasks in the same project is admitted, D), with
   `roles/run.invoker` only for `semana22-tareas`; concurrency 1; request timeout 120 s (the Lambda timeout). The
   loop's `max_segundos` is 98 s (`PLAZO_BUCLE_S`), leaving the same 22 s margin (the longest measured model call
