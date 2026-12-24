@@ -7,7 +7,8 @@
 #                                           new session --plan shows the first apply; the second adds the Cloud Run job
 #                                           or service of each image, which the OK has to name too.
 #
-# Before the first --plan: operador.sh --si (the operator account). Before the first --si: operador.sh --agentes --si.
+# Before the first --plan: operador.sh --si (the operator account). Before the first --si: operador.sh --agentes --si,
+# and the pool that issues the user's tokens (cognito/desplegar.sh): the api refuses to start without its issuer.
 # It can be repeated: a run that stopped halfway goes on from the state. The environment is described in comun.sh.
 #
 # The module is applied twice, because Cloud Run needs images in the repository, and the loader a version of the secret,
@@ -34,6 +35,7 @@ if [[ "$MODO" == "simulacion" ]]; then
   echo "== Module: semana-22/infra/terraform (region $REGION)"
   resumen_recursos
   echo
+  echo "== Before: the pool that issues the user's tokens (semana-22/infra/cognito/desplegar.sh)"
   echo "== Steps:"
   echo "  1) terraform plan and apply, without Cloud Run: APIs, KMS, accounts, network, Cloud SQL, Firestore, queue, secret, repository, Model Armor, logs"
   echo "  2) the postgres password: generated here, never printed, stored in Secret Manager and set in Cloud SQL"
@@ -66,6 +68,17 @@ poner_clave() {
   gcloud sql operations wait "$operacion" --project="$PROYECTO" --timeout=300 >/dev/null   # it fails if the operation did
 }
 
+leer_identidad() {
+  # Read as data, never sourced: exactly one issuer and one client id, each with the shape Terraform also asks for.
+  EMISOR_JWT="$(sed -n 's/^EMISOR_JWT=//p' "$IDENTIDAD" 2>/dev/null || true)"
+  CLIENTE_JWT="$(sed -n 's/^CLIENTE_JWT=//p' "$IDENTIDAD" 2>/dev/null || true)"
+  if ! [[ "$EMISOR_JWT" =~ ^https://cognito-idp\.[a-z0-9-]+\.amazonaws\.com/[a-z0-9-]+_[A-Za-z0-9]+$ &&
+          "$CLIENTE_JWT" =~ ^[A-Za-z0-9]{1,128}$ ]]; then
+    echo "identidad.env has no valid issuer and client id: run semana-22/infra/cognito/desplegar.sh first. Nothing was applied." >&2
+    exit 2
+  fi
+}
+
 publicar_imagenes() {
   # Docker pushes with the operator's token from a folder of its own: the Mac's Docker configuration never sees it.
   local servidor="$REGION-docker.pkg.dev" version anfitrion dockerfile nombre imagen digest pares=""
@@ -83,7 +96,7 @@ publicar_imagenes() {
       grep -m1 -E "^$imagen@sha256:[0-9a-f]{64}\$")"
     pares+="${pares:+, }\"$nombre\": \"$digest\""
   done
-  printf '{"imagenes": {%s}}\n' "$pares" > "$IMAGENES"
+  printf '{"imagenes": {%s}, "emisor_jwt": "%s", "cliente_jwt": "%s"}\n' "$pares" "$EMISOR_JWT" "$CLIENTE_JWT" > "$IMAGENES"
 }
 
 poner_gateway() {
@@ -103,6 +116,7 @@ poner_gateway() {
 }
 
 entrar_como_operador
+if [[ "$MODO" == "si" ]]; then leer_identidad; fi   # before anything that bills
 TEMPORAL="$(mktemp -d "${TMPDIR:-/tmp}/semana22.XXXXXX")"
 trap 'rm -rf "$TEMPORAL" "$ESTADO.plan"' EXIT
 "$TF" init -input=false -lockfile=readonly -no-color

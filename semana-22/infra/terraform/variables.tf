@@ -40,6 +40,38 @@ variable "imagenes" {
     condition     = var.imagenes.worker == null || var.imagenes.herramientas != null
     error_message = "The worker calls the tools service: it cannot be deployed without the herramientas image."
   }
+  validation {
+    condition     = var.imagenes.api == null || var.imagenes.worker != null
+    error_message = "The api sends each question to the worker: it cannot be deployed without the worker image."
+  }
+  validation {
+    condition     = var.imagenes.api == null || (var.emisor_jwt != null && var.cliente_jwt != null)
+    error_message = "The api checks the user's token: it cannot be deployed without emisor_jwt and cliente_jwt."
+  }
+}
+
+# Who issues the user's token: the Cognito pool of semana-22/infra/cognito. Neither value is a secret, but both name the
+# pool, so a plan does not print them. desplegar.sh reads them from the file that stack's deploy script writes.
+variable "emisor_jwt" {
+  description = "Issuer of the user's access token: https://cognito-idp.<aws region>.amazonaws.com/<pool id>."
+  type        = string
+  default     = null
+  sensitive   = true
+  validation {
+    condition     = var.emisor_jwt == null || can(regex("^https://cognito-idp\\.[a-z0-9-]+\\.amazonaws\\.com/[a-z0-9-]+_[A-Za-z0-9]+$", var.emisor_jwt))
+    error_message = "emisor_jwt must be the issuer URL of a Cognito user pool, without a trailing slash."
+  }
+}
+
+variable "cliente_jwt" {
+  description = "App client id the user's access token must carry in client_id."
+  type        = string
+  default     = null
+  sensitive   = true
+  validation {
+    condition     = var.cliente_jwt == null || can(regex("^[A-Za-z0-9]{1,128}$", var.cliente_jwt))
+    error_message = "cliente_jwt must be an app client id."
+  }
 }
 
 variable "proveedor_modelo" {

@@ -398,6 +398,22 @@ resource "google_cloud_run_v2_service" "api" {
         name  = "COLA_TAREAS"
         value = google_cloud_tasks_queue.consultas.name
       }
+      env {
+        name  = "URL_WORKER"
+        value = google_cloud_run_v2_service.worker[0].uri
+      }
+      env {
+        name  = "CUENTA_TAREAS"
+        value = google_service_account.cuentas["semana22-tareas"].email # Cloud Tasks signs with it towards the worker
+      }
+      env {
+        name  = "EMISOR_JWT"
+        value = var.emisor_jwt
+      }
+      env {
+        name  = "CLIENTE_JWT"
+        value = var.cliente_jwt
+      }
     }
   }
   depends_on = [google_project_service.apis]
@@ -473,7 +489,7 @@ resource "google_cloud_run_v2_service" "worker" {
       }
       env {
         name  = "PLANTILLA_GUARDARRAIL"
-        value = google_model_armor_template.semana22.name
+        value = google_model_armor_template.semana22.id # the full resource name, which the client asks for
       }
     }
   }
@@ -515,6 +531,10 @@ resource "google_cloud_run_v2_service" "herramientas" {
       env {
         name  = "INSTANCIA_CLOUD_SQL"
         value = "${var.proyecto}:${var.region}:${google_sql_database_instance.bd.name}"
+      }
+      env {
+        name  = "USUARIO_BD"
+        value = google_sql_user.herramientas.name
       }
     }
     vpc_access {

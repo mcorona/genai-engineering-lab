@@ -167,12 +167,49 @@ def test_cada_servicio_existe_solo_cuando_su_imagen_existe():
     assert re.search(r"default\s+= \{\}", bloque)
 
 
-def test_el_cargador_recibe_lo_que_su_codigo_lee():
-    codigo = (RAIZ / "semana-22" / "cargador" / "principal.py").read_text(encoding="utf-8")
-    dadas = set(re.findall(r'name\s+= "([A-Z_]+)"', _bloque("google_cloud_run_v2_job", "cargador")))
-    assert dadas == {"INSTANCIA_CLOUD_SQL", "USUARIO_LECTOR", "PROVEEDOR_SECRETOS", "RUTA_SECRETO_BD"}
-    assert all(variable in codigo for variable in dadas)
-    assert "google_sql_user.herramientas.name" in _bloque("google_cloud_run_v2_job", "cargador")
+RECIBE = {
+    "cargador": {"INSTANCIA_CLOUD_SQL", "USUARIO_LECTOR", "PROVEEDOR_SECRETOS", "RUTA_SECRETO_BD"},
+    "herramientas": {"PROYECTO", "REGION", "INSTANCIA_CLOUD_SQL", "USUARIO_BD"},
+    "worker": {"PROYECTO", "REGION", "PLAZO_BUCLE_S", "CACHE_PROMPT", "RUTEO", "PRESUPUESTO_TAREA", "PROVEEDOR_MODELO",
+               "PROVEEDOR_GUARDARRAIL", "PROVEEDOR_ESTADO", "PROVEEDOR_TRAZAS", "URL_HERRAMIENTAS", "PLANTILLA_GUARDARRAIL"},
+    "api": {"PROYECTO", "REGION", "PROVEEDOR_ESTADO", "VENCIMIENTO_EN_CURSO_S", "COLA_TAREAS", "URL_WORKER", "CUENTA_TAREAS",
+            "EMISOR_JWT", "CLIENTE_JWT"},
+}
+
+
+@pytest.mark.parametrize("nombre", sorted(RECIBE))
+def test_cada_servicio_recibe_lo_que_su_codigo_lee(nombre):
+    """A variable the code needs and Terraform forgets is a service that refuses to start, seen only when deployed."""
+    tipo = "google_cloud_run_v2_job" if nombre == "cargador" else "google_cloud_run_v2_service"
+    dadas = set(re.findall(r'name\s+= "([A-Z_]+)"', _bloque(tipo, nombre)))
+    assert dadas == RECIBE[nombre]
+    codigo = "\n".join(p.read_text(encoding="utf-8") for p in sorted((RAIZ / "semana-22" / nombre).glob("*.py")))
+    assert sorted(v for v in dadas if not re.search(rf"\b{v}\b", codigo)) == []
+
+
+def test_los_servicios_se_nombran_entre_si_por_sus_recursos():
+    """Addresses, accounts and the database user come from the resources: a name written twice can differ."""
+    def valor(servicio: str, variable: str) -> str:
+        tipo = "google_cloud_run_v2_job" if servicio == "cargador" else "google_cloud_run_v2_service"
+        return re.search(rf'name\s+= "{variable}"[^\n]*\n\s+value = (\S+)', _bloque(tipo, servicio)).group(1)
+    assert valor("cargador", "USUARIO_LECTOR") == valor("herramientas", "USUARIO_BD") == "google_sql_user.herramientas.name"
+    assert valor("api", "URL_WORKER") == "google_cloud_run_v2_service.worker[0].uri"
+    assert valor("api", "CUENTA_TAREAS") == 'google_service_account.cuentas["semana22-tareas"].email'
+    assert valor("worker", "URL_HERRAMIENTAS") == "google_cloud_run_v2_service.herramientas[0].uri"
+    # The id is projects/<p>/locations/<r>/templates/<t>, the full name the Model Armor client asks for.
+    assert valor("worker", "PLANTILLA_GUARDARRAIL") == "google_model_armor_template.semana22.id"
+    assert (valor("api", "EMISOR_JWT"), valor("api", "CLIENTE_JWT")) == ("var.emisor_jwt", "var.cliente_jwt")
+
+
+def test_la_api_no_se_despliega_sin_el_worker_ni_sin_quien_emite_los_tokens():
+    variables = (TF / "variables.tf").read_text(encoding="utf-8")
+    assert "var.imagenes.api == null || var.imagenes.worker != null" in variables
+    assert "var.imagenes.api == null || (var.emisor_jwt != null && var.cliente_jwt != null)" in variables
+    for nombre in ("emisor_jwt", "cliente_jwt"):
+        bloque = variables.split(f'variable "{nombre}" {{', 1)[1].split("\n}\n", 1)[0]
+        # Not a secret, but it names the pool: a plan printed on a screen or a log does not show it.
+        assert re.search(r"sensitive\s+= true", bloque) and re.search(r"default\s+= null", bloque), nombre
+    assert "cognito-idp" in variables
 
 
 def _bloque(tipo: str, nombre: str) -> str:

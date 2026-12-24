@@ -3,7 +3,9 @@
 # Environment:
 #   S22_TF_BIN     terraform binary (default: terraform); the pin is in semana-22/preparar/versiones.json
 #   S22_ESTADO     local state file outside the repository (default: ${XDG_CONFIG_HOME:-$HOME/.config}/semana22/terraform.tfstate).
-#                  Next to it, imagenes.tfvars.json holds the digests of the images this session has published.
+#                  Next to it, imagenes.tfvars.json holds what the second apply needs and the teardown reads again: the
+#                  digests of the images this session has published, and who issues the user's tokens.
+#   S22_IDENTIDAD  file that semana-22/infra/cognito/desplegar.sh writes: EMISOR_JWT= and CLIENTE_JWT= (default: next to the state)
 #   S22_OPERADOR   operator account to impersonate (default: semana22-operador@<project>.iam.gserviceaccount.com)
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -11,6 +13,7 @@ TF_DIR="$RAIZ/semana-22/infra/terraform"
 TF="${S22_TF_BIN:-terraform}"
 ESTADO="${S22_ESTADO:-${XDG_CONFIG_HOME:-$HOME/.config}/semana22/terraform.tfstate}"
 IMAGENES="$(dirname "$ESTADO")/imagenes.tfvars.json"
+IDENTIDAD="${S22_IDENTIDAD:-${XDG_CONFIG_HOME:-$HOME/.config}/semana22/identidad.env}"
 REGION="us-central1"
 
 entrar_como_operador() {
