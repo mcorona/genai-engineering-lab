@@ -10,6 +10,7 @@ import importlib.util
 import json
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -190,9 +191,11 @@ class EnvioFalso:
 
     def __init__(self):
         self.envios: list[list[dict]] = []
+        self.descartes: Counter = Counter()
 
     def enviar(self, spans, recurso):
         self.envios.append(spans)
+        return True
 
 
 def clientes_falsos(*, modelo=None, guardia=None, herramientas=None, db=None, envio=None, exportar=None,
@@ -576,6 +579,22 @@ def test_las_trazas_se_envian_despues_de_guardar_la_respuesta():
     assert estados_al_enviar == [("respondida", {"service.name": "legadobridge"})]
     assert atender(peticion(cuerpo_valido())).cuerpo["estado"] == "omitida"
     assert len(clientes["envio_trazas"].envios) == 1             # what was sent is not sent again
+
+
+@pytest.mark.parametrize("estado_http, esperado", [
+    (200, {"aceptada": True, "descartes": {}}), (403, {"aceptada": False, "descartes": {"http_403": 1}})])
+def test_el_registro_dice_si_las_trazas_se_aceptaron_y_nada_de_su_texto(estado_http, esperado):
+    """Activity 6 could only see a refused trace as a missing one."""
+    lineas: list[dict] = []
+    envio = trazas.crear("gcp", proyecto="proyecto-de-prueba", token=lambda: "tok-de-prueba", post=lambda *_: estado_http)
+    clientes = {**clientes_falsos(envio=envio), "registrar": lineas.append}
+    clientes["db"].documentos[("consultas", ID)] = documento_en_curso()
+    atender = principal.armar(principal.leer_configuracion(ENTORNO), clientes, ahora=lambda: AHORA)
+    assert atender(peticion(cuerpo_valido())).estado == 200
+    [linea] = [x for x in lineas if "trazas" in x]
+    assert linea["trazas"].pop("spans") > 0
+    assert linea == {"severity": "INFO" if esperado["aceptada"] else "WARNING", "servicio": "worker", "trazas": esperado}
+    assert "tok-de-prueba" not in json.dumps(linea) and PREGUNTA not in json.dumps(lineas, ensure_ascii=False)
 
 
 def test_si_la_respuesta_no_se_puede_guardar_las_trazas_salen_igual_y_no_quedan_para_la_siguiente():

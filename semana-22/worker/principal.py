@@ -166,10 +166,11 @@ def construir(configuracion: Configuracion, clientes: Mapping[str, Any]) -> Call
 
 class TrazasAlFinal:
     """The trace sender as the question sees it: `enviar` only keeps the spans, and `vaciar` sends them once the answer is
-    stored. Sending takes up to 3 s and the request may have none left: a lost trace costs nothing, a lost answer was paid."""
+    stored. Sending takes up to 3 s and the request may have none left: a lost trace costs nothing, a lost answer was paid.
+    Each sending leaves one line in the log: how many spans, and the sender's fixed word for a refusal. Never their text."""
 
-    def __init__(self, envio: Any):
-        self._envio = envio
+    def __init__(self, envio: Any, registrar: Callable[[dict], None]):
+        self._envio, self._registrar = envio, registrar
         self._pendientes: deque = deque()
 
     def enviar(self, spans: list[dict], recurso: dict[str, str]) -> None:
@@ -178,14 +179,18 @@ class TrazasAlFinal:
     def vaciar(self) -> None:
         while self._pendientes:
             spans, recurso = self._pendientes.popleft()
-            self._envio.enviar(spans, recurso=recurso)
+            antes = self._envio.descartes.copy()          # the sender counts them since the service started
+            aceptada = self._envio.enviar(spans, recurso=recurso)
+            self._registrar({"severity": "INFO" if aceptada else "WARNING", "servicio": agente_gcp.SERVICIO,
+                             "trazas": {"aceptada": aceptada, "spans": len(spans),
+                                        "descartes": dict(self._envio.descartes - antes)}})
 
 
 def armar(configuracion: Configuracion, clientes: Mapping[str, Any], *,
           ahora: Callable[[], float] = time.time) -> Callable[[Peticion], Respuesta]:
     """The service's `atender` over its clients. A question's traces go out after its answer is stored, or after storing
     it failed: they never wait for the next question."""
-    trazas_al_final = TrazasAlFinal(clientes["envio_trazas"])
+    trazas_al_final = TrazasAlFinal(clientes["envio_trazas"], clientes["registrar"])
     correr = construir(configuracion, {**clientes, "envio_trazas": trazas_al_final})
 
     def atender_y_enviar_trazas(peticion: Peticion) -> Respuesta:
