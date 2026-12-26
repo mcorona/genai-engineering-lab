@@ -1,0 +1,76 @@
+{
+  "modo": "humo",
+  "filas": [
+    {
+      "id": "humo",
+      "idioma": "es",
+      "estado_esperado": null,
+      "estado": "respondida",
+      "estado_ok": null,
+      "verificacion": null,
+      "trayectoria": null,
+      "run": "360718320c60",
+      "spans": "leidos",
+      "tokens_total": 4585,
+      "modelos": [
+        "gemini-3.5-flash"
+      ],
+      "costo_usd": 0.018447,
+      "tokens_entrada": 3266,
+      "tokens_salida": 1319,
+      "tokens_cache_lectura": 0,
+      "tokens_cache_escritura": 0,
+      "pasos": 2,
+      "herramientas": 2,
+      "motivo_servidor": "responder",
+      "latencia_servidor_s": 12.805399999999999,
+      "latencia_modelo_s": 5.8465,
+      "latencia_extremo_a_extremo_s": 15.703,
+      "arranque": "desconocido",
+      "decisiones": {
+        "bloqueos_capa": 0,
+        "por_accion": {
+          "allow": 17
+        }
+      },
+      "bloqueo_model_armor": null,
+      "respuesta": "Puedes realizar una amplia variedad de consultas sobre la gestión de inventario, basándote en la información disponible en nuestra base de datos. Algunos ejemplos de preguntas que puedes hacer incluyen:\n\n### 1. **Inventario y Existencias (Stock)**\n* ¿Cuál es el stock actual de un artículo específico en un almacén o a nivel global?\n* ¿Qué productos tienen existencias por debajo de su punto de reorden (`art_ptr`)?\n* ¿Cuáles son los almacenes disponibles y dónde están ubicados?\n* ¿Cuál es el valor total del inventario (stock total × costo unitario)?\n\n### 2. **Información de Productos (Catálogo)**\n* ¿Cuáles son los detalles (descripción, costo, línea, criticidad) de un artículo?\n* ¿Qué artículos están clasificados como críticos (`art_crt`)?\n* ¿Qué notas o comentarios históricos existen sobre un producto en particular?\n\n### 3. **Proveedores**\n* ¿Quién es el proveedor de un artículo específico y cuál es su tiempo de entrega esperado (lead time)?\n* ¿De qué países son nuestros proveedores actuales?\n\n### 4. **Ventas y Demanda**\n* ¿Cuántas unidades de un artículo se han vendido en un periodo determinado?\n* ¿Cuál es el promedio de ventas diarias de un producto?\n\n### 5. **Órdenes de Compra en Tránsito**\n* ¿Qué órdenes de compra están abiertas, pendientes o completadas?\n* ¿Cuántas unidades de un artículo están pendientes de recibir?\n\n### 6. **Análisis y Reglas de Negocio**\n* ¿Qué artículos pertenecen a la **Clase A de inventario cíclico** (según la regla `R-ABC`, que considera criticidad y el top 20% de mayor valor de inventario)?\n\nDime qué te gustaría saber y redactaré la consulta necesaria para obtener los datos precisos."
+    }
+  ],
+  "resumen": {
+    "tareas": 1,
+    "corridas": 1,
+    "estado_ok": 0,
+    "verificacion_exitosa": 0,
+    "spans_leidos": 1,
+    "error_api": 0,
+    "no_corridas": 0,
+    "costo_usd_medido": 0.018447,
+    "tokens_medidos": 4585,
+    "arranque": "desconocido"
+  },
+  "gasto_actividad": {
+    "usd": "0.018447",
+    "tokens": 4585
+  },
+  "linea_base": {
+    "semana_20": {
+      "fuente": "semana-20/resultados/optimizado_detalle.jsonl",
+      "tareas": 0,
+      "exitos": 0,
+      "costo_usd": 0,
+      "tokens_total": 0
+    },
+    "semana_21": {
+      "fuente": "semana-21/resultados/dorado_ronda2_detalle.jsonl",
+      "tareas": 0,
+      "exitos": 0,
+      "costo_usd": 0,
+      "tokens_total": 0
+    }
+  },
+  "tope": {
+    "usd": "1.00",
+    "tokens": 3000000
+  }
+}
