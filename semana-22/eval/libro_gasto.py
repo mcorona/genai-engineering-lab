@@ -1,4 +1,4 @@
-"""Week 22, activity 6: the spend ledger of the paid question runs, kept outside the repository (libro_gasto).
+"""Week 22, activities 6 and 7: the spend ledger of the paid question runs, kept outside the repository (libro_gasto).
 
 Each question reserves the most it may cost before its POST is sent. The reservation becomes the real cost once its spans
 were read; without them the bound stays. Entries are never dropped by a run, so a second run, or a run after a crash,
@@ -18,8 +18,11 @@ import tempfile
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-TECHO_USD = Decimal("1.00")          # the whole activity, in USD (ADR 0024 section 8 and the plan's D3)
-TECHO_TOKENS = 3_000_000             # the whole activity, in tokens
+TECHO_USD = Decimal("1.00")          # the whole of activity 6, in USD (ADR 0024 section 8 and the plan's D3)
+TECHO_TOKENS = 3_000_000             # the whole of activity 6, in tokens
+LIBRO_A7 = Path.home() / ".config" / "semana22" / "gasto_a7.json"      # activity 7: the twenty tasks and the attacks
+TECHO_USD_A7 = Decimal("3.00")       # the whole of activity 7, in USD (its plan's E2)
+TECHO_TOKENS_A7 = 3_000_000          # the whole of activity 7, in tokens
 ESTADOS = ("reservado", "medido", "sin_medir")
 CAMPOS = frozenset({"clave", "tarea", "run", "estado", "usd", "tokens"})
 _CLAVE = re.compile(r"[0-9a-f]{32}")
@@ -181,3 +184,9 @@ class Libro:
             with contextlib.suppress(OSError):
                 os.unlink(temporal)
             raise
+
+
+def libro_a7(ruta: Path | None = None) -> Libro:
+    """Activity 7's ledger with its caps. Its two paid runs, the twenty tasks and the attacks, open it with this function:
+    one file and one pair of caps for both, and `exclusivo()` keeps them from running at the same time."""
+    return Libro(LIBRO_A7 if ruta is None else ruta, tope_usd=TECHO_USD_A7, tope_tokens=TECHO_TOKENS_A7)
