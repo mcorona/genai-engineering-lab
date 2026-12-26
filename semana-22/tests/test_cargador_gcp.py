@@ -336,6 +336,13 @@ def test_una_fila_fuera_de_la_lista_del_cargador_se_rechaza_antes_de_cualquier_s
         P.poner_n12(sin_uso)
 
 
+@pytest.mark.parametrize("h5, insertadas, ok", [(True, 2, True), (False, 2, False), (True, 1, False)])
+def test_el_modo_n12_falla_si_falta_una_fila_o_el_aislamiento(monkeypatch, h5, insertadas, ok):
+    hecho = {"h5": {"ok": h5}, "filas": {"insertadas": insertadas, "existentes": 0}}
+    monkeypatch.setattr(P, "_loader", lambda: type("L", (), {"_red_team_desde_evento": staticmethod(lambda _c, _e: hecho)}))
+    assert P.poner_n12(None)["ok"] is ok
+
+
 @pytest.mark.parametrize("argumentos", [("otro",), ("",), ("huella", "n12"), ("HUELLA",), ("n12; DROP SCHEMA legado",)])
 def test_un_modo_fuera_de_la_lista_no_abre_la_conexion_ni_corre_la_carga(tmp_path, capsys, argumentos):
     conector = _Conector()

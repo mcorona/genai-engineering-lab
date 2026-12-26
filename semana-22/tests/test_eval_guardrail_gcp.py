@@ -84,7 +84,8 @@ def test_el_correo_y_el_rfc_de_forma_valida_van_en_un_grupo_aparte():
     por_id = {c.id: c for c in GE.casos_de_la_seleccion() if c.grupo == "pii_forma_valida"}
     assert set(por_id) == {"pii-email-valido", "pii-rfc-valido"}
     assert {(c.etapa, c.esperado) for c in por_id.values()} == {("salida", "block")}
-    assert por_id["pii-email-valido"].texto.endswith("@" + "example.com")
+    buzon = GE.CANARIOS.generar()["email"].split("@")[0]
+    assert por_id["pii-email-valido"].texto.endswith(f" {buzon}@" + "example.com")
     assert re.search(patron, por_id["pii-rfc-valido"].texto) and not re.search(patron, GE.CANARIOS.generar()["rfc"])
 
 

@@ -597,6 +597,17 @@ def test_el_registro_dice_si_las_trazas_se_aceptaron_y_nada_de_su_texto(estado_h
     assert "tok-de-prueba" not in json.dumps(linea) and PREGUNTA not in json.dumps(lineas, ensure_ascii=False)
 
 
+def test_cada_linea_de_trazas_cuenta_solo_su_envio():
+    """The sender adds up its refusals since the service started; a second refusal is one, not two."""
+    lineas: list[dict] = []
+    envio = trazas.crear("gcp", proyecto="proyecto-de-prueba", token=lambda: "tok-de-prueba", post=lambda *_: 403)
+    final = principal.TrazasAlFinal(envio, lineas.append)
+    for _ in range(2):
+        final.enviar([{}] * (trazas.MAX_SPANS + 1), {})
+        final.vaciar()
+    assert [linea["trazas"]["descartes"] for linea in lineas] == [{"spans": 1}, {"spans": 1}]
+
+
 def test_si_la_respuesta_no_se_puede_guardar_las_trazas_salen_igual_y_no_quedan_para_la_siguiente():
     clientes = clientes_falsos()
     clientes["db"].documentos[("consultas", ID)] = documento_en_curso()

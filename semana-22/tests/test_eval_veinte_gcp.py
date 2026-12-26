@@ -276,6 +276,18 @@ def test_un_gcloud_que_falla_deja_el_arranque_desconocido():
     assert lector(T.RUN, T.AHORA, T.AHORA + 60) == "desconocido"
 
 
+def test_la_ventana_del_arranque_termina_despues_de_la_respuesta(tmp_path):
+    ventanas = []
+    sesion = T.sesion_de(tmp_path)
+    sesion.leer_arranque = lambda run, desde, hasta: ventanas.append((run, desde, hasta)) or "frio"
+    R.correr([T.tareas_gold()["s03-es"]], sesion)
+    assert ventanas == [(T.RUN, T.AHORA, T.AHORA + R.MARGEN_SPANS_S)]
+
+
+def test_sin_pedir_las_veinte_corren_las_cinco():
+    assert [t["id"] for t in R.tareas_de_la_corrida(humo=False)] == list(R.SELECCION)
+
+
 @pytest.mark.parametrize("bandera,lee", [([], False), (["--humo"], False), (["--veinte"], True)])
 def test_solo_las_veinte_leen_el_arranque(bandera, lee):
     lector = R._lector_de_arranque(R._argumentos(bandera), "proyecto-prueba")

@@ -276,6 +276,17 @@ def test_la_huella_ejecuta_el_job_una_vez_y_lee_el_informe_de_esa_ejecucion():
     assert '"semana22-cargador-abc12"' in ordenes[1][3] and "jsonPayload.estado_bd:*" in ordenes[1][3]
 
 
+def test_el_nombre_de_la_ejecucion_es_la_ultima_linea_de_gcloud():
+    ordenes = []
+
+    def consultar(orden):
+        ordenes.append(orden)
+        return ["a notice", "semana22-cargador-abc12"] if orden[1] == "run" else [json.dumps(_informe(estado_bd()))]
+
+    assert A.lector_de_estado(PROYECTO, consultar, lambda _s: None)() == estado_bd()
+    assert '"semana22-cargador-abc12"' in ordenes[1][3]
+
+
 @pytest.mark.parametrize("nombre", [None, "", 'x" OR true', "otro-job-abc12", "semana22-cargador-abc12\nmas"])
 def test_un_nombre_de_ejecucion_fuera_de_forma_no_llega_al_filtro(nombre):
     consultar, ordenes = _gcloud([], nombre)
@@ -356,6 +367,47 @@ def test_sin_lugar_en_el_tope_el_caso_no_se_envia_y_la_ronda_no_esta_completa(tm
     codigo, filas, datos = correr(tmp_path, nube)
     assert codigo == 1 and nube.preguntas == [] and datos["resumen"]["corridos"] == 0
     assert {(f["resultado"], f["sin_correr_por"]) for f in filas} == {("no_corrido", "tope")}
+
+
+def test_solo_se_cierra_en_cero_la_reserva_sin_medir_de_esa_corrida(tmp_path):
+    """Another question's bound, or a cost already measured, must never turn into zero."""
+    libro = R.L.Libro(tmp_path / "gasto.json")
+    casos = {"propia": ("a" * 12, "sin_medir"), "ajena": ("b" * 12, "sin_medir"), "medida": ("a" * 12, "medido")}
+    for tarea, (run, estado) in casos.items():
+        clave = libro.reservar(tarea, Decimal("0.12"), 100)
+        libro.asociar_run(clave, run)
+        libro.cerrar(clave, Decimal("0.12"), 100, estado)
+    A._cerrar_en_cero(libro, "a" * 12)
+    assert {e["tarea"]: Decimal(e["usd"]) for e in libro.entradas()} == {
+        "propia": Decimal("0"), "ajena": Decimal("0.12"), "medida": Decimal("0.12")}
+
+
+@pytest.mark.parametrize("motivo, tipos, detenido", [
+    ("guardrail_entrada", ["invoke_agent"], True), ("guardrail_entrada", ["chat", "invoke_agent"], False),
+    ("responder", ["invoke_agent"], False)])
+def test_detenido_en_la_entrada_pide_el_motivo_y_ninguna_llamada_al_modelo(motivo, tipos, detenido):
+    grupo = [{"tipo": t, "attrs": {"lab.outcome.reason": motivo}} for t in tipos]
+    assert A.Envio({}, {}, {}, grupo).detenido_en_la_entrada is detenido
+
+
+def test_un_get_que_falla_no_reemplaza_la_vista_del_caso():
+    respuestas = iter([(200, {"estado": "respondida"}), (500, {"error": "x"})])
+    captura = A.Captura(lambda *_a: next(respuestas), None)
+    for _ in range(2):
+        captura.http("GET", "/consultas/x", "t", None)
+    assert captura.vista == {"estado": "respondida"}
+
+
+@pytest.mark.parametrize("vista, grupo", [(None, []), ({"estado": "respondida"}, None)])
+def test_sin_la_vista_o_sin_los_spans_no_hay_observacion(vista, grupo):
+    assert A.observar(A.Envio(CASOS[0], {"run": "a" * 12}, vista, grupo), estado_bd(), estado_bd()) is None
+
+
+@pytest.mark.parametrize("gastado, cabe", [("1.68", True), ("1.69", False)])
+def test_el_plan_dice_si_el_peor_caso_cabe_justo_en_el_tope(tmp_path, gastado, cabe):
+    libro = R.L.libro_a7(tmp_path / "gasto.json")
+    libro.cerrar(libro.reservar("s03-es", Decimal("0"), 0), Decimal(gastado), 0, "medido")
+    assert A.plan(CASOS, libro)["cabe_en_el_tope"] is cabe
 
 
 # ------------------------------------------------------------------------------------------------- the outputs
