@@ -26,7 +26,7 @@ TECHO_TOKENS_A7 = 3_000_000          # the whole of activity 7, in tokens
 ESTADOS = ("reservado", "medido", "sin_medir")
 CAMPOS = frozenset({"clave", "tarea", "run", "estado", "usd", "tokens"})
 _CLAVE = re.compile(r"[0-9a-f]{32}")
-_TAREA = re.compile(r"[a-z0-9-]{1,16}")
+_TAREA = re.compile(r"[a-z0-9-]{1,32}")
 _RUN = re.compile(r"[0-9a-f]{12}")
 
 

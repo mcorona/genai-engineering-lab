@@ -377,7 +377,7 @@ class Sesion:
     referencias: dict
     verificador: Callable | None = None
     leer_arranque: Callable[[str, float, float], str] | None = None
-    reloj:Callable[[], float] = time.monotonic
+    reloj: Callable[[], float] = time.monotonic
     ahora: Callable[[], float] = time.time
     dormir: Callable[[float], object] = time.sleep
     espera_post_s: float = ESPERA_POST_S
@@ -429,7 +429,7 @@ def _arranque(sesion: Sesion, run: str, inicio_s: float) -> str:
     return sesion.leer_arranque(run, inicio_s, sesion.ahora() + MARGEN_SPANS_S)
 
 
-def _comprobar(clave: str,calcular: Callable[[], dict | None]) -> dict | None:
+def _comprobar(clave: str, calcular: Callable[[], dict | None]) -> dict | None:
     """A failed check stays a failed check, with its exception type name; the task is never dropped."""
     try:
         return calcular()

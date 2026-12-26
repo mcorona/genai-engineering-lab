@@ -141,8 +141,8 @@ class LectorArranque:
     a question is the one of its own agent line. It is cold when that same instance started inside the question's window,
     and warm when it already served an earlier question of this run. Everything else stays unknown: a late or missing start
     line is not evidence of a warm start, so the first question on an instance that was already up is unknown too. The text
-    of the start line and its label were not checked against a live log when this was written; if they differ, a cold start
-    comes out as unknown, never as warm. Only the worker is classified: the API's and the tools' instances are not."""
+    of the start line and its label are those of activity 6's live log (2026-12-24); if they change, a cold start comes out
+    as unknown, never as warm. Only the worker is classified: the API's and the tools' instances are not."""
 
     def __init__(self, leer: Callable[[float, float, str], list[dict]]):
         self._leer = leer
