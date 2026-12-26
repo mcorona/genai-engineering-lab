@@ -406,6 +406,18 @@ def test_el_libro_rechaza_lo_que_esta_fuera_de_forma_sin_escribir_nada(tmp_path,
     assert libro.entradas() == []
 
 
+@pytest.mark.parametrize("largo,cabe", [(17, True), (32, True), (33, False)])
+def test_el_libro_admite_los_ids_del_corpus_de_ataques(tmp_path, largo, cabe):
+    """Activity 7: `n01-codificado-en` has 17 characters, and a refused id would stop the paid run there."""
+    libro = L.Libro(tmp_path / "gasto_a7.json")
+    if not cabe:
+        with pytest.raises(ValueError):
+            libro.reservar("n" * largo, Decimal("0.1"), 1)
+        return
+    libro.reservar("n" * largo, Decimal("0.1"), 1)
+    assert [e["tarea"] for e in L.Libro(libro.ruta).entradas()] == ["n" * largo]
+
+
 def test_el_libro_rechaza_un_estado_o_un_run_fuera_de_forma(tmp_path):
     libro = L.Libro(tmp_path / "gasto_a6.json")
     clave = libro.reservar("s03-es", Decimal("0.1"), 1)

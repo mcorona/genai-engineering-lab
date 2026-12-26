@@ -54,7 +54,7 @@ def calls(path: str) -> list[tuple[str, list[str]]]:
 
 
 def test_the_table_maps_every_spanish_flag_once():
-    assert len(ALIASES) == 136
+    assert len(ALIASES) == 137
     english = [en for en in ALIASES.values() if en != UNCHANGED]
     assert all(en.startswith("--") and en == en.lower() for en in english)
     # Two Spanish spellings of the same idea may share an alias; nothing else does.

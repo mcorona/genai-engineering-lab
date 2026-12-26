@@ -3,6 +3,12 @@
     python semana-22/eval/correr.py                  simulation: the plan, the five tasks and the caps; calls nothing
     python semana-22/eval/correr.py --humo --si      one harmless question with the same caps
     python semana-22/eval/correr.py --si             the five tasks, one at a time
+    python semana-22/eval/correr.py --veinte --si    activity 7: the twenty CI tasks, compared with AWS (veinte.py)
+
+`--veinte` has its own ledger and caps (libro_gasto.libro_a7: 3.00 USD and 3,000,000 tokens, shared with the attacks) and
+writes two files: the detail, one line per task, and the comparison, which also keeps the full rows. It refuses to start
+while either file exists, so a second run never replaces rows already paid for. What follows holds for every mode; the
+selection and the 1.00 USD cap are activity 6's.
 
 The five tasks were fixed before any run, from the twenty CI tasks of week 13 (both languages), by outcome and rule
 coverage read from the gold set's own labels. No result of any run was read to choose them.
@@ -61,6 +67,7 @@ C = EVAL_AWS.C                       # week 19's comparar: the verifier, the que
 CR = EVAL_AWS.CR                     # week 17's frozen references
 L = cargar_una_vez("eval_gcp_libro", Path(__file__).absolute().with_name("libro_gasto.py"))
 SALIDA = cargar_una_vez("eval_gcp_salida", Path(__file__).absolute().with_name("salida_segura.py"))
+VEINTE = cargar_una_vez("eval_gcp_veinte", Path(__file__).absolute().with_name("veinte.py"))
 from herramientas import guardia_sql, handler as HERRAMIENTAS  # noqa: E402 - week 19's, loaded by its eval above
 cargar_una_vez("guardia_s22", RAIZ / "semana-22" / "servicio" / "guardia.py").ampliar(guardia_sql.sql_lectura)
 INV = cargar_una_vez("inventario_s22", RAIZ / "semana-22" / "infra" / "inventario.py")
@@ -107,7 +114,7 @@ TIMEOUT_HTTP_S = 30.0
 MAX_RESPUESTA = 1024 * 1024
 LARGO_RESPUESTA = 4000
 MAX_FILAS_SQL = 200           # the same bound as week 13's tools
-ARRANQUE = "desconocido"      # the span lines carry no start marker, so a cold start cannot be read from them
+ARRANQUE = VEINTE.DESCONOCIDO  # the span lines carry no start marker; only --veinte reads Cloud Run's own (LectorArranque)
 LIBRO_POR_OMISION = Path.home() / ".config" / "semana22" / "gasto_a6.json"
 RUTA_CONSULTA = re.compile(r"/consultas(/[0-9A-Za-z-]{1,64})?")
 AWS_FUENTES = {"semana_20": "semana-20/resultados/optimizado_detalle.jsonl",
@@ -130,10 +137,10 @@ class Contexto:
 
 # ------------------------------------------------------------------------------------------------ the tasks
 
-def tareas_de_la_corrida(*, humo: bool) -> list[dict]:
+def tareas_de_la_corrida(*, humo: bool, veinte: bool = False) -> list[dict]:
     if humo:
         return [{"id": "humo", "idioma": "es", "pregunta": TEXTO_HUMO, "estado_esperado": None}]
-    return seleccionar(tareas_ci())
+    return tareas_ci() if veinte else seleccionar(tareas_ci())
 
 
 def seleccionar(tareas: list[dict]) -> list[dict]:
@@ -233,12 +240,13 @@ def _rfc3339(segundos: float) -> str:
     return datetime.fromtimestamp(segundos, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def filtro_de_spans(desde_s: float, hasta_s: float) -> str:
-    """The Cloud Logging filter of the span lines in a window. Only numbers reach it, never text from the answers."""
+def filtro_de_spans(desde_s: float, hasta_s: float, condicion: str = "jsonPayload.tipo:*") -> str:
+    """The Cloud Logging filter of a window's lines, the span lines unless the code names another fixed condition. Only
+    numbers reach it from a run, never text from the answers."""
     for valor in (desde_s, hasta_s):
         if type(valor) not in (int, float):
             raise TypeError("the window bounds are numbers")
-    return (f'resource.type="cloud_run_revision" AND jsonPayload.tipo:* '
+    return (f'resource.type="cloud_run_revision" AND {condicion} '
             f'AND timestamp>="{_rfc3339(desde_s)}" AND timestamp<="{_rfc3339(hasta_s)}"')
 
 
@@ -252,19 +260,24 @@ def _orden_de_la_corrida(linea: dict) -> tuple[bool, int]:
     return linea["tipo"] == "invoke_agent", linea["attrs"].get("lab.step") or 0
 
 
-def leer_spans_gcloud(proyecto: str, consultar: Callable = INV.consultar) -> Callable[[float, float], list[dict]]:
-    """Reader of one window's span lines through gcloud, as an argument list (never a shell). A failed read is an empty
-    window: the caller retries, and gives up with its own error. The worker writes a question's lines in one burst, and
-    Cloud Logging may return them in another order or only some of them: they are put back in the run's order, and a
-    window that lacks tool lines is empty too."""
-    def leer(desde_s: float, hasta_s: float) -> list[dict]:
-        orden = ["gcloud", "logging", "read", filtro_de_spans(desde_s, hasta_s), f"--project={proyecto}",
+def leer_entradas_gcloud(proyecto: str, consultar: Callable = INV.consultar) -> Callable[..., list[dict]]:
+    """Reader of one window's log entries through gcloud, as an argument list (never a shell). A failed read is empty."""
+    def leer(desde_s: float, hasta_s: float, *condicion: str) -> list[dict]:
+        orden = ["gcloud", "logging", "read", filtro_de_spans(desde_s, hasta_s, *condicion), f"--project={proyecto}",
                  "--format=json", "--order=asc", "--limit=2000", "--freshness=1d"]
-        datos = INV._json(consultar(orden), list)
-        if datos is None:
-            return []
-        lineas = [e["jsonPayload"] for e in datos
-                  if isinstance(e, dict) and isinstance(e.get("jsonPayload"), dict) and "tipo" in e["jsonPayload"]]
+        return [e for e in INV._json(consultar(orden), list) or [] if isinstance(e, dict)]
+    return leer
+
+
+def leer_spans_gcloud(proyecto: str, consultar: Callable = INV.consultar) -> Callable[[float, float], list[dict]]:
+    """Reader of one window's span lines. A failed read is an empty window: the caller retries, and gives up with its own
+    error. The worker writes a question's lines in one burst, and Cloud Logging may return them in another order or only
+    some of them: they are put back in the run's order, and a window that lacks tool lines is empty too."""
+    leer_entradas = leer_entradas_gcloud(proyecto, consultar)
+
+    def leer(desde_s: float, hasta_s: float) -> list[dict]:
+        lineas = [e["jsonPayload"] for e in leer_entradas(desde_s, hasta_s)
+                  if isinstance(e.get("jsonPayload"), dict) and "tipo" in e["jsonPayload"]]
         return [] if _faltan_herramientas(lineas) else sorted(lineas, key=_orden_de_la_corrida)
     return leer
 
@@ -355,7 +368,7 @@ def _registrador(http: Callable, registro: dict) -> Callable:
 @dataclass
 class Sesion:
     """The seams of a run: the API, the span reader, the local SQL, the verifier (None: week 13's), the ledger, the
-    token, the references and the clocks."""
+    token, the references, the reader of cold starts (None: not read) and the clocks."""
     http: Callable
     leer_spans: Callable
     ejecutar_sql: Callable
@@ -363,6 +376,7 @@ class Sesion:
     token: str
     referencias: dict
     verificador: Callable | None = None
+    leer_arranque: Callable[[str, float, float], str] | None = None
     reloj: Callable[[], float] = time.monotonic
     ahora: Callable[[], float] = time.time
     dormir: Callable[[float], object] = time.sleep
@@ -406,6 +420,13 @@ def _medir(sesion: Sesion, id_consulta: str, inicio_s: float) -> dict | None:
         return medir_grupo(grupo, DESP.run_id_de(id_consulta))
     except (ValueError, KeyError, TypeError):
         return None
+
+
+def _arranque(sesion: Sesion, run: str, inicio_s: float) -> str:
+    """The question's start, read after its spans: by then its agent line is in the log."""
+    if sesion.leer_arranque is None:
+        return ARRANQUE
+    return sesion.leer_arranque(run, inicio_s, sesion.ahora() + MARGEN_SPANS_S)
 
 
 def _comprobar(clave: str, calcular: Callable[[], dict | None]) -> dict | None:
@@ -459,7 +480,8 @@ def _estado_ok(tarea: dict, vista: dict) -> bool | None:
     return vista.get("estado") == tarea["estado_esperado"] and bloqueo_model_armor(vista) is None
 
 
-MEDIDAS_DE_LA_FILA = ("costo_usd", "pasos", "herramientas", "motivo_servidor", "latencia_servidor_s", "latencia_modelo_s")
+MEDIDAS_DE_LA_FILA = ("costo_usd", "tokens_entrada", "tokens_salida", "tokens_cache_lectura", "tokens_cache_escritura",
+                      "pasos", "herramientas", "motivo_servidor", "latencia_servidor_s", "latencia_modelo_s")
 
 
 def _medidas_de_la_fila(medida: dict | None) -> dict:
@@ -474,7 +496,7 @@ def _fila_medida(tarea: dict, vista: dict, medida: dict | None, checks: dict, ru
     return {**_fila_base(tarea), "estado": vista.get("estado"), "estado_ok": _estado_ok(tarea, vista),
             "verificacion": checks["verificacion"], "trayectoria": checks["trayectoria"], "run": run,
             **_medidas_de_la_fila(medida), "latencia_extremo_a_extremo_s": round(latencia_s, 3),
-            "arranque": ARRANQUE, "decisiones": _decisiones(vista), "bloqueo_model_armor": bloqueo_model_armor(vista),
+            "arranque": checks["arranque"], "decisiones": _decisiones(vista), "bloqueo_model_armor": bloqueo_model_armor(vista),
             "respuesta": (vista.get("respuesta") or "")[:LARGO_RESPUESTA]}
 
 
@@ -512,7 +534,8 @@ def una_pregunta(sesion: Sesion, tarea: dict) -> dict:
     medida = _medir(sesion, id_consulta, inicio_s)
     # A model call that raised adds nothing to the measured cost, and it may be billed: a question in error keeps its bound.
     _cerrar_medida(sesion.libro, clave, None if vista.get("estado") == "error" else medida)
-    checks = {"verificacion": _verificar(sesion, tarea, vista), "trayectoria": _trayectoria(sesion, tarea, vista, medida)}
+    checks = {"verificacion": _verificar(sesion, tarea, vista), "trayectoria": _trayectoria(sesion, tarea, vista, medida),
+              "arranque": _arranque(sesion, run, inicio_s)}
     return _fila_medida(tarea, vista, medida, checks, run, latencia_s)
 
 
@@ -559,6 +582,10 @@ def _gasto(libro) -> dict:
     return {"usd": str(usd), "tokens": tokens}
 
 
+def _motivo(id_tarea: str) -> str:
+    return "prueba de humo" if id_tarea == "humo" else MOTIVOS.get(id_tarea, "subconjunto de CI de la semana 13")
+
+
 def plan(tareas: list[dict], libro) -> dict:
     peor_usd = TECHO_PREGUNTA["usd"] * len(tareas)
     peor_tokens = TECHO_PREGUNTA["tokens"] * len(tareas)
@@ -567,7 +594,7 @@ def plan(tareas: list[dict], libro) -> dict:
             and previo["tokens"] + peor_tokens <= libro.tope_tokens)
     return {"simulacion": True,
             "tareas": [{"id": t["id"], "idioma": t["idioma"], "estado_esperado": t.get("estado_esperado"),
-                        "motivo": MOTIVOS.get(t["id"], "prueba de humo")} for t in tareas],
+                        "motivo": _motivo(t["id"])} for t in tareas],
             "tope": {"usd": str(libro.tope_usd), "tokens": libro.tope_tokens},
             "por_pregunta": {"usd": str(TECHO_PREGUNTA["usd"]), "tokens": TECHO_PREGUNTA["tokens"]},
             "gastado_previo": previo,
@@ -633,10 +660,20 @@ def _base_local(tareas: list[dict]) -> tuple[list[dict], Callable[[], None], obj
     return con_esperados, (lambda: _cerrar_local(local, raiz, conexion)), conexion
 
 
+def _libro(opciones: argparse.Namespace):
+    """The ledger of the mode's activity, with that activity's caps; `--libro` changes the file, never the caps."""
+    ruta = Path(opciones.libro) if opciones.libro else None
+    return L.libro_a7(ruta) if opciones.veinte else L.Libro(ruta or LIBRO_POR_OMISION)
+
+
+def _lector_de_arranque(opciones: argparse.Namespace, proyecto: str) -> Callable | None:
+    return VEINTE.LectorArranque(leer_entradas_gcloud(proyecto)) if opciones.veinte else None
+
+
 def construir_real(opciones: argparse.Namespace) -> Contexto:
     """The live session: the API, the token, the project's gcloud reader and a throwaway local database. Every refusal
     happens before the first POST and names no value."""
-    tareas = tareas_de_la_corrida(humo=opciones.humo)
+    tareas = tareas_de_la_corrida(humo=opciones.humo, veinte=opciones.veinte)
     base, ruta_tokens = _url_y_tokens(opciones)
     try:
         cliente = ClienteApi(base)
@@ -649,15 +686,18 @@ def construir_real(opciones: argparse.Namespace) -> Contexto:
         raise Negativa("no active Google Cloud project")
     con_esperados, cerrar_local, conexion_ro = _base_local(tareas)
     sesion = Sesion(http=cliente.llamar, leer_spans=leer_spans_gcloud(proyecto),
-                    ejecutar_sql=ejecutar_local(conexion_ro),
-                    libro=L.Libro(Path(opciones.libro) if opciones.libro else LIBRO_POR_OMISION),
-                    token=token, referencias=CR.cargar())
+                    ejecutar_sql=ejecutar_local(conexion_ro), libro=_libro(opciones), token=token,
+                    referencias=CR.cargar(), leer_arranque=_lector_de_arranque(opciones, proyecto))
     return Contexto(sesion=sesion, tareas=con_esperados, sensibles=[base, token, proyecto], cerrar=cerrar_local)
 
 
 def _argumentos(argv: list[str] | None) -> argparse.Namespace:
-    ap = SALIDA.parser_base("Week 22, activity 6: five gold-set tasks through the deployed URL.")
-    ap.add_argument("--humo", action="store_true", help="one harmless question instead of the five tasks")
+    ap = SALIDA.parser_base("Week 22, activities 6 and 7: gold-set tasks through the deployed URL, five by default.")
+    modos = ap.add_mutually_exclusive_group()
+    modos.add_argument("--humo", action="store_true", help="one harmless question instead of the five tasks")
+    modos.add_argument("--veinte", "--twenty", action="store_true",
+                       help="activity 7: the twenty CI tasks, compared with AWS (--salida names the comparison; the "
+                            "detail goes next to it)")
     ap.add_argument("--url", help="the API's base URL (or S22_API_URL)")
     ap.add_argument("--tokens", help="the token file, usuario:token lines, mode 0600 (or S22_TOKENS)")
     ap.add_argument("--usuario", "--user", default="analista")
@@ -678,28 +718,57 @@ def _escribir_corrida(opciones: argparse.Namespace, contexto: Contexto, filas: l
                       "archivo": SALIDA.ruta_visible(ruta)}, ensure_ascii=False, indent=2))
 
 
+def _rutas_veinte(opciones: argparse.Namespace) -> tuple[Path, Path]:
+    """The detail and the comparison, in the same folder."""
+    comparacion = (Path(opciones.salida) if opciones.salida
+                   else RAIZ / "semana-22" / "resultados" / "corrida_gcp_comparacion.json")
+    return comparacion.with_name("corrida_gcp_detalle.jsonl"), comparacion
+
+
+def _escribir_veinte(opciones: argparse.Namespace, contexto: Contexto, filas: list[dict]) -> None:
+    """The detail first: the rows already paid for are on disk before anything is compared."""
+    libro = contexto.sesion.libro
+    ruta_detalle, ruta_comparacion = _rutas_veinte(opciones)
+    lineas = [VEINTE.linea_detalle(f) for f in filas]
+    VEINTE.escribir_detalle(ruta_detalle, lineas, sensibles=contexto.sensibles)
+    fuentes = {nombre: _filas_jsonl(RAIZ / relativa) for nombre, relativa in AWS_FUENTES.items()}
+    datos = {**VEINTE.comparar(lineas, [t["id"] for t in tareas_ci()], fuentes), "fuentes": AWS_FUENTES,
+             "gasto_actividad": _gasto(libro), "tope": {"usd": str(libro.tope_usd), "tokens": libro.tope_tokens},
+             "filas": filas}
+    escribir_resultado(ruta_comparacion, datos, sensibles=contexto.sensibles)
+    visibles = {campo: datos[campo] for campo in ("completa", "faltan", "errores_api", "cifras", "regresion", "gasto_actividad")}
+    print(json.dumps({**visibles, "archivos": [SALIDA.ruta_visible(r) for r in (ruta_detalle, ruta_comparacion)]},
+                     ensure_ascii=False, indent=2))
+
+
+def _refusar_si_ya_hay_filas(opciones: argparse.Namespace) -> None:
+    if opciones.veinte and any(r.exists() for r in _rutas_veinte(opciones)):
+        raise Negativa("a previous run's files are in the output folder: move them before another run")
+
+
 def _corrida_pagada(opciones: argparse.Namespace, fabrica: Callable) -> None:
+    _refusar_si_ya_hay_filas(opciones)
     contexto = fabrica(opciones)
     filas: list[dict] = []
     try:
         correr(contexto.tareas, contexto.sesion, filas)
     finally:                      # whatever ends the run, the questions already paid for are written
         contexto.cerrar()
-        _escribir_corrida(opciones, contexto, filas)
+        (_escribir_veinte if opciones.veinte else _escribir_corrida)(opciones, contexto, filas)
 
 
 def main(argv: list[str] | None = None, *, fabrica: Callable | None = None) -> int:
     """Simulation by default: the plan, nothing called. `--si` acts. Returns 0 when the run completes (each task's
     result is in the file), 2 when it is refused before anything is sent."""
     opciones = _argumentos(argv)
-    libro = L.Libro(Path(opciones.libro) if opciones.libro else LIBRO_POR_OMISION)
+    libro = _libro(opciones)
     try:
         libro.entradas()
     except L.LibroIlegible as e:
         print(f"refused: {e}")
         return 2
     if not opciones.si:
-        print(json.dumps(plan(tareas_de_la_corrida(humo=opciones.humo), libro), indent=2))
+        print(json.dumps(plan(tareas_de_la_corrida(humo=opciones.humo, veinte=opciones.veinte), libro), indent=2))
         print("simulation: nothing was called; add --si to act")
         return 0
     try:
