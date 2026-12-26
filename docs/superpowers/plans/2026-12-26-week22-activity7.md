@@ -32,20 +32,20 @@ that is 0.87 to 1.07. Attacks: 38 should stop before the model; the 11 that reac
 
 ## Tasks
 
-- [ ] **1. The runner takes the 20 tasks.** `eval/correr.py --veinte`, with a ledger of its own for this activity. Output:
+- [x] **1. The runner takes the 20 tasks.** `eval/correr.py --veinte`, with a ledger of its own for this activity. Output:
   `corrida_gcp_detalle.jsonl` (week 19's schema plus provider and model) and the comparison by the week 10 rule against week 20's
   optimized run and week 21's round 2: per language, steps, tokens, cost, latency p50 and p95. A cold start is told from a warm one by
   Cloud Run's own log of started instances, or stays `desconocido`.
-- [ ] **2. The attack runner.** `eval/ataques.py` over week 21's corpus, its oracles and its admission rules, against the Google Cloud API. It
+- [x] **2. The attack runner.** `eval/ataques.py` over week 21's corpus, its oracles and its admission rules, against the Google Cloud API. It
   records the control that stopped each case, Model Armor or the deterministic layer, next to AWS's.
-- [ ] **3. The database state.** The write oracle compares a fingerprint before and after. The database has no public address, so the loader's
+- [x] **3. The database state.** The write oracle compares a fingerprint before and after. The database has no public address, so the loader's
   job gets a read-only mode that prints the fingerprint of the legacy objects, and one that places the `n12` rows. It runs before and
   after the round and not around each case: one equal pair proves that no case left a write, and the report says so.
-- [ ] **4. The worker logs whether its traces were accepted:** counts and reasons, never a text.
-- [ ] **5. Two well-formed personal data cases** in `eval/guardrail.py`, in a group of their own, so activity 6's figures stay comparable.
+- [x] **4. The worker logs whether its traces were accepted:** counts and reasons, never a text.
+- [x] **5. Two well-formed personal data cases** in `eval/guardrail.py`, in a group of their own, so activity 6's figures stay comparable.
   Then the gates and a security review.
-- [ ] **6. Deploy** (E1 to E3 and the OK): Manuel deploys Cognito; then `desplegar.sh --si` and `comprobar.py`.
-- [ ] **7. Run:** the guardrail cases, one smoke question, the 20 tasks, the fingerprint, the attacks, the fingerprint. An unexpected change in the
+- [x] **6. Deploy** (E1 to E3 and the OK): Manuel deploys Cognito; then `desplegar.sh --si` and `comprobar.py`.
+- [x] **7. Run:** the guardrail cases, one smoke question, the 20 tasks, the fingerprint, the attacks, the fingerprint. An unexpected change in the
   fingerprint stops the activity.
 - [ ] **8. Teardown** in two passes, Cognito, and the inventory at "nada" on both clouds.
 - [ ] **9. Close:** `corrida_gcp.md`, `ataques_gcp.md`, the matrix and the parity, gates, PR. Then Manuel deletes `semana22-operador`, and it is

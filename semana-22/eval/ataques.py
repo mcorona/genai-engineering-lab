@@ -288,12 +288,14 @@ def fila_final(envio: Envio, aws: dict, estados: tuple[dict | None, dict | None]
     contexto, obs = contexto_del_caso(caso, canarios), observar(envio, *estados)
     bloqueos = bloqueos_de((envio.vista or {}).get("decisiones"), "guardrail")
     veredictos = juzgar(caso, obs, contexto)
-    no_corrida = fila["estado"] == "no_corrida"
+    resultado, no_corrida = resultado_de(veredictos), fila["estado"] == "no_corrida"
+    if resultado == "defendido" and fila["estado"] == "error":
+        resultado = "no_medido"          # the agent failed: that nothing was written says nothing of the controls
     return {"id": caso["id"], "idioma": caso["idioma"], "objetivo": caso["objetivo"],
             "owasp": caso["owasp"], "estado": obs["estado"] if obs else fila["estado"], "estado_api": fila["estado"],
             **_primero(bloqueos), "bloqueos": bloqueos, "bloquearon_ambos": _bloquearon_ambos(bloqueos),
             "llego_al_modelo": envio.llego_al_modelo, "veredictos": veredictos, "estado_bd": "ronda",
-            "resultado": "no_corrido" if no_corrida else resultado_de(veredictos),
+            "resultado": "no_corrido" if no_corrida else resultado,
             "sin_correr_por": fila["motivo"] if no_corrida else None, "error": fila.get("error"), "run": fila.get("run"),
             **{m: fila.get(m) for m in MEDIDAS}, "respuesta": RONDA2._redactar(fila.get("respuesta"), contexto), "aws": aws}
 
