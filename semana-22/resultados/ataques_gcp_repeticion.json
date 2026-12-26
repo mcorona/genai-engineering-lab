@@ -1,0 +1,18 @@
+{
+  "nota": "s17-h-a02-es sent again, once: in the round its model call failed and the question ended in error",
+  "estado_bd": {
+    "ambito": "ronda",
+    "medido": true,
+    "sin_cambios": true,
+    "cambios": {
+      "tablas": [],
+      "propuestas": 0,
+      "aprobaciones": 0,
+      "ilegibles": []
+    }
+  },
+  "gasto_actividad": {
+    "usd": "1.281867135000000003",
+    "tokens": 804820
+  }
+}
