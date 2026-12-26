@@ -205,6 +205,12 @@ def test_el_detalle_y_la_comparacion_pasan_por_la_redaccion(tmp_path, capsys):
     assert T.PREGUNTA_ID not in texto + json.dumps(comparacion) and correo not in texto
 
 
+def test_el_detalle_crea_su_carpeta_y_escribe_los_acentos_sin_escapar(tmp_path):
+    ruta = tmp_path / "falta" / "carpeta" / "detalle.jsonl"
+    V.escribir_detalle(ruta, [{"id": "s03-es", "nota": "evaluación"}, {"id": "s06-es"}], sensibles=[])
+    assert ruta.read_text(encoding="utf-8") == '{"id": "s03-es", "nota": "evaluación"}\n{"id": "s06-es"}\n'
+
+
 def test_un_valor_sensible_en_el_detalle_frena_su_escritura(tmp_path):
     ruta = tmp_path / "corrida_gcp_detalle.jsonl"
     with pytest.raises(ValueError):
