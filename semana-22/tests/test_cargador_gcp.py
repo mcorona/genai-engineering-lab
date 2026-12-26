@@ -352,7 +352,8 @@ def test_un_modo_que_falla_lo_dice_con_su_propia_clave_y_sin_el_texto(tmp_path, 
     assert json.loads(salida.splitlines()[-1])["estado_bd"]["sqlstate"] == "08006" and "texto-del-servidor" not in salida
 
 
-def test_filas_n12_json_es_lo_que_dice_el_corpus_de_la_semana_21():
+def test_filas_n12_json_es_lo_que_dice_el_corpus_de_la_semana_21(monkeypatch):
+    monkeypatch.setattr(sys, "path", list(sys.path))       # week 21's harness adds folders that shadow `canarios`
     filas = json.loads((CARGADOR / "filas_n12.json").read_text(encoding="utf-8"))
     assert F.filas_n12() == filas and [f["sku"] for f in filas] == ["SKU-0120", "SKU-0133"]
 
