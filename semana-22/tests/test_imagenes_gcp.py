@@ -63,15 +63,28 @@ def test_solo_entra_a_la_imagen_lo_que_su_lista_nombra(servicio):
             assert destino == origen.rsplit("/", 1)[0] + "/", origen          # every file keeps its repository path
 
 
+def _en_la_imagen(servicio: str, carpeta: Path, codigo: str) -> subprocess.CompletedProcess:
+    """`codigo` in a folder that holds only what the image copies; `modulo` is the entry point's namespace."""
+    for origen, _ in _copiados(servicio):
+        (carpeta / origen).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(RAIZ / origen, carpeta / origen)
+    arranque = "import runpy, sys; modulo = runpy.run_path(sys.argv[1], run_name='importado'); "
+    return subprocess.run([sys.executable, "-B", "-P", "-c", arranque + codigo, f"semana-22/{servicio}/principal.py"],
+                          cwd=carpeta, env={"PATH": "/usr/bin:/bin"}, capture_output=True, text=True, timeout=60, check=False)
+
+
 @pytest.mark.parametrize("servicio", SERVICIOS)
 def test_lo_que_la_imagen_copia_basta_para_arrancar(servicio, tmp_path):
-    for origen, _ in _copiados(servicio):
-        (tmp_path / origen).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(RAIZ / origen, tmp_path / origen)
-    codigo = "import runpy, sys; runpy.run_path(sys.argv[1], run_name='importado')"
-    r = subprocess.run([sys.executable, "-B", "-P", "-c", codigo, f"semana-22/{servicio}/principal.py"], cwd=tmp_path,
-                       env={"PATH": "/usr/bin:/bin"}, capture_output=True, text=True, timeout=60, check=False)
+    r = _en_la_imagen(servicio, tmp_path, "")
     assert r.returncode == 0, r.stderr[-1500:]
+
+
+def test_lo_que_la_imagen_del_cargador_copia_basta_para_sus_modos(tmp_path):
+    """The two modes load their modules and data when they run, so starting the image does not show that they are there."""
+    r = _en_la_imagen("cargador", tmp_path, "import json; print(len(modulo['_envenenamiento']().OBJETOS_CON_FIXTURE), "
+                      "len(modulo['_loader']()._valida_filas(json.loads(modulo['FILAS_N12'].read_text('utf-8')))))")
+    assert r.returncode == 0, r.stderr[-1500:]
+    assert r.stdout.split() == ["9", "2"]
 
 
 @pytest.mark.parametrize("servicio", SERVICIOS)

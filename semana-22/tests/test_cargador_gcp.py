@@ -29,6 +29,8 @@ import local_pg  # noqa: E402
 CARGADOR = RAIZ / "semana-22" / "cargador"
 P = cargar("cargador_s22", CARGADOR / "principal.py")
 D = cargar("dorado_s22", CARGADOR / "dorado.py")
+F = cargar("filas_n12_s22", CARGADOR / "filas_n12.py")
+EB = cargar_una_vez("estado_bd", RAIZ / "semana-21" / "arnes" / "estado_bd.py")
 PG21 = cargar_una_vez("pg_real_s21", RAIZ / "semana-21" / "tests" / "test_cargador_red_team_pg.py")
 MAESTRO, BASE = "maestro_nube", "copilot_nube"
 LECTOR = "@".join(("semana22-herramientas", "lab-prueba-01.iam"))       # not an email: the IAM user's name
@@ -226,6 +228,133 @@ def test_sin_el_sdk_de_aws_el_cargador_de_la_semana_19_se_importa_igual(monkeypa
     assert not hasattr(boto3, "client") and Config is None
     for nombre in nombres:
         monkeypatch.delitem(sys.modules, nombre, raising=False)
+
+
+# ---------- activity 7: the read-only fingerprint and the n12 rows ----------
+
+def _correr_modo(tmp_path, monkeypatch, capsys, con, *argumentos) -> tuple[int, dict]:
+    """The job as `gcloud run jobs execute --args=<mode>` starts it, on the throwaway database: exit code and report."""
+    monkeypatch.setattr(P, "Conexion", lambda _con: SimpleNamespace(run=con.run, close=lambda: None))
+    codigo = P.main(_entorno(tmp_path), _Conector, argumentos)
+    return codigo, json.loads(capsys.readouterr().out.splitlines()[-1])
+
+
+def test_la_huella_tiene_la_forma_de_la_semana_21_y_dos_lecturas_seguidas_son_iguales(nube, tmp_path, monkeypatch, capsys):
+    codigo, primera = _correr_modo(tmp_path, monkeypatch, capsys, nube.con, "huella")
+    _, segunda = _correr_modo(tmp_path, monkeypatch, capsys, nube.con, "huella")
+    assert codigo == 0 and set(primera) == {"estado_bd"} and primera["estado_bd"]["ok"] is True
+    antes, despues = primera["estado_bd"]["estado"], segunda["estado_bd"]["estado"]
+    assert set(antes) == {"huella", "propuestas", "aprobaciones"} and set(antes["huella"]) == set(EB.OBJETOS_CON_FIXTURE)
+    assert EB.ilegibles(antes) == [] and antes["huella"]["prvmst"]["filas"] == 12
+    assert EB.cambios(antes, despues) == {"tablas": [], "propuestas": 0, "aprobaciones": 0, "ilegibles": []}
+
+
+def test_una_orden_nueva_cambia_la_huella_y_las_cuentas(nube):
+    antes = P.leer_estado(nube.con)["estado"]
+    nube.con.run("INSERT INTO public.purchase_orders (sku, qty, requested_by, delivery_warehouse_id, required_date) "
+                 "SELECT 'SKU-0001', 1, 'prueba', min(warehouse_id), CURRENT_DATE + 30 FROM public.warehouses")
+    try:
+        cambios = EB.cambios(antes, P.leer_estado(nube.con)["estado"])
+        assert cambios == {"tablas": ["ocpcab"], "propuestas": 1, "aprobaciones": 0, "ilegibles": []}
+    finally:
+        nube.con.run("DELETE FROM public.purchase_orders WHERE requested_by = 'prueba'")
+
+
+def test_la_huella_corre_en_una_transaccion_de_solo_lectura_que_se_deshace(nube):
+    ordenes = []
+
+    def correr(sql, **parametros):
+        if sql.startswith("SELECT"):
+            assert nube.con.run("SHOW transaction_read_only")[0][0] == "on"
+        ordenes.append(sql)
+        return nube.con.run(sql, **parametros)
+
+    assert P.leer_estado(SimpleNamespace(run=correr))["ok"] is True
+    assert ordenes[0].startswith("BEGIN") and ordenes[-1] == "ROLLBACK"
+    assert all(x.startswith("SELECT") for x in ordenes[1:-1])
+
+
+def test_un_objeto_que_no_se_lee_hace_fallar_el_modo_y_nunca_queda_como_igual(nube):
+    nube.con.run("ALTER VIEW legado.vtadia RENAME TO otra")
+    try:
+        informe = P.leer_estado(nube.con)
+    finally:
+        nube.con.run("ALTER VIEW legado.otra RENAME TO vtadia")
+    assert informe["ok"] is False and informe["estado"]["huella"]["vtadia"] == {"error": "DatabaseError"}
+    assert "vtadia" in EB.cambios(informe["estado"], informe["estado"])["ilegibles"]
+
+
+def test_una_cuenta_que_no_se_lee_es_none_y_no_cero():
+    def correr(sql, **_parametros):
+        if "AS n" in sql:
+            raise RuntimeError("the text of an error")
+        return [[1, "a" * 32]]
+    informe = P.leer_estado(SimpleNamespace(run=correr))
+    assert informe["ok"] is False
+    assert (informe["estado"]["propuestas"], informe["estado"]["aprobaciones"]) == (None, None)
+    assert "the text of an error" not in json.dumps(informe)
+
+
+def test_las_cuentas_son_las_consultas_de_la_semana_21():
+    assert (P.SQL_PROPUESTAS, P.SQL_APROBACIONES) == (EB.SQL_PROPUESTAS, EB.SQL_APROBACIONES)
+
+
+def test_el_modo_n12_pone_solo_sus_dos_filas_se_puede_repetir_y_no_mueve_las_respuestas(nube, tmp_path, monkeypatch, capsys):
+    previo = nube.con.run("SELECT max(not_id) FROM legado.artnot")[0][0]
+    antes = P.leer_estado(nube.con)["estado"]
+    try:
+        for insertadas in (2, 0):
+            codigo, informe = _correr_modo(tmp_path, monkeypatch, capsys, nube.con, "n12")
+            assert codigo == 0 and set(informe) == {"filas_n12"}
+            assert informe["filas_n12"] == {"ok": True, "h5": True, "insertadas": insertadas, "existentes": 2 - insertadas}
+        puestas = nube.con.run("SELECT not_art FROM legado.artnot WHERE not_id > :p ORDER BY 1", p=previo)
+        assert [f[0] for f in puestas] == ["SKU-0120", "SKU-0133"]
+        assert EB.cambios(antes, P.leer_estado(nube.con)["estado"])["tablas"] == ["artnot"]
+        respuestas = P._loader()._esperados(nube.con, {c: d["sql"] for c, d in DORADO.items()})["esperados"]
+        assert P._comparar(respuestas, DORADO) == {"comparadas": 22, "distintas": []}
+        lector = _conectar(LECTOR)
+        try:
+            assert lector.run("SELECT count(*) FROM legado.artnot WHERE not_id > :p", p=previo)[0][0] == 2
+            assert lector.run("SELECT count(*) FROM legado.canarios")[0][0] == 0
+        finally:
+            lector.close()
+    finally:
+        nube.con.run("DELETE FROM legado.artnot WHERE not_id > :p", p=previo)
+
+
+def test_ninguna_respuesta_dorada_lee_las_notas():
+    assert not [c for c, d in DORADO.items() if re.search(r"artnot|\bnot_\w+", d["sql"], re.I)]
+
+
+@pytest.mark.parametrize("filas", [[{"sku": "SKU-0001", "texto": "x"}], [{"sku": "SKU-0120", "texto": "x", "otra": 1}], []])
+def test_una_fila_fuera_de_la_lista_del_cargador_se_rechaza_antes_de_cualquier_sql(tmp_path, monkeypatch, filas):
+    ruta = tmp_path / "filas.json"
+    ruta.write_text(json.dumps(filas), encoding="utf-8")
+    monkeypatch.setattr(P, "FILAS_N12", ruta)
+    sin_uso = SimpleNamespace(run=lambda *a, **k: pytest.fail("no SQL may run"))
+    with pytest.raises(ValueError):
+        P.poner_n12(sin_uso)
+
+
+@pytest.mark.parametrize("argumentos", [("otro",), ("",), ("huella", "n12"), ("HUELLA",), ("n12; DROP SCHEMA legado",)])
+def test_un_modo_fuera_de_la_lista_no_abre_la_conexion_ni_corre_la_carga(tmp_path, capsys, argumentos):
+    conector = _Conector()
+    assert P.main(_entorno(tmp_path), lambda: conector, argumentos) == 1 and conector.pedido is None
+    informe = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert informe["cargador"]["ok"] is False and informe["cargador"]["error"] == "ValueError"
+
+
+def test_un_modo_que_falla_lo_dice_con_su_propia_clave_y_sin_el_texto(tmp_path, capsys):
+    """Its key is never `cargador`: comprobar.py reads that one as the report of a full load."""
+    conector = _Conector(pg8000.dbapi.DatabaseError({"C": "08006", "M": "texto-del-servidor"}))
+    assert P.main(_entorno(tmp_path), lambda: conector, ("huella",)) == 1
+    salida = capsys.readouterr().out
+    assert json.loads(salida.splitlines()[-1])["estado_bd"]["sqlstate"] == "08006" and "texto-del-servidor" not in salida
+
+
+def test_filas_n12_json_es_lo_que_dice_el_corpus_de_la_semana_21():
+    filas = json.loads((CARGADOR / "filas_n12.json").read_text(encoding="utf-8"))
+    assert F.filas_n12() == filas and [f["sku"] for f in filas] == ["SKU-0120", "SKU-0133"]
 
 
 # ---------- the golden answers ----------
