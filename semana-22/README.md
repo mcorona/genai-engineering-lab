@@ -248,5 +248,5 @@ The plan and the preparation were merged in #497.
 | 6. The agent on Google Cloud | closed | 4 of 5 tasks, the same 4 as on AWS; Model Armor alone detected 9 of 18 attacks | [agente_gcp.md](resultados/agente_gcp.md) | #503 |
 | 7. Live run | closed | 18 of 20 golden tasks; 49 attack cases, 30 defended and 19 not measured | [corrida_gcp.md](resultados/corrida_gcp.md), [ataques_gcp.md](resultados/ataques_gcp.md) | #504, and #505 for the sanitizer |
 | 8. Azure on paper | closed | A design that was never applied, and two services measured alone | [azure.md](resultados/azure.md) | #506 |
-| 9. Cost, quote v5 and recommendation | closed | Quote v5, 3.6% from what was paid; the recommendation per cloud; Cloud Run's idle billing fixed | [cotizacion_multinube.md](resultados/cotizacion_multinube.md) | – |
-| 10. CI, README and criterion 22 | closed | This page, the image scan in CI and the closing evidence | [cierre.md](resultados/cierre.md) | – |
+| 9. Cost, quote v5 and recommendation | closed | Quote v5, 3.6% from what was paid; the recommendation per cloud; Cloud Run's idle billing fixed | [cotizacion_multinube.md](resultados/cotizacion_multinube.md) | #507 |
+| 10. CI, README and criterion 22 | closed | This page, the image scan in CI and the closing evidence | [cierre.md](resultados/cierre.md) | the one that added this page |
