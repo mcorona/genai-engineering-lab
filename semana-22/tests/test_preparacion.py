@@ -177,6 +177,34 @@ def test_eval_semana_22_verifica_terraform_antes_de_ejecutarlo():
     assert "SHA256SUMS" not in flujo and "terraform apply" not in flujo
 
 
+def _listas_escaneadas(flujo: str) -> list[str]:
+    """The dependency lists that the workflow's OSV command names, in the one form allowed: the pinned binary and the
+    repository's exceptions, with nothing after the lists that could change its exit code."""
+    orden = re.search(r'^ +"\$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner\.toml((?: -L \S+)+)$', flujo, re.M)
+    return orden.group(1).split()[1::2] if orden else []
+
+
+def test_eval_semana_22_escanea_las_dependencias_de_cada_imagen():
+    """Activity 10: a new image's list has to join the scan. The scanner and its sha256 are week 21's."""
+    flujo = FLUJO.read_text(encoding="utf-8")
+    imagenes = sorted(p.relative_to(RAIZ).as_posix() for p in S22.glob("*/requirements.txt"))
+    assert len(imagenes) == 4 and sorted(_listas_escaneadas(flujo)) == imagenes
+    de_la_21 = (RAIZ / ".github" / "workflows" / "eval-semana-21.yml").read_text(encoding="utf-8")
+    fijado = re.findall(r"^ +(?:curl .*osv-scanner_linux_amd64|echo .*osv-scanner_linux_amd64\" \| sha256sum -c -)$", de_la_21, re.M)
+    posiciones = [flujo.find(linea) for linea in [*fijado, "osv-scanner_linux_amd64\" scan source"]]
+    assert len(fijado) == 2 and -1 not in posiciones and posiciones == sorted(posiciones)
+
+
+@pytest.mark.parametrize("antes, despues", [
+    (" -L semana-22/worker/requirements.txt", ""),
+    ("-L semana-22/worker/requirements.txt", "-L semana-22/worker/requirements.txt --version"),
+    ('"$RUNNER_TEMP/osv-scanner_linux_amd64" scan', '# "$RUNNER_TEMP/osv-scanner_linux_amd64" scan'),
+])
+def test_un_escaneo_recortado_se_detecta(antes, despues):
+    flujo = FLUJO.read_text(encoding="utf-8")
+    assert antes in flujo and len(_listas_escaneadas(flujo.replace(antes, despues, 1))) < 4
+
+
 def test_eval_semana_22_corre_cuando_cambia_lo_que_lee():
     """#439: a file a week's tests read changed alone, and no check ran."""
     rutas = S21T._rutas_del_flujo(FLUJO.read_text(encoding="utf-8"))
@@ -184,7 +212,7 @@ def test_eval_semana_22_corre_cuando_cambia_lo_que_lee():
     leidos += ["semana-22/Fas5Sema22.md", "semana-22/infra/terraform/.terraform.lock.hcl",
                "semana-20/preparar/verificar_entorno.py", "semana-20/tests/test_preparacion.py",
                "semana-21/preparar/verificar_entorno.py", "semana-21/preparar/versiones.json",
-               "semana-21/tests/test_preparacion.py", "semana-19/comun/cargar.py", "pyproject.toml", "uv.lock",
+               "semana-21/tests/test_preparacion.py", "semana-19/comun/cargar.py", "pyproject.toml", "uv.lock", "osv-scanner.toml",
                ".github/workflows/eval-semana-17.yml", ".github/workflows/eval-semana-21.yml",
                ".github/workflows/eval-semana-22.yml", ".github/workflows/evals-semana-06.yml"]
     filas = json.loads((S22 / "resultados" / "matriz.json").read_text(encoding="utf-8"))

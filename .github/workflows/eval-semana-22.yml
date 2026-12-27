@@ -6,6 +6,8 @@ name: eval-semana-22
 # - terraform: the pinned binary, checked against the sha256 in this file, then fmt, validate and an offline plan
 #   (fake token, no credentials, no state) checked by semana-22/infra/verificar_plan.py against the provider schema.
 #   Then the Azure design, which is never applied: its rules run on Terraform's mock provider.
+# - dependencias: known vulnerabilities in the four container images' lists. It fails on any finding that is not excepted,
+#   with its reason, in osv-scanner.toml. uv.lock is scanned by eval-semana-21.
 #
 # When: any change under semana-22/, or in a file the jobs read or reuse: week 21's hand-off, corpus, oracles, harness
 # and preparation tests; week 20's readiness module and results; week 19's agent, threat model, quote model and
@@ -31,6 +33,7 @@ on:
       - "semana-03/estadistica.py"
       - "pyproject.toml"
       - "uv.lock"
+      - "osv-scanner.toml"
       - ".github/workflows/eval-semana-17.yml"
       - ".github/workflows/eval-semana-21.yml"
       - ".github/workflows/eval-semana-22.yml"
@@ -93,3 +96,18 @@ jobs:
           "$RUNNER_TEMP/tfbin/terraform" init -backend=false -input=false -lockfile=readonly -no-color
           "$RUNNER_TEMP/tfbin/terraform" validate -no-color
           "$RUNNER_TEMP/tfbin/terraform" test -no-color
+
+  dependencias:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Install osv-scanner 2.7.1 (the version and sha256 that eval-semana-21 pins)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfLO https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          echo "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  osv-scanner_linux_amd64" | sha256sum -c -
+          chmod +x osv-scanner_linux_amd64
+      - name: Known vulnerabilities in the dependencies of the four images
+        run: |
+          "$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --config osv-scanner.toml -L semana-22/api/requirements.txt -L semana-22/cargador/requirements.txt -L semana-22/herramientas/requirements.txt -L semana-22/worker/requirements.txt
