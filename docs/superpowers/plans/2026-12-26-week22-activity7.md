@@ -47,8 +47,8 @@ that is 0.87 to 1.07. Attacks: 38 should stop before the model; the 11 that reac
 - [x] **6. Deploy** (E1 to E3 and the OK): Manuel deploys Cognito; then `desplegar.sh --si` and `comprobar.py`.
 - [x] **7. Run:** the guardrail cases, one smoke question, the 20 tasks, the fingerprint, the attacks, the fingerprint. An unexpected change in the
   fingerprint stops the activity.
-- [ ] **8. Teardown** in two passes, Cognito, and the inventory at "nada" on both clouds.
-- [ ] **9. Close:** `corrida_gcp.md`, `ataques_gcp.md`, the matrix and the parity, gates, PR. Then Manuel deletes `semana22-operador`, and it is
+- [x] **8. Teardown** in two passes, Cognito, and the inventory at "nada" on both clouds.
+- [x] **9. Close:** `corrida_gcp.md`, `ataques_gcp.md`, the matrix and the parity, gates, PR. Then Manuel deletes `semana22-operador`, and it is
   verified read-only.
 
 Tasks 1 and 2–3 touch separate files and run in parallel; 4 and 5 are small.

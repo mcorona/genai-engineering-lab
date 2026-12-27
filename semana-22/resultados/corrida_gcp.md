@@ -72,8 +72,22 @@ RFC missed in activity 6 are a defect of the synthetic values.
 
 ## 6. Teardown and inventory
 
-PENDING
+The first pass, right after the attacks, removed everything that costs by the hour before 16:00. Google held the subnet's address until
+18:11, more than two hours: longer than the hour and a half of activities 5 and 6. The second pass then deleted the network (M).
+
+The final inventory, [`inventario_corrida_gcp.json`](inventario_corrida_gcp.json), read its 35 categories and says `"quedan": "nada"`
+(nothing left), with nothing unexpected and nothing unread (M). No Cognito pool is left on AWS in its region (M).
 
 ## 7. Cost
 
-PENDING
+| Item | USD (C) |
+|---|---:|
+| The smoke question | 0.018 |
+| The 20 golden tasks | 0.991 |
+| The 49 attack cases | 0.115 |
+| One case sent again | 0.037 |
+| Foundation, about an hour at 0.023459 USD per hour | 0.02 |
+| **Total** | **about 1.19**, against an estimate of 1.7 and a cap of 3.00 |
+
+The ledger closed at 1.28 USD because it keeps 0.12 for the question whose model call failed: Google may bill that call, and its cost was not
+measured. The attacks cost less than estimated because 4 of the 11 that could reach the model did.
