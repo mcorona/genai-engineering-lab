@@ -133,6 +133,13 @@ def test_an_unknown_name_or_an_impossible_quantity_is_refused(cambio):
         v5.cotizar(**{"nube": "AWS", **cambio})
 
 
+@pytest.mark.parametrize("nube", NUBES)
+def test_a_client_with_no_queries_or_users_pays_only_what_is_fixed(nube):
+    c = v5.cotizar(nube, consultas_dia=0, usuarios=0)
+    con_uso = v5.cotizar(nube, consultas_dia=1, usuarios=1)
+    assert c["por_hora_usd"] * 730 <= c["mes_usd"]["always on"] < con_uso["mes_usd"]["always on"]
+
+
 FILA = {"nube": "Azure", "servicio": "S", "concepto": "Requests", "valor": 2.0, "unidad": "1M", "region": "r", "gratis": None,
         "marca": "M"}
 
@@ -176,9 +183,15 @@ def test_the_command_refuses_a_negative_volume(capsys):
 
 
 def test_the_command_writes_the_table_only_when_asked(tmp_path, monkeypatch, capsys):
-    destino = tmp_path / "cuadro.json"
+    publicado, destino = v5.CUADRO.read_text(encoding="utf-8"), tmp_path / "cuadro.json"
     monkeypatch.setattr(v5, "CUADRO", destino)
     v5.main(["--proveedor", "AWS"])
     assert not destino.exists()
     v5.main(["--escribir"])
-    assert json.loads(destino.read_text(encoding="utf-8")) == json.loads(json.dumps(v5.cuadro()))
+    assert destino.read_text(encoding="utf-8") == publicado      # the same bytes: a rewrite leaves no diff
+
+
+def test_the_help_says_what_the_command_does(capsys):
+    with pytest.raises(SystemExit) as fin:
+        v5.main(["--help"])
+    assert fin.value.code == 0 and "monthly cost of LegacyBridge" in capsys.readouterr().out

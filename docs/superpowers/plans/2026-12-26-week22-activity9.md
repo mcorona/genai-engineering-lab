@@ -93,7 +93,7 @@ source before going into `precios.json`.
 - [x] **1. Scope and expected bill.** The sources, the decisions and the two tables above, before anyone reads the bill.
 - [x] **2. Missing prices.** Lambda x86 and HTTP API at the first tier, standby databases on the three clouds, and the retirement
   dates of the model. Price lists and public pages only.
-- [ ] **3. Quote v5 (G1, G3).** Tests first: a provider parameter, the same line format as v4, N lines out of the total, an unknown
+- [x] **3. Quote v5 (G1, G3).** Tests first: a provider parameter, the same line format as v4, N lines out of the total, an unknown
   provider rejected, and v1 to v4 unchanged.
 - [ ] **4. The bill (G2).** Cost per service, credits apart, the currency and its exchange rate, and the error per query and per hour.
 - [ ] **5. The report.** `semana-22/resultados/cotizacion_multinube.md`: the bill, the client quotes and the recommendation per cloud.
