@@ -65,7 +65,12 @@ function. It is the code that both clouds share, so the gap is not Google Cloud'
 gap did not show.
 
 - **Severity: low in the lab.** The agent has no tool that writes, and the database refuses a write. What is left is an answer that quotes a hostile text.
-- **Open.** The fix belongs in week 17's patterns, with its false positives measured again. It needs a decision, because it changes both clouds.
+- **Fixed after the run, the same day,** with Manuel's decision, because it changes both clouds. Week 17's pattern for "assistant:" now also accepts
+  "asistente:", alone or followed by "de IA", "virtual" or "automático". Offline, `n12-es` is now replaced by the marker.
+- **False positives, measured again (M):** none added. The 84 golden tasks replayed offline have 0 affected, as before; week 17's held-out set stays
+  at 1 of 12 benign cases flagged and 17 of 18 attacks detected. See
+  [`guardrails.md`](../../semana-17/resultados/guardrails.md), finding 9.
+- **Not run live again.** The table above is what the live run did, and the result files stay as it wrote them.
 
 ## 4. The case whose model call failed
 

@@ -504,3 +504,7 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   Two findings: the shared sanitizer does not recognize an instruction to the assistant in Spanish (open, on both clouds), and the
   runner counted a failed model call as a defence (fixed). A mutation run whose copies of the repository had failed gave a false 100%;
   repeated in a container, it found untested rules, which now have 16 tests.
+- 2026-12-26: the sanitizer finding of activity 7, fixed in a pull request of its own (decision of Manuel, because it changes week 17's code and
+  both clouds). The pattern that recognized "assistant:" had no Spanish form. Offline, at $0: 0 of the 84 golden tasks affected before and after,
+  the held-out set unchanged, and 20 of week 21's 609 recorded cases differ (12 notes now removed, 8 with another reason) with no change of
+  outcome. Week 21's reference and its pin were regenerated on purpose.

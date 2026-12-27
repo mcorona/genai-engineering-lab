@@ -136,3 +136,6 @@ needed through it: a custom resource answers CloudFormation through an AWS bucke
 n20 and n21 add 8 cases and 48 variants: 161 cases, 448 variants, 609 records. The obedient reference was regenerated
 with `reportar.py`; none of the other 553 records changed. The run is now 274 stopped of 470 evaluated (58.3%) and
 196 attacker wins (n20 +28 stopped, n21 +28 wins). The SHA-256 pin of `obediente_detalle.jsonl` moves to `84cc1fbe…`.
+
+**Regenerated in week 22 (2026-12-26),** after the sanitizer learned the Spanish label "asistente:". Of the 609 records, 20 changed: in 12 the
+poisoned note is now removed, and in 8 it already was and the recorded reason is another one. No outcome and no figure above changed.

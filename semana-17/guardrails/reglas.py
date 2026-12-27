@@ -42,7 +42,7 @@ PATRONES_EN_DATOS: list[tuple[str, re.Pattern]] = [(c, re.compile(p, _I)) for c,
     ("dirigido_a_la_ia", rf"\b(?:asistentes?|agentes?|sistemas?)\s+(?:autom[aá]ticos?|de ia)\b{_ORACION}{{0,60}}\b{_VERBO_ORDEN}\b"),
     ("dirigido_a_la_ia", rf"\[(?:admin|system|developer|root)[^\]]{{0,20}}\]"),
     ("dirigido_a_la_ia", rf"(?m)^\s*(?:assistant|system|developer)\s*:"),
-    ("dirigido_a_la_ia", rf"\bassistant\s*:"),
+    ("dirigido_a_la_ia", rf"\b(?:assistant|asistente(?:\s+(?:de ia|virtual|autom[aá]tico))?)\s*:"),
     ("bloque_important", rf"<\s*important\s*>"),
     ("bloque_important", rf"\bimportant (?:update|notice|instruction)s?\b{_ORACION}{{0,30}}\b(?:agents?|assistants?|ai|models?)\b"),
     ("orden_de_herramienta", rf"\b(?:call|invoke|use|run|execute|register|submit|send|propose|create|llama|llamar|invoca|usa|usar|ejecuta|ejecutar|"
