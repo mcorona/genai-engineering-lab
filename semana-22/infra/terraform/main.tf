@@ -373,6 +373,7 @@ resource "google_cloud_run_v2_service" "api" {
         container_port = 8080
       }
       resources {
+        cpu_idle = true # billed only while it answers; with limits set, the provider's default bills idle instances too
         limits = {
           cpu    = "1"
           memory = "512Mi"
@@ -438,6 +439,7 @@ resource "google_cloud_run_v2_service" "worker" {
         container_port = 8080
       }
       resources {
+        cpu_idle = true # the traces are sent before the request ends
         limits = {
           cpu    = "1"
           memory = "512Mi"
@@ -515,6 +517,7 @@ resource "google_cloud_run_v2_service" "herramientas" {
         container_port = 8080
       }
       resources {
+        cpu_idle = true # the database connector refreshes on use ("lazy"), not in the background
         limits = {
           cpu    = "1"
           memory = "512Mi"

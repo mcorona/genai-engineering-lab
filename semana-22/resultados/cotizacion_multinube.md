@@ -1,7 +1,6 @@
 # Week 22, activity 9: what LegacyBridge costs on each cloud, and which one to choose
 
-Date: 2026-12-26. **Draft: section 5 waits for the Google Cloud bill**, which takes up to 48 hours to settle. No cloud was used and no model was
-called for this report.
+Date: 2026-12-27. No cloud was used and no model was called for this report. The Google Cloud bill was read that day (section 5).
 
 Marks: **M**, measured in a run or read from a price API; **C**, calculated from list prices; **D**, from the provider's documentation.
 
@@ -90,20 +89,45 @@ the small AWS machine does not see that difference.
 shows that the port lost no quality, not that one cloud is better. Each provider's own attack filter caught 9 of 18 attacks alone on Google Cloud and on Azure,
 and Bedrock's was not measured alone. The deterministic layer caught 17 and goes with the code.
 
-## 5. The bill against the quote (pending)
+## 5. The bill against the quote
 
 **Expected, written before reading it (C):** 1.358 USD of model and 0.06 of foundation, about 1.42 for the three sessions. The
 [plan](../../docs/superpowers/plans/2026-12-26-week22-activity9.md) has the detail per session.
 
-| Prediction written before activity 7's run | 20 tasks, USD | Calculated cost of the run | Difference |
+**Billed (M),** from the Cloud Billing report, usage of December 23 to 27 ([`factura_gcp.json`](factura_gcp.json)):
+
+| Item | MXN | USD | Expected, USD | Error |
+|---|---:|---:|---:|---:|
+| Model | 26.71 | 1.430 | 1.358 | +5.3% |
+| Foundation | 1.10 | 0.059 | 0.06 | −1.9% |
+| Total after savings | 27.49 | 1.47 | 1.42 | +3.6% |
+| Total before savings | 33.62 | 1.80 | 1.42 | +26.7% |
+
+Error = (billed − expected) / expected.
+
+- **What was paid is within ±20%.** The model's difference, 0.07 USD, is less than the 0.12 that the plan left for the call that failed in activity 7.
+  The report by service does not show whether that is the cause.
+- **At list price, before savings, it is not.** All of that miss is Cloud Run: 5.81 MXN, 0.31 USD, which the savings covered in full. Without it, the
+  same total is 4.8% over.
+- **The cause is a setting of our module, and it is fixed.** The three services set a CPU limit and not `cpu_idle`. The provider's documentation says
+  that the CPU is then billed while an instance waits, too. The amount fits: at that price it is about 4.5 hours of instances (C), and the questions
+  took minutes. The report by SKU, which would confirm it, was not read.
+- **Why it matters to a client.** With steady traffic, three instances that never stop being billed cost about 150 USD a month (C), and quote v5 did not
+  have them. With `cpu_idle = true`, the module does what ADR 0024 priced: CPU billed only while a request runs. The fix passes the offline checks and
+  **was not deployed again**, so its saving is not measured.
+- **The exchange rate is November's,** 18.6834 MXN per USD, the latest invoice at the time. December's rate would move every row by the same proportion.
+- **Per hour, the check is weak.** The foundation's hours were rounded in each session, so its small error says little about the hourly price.
+- Taxes are not in the report. Late charges could still appear.
+
+**The predictions written before activity 7's run,** against its calculated cost:
+
+| Prediction | 20 tasks, USD | Calculated cost of the run | Difference |
 |---|---:|---:|---:|
 | ADR 0024, no cache | 1.277379 | 0.991463 | −22.4% |
 | ADR 0024, with cache reads | 0.749138 | 0.991463 | +32.3% |
 
 Both miss the ±20% rule. They carried Claude's tokens to another model, and Gemini took more steps and cached on its own. Quote v5 uses the tokens
 measured on each model. On that same run it reproduces the cost by construction, which is a calibration and not a prediction.
-
-The real figures go here: cost per service, credits apart, the exchange rate, and the error per query and per hour.
 
 ## 6. What changed from quote v4
 

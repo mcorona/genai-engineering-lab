@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -201,6 +202,43 @@ def test_the_report_compares_databases_of_the_same_size():
         assert f"| {nombre} | " + " | ".join(f"{v:.2f}" for v in valores) + " |" in INFORME
     for nombre, valores in (("Fixed cost", fijo), ("Total at 100 queries a day", total)):
         assert f"| **{nombre}** | " + " | ".join(f"**{v:.2f}**" for v in valores) + " |" in INFORME
+
+
+FACTURA = json.loads((S22 / "resultados" / "factura_gcp.json").read_text(encoding="utf-8"))
+
+
+def _datos_de_la_cuenta(factura: dict) -> list[str]:
+    """What must not be published with the bill: a field outside the fixed ones, or a value shaped like an account, invoice or
+    project identifier."""
+    campos = {"leida", "fuente", "moneda", "pesos_por_usd", "tipo_de_cambio_de", "servicios", "total"}
+    texto = json.dumps(factura)
+    return sorted(set(factura) - campos) + re.findall(r"\b[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}\b|\b\d{4}-\d{4}-\d{4}\b|\b\d{9,}\b|"
+                                                      r"\b[a-z][a-z0-9-]*-(?=[a-z0-9]*\d)[a-z0-9]{4,}\b", texto)
+
+
+def test_the_bill_is_published_without_the_account():
+    assert _datos_de_la_cuenta(FACTURA) == []
+
+
+@pytest.mark.parametrize("cambio", [
+    {"fuente": "account 0A0A0A-1B1B1B-2C2C2C"}, {"fuente": "Billing ID 1111-2222-3333"}, {"fuente": "invoice 1234567890"},
+    {"fuente": "project prueba-9abc"}, {"proyecto": "x"},
+])
+def test_a_bill_with_an_identifier_is_detected(cambio):
+    assert _datos_de_la_cuenta({**FACTURA, **cambio}) != []
+
+
+def test_the_report_compares_the_bill_with_what_was_expected():
+    """Section 5: the bill in pesos and in dollars, against the figures the plan wrote before reading it."""
+    uso = {s: v["uso"] for s, v in FACTURA["servicios"].items()}
+    assert sum(v["uso"] + v["ahorro"] for v in FACTURA["servicios"].values()) == pytest.approx(FACTURA["total"], abs=0.005)
+    cimientos = sum(uso[s] for s in ("Cloud SQL", "Cloud Key Management Service (KMS)", "Cloud DNS", "Networking"))
+    for nombre, mxn, esperado, cifras in (("Model", uso["Vertex AI"], 1.358, 3), ("Foundation", cimientos, 0.06, 3),
+                                          ("Total after savings", FACTURA["total"], 1.42, 2),
+                                          ("Total before savings", sum(uso.values()), 1.42, 2)):
+        usd = mxn / FACTURA["pesos_por_usd"]
+        error = f"{(usd - esperado) / esperado * 100:+.1f}%".replace("-", "−")
+        assert f"| {nombre} | {mxn:.2f} | {usd:.{cifras}f} | {esperado} | {error} |" in INFORME
 
 
 def test_the_command_prints_the_quote_and_says_it_is_partial(capsys):
