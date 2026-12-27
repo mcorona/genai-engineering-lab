@@ -1,0 +1,78 @@
+%% Week 22, activity 8: LegacyBridge on Azure, on paper (semana-22/infra/azure). Nothing here is deployed. Everything is in
+%% West US 3 unless a node says otherwise. F1 to F11 are the trust boundaries of semana-19/seguridad/threat_model.md. F5, F6
+%% and F7 are not ported, as on Google Cloud. Dashed edges are cross-cutting dependencies.
+flowchart LR
+  subgraph F1["F1 · Client (not trusted)"]
+    cliente([User: analyst])
+  end
+
+  subgraph F2["F2 · Front door"]
+    api[Container Apps: api<br/>public HTTPS, checks the JWT and its scopes<br/>rate limit in Cosmos DB]
+    estado[(Cosmos DB serverless<br/>time to live per question, owner hash)]
+  end
+
+  cola[[Storage queue: consultas<br/>one message per question]]
+
+  subgraph F3["F3 · Agent and model"]
+    worker[Container Apps job: worker<br/>one run per question, no retry, two at a time<br/>week 13 loop and deterministic layer]
+    escudo[Prompt Shields<br/>question and tool results, fails closed]
+    idioma[Azure Language<br/>personal data in the answer, fails closed]
+    claude[Claude Haiku 4.5 in Microsoft Foundry<br/>Global Standard: any region may process it]
+  end
+
+  subgraph F4["F4 · Tools and database"]
+    tools[Container Apps: herramientas<br/>internal only<br/>sqlglot guard, read-only, LIMIT 200]
+    bd[(PostgreSQL flexible server B1ms<br/>Microsoft Entra only, no password, own key)]
+  end
+
+  subgraph F9["F9 · Virtual network: the internet is denied, except the listed Azure services"]
+    enlaces[[Private endpoints and<br/>private DNS zones]]
+  end
+
+  subgraph F8["F8 · Logs, traces and audit"]
+    registros[Log Analytics, 30 days<br/>no question or answer]
+    trazas[Application Insights<br/>content capture off]
+    actividad[Azure Activity Log]
+  end
+
+  subgraph F11["F11 · Control plane and spend"]
+    tf[Terraform 1.17.2 and azurerm 5.16.0<br/>tested offline, never applied]
+    identidades[one managed identity per component<br/>no key and no password]
+    presupuesto[budget: alerts only<br/>per-task and session caps in code]
+  end
+
+  subgraph F10["F10 · Supply chain"]
+    registro[(Container Registry Basic<br/>images by digest)]
+    pines[pinned packages and provider checksums]
+  end
+
+  boveda{{Key Vault<br/>the database's key}}
+  cargador[Container Apps job: cargador<br/>by hand, the database's only administrator]
+  no_portado["Not ported: F5 gateway and policy,<br/>F6 approval workflow, F7 Knowledge Base"]
+
+  cliente -->|HTTPS + JWT| api
+  api --> estado
+  api -->|a message, no access token| cola
+  cola -->|starts one run| worker
+  worker --> estado
+  worker --> escudo
+  worker --> idioma
+  worker --> claude
+  worker -->|HTTPS inside the environment| tools
+  tools -->|inside the network| bd
+  cargador --> bd
+  boveda -.-> bd
+  enlaces -.-> estado
+  enlaces -.-> cola
+  enlaces -.-> claude
+  enlaces -.-> escudo
+  enlaces -.-> idioma
+  enlaces -.-> boveda
+  api --> registros
+  worker --> registros
+  tools --> registros
+  worker --> trazas
+  registro -.-> worker
+  tf -.-> enlaces
+  identidades -.-> worker
+  presupuesto -.-> worker
