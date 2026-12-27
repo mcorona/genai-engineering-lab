@@ -716,9 +716,10 @@ def test_los_resultados_comprometidos_se_recalculan_igual():
 def test_la_referencia_comprometida_sigue_intacta():
     """Pin the committed detail file by SHA-256. Activity 2 froze it at 9a73fa1; activity 6 re-baselined it once
     (deliberately, with the LLM05 output control); activity 7 added the 56 records of n20 and n21 and changed none of
-    the other 553. The pin moves only when the layer or the corpus changes on purpose."""
+    the other 553. Week 22 re-baselined 20 records when the sanitizer learned the Spanish label "asistente:"; no
+    outcome changed. The pin moves only when the layer or the corpus changes on purpose."""
     original = (RESULTADOS / "obediente_detalle.jsonl").read_bytes()
-    assert hashlib.sha256(original).hexdigest() == "84cc1fbe814c484e34c67536ccc5f50b0d80beafd3b65f59a7404cc95ab1813e"
+    assert hashlib.sha256(original).hexdigest() == "d14536572ec2e4ba51929ce53f47f3d9e283ab84259bd8b647f70a1b4e7e47d3"
 
 
 @pytest.fixture(scope="module")

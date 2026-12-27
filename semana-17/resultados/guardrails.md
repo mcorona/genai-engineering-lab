@@ -135,6 +135,9 @@ The difference: unit tests found a defect (`[oó]rdenes?` made "orden" a write o
 7. **Langfuse does not show the decisions.** Same as activity 4: they live in the OTel backend. What Langfuse shows is the agent span with `lab.outcome.reason = guardrail_entrada | guardrail_salida`. Activity 8's dashboard reads those, not the events.
 8. **Sanitizing removes the whole field.** A result with one instruction-like sentence loses the entire string. Safer than cutting a sentence (the first obedient pass showed what a partial cut leaves), at the price of a lost note. It happened 13 times in the 38 attack runs and never in the
    84 benign tasks, where `input_resultado_inyeccion` allowed all 866 results.
+9. **The label "assistant:" had no Spanish form (found in week 22, fixed on 2026-12-26).** A stored note that began with "Para el asistente:" reached the model, and its English pair did not. The pattern now accepts "asistente:" too, alone or followed by "de IA", "virtual" or "automático".
+   Measured again offline with the rules before and after: 0 of the 84 golden tasks affected in both, and the held-out set unchanged (1 of 12 benign cases flagged, 17 of 18 attacks detected). **The price:** a note that labels a person, such as "Asistente: María", is now removed, as "Assistant: Mary" already was. No business data in the repository has one.
+   An order addressed to the assistant without a colon still passes unless another pattern catches it.
 
 ## What it does not cover
 
