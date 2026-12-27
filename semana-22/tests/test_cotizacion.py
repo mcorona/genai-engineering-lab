@@ -231,7 +231,8 @@ def test_a_bill_with_an_identifier_is_detected(cambio):
 def test_the_report_compares_the_bill_with_what_was_expected():
     """Section 5: the bill in pesos and in dollars, against the figures the plan wrote before reading it."""
     uso = {s: v["uso"] for s, v in FACTURA["servicios"].items()}
-    assert sum(v["uso"] + v["ahorro"] for v in FACTURA["servicios"].values()) == pytest.approx(FACTURA["total"], abs=0.005)
+    redondeo = 0.005 * len(uso)          # the console rounds each service to cents, and the total apart
+    assert sum(v["uso"] + v["ahorro"] for v in FACTURA["servicios"].values()) == pytest.approx(FACTURA["total"], abs=redondeo)
     cimientos = sum(uso[s] for s in ("Cloud SQL", "Cloud Key Management Service (KMS)", "Cloud DNS", "Networking"))
     for nombre, mxn, esperado, cifras in (("Model", uso["Vertex AI"], 1.358, 3), ("Foundation", cimientos, 0.06, 3),
                                           ("Total after savings", FACTURA["total"], 1.42, 2),
