@@ -70,7 +70,7 @@ Not included: logs over the free 5 GB, and what bills per use, such as Cosmos DB
 load balancer and two IPs: one for egress and one for ingress (D).
 
 **The model.** Week 20's tokens for the 20 golden tasks would cost 0.446 USD (C) at Foundry's price for Haiku 4.5. The same tokens cost 0.490 on AWS (M),
-where the US profile carries a 10% premium. The Gemini run on Google Cloud cost 0.991 (M), with its own tokens.
+where the US profile carries a 10% premium. The Gemini run on Google Cloud cost 0.991 (C), with its own tokens.
 
 **Prompt Shields and the PII check** cost 0.375 and 1.00 USD per 1,000 records of up to 1,000 characters (M). Both have a free tier of 5,000 records a
 month.

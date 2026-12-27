@@ -4,7 +4,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 
 ## D1: Foundation model integration, data management and compliance (31%)
 
-16 concepts (11 from week 19, 5 from week 20's activity 5).
+19 concepts (11 from week 19, 5 from week 20's activity 5, 3 from week 22).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -24,10 +24,13 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | The model's output validated against the audit's facts by deterministic rules fixed before reading it | week 20, 5 | `lote/calidad.py` (10 rules, merged in #392 before the run) | 98 of 101 pass; the 3 failures are `pii` on supplier contact columns (`batch.md` §5.2) | measured 2026-11-30 |
 | A judge model, different from the one that answered, on a sample with its size and reason | week 20, 5 | `lote/juez.py` (week 19's evaluation job, Nova Pro, BYOIR) | 30 of 101: Correctness 1.00, Faithfulness 0.89, none below 0.75; it found 2 of the 3 rule failures (`batch.md` §5.3) | measured 2026-11-30 |
 | Generated metadata held for human review before it reaches the KB | week 20, 5 | `semana-20/resultados/diccionario_enriquecido/` | its README: not loaded into the KB or the loader without Manuel's OK; each entry lists what to review | documented |
+| What a cross-region inference profile promises, seen through its counterparts: `us.` keeps processing in us-east-1, us-east-2 and us-west-2; on Google Cloud the endpoint (global, multi-region or regional) decides it, and on Azure the deployment type | week 22, 2 | `semana-22/resultados/matriz.md` (hosted model calls), ADR 0024 §5 | the probes of 2026-12-23: Gemini 3.5 Flash answered HTTP 200 on `global` and `us`, and HTTP 404 in `us-east5` and `us-central1`; of the two that answered, only `us` keeps processing in the United States. On Azure, Microsoft's pages disagree on a US data zone for Haiku 4.5 (`semana-22/resultados/azure.md` §5) | endpoints measured 2026-12-23; residency and Azure documented |
+| Model quota belongs to the account, not to the model: the same Claude Haiku 4.5 had a working quota on Bedrock and none in a new Google Cloud project | week 22, 1 | `semana-22/resultados/linea_base.md` §9, `matriz.md` (Claude quota on a new account) | Bedrock: 50 requests and 5,000,000 tokens per minute, read on 2026-12-02; Google Cloud: 0 in `us-east5`, and the three increase requests denied automatically; Azure documents a default of 80 requests per minute | measured 2026-12-23 (Azure documented) |
+| What Converse's common request format saves: elsewhere each model keeps its provider's own format, so switching models takes an adapter behind one configuration value | week 22, 4 and 7 | `semana-22/adaptadores/modelo.py` (`PROVEEDOR_MODELO`), `modelo_vertex.py`, `modelo_gemini.py` | the same agent loop with Gemini 3.5 Flash: 18 of the 20 golden tasks, no regression against either AWS run by week 10's rule; the cloud and the model changed at once (`semana-22/resultados/corrida_gcp.md` §1). The adapter for Claude on Google Cloud never ran live: no quota | measured 2026-12-26 (Gemini) |
 
 ## D2: Implementation and integration (26%)
 
-13 concepts (11 from week 19, 2 from week 20's activity 6).
+18 concepts (11 from week 19, 2 from week 20's activity 6, 5 from week 22).
 
 | Concept | Activity | Where the lab shows it | Evidence | Status |
 |---|---|---|---|---|
@@ -44,6 +47,11 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | Verifiable exit criteria: each part of criterion 19 linked to its evidence | 10 | root `README.md`, `docs/exit-criteria.md` | 8 parts, each with its evidence file: 6 met; KMS at rest partial (H10, H14); the mini eval in regression, 9/20 | done 2026-11-23 |
 | Asynchronous failures reach a terminal state: an on-failure destination, a loop deadline under the Lambda timeout, a safety net on read | week 20, 6 | `semana-19/consultas/fallo.py`, ADR 0018 | forced timeout live: `error`/`timeout` at 130.89 s, before the 210 s net; 5 forced crashes `error`/`crash` (`semana-20/resultados/capacidad.md` §4) | measured 2026-12-05 |
 | Retrieval on the request path, each passage through `ApplyGuardrail` before the model (Converse's guardrail does not check tool results) | week 20, 6 | `agente/significados.py`, ADR 0008 | 2 of 2 tasks exact; 6 passages checked, 0 interventions; 0.0799997 USD (`capacidad.md` §5) | measured 2026-12-05 |
+| A guardrail inside the `Converse` call against one the code has to call: Model Armor and Prompt Shields answer with a verdict, and the application must act on it and fail closed | week 22, 6 and 8 | `semana-22/adaptadores/guardrail.py`, `guardrail_azure.py`, ADR 0024 §5 | each called alone on the same 18 attacks: Model Armor detected 9; Prompt Shields 9 with the tool results sent as documents, 6 with everything sent as the user's prompt (`semana-22/resultados/azure.md` §4). Like the guardrail on `Converse`, Model Armor sees no tool result in this design | measured 2026-12-24 (Model Armor) and 2026-12-26 (Prompt Shields, alone) |
+| What the HTTP API's JWT authorizer does before any code runs: it checks the token and the scope of each route. Google Cloud's API Gateway accepts scopes in its configuration and does not enforce them, so the service returns the 403 | week 22, 6 | `semana-22/api/identidad.py`, `semana-22/api/principal.py`, ADR 0024 §6 | live: 401 without a token or with a false one, and 403 for a call that skips the gateway (`semana-22/resultados/agente_gcp.md` §2); offline: 403 for the wrong scope, with no effect (`semana-22/tests/test_servicio_api.py`) | measured 2026-12-24 (401 and direct call); scope check tested |
+| IAM roles against their counterparts: a service account attached to each Cloud Run service, impersonation instead of `AssumeRole` for people and scripts, and managed identities on Azure; none of them needs a stored credential | week 22, 5 to 8 | `semana-22/infra/terraform/main.tf`, `semana-22/infra/operador.sh`, `semana-22/infra/azure/main.tf` | `semana-22/resultados/comprobacion_corrida_gcp.json`: 8 accounts reviewed, 0 keys, an account of its own and a single caller for each of the three services. The database token lasts one hour, against 15 minutes on RDS; the design has no equivalent of the permissions boundary (`paridad_seguridad.md`, T11.1) | measured 2026-12-26 (Azure documented) |
+| What Lambda's asynchronous invocation includes: a maximum event age and an on-failure destination. Cloud Tasks calling Cloud Run has neither, so the worker checks the age and the read route reports an unfinished question as an error | week 22, 3 and 7 | ADR 0024 §3, `semana-22/worker/principal.py`, `semana-22/infra/terraform/main.tf` (one attempt, two at a time) | the 20 golden tasks went through the queue with no error in the three services (`corrida_gcp.md` §5); a late delivery ends as `vencida` without running the model (`semana-22/tests/test_servicio_worker.py`). A crash was not forced live: by design the client reads `vencida` after 210 s | flow measured 2026-12-26; failure path tested offline |
+| Interface endpoints against Private Service Connect and Azure private endpoints: how many each design needs, and where the hourly price multiplies | week 22, 5 and 9 | `semana-22/infra/terraform/main.tf`, `semana-22/resultados/cotizacion_multinube.md` §3 | the live database had no public address and one Private Service Connect endpoint (`comprobacion_corrida_gcp.json`). In production, 65.70 USD a month on AWS (three endpoints in three zones), 43.80 on Azure (six endpoints) and 7.30 on Google Cloud (one) | connection measured 2026-12-26; prices calculated |
 
 ## D3: AI safety, security and governance (20%)
 
@@ -114,9 +122,9 @@ measured result. It is an index over the rows below and adds no concept of its o
 
 ## D4: Operational efficiency and optimization (12%)
 
-37 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 1 from its activity 4, 4 from its
+39 concepts (9 from week 19, 5 from week 20's activity 2, 6 from its activity 3, 1 from its activity 4, 4 from its
 activity 5, 3 from its activity 6, 2 from its activity 7, 3 from its activity 8, 3 from its activity 9, 1 from week
-21's activity 7).
+21's activity 7, 2 from week 22).
 
 **Week 20 by concept** (activity 10): the plan's list, each with the file, the PRs and the measured figure. It is an
 index over the rows below and adds no concept of its own.
@@ -173,6 +181,8 @@ index over the rows below and adds no concept of its own.
 | A quotation checked against the bill per query and per hour, with the fixed lines counted from the synthesized stack (v4) | week 20, 9 | `costos/modelo.py` v3 and v4, `optimizado/corrida.py --cost-explorer` | v3 −4.0% per query (20 tasks), v4 −3.0% per hour on the lines it counts; Cost Explorer 0.546109 USD for the agent, the spans' figure (`optimizado.md` §7, `cotizacion.md`) | measured 2026-12-10 |
 | Monthly quote with the optimizations at three client volumes, and a per-query line measured for free from CloudTrail (KMS requests) | week 20, 9 | `optimizado_prediccion.json` (`por_mes`), CloudTrail `LookupEvents` | prod 37.69, 106.70 and 796.76 USD a month at 10, 100 and 1,000 queries a day (partial: Multi-AZ and the Guardrail N); KMS at most 120 requests, 0.00036 USD per query, within the free tier (`optimizado.md` §6, §8) | measured 2026-12-10 |
 | Denial-of-wallet estimates at the configured throttle, not guaranteed spending limits | week 21, 7 | `semana-21/arnes/billetera.py`, `semana-21/resultados/agencia_consumo.md` | 5,706 nominal admissions at 0.066/s plus a burst of 4; including 24 lab hours (v4), 147.12 USD at the v3 average, 396.72 at the default task budget or 686.01 with `techo_semana20`. The 50 `gasto` records share one simulated usage pattern that overruns the budget | calculated 2026-12-18 (offline, USD 0; live throttle check deferred) |
+| Explicit cache points on `Converse` against a cache that the model manages by itself | week 22, 7 | `semana-22/resultados/corrida_gcp.md` §3, `matriz.md` (prompt caching) | Gemini's implicit cache served 293,809 of 587,749 input tokens with no cache point set by the lab; on Bedrock, a point below Haiku 4.5's minimum of 4,096 tokens caches nothing | measured 2026-12-26 (Google Cloud) |
+| One monthly quote for three clouds (v5): the model dominates at high volume, and the fixed lines decide at low volume | week 22, 9 | `semana-22/costos/cotizacion.py`, `semana-22/resultados/cotizacion_multinube.md` §2 | lab profile, always on, with Haiku 4.5, at 10 queries a day: 46.89 USD on AWS, 24.87 on Google Cloud and 100.72 on Azure; at 1,000: 781.25, 771.16 and 785.17. Every total is partial | calculated 2026-12-26; the Google Cloud bill is pending |
 
 ## D5: Testing, validation and troubleshooting (11%)
 
