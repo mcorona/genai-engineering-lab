@@ -46,7 +46,7 @@ Difference = (calculated âˆ’ predicted) / predicted. Both ADR figures miss the Â
 model. So v5 needs the tokens measured on each model. Once it has them, its error on this run is a calibration, not a prediction,
 and the report must say so. The bill then checks the prices and the services that the model leaves out.
 
-**G1, G2 and G3 approved by Manuel on 2026-12-26.**
+**G1, G2 and G3 approved by Manuel on 2026-12-26, and the recommendation per cloud (section 4 of the report) on 2026-12-27.**
 
 ## Prices found for task 2 (read on 2026-12-26)
 
