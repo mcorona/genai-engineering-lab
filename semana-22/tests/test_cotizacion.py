@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-S22 = Path(__file__).resolve().parents[1]
+S22 = Path(__file__).absolute().parents[1]      # not resolved: the mutator's copies are links
 RUTA = S22 / "costos" / "cotizacion.py"
 
 

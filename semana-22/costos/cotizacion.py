@@ -21,7 +21,7 @@ import math
 import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[2]
+RAIZ = Path(__file__).absolute().parents[2]
 RESULTADOS = RAIZ / "semana-22" / "resultados"
 CUADRO = RESULTADOS / "cotizacion_multinube.json"
 NUBES = ("AWS", "Google Cloud", "Azure")
