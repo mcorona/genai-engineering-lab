@@ -348,6 +348,8 @@ resource "azurerm_cosmosdb_sql_role_assignment" "estado" {
 
 # ---------- The queue between api and worker ----------
 
+# The rule wants a queue_properties block, which azurerm 5 removed. The logs go through azurerm_monitor_diagnostic_setting.cola.
+# nosemgrep: terraform.azure.security.storage.storage-queue-services-logging.storage-queue-services-logging -- approved by Manuel, 2026-12-26
 resource "azurerm_storage_account" "cola" {
   name                            = "legacybridge${var.sufijo}"
   resource_group_name             = azurerm_resource_group.s22.name
