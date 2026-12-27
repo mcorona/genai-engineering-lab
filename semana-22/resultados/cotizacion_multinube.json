@@ -1,0 +1,338 @@
+[
+ {
+  "nube": "AWS",
+  "modelo": "haiku",
+  "perfil": "lab",
+  "consultas_dia": 10,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.053808,
+  "por_consulta_usd": 0.024726,
+  "mes_usd": {
+   "8 h a day": 20.52,
+   "always on": 46.89
+  }
+ },
+ {
+  "nube": "AWS",
+  "modelo": "haiku",
+  "perfil": "lab",
+  "consultas_dia": 100,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.053808,
+  "por_consulta_usd": 0.024726,
+  "mes_usd": {
+   "8 h a day": 87.28,
+   "always on": 113.65
+  }
+ },
+ {
+  "nube": "AWS",
+  "modelo": "haiku",
+  "perfil": "lab",
+  "consultas_dia": 1000,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.053808,
+  "por_consulta_usd": 0.024726,
+  "mes_usd": {
+   "8 h a day": 754.88,
+   "always on": 781.25
+  }
+ },
+ {
+  "nube": "AWS",
+  "modelo": "haiku",
+  "perfil": "prod",
+  "consultas_dia": 10,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.142959,
+  "por_consulta_usd": 0.024726,
+  "mes_usd": {
+   "8 h a day": 42.04,
+   "always on": 112.09
+  }
+ },
+ {
+  "nube": "AWS",
+  "modelo": "haiku",
+  "perfil": "prod",
+  "consultas_dia": 100,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.142959,
+  "por_consulta_usd": 0.024726,
+  "mes_usd": {
+   "8 h a day": 108.8,
+   "always on": 178.85
+  }
+ },
+ {
+  "nube": "AWS",
+  "modelo": "haiku",
+  "perfil": "prod",
+  "consultas_dia": 1000,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.142959,
+  "por_consulta_usd": 0.024726,
+  "mes_usd": {
+   "8 h a day": 776.4,
+   "always on": 846.45
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "haiku",
+  "perfil": "lab",
+  "consultas_dia": 10,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.023541,
+  "por_consulta_usd": 0.025128,
+  "mes_usd": {
+   "8 h a day": 13.34,
+   "always on": 24.87
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "haiku",
+  "perfil": "lab",
+  "consultas_dia": 100,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.023541,
+  "por_consulta_usd": 0.025128,
+  "mes_usd": {
+   "8 h a day": 81.18,
+   "always on": 92.72
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "haiku",
+  "perfil": "lab",
+  "consultas_dia": 1000,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.023541,
+  "por_consulta_usd": 0.025128,
+  "mes_usd": {
+   "8 h a day": 759.63,
+   "always on": 771.16
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "haiku",
+  "perfil": "prod",
+  "consultas_dia": 10,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.15047,
+  "por_consulta_usd": 0.025128,
+  "mes_usd": {
+   "8 h a day": 43.8,
+   "always on": 117.53
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "haiku",
+  "perfil": "prod",
+  "consultas_dia": 100,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.15047,
+  "por_consulta_usd": 0.025128,
+  "mes_usd": {
+   "8 h a day": 111.65,
+   "always on": 185.38
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "haiku",
+  "perfil": "prod",
+  "consultas_dia": 1000,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.15047,
+  "por_consulta_usd": 0.025128,
+  "mes_usd": {
+   "8 h a day": 790.09,
+   "always on": 863.82
+  }
+ },
+ {
+  "nube": "Azure",
+  "modelo": "haiku",
+  "perfil": "lab",
+  "consultas_dia": 10,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.128092,
+  "por_consulta_usd": 0.023045,
+  "mes_usd": {
+   "8 h a day": 37.96,
+   "always on": 100.72
+  }
+ },
+ {
+  "nube": "Azure",
+  "modelo": "haiku",
+  "perfil": "lab",
+  "consultas_dia": 100,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.128092,
+  "por_consulta_usd": 0.023045,
+  "mes_usd": {
+   "8 h a day": 100.18,
+   "always on": 162.94
+  }
+ },
+ {
+  "nube": "Azure",
+  "modelo": "haiku",
+  "perfil": "lab",
+  "consultas_dia": 1000,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.128092,
+  "por_consulta_usd": 0.023045,
+  "mes_usd": {
+   "8 h a day": 722.4,
+   "always on": 785.17
+  }
+ },
+ {
+  "nube": "Azure",
+  "modelo": "haiku",
+  "perfil": "prod",
+  "consultas_dia": 10,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.472133,
+  "por_consulta_usd": 0.023045,
+  "mes_usd": {
+   "8 h a day": 120.53,
+   "always on": 351.87
+  }
+ },
+ {
+  "nube": "Azure",
+  "modelo": "haiku",
+  "perfil": "prod",
+  "consultas_dia": 100,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.472133,
+  "por_consulta_usd": 0.023045,
+  "mes_usd": {
+   "8 h a day": 182.75,
+   "always on": 414.09
+  }
+ },
+ {
+  "nube": "Azure",
+  "modelo": "haiku",
+  "perfil": "prod",
+  "consultas_dia": 1000,
+  "base": "tokens measured on AWS",
+  "parcial": true,
+  "por_hora_usd": 0.472133,
+  "por_consulta_usd": 0.023045,
+  "mes_usd": {
+   "8 h a day": 804.97,
+   "always on": 1036.32
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "gemini",
+  "perfil": "lab",
+  "consultas_dia": 10,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.023541,
+  "por_consulta_usd": 0.049975,
+  "mes_usd": {
+   "8 h a day": 20.79,
+   "always on": 32.33
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "gemini",
+  "perfil": "lab",
+  "consultas_dia": 100,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.023541,
+  "por_consulta_usd": 0.049975,
+  "mes_usd": {
+   "8 h a day": 155.73,
+   "always on": 167.26
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "gemini",
+  "perfil": "lab",
+  "consultas_dia": 1000,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.023541,
+  "por_consulta_usd": 0.049975,
+  "mes_usd": {
+   "8 h a day": 1505.05,
+   "always on": 1516.59
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "gemini",
+  "perfil": "prod",
+  "consultas_dia": 10,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.15047,
+  "por_consulta_usd": 0.049975,
+  "mes_usd": {
+   "8 h a day": 51.26,
+   "always on": 124.99
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "gemini",
+  "perfil": "prod",
+  "consultas_dia": 100,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.15047,
+  "por_consulta_usd": 0.049975,
+  "mes_usd": {
+   "8 h a day": 186.19,
+   "always on": 259.92
+  }
+ },
+ {
+  "nube": "Google Cloud",
+  "modelo": "gemini",
+  "perfil": "prod",
+  "consultas_dia": 1000,
+  "base": "tokens measured on this cloud",
+  "parcial": true,
+  "por_hora_usd": 0.15047,
+  "por_consulta_usd": 0.049975,
+  "mes_usd": {
+   "8 h a day": 1535.52,
+   "always on": 1609.25
+  }
+ }
+]

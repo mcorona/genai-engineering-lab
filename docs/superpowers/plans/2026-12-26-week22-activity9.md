@@ -46,9 +46,12 @@ Difference = (calculated âˆ’ predicted) / predicted. Both ADR figures miss the Â
 model. So v5 needs the tokens measured on each model. Once it has them, its error on this run is a calibration, not a prediction,
 and the report must say so. The bill then checks the prices and the services that the model leaves out.
 
-## Prices found for task 2 (read on 2026-12-26, not yet in `precios.json`)
+**G1, G2 and G3 approved by Manuel on 2026-12-26.**
 
-USD at list price, in the region of each design. These rows were read by one agent per cloud, and are read again when they are recorded.
+## Prices found for task 2 (read on 2026-12-26)
+
+USD at list price, in the region of each design. One agent per cloud found them; the prices that quote v5 uses were read again at the
+source before going into `precios.json`.
 
 | Item | AWS, us-east-1 | Google Cloud, us-central1 | Azure, West US 3 |
 |---|---|---|---|
@@ -88,7 +91,7 @@ USD at list price, in the region of each design. These rows were read by one age
 ## Tasks
 
 - [x] **1. Scope and expected bill.** The sources, the decisions and the two tables above, before anyone reads the bill.
-- [ ] **2. Missing prices.** Lambda x86 and HTTP API at the first tier, standby databases on the three clouds, and the retirement
+- [x] **2. Missing prices.** Lambda x86 and HTTP API at the first tier, standby databases on the three clouds, and the retirement
   dates of the model. Price lists and public pages only.
 - [ ] **3. Quote v5 (G1, G3).** Tests first: a provider parameter, the same line format as v4, N lines out of the total, an unknown
   provider rejected, and v1 to v4 unchanged.

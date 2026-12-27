@@ -1,0 +1,184 @@
+"""Week 22, activity 9: quote v5, one quote for three clouds ($0, offline).
+
+The figures it must reproduce were written before it: ADR 0024's cost per hour and per 20 tasks, activity 7's measured cost, and the
+rows of Azure's list prices. What it must refuse: a cloud, a profile or a model it has no prices for, a quantity that is
+not one, and a missing price taken as 0.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+S22 = Path(__file__).resolve().parents[1]
+RUTA = S22 / "costos" / "cotizacion.py"
+
+
+def _cargar():
+    spec = importlib.util.spec_from_file_location("cotizacion_s22", RUTA)
+    modulo = importlib.util.module_from_spec(spec)
+    sys.modules["cotizacion_s22"] = modulo
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+v5 = _cargar()
+NUBES = ("AWS", "Google Cloud", "Azure")
+
+
+def _lineas(c: dict) -> dict[str, dict]:
+    return {l["partida"]: l for grupo in ("por_hora", "por_mes", "por_consulta") for l in c[grupo]}
+
+
+def _modelo_20(c: dict) -> float:
+    return 20 * sum(l["costo_usd"] for l in c["por_consulta"] if l["partida"].startswith(("Model claude", "Model gemini")))
+
+
+# ---------- the figures written before this model ----------
+
+@pytest.mark.parametrize("nube, modelo, usd", [
+    ("AWS", "haiku", 0.490253),              # week 20's optimized run, measured
+    ("Google Cloud", "haiku", 0.490253),     # ADR 0024
+    ("Google Cloud", "gemini", 0.991463),    # activity 7, measured
+    ("Azure", "haiku", 0.445685),            # azure.md: 0.446
+])
+def test_the_model_cost_of_the_20_tasks_is_the_published_one(nube, modelo, usd):
+    assert _modelo_20(v5.cotizar(nube, modelo=modelo)) == pytest.approx(usd, abs=1e-6)
+
+
+def test_google_cloud_at_rest_is_adr_0024_plus_its_secret():
+    c = v5.cotizar("Google Cloud")
+    assert c["por_hora_usd"] == pytest.approx(0.023459 + 0.06 / 730, abs=1e-6)
+
+
+def test_azure_at_rest_counts_the_two_public_addresses_of_an_external_environment():
+    c = v5.cotizar("Azure")
+    assert c["por_hora_usd"] * 730 == pytest.approx(93.51, abs=0.01)
+    assert _lineas(c)["Public IP addresses, egress and ingress"]["cantidad"] == 2
+
+
+def test_aws_per_hour_is_v4_and_its_calls_are_priced_at_the_first_tier():
+    c = v5.cotizar("AWS")
+    v4 = v5.semana19.modelo(v5.semana19.Parametros(version="v4"))
+    assert c["por_hora_usd"] == pytest.approx(v4["costo_por_hora_usd"])
+    lineas = _lineas(c)
+    assert lineas["API Gateway HTTP API, requests"]["costo_usd"] == pytest.approx(1.00 / 1e6)
+    compute = lineas["Lambda, GB-second"]
+    assert compute["costo_usd"] / compute["cantidad"] == pytest.approx(0.0000166667)
+
+
+def test_week_19_keeps_its_own_prices():
+    antes = v5.semana19.cargar_precios()
+    v5.cotizar("AWS", perfil="prod")
+    assert v5.semana19.cargar_precios() == antes and antes["apigw_http_solicitud"]["valor"] == 9e-07
+
+
+# ---------- production: a standby database on the three clouds ----------
+
+@pytest.mark.parametrize("nube, computo, disco", [
+    ("AWS", 0.032, 20 * 0.23 / 730),
+    ("Google Cloud", 0.0826 + 3.75 * 0.014, 10 * 0.34 / 730),
+    ("Azure", 2 * 0.178, 2 * 32 * 0.115 / 730),
+])
+def test_production_pays_for_the_standby_and_its_disk(nube, computo, disco):
+    base = [l for l in v5.cotizar(nube, perfil="prod")["por_hora"] if l["partida"].startswith(("RDS", "Database"))]
+    assert sum(l["costo_usd"] for l in base) == pytest.approx(computo + disco)
+
+
+# ---------- totals ----------
+
+@pytest.mark.parametrize("nube", NUBES)
+@pytest.mark.parametrize("perfil", ["lab", "prod"])
+def test_the_month_is_the_hours_the_fixed_lines_and_the_queries(nube, perfil):
+    c = v5.cotizar(nube, perfil=perfil, consultas_dia=100, usuarios=10)
+    fijo_mes = sum(l["costo_usd"] for l in c["por_mes"] if l["costo_usd"] is not None)
+    consultas = c["por_consulta_usd"] * 100 * 30
+    assert c["mes_usd"]["8 h a day"] == pytest.approx(c["por_hora_usd"] * 240 + fijo_mes + consultas)
+    assert c["mes_usd"]["always on"] == pytest.approx(c["por_hora_usd"] * 730 + fijo_mes + consultas)
+
+
+@pytest.mark.parametrize("nube", NUBES)
+def test_a_line_without_a_figure_is_listed_and_never_counted_as_zero(nube):
+    c = v5.cotizar(nube)
+    sin_cifra = [l for l in _lineas(c).values() if l["costo_usd"] is None]
+    assert sin_cifra and all(l["marca"] == "N" for l in sin_cifra)
+    assert c["parcial"] is True and c["no_medidas"] == [l["partida"] for l in sin_cifra]
+
+
+def test_the_quote_says_where_its_tokens_were_measured():
+    assert v5.cotizar("AWS")["base"] == "tokens measured on this cloud"
+    assert v5.cotizar("Google Cloud", modelo="gemini")["base"] == "tokens measured on this cloud"
+    assert v5.cotizar("Google Cloud", modelo="haiku")["base"] == "tokens measured on AWS"
+    assert v5.cotizar("Azure")["base"] == "tokens measured on AWS"
+
+
+def test_the_free_tier_is_named_and_not_discounted():
+    linea = _lineas(v5.cotizar("Google Cloud"))["API Gateway, calls"]
+    assert linea["costo_usd"] == pytest.approx(3.0 / 1e6) and "2 million" in linea["gratis"]
+
+
+# ---------- what it refuses ----------
+
+@pytest.mark.parametrize("cambio", [
+    {"nube": "OpenAI"}, {"nube": "aws"}, {"perfil": "qa"}, {"modelo": "gpt"},
+    {"nube": "AWS", "modelo": "gemini"}, {"nube": "Azure", "modelo": "gemini"},
+    {"consultas_dia": -1}, {"consultas_dia": float("nan")}, {"consultas_dia": float("inf")},
+    {"usuarios": -1}, {"usuarios": float("nan")},
+])
+def test_an_unknown_name_or_an_impossible_quantity_is_refused(cambio):
+    with pytest.raises(ValueError):
+        v5.cotizar(**{"nube": "AWS", **cambio})
+
+
+FILA = {"nube": "Azure", "servicio": "S", "concepto": "Requests", "valor": 2.0, "unidad": "1M", "region": "r", "gratis": None,
+        "marca": "M"}
+
+
+@pytest.mark.parametrize("filas", [
+    [],                                                        # no such price
+    [FILA, {**FILA, "concepto": "Requests, second tier"}],     # two prices: neither is picked in silence
+    [{**FILA, "marca": "N", "valor": None}],                   # a row that found nothing
+    [{**FILA, "valor": "listed"}],                             # a fact, not a price
+])
+def test_a_price_that_is_missing_or_ambiguous_stops_the_quote(filas):
+    with pytest.raises(ValueError):
+        v5.precio(filas, "Azure", "S", "Requests", "r")
+
+
+def test_a_price_is_found_by_the_start_of_its_concept():
+    assert v5.precio([FILA, {**FILA, "region": "other"}], "Azure", "S", "Req", "r") is FILA
+
+
+# ---------- the client table and the command line ----------
+
+def test_the_committed_table_is_what_the_model_computes():
+    cuadro = json.loads((S22 / "resultados" / "cotizacion_multinube.json").read_text(encoding="utf-8"))
+    assert cuadro == json.loads(json.dumps(v5.cuadro()))
+    claves = {(f["nube"], f["modelo"], f["perfil"], f["consultas_dia"]) for f in cuadro}
+    assert len(cuadro) == len(claves) == 24           # 4 cloud and model pairs, 2 profiles, 3 volumes
+
+
+def test_the_command_prints_the_quote_and_says_it_is_partial(capsys):
+    v5.main(["--proveedor", "Azure", "--perfil", "prod", "--consultas-dia", "10"])
+    salida = capsys.readouterr().out
+    c = v5.cotizar("Azure", perfil="prod", consultas_dia=10)
+    assert f"always on: {c['mes_usd']['always on']:.2f} USD" in salida
+    assert "PARTIAL" in salida and "Prompt Shields" in salida and "| N |" in salida
+
+
+def test_the_command_refuses_a_negative_volume(capsys):
+    with pytest.raises(SystemExit) as fin:
+        v5.main(["--provider", "AWS", "--queries-per-day", "-5"])
+    assert fin.value.code == 2 and "consultas_dia" in capsys.readouterr().err
+
+
+def test_the_command_writes_the_table_only_when_asked(tmp_path, monkeypatch, capsys):
+    destino = tmp_path / "cuadro.json"
+    monkeypatch.setattr(v5, "CUADRO", destino)
+    v5.main(["--proveedor", "AWS"])
+    assert not destino.exists()
+    v5.main(["--escribir"])
+    assert json.loads(destino.read_text(encoding="utf-8")) == json.loads(json.dumps(v5.cuadro()))
