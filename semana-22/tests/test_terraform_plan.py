@@ -245,6 +245,9 @@ def test_lo_que_validate_y_el_plan_sin_nube_no_detectan():
     # Protected by default, a service would stop the teardown and stay deployed.
     corre = re.findall(r'^resource "(google_cloud_run_v2_(?:service|job))" "(\w+)"', texto, re.M)
     assert len(corre) == 4 and all("deletion_protection = false" in re.sub(r" +", " ", _bloque(*r)) for r in corre)
+    # With `limits` set, the provider's default bills the CPU of an idle instance: seen in the bill of 2026-12-27.
+    servicios = [r for r in corre if r[0].endswith("_service")]
+    assert len(servicios) == 3 and all(re.search(r"^ +cpu_idle = true\b", _bloque(*r), re.M) for r in servicios)
     # The gateway signs with an account of its own, which can invoke the api service and nothing else.
     assert '["semana22-gateway"]' in _bloque("google_cloud_run_v2_service_iam_member", "api_gateway")
     assert len(re.findall(r'"semana22-gateway"', texto)) == 2

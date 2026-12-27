@@ -514,3 +514,8 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   deleted, and one Semgrep exception. Prompt Shields alone detected 9 of the 18 attacks when tool results go as documents, and 6 when everything
   goes as the user's prompt; it flagged none of the 12 harmless texts. The RFC is not detected. For activity 9: the Azure figures are priced, not
   measured.
+- 2026-12-27: activity 9, the cost, in [`resultados/cotizacion_multinube.md`](resultados/cotizacion_multinube.md). Quote v5 prices the three clouds
+  with one model, in a new module that reuses week 19's. The Google Cloud bill, read by Manuel, is 27.49 MXN after savings: 3.6% over the figure
+  written before reading it. Before savings it is 26.7% over, all of it from Cloud Run, billed while idle because the module did not set
+  `cpu_idle`. The module is fixed and was not deployed again. Azure's cost at rest is corrected to 93.51 USD a month (two public IPs, not one).
+  Decisions (Manuel): quote v5 outside week 19's code, two columns of hours, and the recommendation per cloud.

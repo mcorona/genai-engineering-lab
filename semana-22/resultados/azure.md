@@ -15,7 +15,7 @@ Marks: **M**, measured or read from the price API; **C**, calculated; **D**, fro
 **LegacyBridge can move to Azure with the same structure.** The agent loop, the deterministic layer and the evaluation stay as they are.
 Three things weigh on the decision:
 
-1. **It costs more at rest.** About 90 USD a month (C) before the first question, against about 17 for the Google Cloud port (C). Private
+1. **It costs more at rest.** About 94 USD a month (C) before the first question, against about 17 for the Google Cloud port (C). Private
    connections to each service make most of the difference.
 2. **Prompt Shields does not replace the deterministic layer.** Used as Microsoft recommends, it caught 9 of 18 attacks (M). The layer caught 17.
 3. **The design cannot promise that Claude Haiku 4.5 is processed in the United States.** Microsoft's pages disagree (section 5).
@@ -56,15 +56,18 @@ ends; and a token check in the tools service, because internal ingress does not 
 | Item | USD |
 |---|---:|
 | Six private endpoints | 43.80 |
-| Load balancer and public IP of the Container Apps network | 21.90 |
+| Load balancer and two public IPs of the Container Apps network | 25.55 |
 | PostgreSQL B1ms | 12.41 |
 | Database storage, 32 GiB | 3.68 |
 | Container Registry, Basic | 5.07 |
 | Six private DNS zones | 3.00 |
-| **Total** | **89.86** |
+| **Total** | **93.51** |
 
-Not included: logs over the free 5 GB, and what bills per use, such as Cosmos DB, the queue, the key and the containers. Azure's page says that
-the load balancer and the IP are charged, without the amounts, so that row assumes one of each at list price.
+Not included: logs over the free 5 GB, and what bills per use, such as Cosmos DB, the queue, the key and the containers.
+
+**Corrected in activity 9.** The first version of this table counted one public IP and gave 89.86. Microsoft's
+[network page](https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks) bills an external environment, like this one, for one
+load balancer and two IPs: one for egress and one for ingress (D).
 
 **The model.** Week 20's tokens for the 20 golden tasks would cost 0.446 USD (C) at Foundry's price for Haiku 4.5. The same tokens cost 0.490 on AWS (M),
 where the US profile carries a 10% premium. The Gemini run on Google Cloud cost 0.991 (M), with its own tokens.

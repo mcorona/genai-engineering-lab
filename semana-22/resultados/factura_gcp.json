@@ -1,0 +1,18 @@
+{
+  "leida": "2026-12-27",
+  "fuente": "Cloud Billing, Reports, read by Manuel: usage of 2026-12-23 to 2026-12-27, the lab's project, by service",
+  "moneda": "MXN",
+  "pesos_por_usd": 18.6834,
+  "tipo_de_cambio_de": "the November 2026 invoice, the latest one at the time of the reading",
+  "servicios": {
+    "Vertex AI": {"uso": 26.71, "ahorro": 0.00},
+    "Cloud SQL": {"uso": 0.61, "ahorro": 0.00},
+    "Cloud Key Management Service (KMS)": {"uso": 0.11, "ahorro": 0.00},
+    "Cloud DNS": {"uso": 0.05, "ahorro": 0.00},
+    "Networking": {"uso": 0.33, "ahorro": -0.33},
+    "API Gateway": {"uso": 0.00, "ahorro": 0.00},
+    "Artifact Registry": {"uso": 0.00, "ahorro": 0.00},
+    "Cloud Run": {"uso": 5.81, "ahorro": -5.81}
+  },
+  "total": 27.49
+}
