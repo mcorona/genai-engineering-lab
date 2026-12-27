@@ -1,10 +1,10 @@
 # Week 22: the teardown, the week's cost and what stays open
 
-Activity 10. Written on 2026-12-27, from files already in the repository: no cloud was queried for it.
+Activity 10. Written on 2026-12-27, from files already in the repository, plus the Google Cloud bill that Manuel read that day.
 Spanish names: [glossary](../../docs/glossary.md) · [Week 22 plan and log](../Fas5Sema22.md)
 
-**In short:** the last inventory of Google Cloud, on 2026-12-26, found nothing left that costs by the hour. The three live sessions cost
-about 1.42 USD, calculated from list prices. **The Google Cloud bill has not been read yet.**
+**In short:** the last inventory of Google Cloud, on 2026-12-26, found nothing left that costs by the hour. Google Cloud
+billed 27.49 MXN for the week after savings, about 1.47 USD, against about 1.42 calculated before reading it.
 
 ## 1. Teardown
 
@@ -36,7 +36,7 @@ Each teardown needed a second pass, because Google held an address of the subnet
 
 ## 2. The week's cost
 
-Marks: **M**, measured; **C**, calculated from list prices; **D**, from documentation. No amount below comes from a bill.
+Marks: **M**, measured; **C**, calculated from list prices; **D**, from documentation. Only the last row comes from a bill.
 
 | Activity | USD | Mark | Authorized (USD) | Source |
 |---|---:|---|---:|---|
@@ -49,12 +49,13 @@ Marks: **M**, measured; **C**, calculated from list prices; **D**, from document
 | 7. The 20 golden tasks and the attacks | about 1.19 | C | 3.00 | [corrida_gcp.md](corrida_gcp.md#7-cost) |
 | 8. Azure | 0 expected, inside the free tiers | D | – | [azure.md](azure.md#4-the-guardrail-check-m) |
 | 9. The quotation | 0 of cloud | – | – | [plan](../../docs/superpowers/plans/2026-12-26-week22-activity9.md) |
-| **Google Cloud, expected** | **about 1.42** | C | | [cotizacion_multinube.md](cotizacion_multinube.md#5-the-bill-against-the-quote-pending) |
-| **Google Cloud, billed** | **pending** | | | Activity 9, task 4 |
+| **Google Cloud, expected** | **about 1.42** | C | | [cotizacion_multinube.md](cotizacion_multinube.md#5-the-bill-against-the-quote) |
+| **Google Cloud, billed after savings** | **1.47** (27.49 MXN) | M | | [factura_gcp.json](factura_gcp.json) |
 
 - **The parts of the 1.42 (C):** 1.358 of model (0.197 in activity 6 and 1.161 in activity 7) and 0.06 of foundation (0.02 in each session).
   The rows above were rounded in their own reports, so adding them does not give exactly the same figure.
-- **It may be higher.** Google may bill the model call that failed in activity 7, up to 0.12 USD.
+- **The bill in dollars uses November's exchange rate,** the latest invoice at the time. Before savings the usage was 33.62 MXN: Cloud Run had 5.81 that
+  the savings covered, because it was billed while idle ([section 5 of the quote](cotizacion_multinube.md#5-the-bill-against-the-quote)).
 - **Cognito on AWS** is expected at 0 inside its free tier, and at most 0.03 USD outside it in activity 6. Its bill was not read.
 - **Paid checks on GitHub are apart.** The `regresion` check ([workflow](../../.github/workflows/evals-semana-06.yml)) calls the Anthropic API.
   It is estimated at [up to 0.07 USD per push](../../semana-21/resultados/cierre.md), not measured. Week 17's check
@@ -80,6 +81,7 @@ From the [log](../Fas5Sema22.md#log) and the activity plans:
 - **Attack cases not measured: 19 of 49.** They are not counted as defenses ([ataques_gcp.md](ataques_gcp.md#1-the-result)). The sanitizer's fix was
   checked offline and not run live again.
 - **Claude never ran on Google Cloud.** The project has no quota for it ([linea_base.md](linea_base.md), section 9).
+- **The Cloud Run fix was not deployed.** `cpu_idle` is set in the module and checked offline. Its saving is not measured.
 - **Azure has no port.** The adapters for Foundry, Cosmos DB, the queue and Application Insights are not written. Neither are the one-message worker
   and the token check in the tools service ([azure.md](azure.md#2-the-design)). No real `terraform plan` was run.
 - **Week 21's three scanner findings, outside this system.** Two are from Semgrep (RSA key size in the test issuers of weeks 14 and 17) and one is
@@ -97,4 +99,4 @@ From decision H3 of the [activity 10 plan](../../docs/superpowers/plans/2026-12-
 
 ## Limitations
 
-The cost is calculated until the bill is read, and it leaves out credits and taxes. The state of each cloud is the one on the dates above.
+The bill was read one day after the last session: late charges could still appear, and taxes are not in it. The state of each cloud is the one on the dates above.

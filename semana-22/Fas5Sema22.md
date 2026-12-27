@@ -519,3 +519,6 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   written before reading it. Before savings it is 26.7% over, all of it from Cloud Run, billed while idle because the module did not set
   `cpu_idle`. The module is fixed and was not deployed again. Azure's cost at rest is corrected to 93.51 USD a month (two public IPs, not one).
   Decisions (Manuel): quote v5 outside week 19's code, two columns of hours, and the recommendation per cloud.
+- 2026-12-27: activity 10, the close: [`README.md`](README.md), [`resultados/cierre.md`](resultados/cierre.md), ten rows in the exam table and
+  criterion 22, met with notes. CI now scans the dependencies of the four images. Decisions (Manuel): the status of the criterion, the scan, and
+  deleting the `semana22` budget after the merge.

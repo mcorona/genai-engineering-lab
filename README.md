@@ -129,7 +129,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | Prompts and evals | [5](semana-05/README.md) · [6](semana-06/README.md) · [7](semana-07/README.md) | A versioned prompt library; regression evals as a required PR check; bilingual natural-language querying (NLQ) measured by execution |
 | RAG and data | [8](semana-08/README.md) · [9](semana-09/README.md) · [10](semana-10/README.md) · [11](semana-11/README.md) · [12](semana-12/README.md) | Chunking, embeddings and vector databases; advanced and multi-tenant RAG; a legacy schema, PDFs, OCR and images; RAG evaluation; managed RAG on AWS and Google Cloud |
 | Agents and MCP | [13](semana-13/README.md) · [14](semana-14/README.md) · [15](semana-15/README.md) · [16](semana-16/README.md) · [17](semana-17/README.md) · [18](semana-18/README.md) | Agentic patterns and the Claude Agent SDK; a remote MCP server with OAuth, least privilege and tool-poisoning tests; the same agent in LangGraph, Strands, OpenAI Agents SDK and Google ADK, multi-agent over A2A, Bedrock AgentCore and a client decision matrix; a Claude Code plugin for clients with its own eval; production reliability (tracing, budgets, guardrails, human approval, trajectory eval, a trace dashboard); LegacyBridge v1 |
-| LLMOps and multicloud production | [19](semana-19/README.md) · [20](semana-20/README.md) · [21](semana-21/README.md) · [22](semana-22/README.md) | The AWS reference architecture for LegacyBridge, deployed with infrastructure as code, evaluated against the deployed endpoint, reviewed for security and torn down; costs and performance on AWS; security and red teaming: an attack corpus, two live rounds, the report and its CI suite; the equivalents on Azure and Google Cloud, a deployment on Google Cloud, and a quote per cloud (the check against the bill is in progress) |
+| LLMOps and multicloud production | [19](semana-19/README.md) · [20](semana-20/README.md) · [21](semana-21/README.md) · [22](semana-22/README.md) | The AWS reference architecture for LegacyBridge, deployed with infrastructure as code, evaluated against the deployed endpoint, reviewed for security and torn down; costs and performance on AWS; security and red teaming: an attack corpus, two live rounds, the report and its CI suite; the equivalents on Azure and Google Cloud, a deployment on Google Cloud, and a quote per cloud checked against the bill |
 
 ### Weeks at a glance
 
@@ -156,7 +156,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | 19 | [`semana-19/`](semana-19/README.md) | LegacyBridge on AWS, from infrastructure as code |
 | 20 | [`semana-20/`](semana-20/README.md) | Costs and performance for LegacyBridge on AWS |
 | 21 | [`semana-21/`](semana-21/README.md) | Security and red teaming of LegacyBridge on AWS |
-| 22 | [`semana-22/`](semana-22/README.md) | The AWS ↔ Azure ↔ GCP matrix and LegacyBridge on a second cloud (in progress) |
+| 22 | [`semana-22/`](semana-22/README.md) | The AWS ↔ Azure ↔ GCP matrix and LegacyBridge on a second cloud |
 
 ### Folder and file names
 
@@ -207,7 +207,7 @@ Run each week's test suite separately: each suite has its own `conftest.py`. Eva
 | 2. Prompts, evals and NLQ | 5–7 | Complete |
 | 3. RAG and data | 8–12 | Complete, with all 11 exit criteria verified |
 | 4. Agents, MCP and orchestration | 13–18 | In progress: weeks 13 to 17 complete (exit criteria 13 to 17 verified). Week 18: the LegacyBridge v1 scope, bring-up script and command are merged |
-| 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 21 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is in progress: the quote's check against the bill is pending. Weeks 23 and 24 pending |
+| 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 22 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is complete: criterion 22 is met, with notes. Weeks 23 and 24 pending |
 
 The exit criteria of every phase, each with the PR that verified it, are listed in [docs/exit-criteria.md](docs/exit-criteria.md).
 
@@ -220,7 +220,7 @@ LegacyBridge goes from demo to production in the client's cloud, with IaC, secur
 | 19. LegacyBridge deployed on AWS from IaC: a reference architecture diagram, least-privilege IAM, KMS encryption at rest, private networking through VPC endpoints, a Bedrock Guardrail and versioned prompts, the golden mini eval passing against the deployed endpoint, measured cost per query, and a verified teardown | 19 | **Met except the mini eval** (regression, 9/20; 16/20 after week 20's correction). KMS at rest, partial at week 19's close, was closed in week 20. See the parts below and [semana-19/README.md](semana-19/README.md) |
 | 20. A cost-per-query dashboard and a budget alarm, with prompt caching, batch inference and model routing measured against the week 19 baseline | 20 | **Met except the batch inference job**, which AWS refused for the account: batch was measured on demand (plan B). The budget's forecast widget is not verified. See the parts below and [semana-20/README.md](semana-20/README.md) |
 | 21. A red-teaming report for the deployed API, with findings and mitigations (OWASP Top 10 for LLM Applications) | 21 | **Met, with open findings:** H3, H7, H13's residual, H15 and H16 are open, H5 is partially mitigated, and H6 and H11 are accepted for the lab. The second live round is partial: 25 of its 84 cases have a verdict. See the parts below and [semana-21/README.md](semana-21/README.md) |
-| 22. An AWS ↔ Azure ↔ GCP service matrix and a minimal deployment in a second cloud | 22 | **In progress:** the matrix and the deployment are done; the quote's check against the bill is pending. See the parts below and [semana-22/README.md](semana-22/README.md) |
+| 22. An AWS ↔ Azure ↔ GCP service matrix and a minimal deployment in a second cloud | 22 | **Met, with notes:** Claude had no quota on Google Cloud, so the agent ran there on Gemini; Azure is a design on paper, with two services measured alone; 19 of the 49 attack cases are not measured; and the first cost predictions missed by more than 20%. See the parts below and [semana-22/README.md](semana-22/README.md) |
 
 Criterion 19, part by part:
 
@@ -267,7 +267,7 @@ Criterion 22, part by part (the details and every figure's source are in [semana
 - [x] **The 20 golden tasks, by week 10's rule:** 18 of 20, no regression against AWS's 16 and 15. It is one run, and the cloud and the model changed at once: Claude had no quota in the project, so the agent ran on Gemini 3.5 Flash.
 - [x] **The attacks:** 49 cases with an AWS pair, and none left a write in the database. 19 are not measured and are not counted as defenses ([ataques_gcp.md](semana-22/resultados/ataques_gcp.md)).
 - [x] **The quote:** one model for the three clouds, with the recommendation per client. The two figures written before the run missed its calculated cost by −22.4% and +32.3%, because they carried Claude's tokens to Gemini ([cotizacion_multinube.md](semana-22/resultados/cotizacion_multinube.md)).
-- [ ] **The check against the bill:** pending.
+- [x] **The check against the bill:** 27.49 MXN after savings, about 1.47 USD, 3.6% over the figure written before reading it. ⚠️ Before savings it was 26.7% over: Cloud Run was billed while idle, by a setting of our Terraform that is now fixed and was not deployed again ([section 5](semana-22/resultados/cotizacion_multinube.md#5-the-bill-against-the-quote)).
 
 Two cross-cutting criteria apply to every week:
 
@@ -279,6 +279,7 @@ Two cross-cutting criteria apply to every week:
   - Week 20 cost 6.015572 USD of usage gross from 2026-11-24 to 2026-12-10, plus 1.008147 USD of model for activity 1 on 2026-11-23 (in week 19's call). A paid AWS Support plan added 27.389282 USD; credits covered all of it, 0.00 USD net ([costo_semana.md](semana-20/resultados/costo_semana.md)).
   - Week 21 made no new check of the monthly quotation. Its gold tasks cost 0.555225 USD, 14.8% under the central estimate.
   - Week 21 cost 1.902103 USD of usage gross from 2026-12-11 to 2026-12-22, 0.00 USD net with credits, still marked Estimated by AWS ([cierre.md](semana-21/resultados/cierre.md)).
+  - Week 22, on Google Cloud: within ±20% on what was paid (+3.6%), and outside it before savings (+26.7%). It cost 27.49 MXN, about 1.47 USD ([cierre.md](semana-22/resultados/cierre.md#2-the-weeks-cost)).
 - **Security:** no unsuppressed scanner finding, and no public resource except the API.
   - Week 19: **met, with open findings.**
   - gitleaks: 0 unclassified findings. checkov: 0 failed (38 skipped with a reason). cdk-nag: 0 unsuppressed (55 suppressed with a reason). Only the API is public, and every route has the JWT authorizer ([seguridad.md](semana-19/resultados/seguridad.md), [verificacion.json](semana-19/resultados/seguridad/verificacion.json)).

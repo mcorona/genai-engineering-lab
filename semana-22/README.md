@@ -19,8 +19,9 @@ Spanish names (folders, flags, status values) are explained in the [glossary](..
   are not counted as defenses ([ataques_gcp.md](resultados/ataques_gcp.md#1-the-result)).
 - **Azure is a design on paper.** LegacyBridge never ran there. Only two safety services were measured, each alone
   ([azure.md](resultados/azure.md)).
-- **The Google Cloud bill is still pending.** The costs of the runs are calculated from list prices, not read from a bill
-  ([quote, section 5](resultados/cotizacion_multinube.md#5-the-bill-against-the-quote-pending)).
+- **The quote held against the Google Cloud bill.** The week cost 27.49 MXN after savings, about 1.47 USD: 3.6% over the figure written before
+  reading it. Before savings it was 26.7% over, because our Terraform left Cloud Run billed while idle. That is fixed, and not deployed again
+  ([quote, section 5](resultados/cotizacion_multinube.md#5-the-bill-against-the-quote)).
 
 | | AWS | Google Cloud | Azure |
 |---|---|---|---|
@@ -139,8 +140,10 @@ check, not from a deployment.
 
 ## Costs and quote v5
 
-**What the sessions cost (calculated).** The bill has not been read yet. Activity 5 cost [about 0.02 USD](resultados/fundacion.md#5-cost), activity 6 [about 0.22](resultados/agente_gcp.md#5-cost) and
-activity 7 [about 1.19](resultados/corrida_gcp.md#7-cost). Their caps were 0.50, 1.00 and 3.00 USD.
+**What the sessions cost.** The bill says 27.49 MXN after savings, about 1.47 USD
+([section 5](resultados/cotizacion_multinube.md#5-the-bill-against-the-quote)). Calculated per session: activity 5,
+[about 0.02 USD](resultados/fundacion.md#5-cost); activity 6, [about 0.22](resultados/agente_gcp.md#5-cost); and activity 7,
+[about 1.19](resultados/corrida_gcp.md#7-cost). Their caps were 0.50, 1.00 and 3.00 USD.
 
 **What a client would pay.** [Quote v5](costos/cotizacion.py) is one model for the three clouds. USD a month at list price, always on, with
 Claude Haiku 4.5 ([section 2](resultados/cotizacion_multinube.md#2-the-monthly-quote-c)):
@@ -156,7 +159,7 @@ Claude Haiku 4.5 ([section 2](resultados/cotizacion_multinube.md#2-the-monthly-q
   100 USD a month below AWS ([section 3](resultados/cotizacion_multinube.md#3-the-database-changes-the-ranking)).
 - **The first predictions missed.** ADR 0024's two figures were −22.4% and +32.3% away from the calculated cost of the run, outside the
   ±20% rule. Quote v5 uses the tokens measured on each model. That is a calibration, not a prediction
-  ([section 5](resultados/cotizacion_multinube.md#5-the-bill-against-the-quote-pending)).
+  ([section 5](resultados/cotizacion_multinube.md#5-the-bill-against-the-quote)).
 - **Claude on Google Cloud and Azure is priced, not measured.** Its tokens per query were measured on AWS.
 
 To print one quote, offline and at $0, run
@@ -224,8 +227,8 @@ semana-22/infra/operador.sh --borrar --si
 - **The matrix as a study aid.** Each AWS row in [`matriz.md`](resultados/matriz.md) has its role, its limits and its lab evidence, and the
   contrast with the other clouds shows what the service does by itself. The exam table has ten rows from this week
   ([aip_c01.md](../semana-19/resultados/aip_c01.md)).
-- **The figures for the ±20% quote.** Quote v5 and its predictions are in [cotizacion_multinube.md](resultados/cotizacion_multinube.md). The
-  check against the bill is pending.
+- **The figures for the ±20% quote.** Quote v5, its predictions and its check against the bill are in
+  [cotizacion_multinube.md](resultados/cotizacion_multinube.md): +3.6% on what was paid, +26.7% before savings.
 - **The gaps a client on another cloud must know:** the [matrix's guide](resultados/matriz.md#decision-guide), the
   [security parity](resultados/paridad_seguridad.md#summary) and [Azure's list](resultados/azure.md#5-the-gaps-a-client-must-know).
 - **A date to watch:** Claude Haiku 4.5 retires on Google Cloud on 2027-02-28, before the exam's target week.
@@ -245,5 +248,5 @@ The plan and the preparation were merged in #497.
 | 6. The agent on Google Cloud | closed | 4 of 5 tasks, the same 4 as on AWS; Model Armor alone detected 9 of 18 attacks | [agente_gcp.md](resultados/agente_gcp.md) | #503 |
 | 7. Live run | closed | 18 of 20 golden tasks; 49 attack cases, 30 defended and 19 not measured | [corrida_gcp.md](resultados/corrida_gcp.md), [ataques_gcp.md](resultados/ataques_gcp.md) | #504, and #505 for the sanitizer |
 | 8. Azure on paper | closed | A design that was never applied, and two services measured alone | [azure.md](resultados/azure.md) | #506 |
-| 9. Cost, quote v5 and recommendation | in progress: the Google Cloud bill is pending | Quote v5 and the recommendation per cloud | [cotizacion_multinube.md](resultados/cotizacion_multinube.md) | – |
-| 10. CI, README and criterion 22 | in progress | This page, the image scan in CI and the closing evidence | [cierre.md](resultados/cierre.md) | – |
+| 9. Cost, quote v5 and recommendation | closed | Quote v5, 3.6% from what was paid; the recommendation per cloud; Cloud Run's idle billing fixed | [cotizacion_multinube.md](resultados/cotizacion_multinube.md) | – |
+| 10. CI, README and criterion 22 | closed | This page, the image scan in CI and the closing evidence | [cierre.md](resultados/cierre.md) | – |
