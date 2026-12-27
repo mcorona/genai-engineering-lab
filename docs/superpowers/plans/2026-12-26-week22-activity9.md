@@ -46,6 +46,24 @@ Difference = (calculated âˆ’ predicted) / predicted. Both ADR figures miss the Â
 model. So v5 needs the tokens measured on each model. Once it has them, its error on this run is a calibration, not a prediction,
 and the report must say so. The bill then checks the prices and the services that the model leaves out.
 
+## Prices found for task 2 (read on 2026-12-26, not yet in `precios.json`)
+
+USD at list price, in the region of each design. These rows were read by one agent per cloud, and are read again when they are recorded.
+
+| Item | AWS, us-east-1 | Google Cloud, us-central1 | Azure, West US 3 |
+|---|---|---|---|
+| Smallest database with a standby, per hour | 0.032 (`db.t4g.micro` Multi-AZ, SKU RGZ43Q28J3F87JYA) | 0.021 (`db-f1-micro`), no SLA and not for production; dedicated: 0.0826 per vCPU and 0.014 per GiB | 0.356 (two D2ds v5 at 0.178): the small tier has no standby |
+| Its storage, per GB a month | 0.23 (SKU J7S7KD4WFDNQWKNX) | 0.34 | 0.23 (0.115 for each copy) |
+| Haiku 4.5 | Active, no end date | **Retires on 2027-02-28**, no replacement named on its page | GA, no end date |
+
+- **AWS, first tier:** Lambda x86 0.0000166667 per GB-second (SKU TG3M4CAGBA3NYQBH); HTTP API 1.00 per million (SKU FC2TWT2UEPTBKVBX).
+- **Gemini 3.5 Flash on Google Cloud:** retires on 2027-05-19 or later.
+- **Correction to activity 8:** an external Container Apps environment pays for two public IPs, one for egress and one for ingress
+  ([Microsoft's network page](https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks)). The design is external,
+  so its cost at rest is 93.51 USD a month (C), not 89.86. `azure.md` is corrected in this activity.
+- **The bill:** Google says that costs usually appear within a day, sometimes later. The cost table shows the exchange rate, and its CSV
+  holds the billing account ID, so the file is neither shared nor committed.
+
 ## Design choices
 
 - **Same workload on the three clouds:** Haiku 4.5 with week 20's tokens, measured on AWS and priced on the other two. Gemini 3.5
