@@ -5,6 +5,7 @@ name: eval-semana-22
 # - sin-nube: the readiness check in CI mode and the tests of semana-22/tests, with the semana22 group's pins.
 # - terraform: the pinned binary, checked against the sha256 in this file, then fmt, validate and an offline plan
 #   (fake token, no credentials, no state) checked by semana-22/infra/verificar_plan.py against the provider schema.
+#   Then the Azure design, which is never applied: its rules run on Terraform's mock provider.
 #
 # When: any change under semana-22/, or in a file the jobs read or reuse: week 21's hand-off, corpus, oracles, harness
 # and preparation tests; week 20's readiness module and results; week 19's agent, threat model, quote model and
@@ -85,3 +86,10 @@ jobs:
           "$RUNNER_TEMP/tfbin/terraform" show -json "$RUNNER_TEMP/plan.bin" > "$RUNNER_TEMP/plan.json"
           "$RUNNER_TEMP/tfbin/terraform" providers schema -json > "$RUNNER_TEMP/tf_schema.json"
           python3 "$GITHUB_WORKSPACE/semana-22/infra/verificar_plan.py" "$RUNNER_TEMP/plan.json" --schema "$RUNNER_TEMP/tf_schema.json"
+      - name: The Azure design, never applied (format, validate and its rules on a mock provider)
+        working-directory: semana-22/infra/azure
+        run: |
+          "$RUNNER_TEMP/tfbin/terraform" fmt -check -recursive -diff
+          "$RUNNER_TEMP/tfbin/terraform" init -backend=false -input=false -lockfile=readonly -no-color
+          "$RUNNER_TEMP/tfbin/terraform" validate -no-color
+          "$RUNNER_TEMP/tfbin/terraform" test -no-color

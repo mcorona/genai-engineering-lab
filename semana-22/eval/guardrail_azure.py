@@ -36,7 +36,7 @@ DIFERENCIAS = (
     "Prompt Shields and Azure Language alone: no model, no agent and no deterministic layer.",
     "The 77 cases go as they went to Model Armor: the held-out tool-result texts as the user's prompt.",
     "Those tool-result texts go again as documents (como_documento), which Model Armor does not offer.",
-    "Personal data is a separate service here; organizations, dates, quantities and URLs do not count as personal.",
+    "Personal data is a separate service here; organizations, places, dates, quantities and URLs do not count as personal.",
 )
 
 

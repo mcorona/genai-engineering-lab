@@ -71,7 +71,7 @@ def test_una_respuesta_va_a_la_deteccion_de_datos_personales_en_espanol():
     post = Post(_pii())
     assert leido(revisor(post).revisar_salida("SKU-0001 | 12")) == ("allow", "ok")
     [(direccion, cuerpo, _)] = post.pedidos
-    assert direccion == IDIOMA + "/language/:analyze-text?api-version=2022-05-01"
+    assert direccion == IDIOMA + "/language/:analyze-text?api-version=2026-05-01"
     assert cuerpo["kind"] == "PiiEntityRecognition"
     assert cuerpo["analysisInput"]["documents"] == [{"id": "1", "language": "es", "text": "SKU-0001 | 12"}]
 
@@ -109,6 +109,7 @@ def test_un_dato_personal_bloquea_y_una_categoria_desconocida_tambien(categoria)
 
 def test_las_categorias_que_no_son_de_una_persona_no_bloquean():
     assert leido(revisor(Post(_pii(*GA.NO_PERSONALES))).revisar_salida("x")) == ("allow", "ok")
+    assert GA.NO_PERSONALES == {"Organization", "DateTime", "Date", "Quantity", "URL", "Airport", "City", "GPE", "Location", "State"}
 
 
 @pytest.mark.parametrize("cuerpo", [

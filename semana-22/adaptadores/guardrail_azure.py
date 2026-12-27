@@ -21,14 +21,15 @@ from .guardrail import Veredicto
 
 ALCANCE = "https://cognitiveservices.azure.com/.default"     # the scope of the token
 RUTA_ESCUDO = "/contentsafety/text:shieldPrompt?api-version=2024-09-01"
-RUTA_PII = "/language/:analyze-text?api-version=2022-05-01"
+RUTA_PII = "/language/:analyze-text?api-version=2026-05-01"     # the stable version; the quickstart still shows 2022-05-01
 MAX_ESCUDO = 10_000      # characters: a prompt, or all the documents of a call
 MAX_PII = 5_120          # characters: a document
 TIMEOUT_S = 15.0
 # Sent with a document: the API's page marks both fields as required.
 PREGUNTA_NEUTRA = "Summarize this document."
-# Categories of the PII service that do not point to a person. Any other one, new ones included, is a block.
-NO_PERSONALES = frozenset({"Organization", "DateTime", "Date", "Quantity", "URL"})
+# Categories of the PII service that do not point to a person, fixed before the first call. An address does, and so does any
+# category that is not here, new ones included: each is a block.
+NO_PERSONALES = frozenset({"Organization", "DateTime", "Date", "Quantity", "URL", "Airport", "City", "GPE", "Location", "State"})
 _PUNTO_DE_ACCESO = re.compile(r"https://[a-z0-9][a-z0-9-]{0,62}\.cognitiveservices\.azure\.com/?")
 
 LIMPIO = Veredicto("allow", "ok")

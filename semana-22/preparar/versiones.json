@@ -79,6 +79,15 @@
       "darwin_arm64": "84a44faf0dc811e48a8590e244c02ffff4a6a10095a4bc869979e7b0e94ae46d"
     }
   },
+  "proveedor_azurerm": {
+    "version": "5.16.0",
+    "publicado": "2026-12-03",
+    "origen": "https://releases.hashicorp.com/terraform-provider-azurerm/5.16.0/terraform-provider-azurerm_5.16.0_SHA256SUMS",
+    "sha256": {
+      "linux_amd64": "2229ff9b141d69500bae5a90c04ba16b3a6571601c27656916f0b0781db28e2a",
+      "darwin_arm64": "6f95ecf8a391eeafb0f45f5340e9c889bae7351938a9fc33154b05f71528e787"
+    }
+  },
   "pendientes": {
     "google-cloud-secret-manager": "discarded by ADR 0024: the Cloud SQL password is a file mounted in the cargador job, never read by code",
     "opentelemetry-exporter-gcp-trace": "discarded by ADR 0024: the lab's OTLP sender posts to the Telemetry API with google-auth"
