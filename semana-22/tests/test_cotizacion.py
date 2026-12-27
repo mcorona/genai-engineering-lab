@@ -168,6 +168,41 @@ def test_the_committed_table_is_what_the_model_computes():
     assert len(cuadro) == len(claves) == 24           # 4 cloud and model pairs, 2 profiles, 3 volumes
 
 
+INFORME = (S22 / "resultados" / "cotizacion_multinube.md").read_text(encoding="utf-8")
+
+
+def test_the_report_quotes_the_figures_of_the_table():
+    """Section 2: the always-on table and then the 8-hour one, one row per profile and volume, a column per cloud."""
+    esperadas = []
+    for horas in ("always on", "8 h a day"):
+        for perfil in v5.PERFILES:
+            for volumen in v5.VOLUMENES:
+                usd = [v5.cotizar(n, perfil, "haiku", volumen)["mes_usd"][horas] for n in NUBES]
+                esperadas.append(f"| {perfil} | {volumen:,} | " + " | ".join(f"{u:,.2f}" for u in usd) + " |")
+    assert [l for l in INFORME.splitlines() if l.startswith(("| lab |", "| prod |"))] == esperadas
+
+
+def test_the_report_compares_databases_of_the_same_size():
+    """Section 3: 2 vCPUs and 8 GiB with a standby; everything else is the production quote."""
+    filas = json.loads((S22 / "resultados" / "precios.json").read_text(encoding="utf-8"))
+    sql = ("Google Cloud", "Cloud SQL for PostgreSQL, Enterprise")
+    computo = [730 * v5.precio(filas, "AWS", "Amazon RDS for PostgreSQL", "db.m6g.large", "us-east-1")["valor"],
+               730 * (2 * v5.precio(filas, *sql, "High availability: dedicated vCPU", "us-central1")["valor"]
+                      + 8 * v5.precio(filas, *sql, "High availability: dedicated memory", "us-central1")["valor"]),
+               730 * 2 * v5.precio(filas, "Azure", "PostgreSQL Flexible Server", "D2ds v5", "westus3")["valor"]]
+    disco, resto, total = [20 * 0.23, 10 * 0.34, 64 * 0.115], [], []
+    for i, nube in enumerate(NUBES):
+        c = v5.cotizar(nube, "prod")
+        base = sum(l["costo_usd"] for l in c["por_hora"] if l["partida"].startswith(("RDS", "Database")))
+        resto.append(730 * (c["por_hora_usd"] - base))
+        total.append(c["mes_usd"]["always on"] - 730 * base + computo[i] + disco[i])
+    fijo = [sum(t) for t in zip(computo, disco, resto)]
+    for nombre, valores in (("Database compute", computo), ("Database storage", disco), ("The rest of the fixed cost", resto)):
+        assert f"| {nombre} | " + " | ".join(f"{v:.2f}" for v in valores) + " |" in INFORME
+    for nombre, valores in (("Fixed cost", fijo), ("Total at 100 queries a day", total)):
+        assert f"| **{nombre}** | " + " | ".join(f"**{v:.2f}**" for v in valores) + " |" in INFORME
+
+
 def test_the_command_prints_the_quote_and_says_it_is_partial(capsys):
     v5.main(["--proveedor", "Azure", "--perfil", "prod", "--consultas-dia", "10"])
     salida = capsys.readouterr().out
