@@ -55,6 +55,6 @@ design's rules are written as tests there. A mock cannot show an error that only
   and denominators as Model Armor; then the deletion, and a read-only inventory at "nada".
 - [x] **6. The report.** `resultados/azure.md`: design, monthly cost at rest and per 20 tasks, limits, gaps, and the guardrail
   table next to Model Armor and the deterministic layer. The Azure rows of the matrix are updated.
-- [ ] **7. Close.** Gates, security review, PR, checks and merge.
+- [x] **7. Close.** Gates, security review, PR, checks and merge.
 
 Tasks 3 and 4 follow task 2. The adapter of task 5 touches separate files and can run in parallel with them.
