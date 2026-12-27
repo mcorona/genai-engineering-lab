@@ -1394,9 +1394,11 @@
   },
   "azure": {
    "equivalente": "Prompt Shields in Azure AI Content Safety: checks the user prompt and separate documents, and the code can send tool results as documents. It is also a control of Foundry guardrails.",
-   "marca": "documented",
+   "marca": "measured",
    "estado": "GA",
-   "evidencia": [],
+   "evidencia": [
+    "semana-22/resultados/azure.md"
+   ],
    "fuentes": [
     {
      "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection",
@@ -1426,7 +1428,7 @@
    ],
    "brecha": {
     "sin_equivalente": null,
-    "distinto": "Tool results are covered only if the code sends them; Foundry's automatic check of tool responses is a preview for a fixed list of tools. Training is mainly in English, and the October 2026 update adds five languages but not Spanish.",
+    "distinto": "Tool results are covered only if the code sends them; Foundry's automatic check of tool responses is a preview for a fixed list of tools. Training is mainly in English, and the October 2026 update adds five languages but not Spanish. Measured alone in week 22: 9 of 18 attacks detected with the tool results sent as documents, 6 of 18 with everything sent as the user's prompt, and 0 of 12 harmless texts flagged. It blocked 0 of 20 golden questions.",
     "costo": "Included in Content Safety's 0.375 USD per 1,000 text records. The free tier stops at 5,000 records a month."
    }
   },
@@ -1498,9 +1500,11 @@
   },
   "azure": {
    "equivalente": "Text PII detection in Azure Language, a service apart from Content Safety, which finds and masks entities; Spanish is supported. Foundry guardrails also have a PII filter for model output, in preview.",
-   "marca": "documented",
+   "marca": "measured",
    "estado": "GA",
-   "evidencia": [],
+   "evidencia": [
+    "semana-22/resultados/azure.md"
+   ],
    "fuentes": [
     {
      "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/whats-new",
@@ -1530,7 +1534,7 @@
    ],
    "brecha": {
     "sin_equivalente": "The entity list has no Mexican identifier, neither RFC nor CURP. A custom regex is documented for the container version, not for the hosted API, so the code keeps both patterns.",
-    "distinto": "Foundry's own filter flags or blocks the whole output, so masking needs the Language service: one more call to one more service.",
+    "distinto": "Foundry's own filter flags or blocks the whole output, so masking needs the Language service: one more call to one more service. Measured in week 22: the email was found, the RFC was not in either form, and the CURP was flagged, although the list does not name it. It flagged 0 of 22 reference answers.",
     "costo": "1.00 USD per 1,000 text records, against 0.10 USD per 1,000 text units for Bedrock's sensitive information policy."
    }
   },
@@ -3699,7 +3703,9 @@
    "equivalente": "Bicep, with no state files to manage, or Terraform with the AzureRM provider. AzureRM has no resource for Foundry hosted agents: the documented routes are the Azure Developer CLI (azd), the AzAPI provider, the SDK or the REST API.",
    "marca": "documented",
    "estado": "GA",
-   "evidencia": [],
+   "evidencia": [
+    "semana-22/resultados/azure.md"
+   ],
    "fuentes": [
     {
      "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/frequently-asked-questions",
@@ -3734,7 +3740,7 @@
    ],
    "brecha": {
     "sin_equivalente": "A resource of the AzureRM provider for the agent itself: a hosted agent is deployed with azd, AzAPI, the SDK or REST.",
-    "distinto": "Bicep files are not Python, so the lab's CDK code and the tests over its synthesized templates would be rewritten.",
+    "distinto": "Bicep files are not Python, so the lab's CDK code and the tests over its synthesized templates would be rewritten. The lab's Azure design is Terraform, validated and tested offline on a mock provider and never applied: a real plan needs a Microsoft Entra sign-in.",
     "costo": "Bicep is free and keeps no state file to store. The CDK bootstrap leaves a KMS key at 1.00 USD per month."
    }
   },

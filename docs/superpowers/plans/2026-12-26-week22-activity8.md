@@ -29,7 +29,7 @@ Without F1 the activity still closes: the guardrail row stays documented, not me
   Data Zone. Until that is settled, the design does not promise processing in the United States; Haiku 5.5 does offer that zone.
 - **Data and state:** PostgreSQL flexible server with Microsoft Entra authentication and no public access; Cosmos DB serverless for
   the queries, with time to live.
-- **Region:** East US 2, where the prices were read. Its Burstable database tier is priced but shown as unavailable, so this is rechecked.
+- **Region:** West US 3. The plan started from East US 2, whose Burstable database tier is priced but not listed; task 2 moved it.
 - **Safety:** the deterministic layer stays, and Prompt Shields is called from the code, because Foundry does not filter Claude.
 
 ## Constraints
@@ -46,14 +46,14 @@ design's rules are written as tests there. A mock cannot show an error that only
 ## Tasks
 
 - [x] **1. Scope and feasibility.** The recorded prices, the matrix, the offline Terraform check above and the size of F1.
-- [ ] **2. Prices and limits read again.** The pricing API for the rows the design uses, and the provider's pages for the open
+- [x] **2. Prices and limits read again.** The pricing API for the rows the design uses, and the provider's pages for the open
   points: the Haiku 4.5 data zone, the database tier in East US 2 and Prompt Shields in Spanish.
-- [ ] **3. The design.** `semana-22/arquitectura/azure.mmd` and its SVG, with the eleven trust boundaries of week 19.
-- [ ] **4. The Terraform module.** `semana-22/infra/azure/`, pinned, with `validate` and tests: no public database access, no
+- [x] **3. The design.** `semana-22/arquitectura/azure.mmd` and its SVG, with the eleven trust boundaries of week 19.
+- [x] **4. The Terraform module.** `semana-22/infra/azure/`, pinned, with `validate` and tests: no public database access, no
   keys or passwords, private endpoints where the tier allows them, and tags. A job in `eval-semana-22`.
-- [ ] **5. The guardrail check (F1 and F2).** An adapter for Prompt Shields that fails closed, tested first; the same cases, oracles
+- [x] **5. The guardrail check (F1 and F2).** An adapter for Prompt Shields that fails closed, tested first; the same cases, oracles
   and denominators as Model Armor; then the deletion, and a read-only inventory at "nada".
-- [ ] **6. The report.** `resultados/azure.md`: design, monthly cost at rest and per 20 tasks, limits, gaps, and the guardrail
+- [x] **6. The report.** `resultados/azure.md`: design, monthly cost at rest and per 20 tasks, limits, gaps, and the guardrail
   table next to Model Armor and the deterministic layer. The Azure rows of the matrix are updated.
 - [ ] **7. Close.** Gates, security review, PR, checks and merge.
 

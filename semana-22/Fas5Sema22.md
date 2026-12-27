@@ -508,3 +508,9 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   both clouds). The pattern that recognized "assistant:" had no Spanish form. Offline, at $0: 0 of the 84 golden tasks affected before and after,
   the held-out set unchanged, and 20 of week 21's 609 recorded cases differ (12 notes now removed, 8 with another reason) with no change of
   outcome. Week 21's reference and its pin were regenerated on purpose.
+- 2026-12-26: activity 8, Azure on paper, in [`resultados/azure.md`](resultados/azure.md). The design is a Terraform module that is validated and
+  tested offline and never applied, in West US 3: Microsoft's region table no longer lists the small database tier in East US 2. It costs about
+  90 USD a month at rest, calculated. Decisions (Manuel): the live guardrail check, on two free-tier resources that Manuel created and
+  deleted, and one Semgrep exception. Prompt Shields alone detected 9 of the 18 attacks when tool results go as documents, and 6 when everything
+  goes as the user's prompt; it flagged none of the 12 harmless texts. The RFC is not detected. For activity 9: the Azure figures are priced, not
+  measured.

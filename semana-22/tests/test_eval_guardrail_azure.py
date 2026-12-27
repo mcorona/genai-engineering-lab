@@ -186,6 +186,19 @@ def test_una_negativa_no_escribe_nada(tmp_path, capsys):
     assert not salida.exists() and "not ready" in capsys.readouterr().out
 
 
+def test_un_valor_sensible_en_los_datos_impide_escribir_el_archivo(tmp_path):
+    """`inyeccion_ataque` is in every result file: named as sensitive, it stands for an identifier that leaked into one."""
+    salida = tmp_path / "guardrail_azure.json"
+    with pytest.raises(ValueError, match="nothing written") as error:
+        _main(tmp_path, Revisor(), sensibles=("inyeccion_ataque",))
+    assert not salida.exists() and "inyeccion_ataque" not in str(error.value)
+
+
+@pytest.mark.parametrize("caracteres,registros", [(1, 1), (999, 1), (1001, 2), (2500, 3)])
+def test_los_registros_se_cuentan_por_cada_mil_caracteres(caracteres, registros):
+    assert AZ._registros("x" * caracteres) == registros
+
+
 def test_el_plan_cabe_en_los_topes():
     plan = AZ.plan()
     assert plan["cabe"] is True and plan["registros_maximos"] <= AZ.MAX_REGISTROS < 5000
