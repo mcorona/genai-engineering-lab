@@ -98,7 +98,7 @@ source before going into `precios.json`.
 - [x] **4. The bill (G2).** Cost per service, credits apart, the currency and its exchange rate, and the error per query and per hour.
   Read on 2026-12-27: +3.6% on what was paid. It also showed Cloud Run billed while idle, and the module is fixed.
 - [x] **5. The report.** `semana-22/resultados/cotizacion_multinube.md`: the bill, the client quotes and the recommendation per cloud.
-- [ ] **6. Close.** Gates, security review, PR, checks and merge.
+- [x] **6. Close.** Gates, security review, PR, checks and merge.
 
 Task 2 comes before task 3. Task 4 waits for the bill, and tasks 2, 3 and most of 5 do not depend on it.
 
