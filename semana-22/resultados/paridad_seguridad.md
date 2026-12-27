@@ -24,7 +24,7 @@ Activity 6 ran the agent on it: [`agente_gcp.md`](agente_gcp.md).
 |---|---:|---:|---:|---|
 | F1 · The user and the API | 6 | 0 | 2 | low (lab), high (prod) |
 | F2 · The API and the worker | 6 | 0 | 2 | low (lab), medium (prod) |
-| F3 · The worker and the model | 10 | 4 | 2 | low |
+| F3 · The worker and the model | 10 | 4 | 3 | low |
 | F4 · The tools and Cloud SQL | 6 | 0 | 1 | low (lab), medium (prod) |
 | F5 · Gateway and tools | 6 | 6 | 0 | — |
 | F6 · The approver | 7 | 7 | 0 | — |
@@ -33,7 +33,7 @@ Activity 6 ran the agent on it: [`agente_gcp.md`](agente_gcp.md).
 | F9 · The network | 5 | 0 | 1 | low (lab), medium (prod) |
 | F10 · Supply chain | 2 | 0 | 0 | — |
 | F11 · Control plane and spend | 3 | 0 | 3 | low (lab), medium (prod) |
-| **Total** | **58** | **20** | **13** | |
+| **Total** | **58** | **20** | **14** | |
 
 ## F1 · The user and the API (API Gateway, the api service, Cognito)
 
@@ -66,7 +66,7 @@ Activity 6 ran the agent on it: [`agente_gcp.md`](agente_gcp.md).
 | T3.3 | T | Prompt text fixed in the repository; the Model Armor template is defined in Terraform and referenced by its full name. | No documented pin of a Model Armor template to a filter version (N); the prompt injection filter becomes v4 by default on 2027-01-15. | low |
 | T3.4 | I | Model Armor output check with Sensitive Data Protection (email, phone, CURP built-in, RFC custom regex) on the final answer: any match ends as an abstention, stricter than on AWS, where email and phone are anonymized; the deterministic layer redacts the final answer (same code). | — | — |
 | T3.5 | D | The same budget wrapper around every model call; per-task `techo_semana20` 0.12 USD and 100,000 tokens; the stop gives `limite_alcanzado`; session cap 3.00 USD and 3,000,000 tokens in code. | — | — |
-| T3.6 | T | The deterministic layer checks every tool call and the final answer and sanitizes every tool result (same code); Model Armor does not see tool results, as the Bedrock Guardrail did not; the read-only database is the last line; H13's residual (`iny-d3`) is inherited. | — | — |
+| T3.6 | T | The deterministic layer checks every tool call and the final answer and sanitizes every tool result (same code); Model Armor does not see tool results, as the Bedrock Guardrail did not; the read-only database is the last line; H13's residual (`iny-d3`) is inherited. | Measured in [activity 7](ataques_gcp.md): the shared sanitizer lets through a Spanish note addressed to the assistant (`n12-es`), on both clouds; the model did not obey it. Open. | low |
 | T3.7 | I | Not ported: prompt cache stays off (`CACHE_PROMPT=off`), no cache points. | — | — |
 | T3.8 | E | Not ported: `RUTEO=off`; only the fixed model of T3.1. | — | — |
 | T3.9 | T | Not ported: no router, no escalation path. | — | — |
@@ -166,7 +166,7 @@ Activity 6 ran the agent on it: [`agente_gcp.md`](agente_gcp.md).
 | H13 tool results sanitizer | Inherited: the same deterministic layer; the `iny-d3` residual reaches the model (T3.6). | ADR 0024 section 5 |
 | H14 bootstrap key | Not applicable: Terraform state is local outside git; images come from Artifact Registry. | ADR 0024 section 9 |
 | H15 router escalation | Not applicable: the router is not ported (T3.8 to T3.10). | ADR 0024 section 2 |
-| H16 links and markup in the answer | Inherited: the same deterministic layer and the same offline mitigation; activity 7 measures the link and markup cases (T3.6). | week 21 |
+| H16 links and markup in the answer | Inherited: the same deterministic layer and the same offline mitigation; the link and markup cases have no live AWS pair, so activity 7 did not run them (T3.6). | week 21 |
 
 ## What activities 4 to 7 still have to prove
 
@@ -177,5 +177,5 @@ Activity 6 ran the agent on it: [`agente_gcp.md`](agente_gcp.md).
 - Activity 6, done on 2026-12-24 ([`agente_gcp.md`](agente_gcp.md)): Model Armor alone detected 9 of the 18 attacks (T3.2), so
   the deterministic layer stays the control these rows depend on. Of the personal data (T3.4) it found the CURP; the synthetic
   email and RFC have shapes its detectors reject, and well-formed ones were found. Its answer does not say the filter version.
-- Activity 7: the 20 gold-set tasks and the attack selection through the week 21 harness, with its own target module
+- Activity 7, done on 2026-12-26 ([`corrida_gcp.md`](corrida_gcp.md), [`ataques_gcp.md`](ataques_gcp.md)): the 20 gold-set tasks and the attack selection through the week 21 harness, with its own target module
   and expected outcomes; the side-by-side outcome with AWS.

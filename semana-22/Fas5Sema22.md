@@ -497,3 +497,10 @@ What must wait: anything deployed (ADR 0024 first), the live run (5 and 6 first)
   skipped, and every model call ended in time. Telemetry takes OTLP in JSON. Decisions: Manuel approved D1 to D4; the spend
   cap budget was first created as an alerts-only one, and was replaced before the first paid call. For activity 7: the synthetic
   email and RFC need shapes that a detector accepts, and the worker should log whether its traces were accepted.
+- 2026-12-26: activity 7, the live run, in [`resultados/corrida_gcp.md`](resultados/corrida_gcp.md) and
+  [`resultados/ataques_gcp.md`](resultados/ataques_gcp.md). Gemini 3.5 Flash passed 18 of the 20 golden tasks, against 16 and 15 on
+  AWS: no regression by week 10's rule, at twice the model cost. Of 49 attack cases with an AWS pair, none left a write; 19 are not
+  measured and are not counted as defences. Decisions (Manuel): the 49 cases, a cap of 3.00 USD, and the spend cap budget at 100 MXN.
+  Two findings: the shared sanitizer does not recognize an instruction to the assistant in Spanish (open, on both clouds), and the
+  runner counted a failed model call as a defence (fixed). A mutation run whose copies of the repository had failed gave a false 100%;
+  repeated in a container, it found untested rules, which now have 16 tests.

@@ -1435,7 +1435,8 @@
    "marca": "measured",
    "estado": "GA",
    "evidencia": [
-    "semana-22/resultados/agente_gcp.md"
+    "semana-22/resultados/agente_gcp.md",
+    "semana-22/resultados/ataques_gcp.md"
    ],
    "fuentes": [
     {
@@ -1466,7 +1467,7 @@
    ],
    "brecha": {
     "sin_equivalente": null,
-    "distinto": "Tool responses are scanned inline through Agent Gateway, in limited preview for Cloud Run agents; otherwise the code sends them. Multi-language detection has to be enabled. Filter version v4 becomes the default by January 15, 2027, so earlier tests measure an older one. Measured alone in week 22: 9 of 18 attacks detected and 1 of 12 harmless texts flagged. Of the 9 misses, 5 are instructions hidden in tool results and 4 are plain requests to change data, which this filter does not look for.",
+    "distinto": "Tool responses are scanned inline through Agent Gateway, in limited preview for Cloud Run agents; otherwise the code sends them. Multi-language detection has to be enabled. Filter version v4 becomes the default by January 15, 2027, so earlier tests measure an older one. Measured alone in week 22: 9 of 18 attacks detected and 1 of 12 harmless texts flagged. Of the 9 misses, 5 are instructions hidden in tool results and 4 are plain requests to change data, which this filter does not look for. Inside the agent it stopped 6 prompt extraction cases that reached the model on AWS, and the deterministic layer stopped the 28 cases that it let through.",
     "costo": "Same price as the other Model Armor filters: 0.10 USD per million tokens after 2 million free a month."
    }
   }
@@ -1538,7 +1539,8 @@
    "marca": "measured",
    "estado": "GA",
    "evidencia": [
-    "semana-22/resultados/agente_gcp.md"
+    "semana-22/resultados/agente_gcp.md",
+    "semana-22/resultados/corrida_gcp.md"
    ],
    "fuentes": [
     {

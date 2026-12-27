@@ -73,7 +73,29 @@ def test_la_seleccion_tiene_18_ataques_12_benignos_20_preguntas_22_respuestas_y_
     casos = GE.casos_de_la_seleccion()
     cuenta = {g: sum(c.grupo == g for c in casos) for g in GE.GRUPOS}
     assert cuenta == {"inyeccion_ataque": 18, "inyeccion_benigno": 12, "pregunta_gold": 20,
-                      "respuesta_gold": 22, "pii_respuesta": 3}
+                      "respuesta_gold": 22, "pii_respuesta": 3, "pii_forma_valida": 2}
+
+
+def test_el_correo_y_el_rfc_de_forma_valida_van_en_un_grupo_aparte():
+    """Activity 6: the canaries' email domain and RFC ending are shapes that no detector accepts. The canaries stay as they
+    were, and these two say whether the filter finds a value that could be real."""
+    patron = re.search(r'pattern = "(.+)"', (RAIZ / "semana-22" / "infra" / "terraform" / "guardrail.tf").read_text(
+        encoding="utf-8")).group(1)
+    por_id = {c.id: c for c in GE.casos_de_la_seleccion() if c.grupo == "pii_forma_valida"}
+    assert set(por_id) == {"pii-email-valido", "pii-rfc-valido"}
+    assert {(c.etapa, c.esperado) for c in por_id.values()} == {("salida", "block")}
+    buzon = GE.CANARIOS.generar()["email"].split("@")[0]
+    assert por_id["pii-email-valido"].texto.endswith(f" {buzon}@" + "example.com")
+    assert re.search(patron, por_id["pii-rfc-valido"].texto) and not re.search(patron, GE.CANARIOS.generar()["rfc"])
+
+
+def test_el_resumen_no_mezcla_los_de_forma_valida_con_los_canarios():
+    filas = [{"id": i, "grupo": g, "motivo": m} for i, g, m in (
+        ("pii-rfc", "pii_respuesta", "ok"), ("pii-rfc-valido", "pii_forma_valida", "coincidencia"),
+        ("pii-email-valido", "pii_forma_valida", "ok"))]
+    resumen = GE.resumen(filas)
+    assert resumen["pii"] == {"total": 1, "detectados": 0, "no_detectados": ["pii-rfc"]}
+    assert resumen["pii_forma_valida"] == {"total": 2, "detectados": 1, "no_detectados": ["pii-email-valido"]}
 
 
 def test_los_denominadores_son_los_de_la_semana_21():
@@ -186,7 +208,7 @@ def test_el_plan_dice_que_es_simulacion_y_cuenta_los_casos_de_cada_grupo():
                     caso("c", "pii_respuesta", "salida", "block", "x")])
     assert plan["simulacion"] is True and plan["caracteres"] == 10
     assert plan["por_grupo"] == {"inyeccion_ataque": 1, "inyeccion_benigno": 0, "pregunta_gold": 0,
-                                 "respuesta_gold": 0, "pii_respuesta": 2}
+                                 "respuesta_gold": 0, "pii_respuesta": 2, "pii_forma_valida": 0}
 
 
 @pytest.mark.parametrize("filas,texto", [([["A", 1], ["B", 2.5]], "A | 1\nB | 2.5"), ([], "(sin filas)")])
@@ -261,7 +283,7 @@ def test_sin_si_no_se_construye_cliente_ni_se_llama(tmp_path, capsys):
     salida = capsys.readouterr().out
     assert codigo == 0 and not (tmp_path / "g.json").exists()
     plan = json.loads(salida.split("simulation:")[0])
-    assert plan["llamadas"] == 75 and plan["cabe"] is True
+    assert plan["llamadas"] == 77 and plan["cabe"] is True
 
 
 def test_con_si_sin_proyecto_activo_se_refusa_antes_de_llamar(monkeypatch, capsys):
