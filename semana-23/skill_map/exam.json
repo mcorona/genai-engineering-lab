@@ -1,0 +1,12 @@
+{
+  "exam": "AIP-C01",
+  "source": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+  "read": "2026-12-28",
+  "domains": {
+    "1": {"name": "Foundation model integration, data management and compliance", "weight": 31, "skills_per_task": [3, 4, 4, 5, 6, 6]},
+    "2": {"name": "Implementation and integration", "weight": 26, "skills_per_task": [7, 3, 5, 4, 6]},
+    "3": {"name": "AI safety, security and governance", "weight": 20, "skills_per_task": [5, 3, 4, 3]},
+    "4": {"name": "Operational efficiency and optimization", "weight": 12, "skills_per_task": [4, 6, 6]},
+    "5": {"name": "Testing, validation and troubleshooting", "weight": 11, "skills_per_task": [9, 5]}
+  }
+}
