@@ -60,7 +60,7 @@ Phase 4 covers weeks 13 to 18: agents, MCP and orchestration over legacy systems
 
 ## Phase 5 exit criteria
 
-Phase 5 covers weeks 19 to 24: LLMOps and multicloud production. The criteria (19 to 22, plus the cost and security cross-cutting criteria) and their full evidence are in the [root README](../README.md#phase-5-llmops-and-multicloud-production).
+Phase 5 covers weeks 19 to 24: LLMOps and multicloud production. The criteria (19 to 23, plus the cost and security cross-cutting criteria) and their full evidence are in the [root README](../README.md#phase-5-llmops-and-multicloud-production).
 
 - [ ] **19.** LegacyBridge deployed on AWS from IaC. **Met except the mini eval**; the week closed on 2026-11-23 with two parts open, and week 20 closed KMS at rest ([semana-19/README.md](../semana-19/README.md)).
   - [x] The diagram, checked against the synth in CI (#318).
@@ -92,6 +92,10 @@ Phase 5 covers weeks 19 to 24: LLMOps and multicloud production. The criteria (1
   - [x] 49 attack cases with an AWS pair: no write in the database, 19 cases not measured (#504).
   - [x] The quote for the three clouds and the recommendation per client (`semana-22/resultados/cotizacion_multinube.md`).
   - [x] The check against the bill: 27.49 MXN after savings, 3.6% over the figure written before reading it; 26.7% over before savings, from Cloud Run billed while idle, fixed and not deployed again (`semana-22/resultados/cotizacion_multinube.md`, section 5, #507).
+- [ ] **23.** Every skill of the AIP-C01 exam guide with a status backed by a file or a stated gap; the domain 1 and 2 gaps closed by a tested lab or a sourced study entry; and a first official practice set. **In progress:**
+  - [x] The map of the 98 skills: 38 shown, 58 partial and 2 gaps (`semana-23/results/coverage.md`).
+  - [x] Two offline labs, never run on AWS, and the study guides for domains 1 and 2 (`semana-23/README.md`).
+  - [ ] The first official practice set, with its result by domain.
 - **Cross-cutting cost:** week 19 within ±20% on the model figure (−0.1%) and per hour (−10.3%), outside on the upper bound (+24.6%), which holds the judge's job. Week 20 within ±20% at every check: v3 −0.9% and −4.0% per query, v4 −3.0% per hour (`semana-19/resultados/cotizacion.md`). Week 21 made no new check of the quotation; it cost 1.902103 USD gross, 0 net with credits (`semana-21/resultados/cierre.md`). Week 22, on Google Cloud: +3.6% on what was paid, 27.49 MXN, and +26.7% before savings, outside ±20% (`semana-22/resultados/cotizacion_multinube.md`).
 - **Cross-cutting security:** met, with open findings. After week 20: H1, H2, H4, H10 and H14 fixed and verified live; H3, H5, H7, H8, H12 and H13's residual open for week 21; H6 and H11 accepted for the lab. After week 21: H8 fixed in CI and H12 fixed and verified by reading the deployed policy; H3, H7, H13's residual, H15 and H16 open; H5 partially mitigated; H6 and H11 accepted for the lab; three scanner findings outside the deployed system, neither fixed nor suppressed (the root README).
 

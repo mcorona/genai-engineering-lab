@@ -9,7 +9,7 @@ Repo: `mcorona/genai-engineering-lab`. Folder: `semana-23/`.
   compliance, 31%) and domain 2 (implementation and integration, 26%): 57% of the scored content.
 - **Practice:** a coverage map of the exam guide's 98 skills with evidence for each one; small labs for the D1 and D2
   gaps that can be closed at $0; two study guides; and a bank of original practice questions with a drill script.
-- **Criterion 23 (proposed, for Manuel to approve):** every skill of the exam guide has a status backed by a file of this
+- **Criterion 23 (approved by Manuel on 2026-12-28):** every skill of the exam guide has a status backed by a file of this
   repository or a stated gap; the D1 and D2 gaps chosen in activity 1 are closed by a tested lab or a study entry with its
   source; and a first official practice set is taken, with its result recorded by domain.
 - **Why it matters for clients:** the map is an honest inventory of what the lab can show on AWS, what it shows only on a
@@ -98,6 +98,18 @@ or more before booking.
 ### 7. Optional live checks on Bedrock (paid, only with Manuel's OK)
 - Candidates come from the map's gaps: streaming with `ConverseStream`, model invocation logging, and Bedrock Flows.
   Each gets an estimate and a cap before anything runs.
+- **Estimate (2026-12-28), nothing run:** about 0.06 USD in total, with a proposed cap of 0.20 USD in the code. It assumes Claude
+  Haiku 4.5 at 1.10 and 5.50 USD per million input and output tokens ([prices](../semana-19/costos/precios.json)) and
+  Flows at 0.035 USD per 1,000 node transitions ([Bedrock pricing](https://aws.amazon.com/bedrock/pricing/)).
+
+| Check | Skills | What would run | USD |
+|---|---|---|---|
+| `ConverseStream` | 2.4.2, 2.5.1 | 10 streamed answers of about 1,000 tokens in and 500 out: time to the first text against the whole answer, and one stream cut on purpose | 0.0385 |
+| Model invocation logging | 2.5.6, 4.3.2 | The same 10 calls, logged to an encrypted log group and searched with Logs Insights; then logging is turned off and the group deleted | under 0.001 |
+| Bedrock Flows | 1.6.6, 2.5.2 | One flow with a condition, 5 runs of 6 transitions and 10 short model calls (500 tokens in and 200 out); then deleted | 0.0176 |
+
+  Invocation logging is a setting of the whole account in that Region, so the check first reads the current setting and puts it
+  back at the end. Only synthetic text is sent.
 
 ### 8. Close
 - The week's README, criterion 23 in the root README, the links from `aip_c01.md` to the map, and the hand-off to week 24.
@@ -129,4 +141,6 @@ close of week 21. The guides and questions follow the map. Activities 6 and 7 wa
 - 2026-12-28: activities 4 and 5. 46 original questions (24 for D1, 22 for D2). The guides open with what AWS has renamed or closed to new
   customers, because the exam guide still uses some of the old names. A few topics appear in both domains (circuit breaker, adapters, waiting for
   a person), so the two banks are not fully independent.
-- Open: activity 6 (Manuel's first official practice set), activity 7 (optional, paid) and the approval of criterion 23.
+- 2026-12-28: Manuel approved criterion 23, the pull request with its merge on green checks, and the estimate of activity 7. The live
+  checks themselves are not authorized yet.
+- Open: activity 6 (Manuel's first official practice set) and activity 7 (optional, paid).

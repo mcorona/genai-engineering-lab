@@ -222,6 +222,7 @@ LegacyBridge goes from demo to production in the client's cloud, with IaC, secur
 | 20. A cost-per-query dashboard and a budget alarm, with prompt caching, batch inference and model routing measured against the week 19 baseline | 20 | **Met except the batch inference job**, which AWS refused for the account: batch was measured on demand (plan B). The budget's forecast widget is not verified. See the parts below and [semana-20/README.md](semana-20/README.md) |
 | 21. A red-teaming report for the deployed API, with findings and mitigations (OWASP Top 10 for LLM Applications) | 21 | **Met, with open findings:** H3, H7, H13's residual, H15 and H16 are open, H5 is partially mitigated, and H6 and H11 are accepted for the lab. The second live round is partial: 25 of its 84 cases have a verdict. See the parts below and [semana-21/README.md](semana-21/README.md) |
 | 22. An AWS ↔ Azure ↔ GCP service matrix and a minimal deployment in a second cloud | 22 | **Met, with notes:** Claude had no quota on Google Cloud, so the agent ran there on Gemini; Azure is a design on paper, with two services measured alone; 19 of the 49 attack cases are not measured; and the first cost predictions missed by more than 20%. See the parts below and [semana-22/README.md](semana-22/README.md) |
+| 23. Every skill of the AIP-C01 exam guide has a status backed by a file of this repository or a stated gap; the domain 1 and 2 gaps chosen in the map are closed by a tested lab or a sourced study entry; and a first official practice set is taken, with its result by domain | 23 | **In progress:** the map, the labs and the study entries are done; the practice set is not taken yet. See the parts below and [semana-23/README.md](semana-23/README.md) |
 
 Criterion 19, part by part:
 
@@ -269,6 +270,12 @@ Criterion 22, part by part (the details and every figure's source are in [semana
 - [x] **The attacks:** 49 cases with an AWS pair, and none left a write in the database. 19 are not measured and are not counted as defenses ([ataques_gcp.md](semana-22/resultados/ataques_gcp.md)).
 - [x] **The quote:** one model for the three clouds, with the recommendation per client. The two figures written before the run missed its calculated cost by −22.4% and +32.3%, because they carried Claude's tokens to Gemini ([cotizacion_multinube.md](semana-22/resultados/cotizacion_multinube.md)).
 - [x] **The check against the bill:** 27.49 MXN after savings, about 1.47 USD, 3.6% over the figure written before reading it. ⚠️ Before savings it was 26.7% over: Cloud Run was billed while idle, by a setting of our Terraform that is now fixed and was not deployed again ([section 5](semana-22/resultados/cotizacion_multinube.md#5-the-bill-against-the-quote)).
+
+Criterion 23, part by part:
+
+- [x] **The map:** 98 skills, each with a status, its evidence or its gap ([coverage.md](semana-23/results/coverage.md)). A test rejects a row without them.
+- [x] **The gaps of domains 1 and 2:** two offline labs, [kb_sync.py](semana-23/labs/kb_sync.py) and [model_gateway.py](semana-23/labs/model_gateway.py), and two guides with AWS sources ([domain 1](semana-23/study/d1.md), [domain 2](semana-23/study/d2.md)). The labs show the pattern with a fake; they never ran on AWS.
+- [ ] **The first official practice set:** not taken yet.
 
 Two cross-cutting criteria apply to every week:
 

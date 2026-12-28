@@ -5,8 +5,8 @@
 The AWS Certified Generative AI Developer - Professional exam (AIP-C01), read skill by skill against what this lab built and
 measured. Everything here runs offline at $0. The plan, with its decisions and log, is [Fas5Sema23.md](Fas5Sema23.md).
 
-**Status: in progress.** The map, the labs, the guides and the question bank are done. The first official practice set, the
-optional live checks and the approval of criterion 23 wait for Manuel.
+**Status: in progress.** The map, the labs, the guides and the question bank are done. The first official practice set and
+the optional live checks wait for Manuel.
 
 ## The coverage map
 
