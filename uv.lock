@@ -135,6 +135,12 @@ semana22-worker = [
     { name = "pyjwt", extra = ["crypto"] },
     { name = "sqlglot" },
 ]
+semana25 = [
+    { name = "coverage" },
+    { name = "jsonschema" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -253,6 +259,12 @@ semana22-worker = [
     { name = "pydantic", specifier = "==2.14.1" },
     { name = "pyjwt", extras = ["crypto"], specifier = "==2.15.1" },
     { name = "sqlglot", specifier = "==30.26.0" },
+]
+semana25 = [
+    { name = "coverage", specifier = "==7.17.4" },
+    { name = "jsonschema", specifier = "==4.26.0" },
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
 ]
 
 [[package]]

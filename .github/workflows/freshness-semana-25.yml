@@ -1,0 +1,29 @@
+name: freshness-semana-25
+
+# Week 25: no entry of the regulatory register is past its review date. It runs every Monday, and on the pull requests
+# that change the week. No credentials and no model.
+on:
+  pull_request:
+    paths:
+      - "semana-25/**"
+      - ".github/workflows/freshness-semana-25.yml"
+  schedule:
+    - cron: "0 15 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: Packages, from the lock's export
+        run: pip install --require-hashes -r semana-25/requirements.txt
+      - name: Review dates
+        run: |
+          python semana-25/register/check_register.py --fresh

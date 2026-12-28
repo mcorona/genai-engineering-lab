@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One obligation of the regulatory register",
+  "description": "The shape of an entry. The rules that compare fields (dates against status, source against verified, evidence against coverage) are in check_register.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "regime", "section", "roles", "trigger", "obligation", "status", "challenged", "effective_date", "source_url", "verified", "read_on", "review_by", "coverage", "evidence"],
+  "properties": {
+    "id": {"type": "string", "maxLength": 60, "pattern": "^[a-z]+(-[a-z0-9]+)+$"},
+    "regime": {"type": "string", "maxLength": 80, "description": "The law or framework, by its short name"},
+    "section": {"type": "string", "maxLength": 80, "description": "Article, section or action number"},
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["provider", "deployer", "developer", "gpai_provider", "importer", "distributor"]}
+    },
+    "trigger": {"type": "string", "maxLength": 300, "description": "What brings a company under it: market, use or size"},
+    "obligation": {"type": "string", "maxLength": 400, "description": "One plain sentence"},
+    "status": {"enum": ["in_force", "scheduled", "proposed", "voluntary"]},
+    "challenged": {"type": "boolean", "description": "A court or an agency is contesting it. It still applies until one of them says otherwise"},
+    "effective_date": {"type": ["string", "null"], "format": "date"},
+    "source_url": {"type": "string", "maxLength": 300, "pattern": "^https://[a-z0-9.-]+(/[^\\s<>|()\\[\\]\\\\\"]*)?$"},
+    "verified": {"type": "boolean", "description": "The official source was read and it confirms the entry. Only a verified entry reaches the map"},
+    "read_on": {"type": "string", "format": "date"},
+    "review_by": {"type": "string", "format": "date"},
+    "coverage": {
+      "enum": ["pending", "not_applicable", "covered", "partial", "gap"],
+      "description": "What the lab shows for LegacyBridge: pending until the system is classified"
+    },
+    "evidence": {"type": "array", "uniqueItems": true, "items": {"type": "string", "maxLength": 200}}
+  }
+}

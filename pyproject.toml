@@ -101,6 +101,13 @@ semana22-worker = [
     "pyjwt[crypto]==2.15.1",
     "sqlglot==30.26.0",
 ]
+# Week 25: the regulatory register (semana-25/requirements.txt is `uv export` of this group; every pin was already in the lock)
+semana25 = [
+    "jsonschema==4.26.0",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "coverage==7.17.4",
+]
 # Week 22: the second cloud (preparation: week 21's group whole, because the same layer, graders and harness run there,
 # plus google-auth and google-genai; what depends on ADR 0024 is listed as pending in semana-22/preparar/versiones.json)
 semana22 = [
