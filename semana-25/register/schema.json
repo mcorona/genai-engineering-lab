@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "One obligation of the regulatory register",
-  "description": "The shape of an entry. The rules that compare fields (dates against status, source against verified, evidence against coverage) are in check_register.py.",
+  "description": "The shape of an entry. The rules that compare fields (dates against status, source against verified) are in check_register.py.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "regime", "section", "roles", "trigger", "obligation", "status", "challenged", "effective_date", "source_url", "verified", "read_on", "review_by", "coverage", "evidence"],
+  "required": ["id", "regime", "section", "roles", "trigger", "obligation", "status", "challenged", "effective_date", "source_url", "verified", "read_on", "review_by"],
   "properties": {
     "id": {"type": "string", "maxLength": 60, "pattern": "^[a-z]+(-[a-z0-9]+)+$"},
     "regime": {"type": "string", "maxLength": 80, "description": "The law or framework, by its short name"},
@@ -23,11 +23,6 @@
     "source_url": {"type": "string", "maxLength": 300, "pattern": "^https://[a-z0-9.-]+(/[^\\s<>|()\\[\\]\\\\\"]*)?$"},
     "verified": {"type": "boolean", "description": "The official source was read and it confirms the entry. Only a verified entry reaches the map"},
     "read_on": {"type": "string", "format": "date"},
-    "review_by": {"type": "string", "format": "date"},
-    "coverage": {
-      "enum": ["pending", "not_applicable", "covered", "partial", "gap"],
-      "description": "What the lab shows for LegacyBridge: pending until the system is classified"
-    },
-    "evidence": {"type": "array", "uniqueItems": true, "items": {"type": "string", "maxLength": 200}}
+    "review_by": {"type": "string", "format": "date"}
   }
 }

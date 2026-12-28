@@ -16,9 +16,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-rmf-map",
@@ -37,9 +35,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-rmf-measure",
@@ -58,9 +54,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-rmf-manage",
@@ -79,9 +73,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-cbrn",
@@ -99,9 +91,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-confabulation",
@@ -119,9 +109,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-dangerous-content",
@@ -139,9 +127,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-data-privacy",
@@ -159,9 +145,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-environmental",
@@ -180,9 +164,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-harmful-bias",
@@ -200,9 +182,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-human-ai",
@@ -220,9 +200,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-information-integrity",
@@ -240,9 +218,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-information-security",
@@ -261,9 +237,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-intellectual-property",
@@ -281,9 +255,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-abusive-content",
@@ -301,9 +273,7 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   },
   {
     "id": "nist-genai-value-chain",
@@ -321,8 +291,6 @@
     "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "verified": true,
     "read_on": "2026-12-28",
-    "review_by": "2027-02-15",
-    "coverage": "pending",
-    "evidence": []
+    "review_by": "2027-02-15"
   }
 ]

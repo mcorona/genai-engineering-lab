@@ -3,7 +3,7 @@ name: eval-semana-25
 # Week 25 (the regulatory map). No credentials and no model: the environment, the register of obligations and the tests.
 # No skipped tests.
 #
-# When: the register cites files of any week, so a change in any of them runs it. Review dates are not checked here: an
+# When: LegacyBridge's assessment cites files of any week, so a change in any of them runs it. Review dates are not checked here: an
 # expired legal date must not block another week's pull request (freshness-semana-25.yml checks them).
 on:
   pull_request:
@@ -33,6 +33,7 @@ jobs:
         run: |
           python semana-25/setup/check_environment.py
           python semana-25/register/check_register.py
+          python semana-25/register/check_system.py
           python semana-25/register/build_pages.py
       - name: Tests
         run: |

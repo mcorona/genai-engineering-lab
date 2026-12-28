@@ -23,8 +23,6 @@ def entry(**changes):
         "verified": True,
         "read_on": "2027-01-01",
         "review_by": "2027-06-01",
-        "coverage": "pending",
-        "evidence": [],
     }
     return base | changes
 
@@ -38,7 +36,7 @@ def register(tmp_path, entries, name="us"):
 
 
 def defects(tmp_path, *entries, name="us"):
-    return cr.defects(register(tmp_path, list(entries), name), tmp_path)
+    return cr.defects(register(tmp_path, list(entries), name))
 
 
 def test_a_complete_entry_passes(tmp_path):
@@ -58,7 +56,6 @@ def test_every_field_is_required(tmp_path, field):
     {"roles": ["lawyer"]},
     {"roles": ["deployer", "deployer"]},
     {"status": "maybe"},
-    {"coverage": "yes"},
     {"verified": "yes"},
     {"read_on": "2027-13-01"},
     {"read_on": "20270101"},
@@ -150,32 +147,6 @@ def test_the_review_comes_after_the_reading(tmp_path):
         "us-example-notice: the review must come 1 to 180 days after the reading"]
 
 
-def test_covered_needs_evidence_and_a_gap_has_none(tmp_path):
-    (tmp_path / "proof.md").write_text("x", encoding="utf-8")
-    for coverage in ("covered", "partial"):
-        assert defects(tmp_path, entry(coverage=coverage)) == [f"us-example-notice: {coverage} needs evidence"]
-        assert defects(tmp_path, entry(coverage=coverage, evidence=["proof.md"])) == []
-    for coverage in ("gap", "pending", "not_applicable"):
-        assert defects(tmp_path, entry(coverage=coverage, evidence=["proof.md"])) == [
-            f"us-example-notice: {coverage} has no evidence"]
-
-
-@pytest.mark.parametrize("path", ["missing.md", "register", "../outside.md", "/etc/hosts"])
-def test_evidence_is_a_file_of_the_repository(tmp_path, path):
-    root = tmp_path / "root"
-    root.mkdir()
-    (tmp_path / "outside.md").write_text("x", encoding="utf-8")
-    folder = register(root, [entry(coverage="covered", evidence=[path])])
-    assert cr.defects(folder, root) == [f"us-example-notice: not a file of the repository: {path}"]
-
-
-@pytest.mark.parametrize("name", ["a](x)<img src=x>.md", "zero\u200bwidth.md", "two\nlines.md"])
-def test_an_evidence_path_carries_no_markup_even_when_the_file_exists(tmp_path, name):
-    (tmp_path / name).write_text("x", encoding="utf-8")
-    assert defects(tmp_path, entry(coverage="covered", evidence=[name])) == [
-        "us-example-notice: empty text, markup, a link or a character outside plain English"]
-
-
 def test_every_allowed_character_is_accepted(tmp_path):
     assert defects(tmp_path, entry(obligation="".join(sorted(cr.PLAIN)))) == []
     assert defects(tmp_path, entry(section="Bus. & Com. Code \u00a7552.105(e)(2)(D)")) == []
@@ -189,7 +160,7 @@ def test_an_id_is_unique_and_names_its_file(tmp_path):
 def test_a_file_that_is_not_a_list_is_refused(tmp_path):
     folder = register(tmp_path, [])
     (folder / "eu.json").write_text("{}", encoding="utf-8")
-    assert cr.defects(folder, tmp_path) == ["eu.json: it is not a list of entries"]
+    assert cr.defects(folder) == ["eu.json: it is not a list of entries"]
 
 
 @pytest.mark.parametrize("changes,today,expected", [
@@ -217,4 +188,4 @@ def test_the_command_fails_on_a_defect_and_on_a_stale_entry(tmp_path, capsys):
 
 
 def test_the_real_register_passes():
-    assert cr.defects(cr.HERE, cr.ROOT) == []
+    assert cr.defects(cr.HERE) == []

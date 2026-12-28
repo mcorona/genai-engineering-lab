@@ -1,4 +1,4 @@
-"""Fill the table of obligations of each results page from the register, or check that it is up to date. Offline.
+"""Fill the tables of the results pages from the register and LegacyBridge's assessment, or check them. Offline.
 
     python semana-25/register/build_pages.py            # fail if a page is out of date
     python semana-25/register/build_pages.py --write    # write the tables
@@ -8,14 +8,30 @@ Only the text between the two markers changes; the rest of each page is written 
 from __future__ import annotations
 
 import argparse
+import json
+from collections import Counter
 from pathlib import Path
+from typing import Any
 
-from check_register import HERE, ROOT, Entry, defects, load
+import check_register
+import check_system
+from check_register import HERE, ROOT, Entry, load
 
 PAGES = {"eu": "eu_ai_act.md", "nist": "nist.md", "us": "us_laws.md"}
+CLASSIFICATION, CROSSWALK = "legacybridge_classification.md", "evidence_crosswalk.md"
 START, END = "<!-- register:start -->", "<!-- register:end -->"
-HEAD = "| Rule | Who | When it applies | What it asks | Status |\n|---|---|---|---|---|"
 STATUS = {"in_force": ("In force", " since "), "scheduled": ("Scheduled", ": "), "proposed": ("Proposed", ": "), "voluntary": ("Voluntary", "")}
+VERDICTS = {"applies": "Applies today", "conditional": "Would apply if the use changed", "does_not_apply": "Does not apply"}
+REGIMES = {"eu": "EU AI Act", "nist": "NIST", "us": "U.S. laws"}
+Register = dict[str, list[Entry]]
+
+
+def _rows(head: str, rows: list[tuple[str, ...]]) -> str:
+    return "\n".join([f"| {head} |", "|---" * (head.count("|") + 1) + "|", *(f"| {' | '.join(row)} |" for row in rows)])
+
+
+def _rule(entry: Entry) -> str:
+    return f"[{entry['regime']}, {entry['section']}]({entry['source_url']})"
 
 
 def _status(entry: Entry) -> str:
@@ -25,9 +41,40 @@ def _status(entry: Entry) -> str:
 
 
 def table(entries: list[Entry]) -> str:
-    rows = [f"| [{e['regime']}, {e['section']}]({e['source_url']}) | {', '.join(e['roles']).replace('gpai_provider', 'GPAI provider')} "
-            f"| {e['trigger']} | {e['obligation']} | {_status(e)} |" for e in entries]
-    return "\n".join([HEAD, *rows])
+    return _rows("Rule | Who | When it applies | What it asks | Status", [
+        (_rule(e), ", ".join(e["roles"]).replace("gpai_provider", "GPAI provider"), e["trigger"], e["obligation"], _status(e))
+        for e in entries])
+
+
+def classification(register: Register, system: dict[str, Any]) -> str:
+    """One table per verdict, in the register's order."""
+    blocks = []
+    for verdict, title in VERDICTS.items():
+        rows = [(_rule(e), found["reason"], e["obligation"], _status(e)) for entries in register.values() for e in entries
+                if (found := system["entries"][e["id"]])["verdict"] == verdict]
+        if rows:
+            blocks.append(f"### {title} ({len(rows)})\n\n" + _rows("Rule | Why | What it asks | Status", rows))
+    return "\n\n".join(blocks)
+
+
+def _crosswalk_row(entry: Entry, found: dict[str, Any]) -> tuple[str, ...]:
+    proofs = "<br>".join(f"[{item['path']}](../../{item['path']}): {item['shows']}" for item in found["evidence"])
+    coverage = "**gap**" if found["coverage"] == "gap" else found["coverage"]
+    return _rule(entry), entry["obligation"], coverage, proofs or "–", found["missing"] or "–", found["next"].replace("none", "–")
+
+
+def crosswalk(register: Register, system: dict[str, Any]) -> str:
+    """One table per regime, with only what applies today."""
+    blocks = []
+    for regime, entries in register.items():
+        found = [(e, system["entries"][e["id"]]) for e in entries]
+        rows = [_crosswalk_row(e, item) for e, item in found if item["verdict"] == "applies"]
+        count = Counter(item.get("coverage") for _, item in found)
+        gaps = f"{count['gap']} gap{'' if count['gap'] == 1 else 's'}"
+        if rows:
+            blocks.append(f"### {REGIMES[regime]}: {count['covered']} covered, {count['partial']} partial, {gaps}\n\n"
+                          + _rows("Rule | What it asks | Coverage | Evidence | Missing | Next", rows))
+    return "\n\n".join(blocks)
 
 
 def fill(page: str, content: str) -> str:
@@ -38,20 +85,28 @@ def fill(page: str, content: str) -> str:
     return f"{before}{START}\n\n{content}\n\n{END}{after}"
 
 
+def contents(register: Register, system: dict[str, Any]) -> dict[str, str]:
+    """What goes between the markers of each page."""
+    return {PAGES[regime]: table(entries) for regime, entries in register.items()} | {
+        CLASSIFICATION: classification(register, system), CROSSWALK: crosswalk(register, system)}
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build the tables of the results pages from the register.")
-    parser.add_argument("--week", type=Path, default=HERE.parent, help="the folder with register/ and results/")
+    parser = argparse.ArgumentParser(description="Build the tables of the results pages.")
+    parser.add_argument("--week", type=Path, default=HERE.parent, help="the folder with register/, systems/ and results/")
     parser.add_argument("--write", action="store_true", help="write the pages")
     args = parser.parse_args(argv)
-    found = defects(args.week / "register", ROOT)
-    for regime, entries in ({} if found else load(args.week / "register")).items():
-        path = args.week / "results" / PAGES[regime]
+    folder = args.week / "register"
+    system = json.loads((args.week / "systems" / "legacybridge.json").read_text(encoding="utf-8"))
+    found = check_register.defects(folder) or check_system.defects(system, check_system.register_ids(folder), ROOT)
+    for name, content in ({} if found else contents(load(folder), system)).items():
+        path = args.week / "results" / name
         page = path.read_text(encoding="utf-8")
-        built = fill(page, table(entries))
+        built = fill(page, content)
         if args.write:
             path.write_text(built, encoding="utf-8")
         elif built != page:
-            found.append(f"{path.name} is out of date: run again with --write")
+            found.append(f"{name} is out of date: run again with --write")
     print("\n".join(found) or "pages up to date")
     return 1 if found else 0
 

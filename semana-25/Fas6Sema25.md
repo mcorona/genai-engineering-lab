@@ -78,8 +78,10 @@ secondary sources, except where noted. They are leads, not facts for the map.
   - the obligation in one plain sentence;
   - the effective date and status (in force, scheduled, proposed or voluntary), whether it is challenged, and
     whether the primary source confirms it;
-  - the source link, the date read and the next review date;
-  - the evidence in the lab that covers it, or "gap".
+  - the source link, the date read and the next review date.
+
+  How one system stands before each entry (verdict, evidence, gap) is a separate file, `systems/legacybridge.json`, so a client's system can
+  be assessed later without touching the register.
 
   The one-page map, the LegacyBridge classification and the crosswalks are generated from it or checked against it, so
   a date changed in one place cannot drift elsewhere.
@@ -121,7 +123,7 @@ secondary sources, except where noted. They are leads, not facts for the map.
 |---|---|
 | This plan | `semana-25/Fas6Sema25.md` |
 | A `semana25` dependency group, locked (`jsonschema` and `pytest`; a PDF or HTML renderer only if activity 7 needs one) | `pyproject.toml`, `uv.lock`, `semana-25/setup/versions.json`, `semana-25/requirements.txt` |
-| A readiness check ($0): the pinned packages are installed and the lab evidence files the crosswalk will cite exist; no cloud credentials needed | `semana-25/setup/check_environment.py` |
+| A readiness check ($0): the pinned packages are installed; no cloud credentials needed | `semana-25/setup/check_environment.py` |
 | `semana-25/**` in the paths of the required `regresion` check | `.github/workflows/evals-semana-06.yml` |
 | `eval-semana-25` workflow (no model): register schema, source and review-date checks, links from the crosswalk to existing files, the one-page check, no skipped tests; and a separate freshness workflow, weekly and on this week's pull requests | `.github/workflows/eval-semana-25.yml`, `freshness-semana-25.yml` |
 
@@ -282,3 +284,8 @@ What must wait: the classification (after 2 to 4), the map (after 5 and 6), the 
 - 2026-12-28: the tables of the three pages are generated from the register, so a date cannot differ between them.
 - 2026-12-28: left on the U.S. page and not in the register: Colorado's chatbot act (HB 26-1263), which excludes customer service and business
   tools, and SB 942's duties for hosting and large online platforms.
+- 2026-12-28: activities 5 and 6. LegacyBridge is not high-risk in the EU as it is used today. 22 entries apply, 34 would apply if the use changed,
+  and 16 do not apply. Of the 22, none is fully covered, 16 are partial and 6 are gaps. Most of the work goes to weeks 26 and 27.
+  An independent review opened every cited file and corrected seven statements.
+- 2026-12-28: LegacyBridge's verdicts left the register for a file of their own. What a law asks and how one system meets it change at different
+  times and for different reasons.

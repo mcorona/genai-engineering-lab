@@ -211,7 +211,7 @@ Run each week's test suite separately: each suite has its own `conftest.py`. Eva
 | 3. RAG and data | 8–12 | Complete, with all 11 exit criteria verified |
 | 4. Agents, MCP and orchestration | 13–18 | In progress: weeks 13 to 17 complete (exit criteria 13 to 17 verified). Week 18: the LegacyBridge v1 scope, bring-up script and command are merged |
 | 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 22 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is complete: criterion 22 is met, with notes. Week 23 is in progress: the AIP-C01 coverage map and domains 1 and 2. Week 24 pending |
-| 6. AI governance | 25–28 | In progress: week 25, the regulatory map, has its official sources and a register of 72 obligations. It runs in parallel with weeks 23 and 24 |
+| 6. AI governance | 25–28 | In progress: week 25, the regulatory map, has its official sources, a register of 72 obligations, and LegacyBridge classified against them. It runs in parallel with weeks 23 and 24 |
 
 The exit criteria of every phase, each with the PR that verified it, are listed in [docs/exit-criteria.md](docs/exit-criteria.md).
 

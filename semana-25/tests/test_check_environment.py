@@ -6,21 +6,21 @@ import check_environment as ce
 
 
 def test_this_environment_is_ready():
-    assert ce.problems(ce.PINS, ce.EVIDENCE, ce.ROOT) == []
+    assert ce.problems(ce.PINS) == []
     assert ce.main() == 0
 
 
-def test_a_wrong_version_a_missing_package_and_a_missing_file_are_named(tmp_path):
-    found = ce.problems({"pytest": "0.0.1", "no-such-package-s25": "1.0"}, ("no/such/file.md",), tmp_path)
-    assert len(found) == 3
+def test_a_wrong_version_and_a_missing_package_are_named():
+    found = ce.problems({"pytest": "0.0.1", "no-such-package-s25": "1.0"})
+    assert len(found) == 2
     assert re.fullmatch(r"pytest: 0\.0\.1 expected, [\d.]+ installed", found[0])
-    assert found[1:] == ["no-such-package-s25: 1.0 expected, none installed", "missing evidence file: no/such/file.md"]
+    assert found[1] == "no-such-package-s25: 1.0 expected, none installed"
 
 
 def test_a_problem_fails_the_command(monkeypatch, capsys):
-    monkeypatch.setattr(ce, "EVIDENCE", ("no/such/file.md",))
+    monkeypatch.setattr(ce, "PINS", {"pytest": "0.0.1"})
     assert ce.main() == 1
-    assert "missing evidence file" in capsys.readouterr().out
+    assert "0.0.1 expected" in capsys.readouterr().out
 
 
 def test_the_pins_are_the_dependency_group():

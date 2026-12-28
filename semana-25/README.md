@@ -9,8 +9,8 @@ LegacyBridge. The plan, with its decisions and log, is [Fas6Sema25.md](Fas6Sema2
 > **Not legal advice.** This material orients a client and their counsel. The classification of any system is for review by the
 > client's counsel.
 
-**Status: in progress.** The register has 72 entries: 26 for the EU, 16 for NIST and 30 for U.S. laws. The classification of
-LegacyBridge, the evidence, the map and the questionnaire come next.
+**Status: in progress.** The register has 72 entries: 26 for the EU, 16 for NIST and 30 for U.S. laws. LegacyBridge is
+classified against each one. The map and the questionnaire come next.
 
 ## Sources and scope
 
@@ -25,8 +25,18 @@ or corrected.
 | [NIST](results/nist.md) | How a small team uses the framework, and why it matters although it is voluntary |
 | [U.S. laws](results/us_laws.md) | Who each state or city law binds, its penalty, what starts on January 1, 2027, and what is under challenge |
 
-[build_pages.py](register/build_pages.py) writes the table of obligations of each page from the register, and CI fails when a page is out of
-date.
+## LegacyBridge before those rules
+
+- [The classification](results/legacybridge_classification.md): **not high-risk in the EU as it is used today.** 22 of the 72 entries apply, 34 would
+  apply only if the use changed, and 16 do not apply.
+- [The crosswalk](results/evidence_crosswalk.md): what covers the 22 that apply. None is fully covered: 16 are partial and 6 are gaps. The first gap
+  to close is the notice that tells users that they are dealing with AI.
+
+The verdicts are data, in [legacybridge.json](systems/legacybridge.json). [check_system.py](register/check_system.py) refuses an entry of the register without a
+verdict, a claim without a file that shows it, and a gap without a next step. Another system can be assessed with its own file.
+
+[build_pages.py](register/build_pages.py) writes the tables of the five pages from the register and the assessment, and CI fails when a page is out
+of date.
 
 ## The register
 
@@ -36,7 +46,6 @@ the shape of [schema.json](register/schema.json). [check_register.py](register/c
 - an entry marked `verified` whose source is not an official site of the European Union or of a U.S. government;
 - a status that disagrees with the effective date;
 - a review more than 180 days after the source was read, or 90 for a law that is scheduled, proposed or challenged;
-- evidence that is not a file of this repository, and a coverage claim without evidence;
 - markup, links inside the text, characters outside plain English, and source links that are not plain `https`.
 
 An official address does not prove that the entry says what the law says. That is the job of the review in activity 9.
@@ -47,12 +56,13 @@ An official address does not prove that the entry says what the law says. That i
 uv sync --only-group semana25
 uv run --no-sync python semana-25/setup/check_environment.py
 uv run --no-sync python semana-25/register/check_register.py --fresh
+uv run --no-sync python semana-25/register/check_system.py
 uv run --no-sync python semana-25/register/build_pages.py
 uv run --no-sync python -m pytest -q semana-25/tests
 ```
 
-- [`eval-semana-25`](../.github/workflows/eval-semana-25.yml) runs on pull requests of any week, because the register will cite
-  their files.
+- [`eval-semana-25`](../.github/workflows/eval-semana-25.yml) runs on pull requests of any week, because LegacyBridge's
+  assessment cites their files.
 - [`freshness-semana-25`](../.github/workflows/freshness-semana-25.yml) runs every Monday and on this week's pull requests. It fails
   when an entry is past its review date, or is still marked as scheduled after it starts to apply.
 
