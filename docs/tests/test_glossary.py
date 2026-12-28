@@ -45,7 +45,8 @@ WEEK_RX = re.compile(r"\bsemana-\d\d\b")
 
 def readmes() -> list[str]:
     out = subprocess.run(["git", "ls-files", "*README*.md", "README.md", "semana-20/Fas5Sema20.md",
-                          "semana-21/Fas5Sema21.md", "semana-22/Fas5Sema22.md"], cwd=ROOT, capture_output=True,
+                          "semana-21/Fas5Sema21.md", "semana-22/Fas5Sema22.md",
+                          "semana-23/Fas5Sema23.md"], cwd=ROOT, capture_output=True,
                          text=True, check=True).stdout.split()
     return sorted({p for p in out if not re.search(r"(^|/)(vendor|node_modules)/", p)})
 

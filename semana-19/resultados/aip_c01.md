@@ -14,7 +14,7 @@ Each row: concept → the activity → where the lab shows it → its evidence. 
 | Inference profiles (`us.`) and quotas as a model choice constraint | 2 | `semana-19/costos/precios.json` (Haiku 4.5 regional, `us.`); Haiku 5.5 quota 0 | `resultados/linea_base.md` H1, H2; Haiku 5.5 quota request in CASE_OPENED | measured |
 | Knowledge Base on S3 Vectors with Titan V2 | 2 | `spike/cdk/app_ia.py`, `spike/terraform/ia.tf` | `spike_iac.json` (`ia`), validate and synth | synthesized; not deployed |
 | Knowledge Base on S3 Vectors with Titan V2: recall on column-meaning questions | 4 | `infra/cdk/app.py` (`semana19-datos`), the ingestion step of `desplegar.sh` | `resultados/recall_kb.json`: recall@5 and recall@1 5/5 (6 documents, so recall@1 is the stricter check) | measured 2026-11-14 |
-| Prompt Management versions pinned in the request path | 5 | stack `semana19-ia` (`AWS::Bedrock::PromptVersion`, ES and EN) | `tests/test_infra_agentes.py` (the pinned version); the deployed agent reads that version | synth tested; deployed in activities 6 to 9 |
+| Prompt Management versions, pinned and deployed | 5 | stack `semana19-ia` (`AWS::Bedrock::PromptVersion`, ES and EN) | `tests/test_infra_agentes.py` (the pinned version). Corrected in week 23: the deployed agent does not read it; it sends the repository's constant, and Prompt Management holds an equal copy (`semana-22/resultados/matriz.md`, prompt management) | partial: deployed, not in the request path |
 | The agent as an MCP client of the gateway with the user's token, behind a flag (`CAMINO_HERRAMIENTAS`) | 7 | `agente/cliente_gateway.py`, `agente/handler.py` | `agentes.md`: path (b) 9/10, p50 15.76 s, 0.2410 USD | measured 2026-11-18 |
 | Two tools paths on the same tasks: direct loop against the gateway | 7 | `agentes/comparar.py` | `agentes.md`: (a) 10/10, p50 18.51 s, 0.2405 USD; (b) 9/10, p50 15.76 s, 0.2410 USD | measured 2026-11-18 |
 | Bedrock Agents with the same tools as an action group, as a comparison | 7 | stack `semana19-agentes-comparacion` (#253), its offline tests | `agentes.md`: `CreateAgent` refused by the service ("Maintenance Mode ... accounts without prior service usage"); nothing measured | fails (AWS restriction on the account) |
@@ -229,6 +229,7 @@ activity 10, 4 from week 21's activity 2, 1 from its activity 8, 5 from its acti
 
 Read against the exam guide's task statements (domain pages linked above) on 2026-11-23, and updated at the close of
 week 20 (2026-12-10) and of week 21 (2026-12-22). This is the seed of weeks 23 and 24; the weeks that already plan an item are named.
+Week 23 replaced it with a map of all 98 skills, read against weeks 1 to 22 ([coverage.md](../../semana-23/results/coverage.md)).
 
 **D4 and D5 after week 20.** Shown: caching, routing (measured and rejected), batch (on demand), provisioned
 throughput (priced), throttling, cost attribution, the dashboard and the alarms, tracing, and the quotation with its

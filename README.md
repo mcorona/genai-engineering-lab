@@ -129,7 +129,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | Prompts and evals | [5](semana-05/README.md) · [6](semana-06/README.md) · [7](semana-07/README.md) | A versioned prompt library; regression evals as a required PR check; bilingual natural-language querying (NLQ) measured by execution |
 | RAG and data | [8](semana-08/README.md) · [9](semana-09/README.md) · [10](semana-10/README.md) · [11](semana-11/README.md) · [12](semana-12/README.md) | Chunking, embeddings and vector databases; advanced and multi-tenant RAG; a legacy schema, PDFs, OCR and images; RAG evaluation; managed RAG on AWS and Google Cloud |
 | Agents and MCP | [13](semana-13/README.md) · [14](semana-14/README.md) · [15](semana-15/README.md) · [16](semana-16/README.md) · [17](semana-17/README.md) · [18](semana-18/README.md) | Agentic patterns and the Claude Agent SDK; a remote MCP server with OAuth, least privilege and tool-poisoning tests; the same agent in LangGraph, Strands, OpenAI Agents SDK and Google ADK, multi-agent over A2A, Bedrock AgentCore and a client decision matrix; a Claude Code plugin for clients with its own eval; production reliability (tracing, budgets, guardrails, human approval, trajectory eval, a trace dashboard); LegacyBridge v1 |
-| LLMOps and multicloud production | [19](semana-19/README.md) · [20](semana-20/README.md) · [21](semana-21/README.md) · [22](semana-22/README.md) | The AWS reference architecture for LegacyBridge, deployed with infrastructure as code, evaluated against the deployed endpoint, reviewed for security and torn down; costs and performance on AWS; security and red teaming: an attack corpus, two live rounds, the report and its CI suite; the equivalents on Azure and Google Cloud, a deployment on Google Cloud, and a quote per cloud checked against the bill |
+| LLMOps and multicloud production | [19](semana-19/README.md) · [20](semana-20/README.md) · [21](semana-21/README.md) · [22](semana-22/README.md) · [23](semana-23/README.md) | The AWS reference architecture for LegacyBridge, deployed with infrastructure as code, evaluated against the deployed endpoint, reviewed for security and torn down; costs and performance on AWS; security and red teaming: an attack corpus, two live rounds, the report and its CI suite; the equivalents on Azure and Google Cloud, a deployment on Google Cloud, and a quote per cloud checked against the bill |
 
 ### Weeks at a glance
 
@@ -157,6 +157,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | 20 | [`semana-20/`](semana-20/README.md) | Costs and performance for LegacyBridge on AWS |
 | 21 | [`semana-21/`](semana-21/README.md) | Security and red teaming of LegacyBridge on AWS |
 | 22 | [`semana-22/`](semana-22/README.md) | The AWS ↔ Azure ↔ GCP matrix and LegacyBridge on a second cloud |
+| 23 | [`semana-23/`](semana-23/README.md) | AIP-C01 exam preparation: the coverage map, and domains 1 and 2 |
 
 ### Folder and file names
 
@@ -207,7 +208,7 @@ Run each week's test suite separately: each suite has its own `conftest.py`. Eva
 | 2. Prompts, evals and NLQ | 5–7 | Complete |
 | 3. RAG and data | 8–12 | Complete, with all 11 exit criteria verified |
 | 4. Agents, MCP and orchestration | 13–18 | In progress: weeks 13 to 17 complete (exit criteria 13 to 17 verified). Week 18: the LegacyBridge v1 scope, bring-up script and command are merged |
-| 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 22 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is complete: criterion 22 is met, with notes. Weeks 23 and 24 pending |
+| 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 22 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is complete: criterion 22 is met, with notes. Week 23 is in progress: the AIP-C01 coverage map and domains 1 and 2. Week 24 pending |
 
 The exit criteria of every phase, each with the PR that verified it, are listed in [docs/exit-criteria.md](docs/exit-criteria.md).
 
@@ -290,7 +291,7 @@ Two cross-cutting criteria apply to every week:
     - Open: H3, H7, H13's residual, H15 and H16. Partially mitigated: H5, on the sensitive fixtures only. Accepted for the lab: H6 and H11 ([threat_model.md](semana-19/seguridad/threat_model.md)).
     - Outside the deployed system, three scanner findings are neither fixed nor suppressed. Semgrep flags the 2048-bit RSA keys of two local test token issuers (weeks 14 and 17). OSV flags `transformers` 5.19.0 (GHSA-p9cj-vqc4-6qf6, high) in [garak's own environment](semana-21/entornos/garak/requirements.txt). The three are listed in [cierre.md §4](semana-21/resultados/cierre.md#4-scanner-findings-left-open).
 
-**AIP-C01:** the target is the week of May 3, 2027. The exam is booked only after 3 practice exams score at least 85%. The concepts the lab shows, by exam domain, and the gaps are in [semana-19/resultados/aip_c01.md](semana-19/resultados/aip_c01.md).
+**AIP-C01:** the target is the week of May 3, 2027. The exam is booked only after 3 practice exams score at least 85%. The concepts the lab shows, by exam domain, and the gaps are in [semana-19/resultados/aip_c01.md](semana-19/resultados/aip_c01.md). Week 23 maps the exam guide's 98 skills to the evidence of all 22 weeks: 38 shown, 58 partial and 2 gaps ([coverage.md](semana-23/results/coverage.md)).
 
 ## Security and credentials
 

@@ -1,0 +1,38 @@
+name: eval-semana-23
+
+# Week 23 (AIP-C01 preparation). No credentials and no model ($0): the coverage map, the two offline labs, the question
+# bank and the drill. No skipped tests.
+#
+# When: the map cites files of every week, so a change in any of them runs it. A renamed evidence file fails the map.
+on:
+  pull_request:
+    paths:
+      - "semana-*/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-semana-23-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  map-labs-questions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: Test runner
+        run: pip install "pytest==9.2.0" "pytest-cov==7.1.0" "coverage==7.17.4"
+      - name: The coverage map is backed and its page is up to date
+        run: |
+          python semana-23/skill_map/build_map.py
+      - name: Tests
+        run: |
+          set -o pipefail
+          python -m pytest -q semana-23/tests -p no:cacheprovider -rs --cov=semana-23 --cov-report=term:skip-covered | tee "$RUNNER_TEMP/pytest.txt"
+          if grep -q "SKIPPED" "$RUNNER_TEMP/pytest.txt"; then echo "::error::skipped tests"; exit 1; fi

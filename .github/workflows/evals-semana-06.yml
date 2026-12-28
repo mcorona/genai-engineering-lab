@@ -25,6 +25,7 @@ on:
       - "semana-20/**"
       - "semana-21/**"
       - "semana-22/**"
+      - "semana-23/**"
       - "case-studies/**"
       - "README.md"
       - "pyproject.toml"
