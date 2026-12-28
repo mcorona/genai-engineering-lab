@@ -11,6 +11,7 @@ This file records the exit criteria of each phase of the lab, with the evidence 
 | 3. RAG and data | `semana-08` to `semana-12` | Retrieval, advanced and multi-tenant RAG, a legacy schema and non-text documents, RAG evaluation, managed RAG on AWS and Google Cloud |
 | 4. Agents and MCP | `semana-13` to `semana-18` | Workflows vs. agents, the Claude Agent SDK, a remote MCP server with OAuth, multi-agent systems, reliability |
 | 5. LLMOps and multicloud production | `semana-19` to `semana-24` | LegacyBridge deployed in the client's cloud with IaC, cost control, red teaming and a second cloud |
+| 6. AI governance | `semana-25` to `semana-28` | The regulatory map, ISO/IEC 42001, impact assessments and responsible AI |
 
 Each week has its own `README.md` with method, results, cost and decisions; the figures link to `resultados/`.
 

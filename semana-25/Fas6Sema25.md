@@ -38,7 +38,7 @@ Repo: `mcorona/genai-engineering-lab`. Folder: `semana-25/`. The ten activities 
 
 | Week | Topic | What week 25 takes from the weeks before | What week 25 must leave for the weeks after |
 |---|---|---|---|
-| 13–22 | Agents, evals, security, production on two clouds | The evidence the crosswalk points to: the golden set and the week 10 rule, the guardrails and the deterministic layer (week 17), the red teaming report and its OWASP mapping (week 21), the traces with no content (ADR 0019), the human approval of purchase orders (week 19), the multicloud matrix and data-residency notes (week 22) | — |
+| 13–22 | Agents, evals, security, production on two clouds | The evidence the crosswalk points to: the gold set and the week 10 rule, the guardrails and the deterministic layer (week 17), the red teaming report and its OWASP mapping (week 21), the traces with no content (ADR 0019), the human approval of purchase orders (week 19), the multicloud matrix and data-residency notes (week 22) | — |
 | **25** | **EU AI Act, NIST AI RMF and AI 600-1, U.S. state laws** | — | This plan |
 | 26 | ISO/IEC 42001, ISO/IEC 23894, model cards, impact assessments | — | The register of obligations, so the impact assessment and the 42001 controls cite the same entries; LegacyBridge's classification and its open obligations |
 | 27 | Responsible AI: bias, transparency, privacy (GDPR, CCPA), contracts with model providers | — | The privacy and provider-contract rows of the register, marked "deepened in week 27"; the GPAI-provider obligations that fall on Anthropic, Google and others, which the due-diligence checklist must ask about |
@@ -71,13 +71,13 @@ secondary sources, except where noted. They are leads, not facts for the map.
 - **Primary sources only for the map.** Law-firm alerts and trackers find the leads; the register cites the statute, the
   regulation, the official guidance or the agency page. An entry whose only source is secondary is marked so and does
   not reach the one-page map.
-- **The register is data, the map is a view.** One schema-tested file (`register/obligations.json`) with one entry per
-  obligation:
+- **The register is data, the map is a view.** Three files checked by one schema (`register/eu.json`, `nist.json` and
+  `us.json`), with one entry per obligation:
   - regime, article or section;
   - who it binds (provider, deployer, developer, GPAI provider) and the trigger (market, use, size);
   - the obligation in one plain sentence;
-  - the effective date and status (in force, scheduled, proposed, challenged), and whether the primary source
-    confirms it;
+  - the effective date and status (in force, scheduled, proposed or voluntary), whether it is challenged, and
+    whether the primary source confirms it;
   - the source link, the date read and the next review date;
   - the evidence in the lab that covers it, or "gap".
 
@@ -110,7 +110,7 @@ secondary sources, except where noted. They are leads, not facts for the map.
 | PR | Activities | Contents |
 |---|---|---|
 | 1 | Preparation and 1 | This plan, the environment, CI, the source list, and the register's schema with its tests |
-| 2 | 2, 3 and 4 | The EU, NIST and U.S. entries, researched in parallel, one file per regime, then merged into one register |
+| 2 | 2, 3 and 4 | The EU, NIST and U.S. entries, researched in parallel, one file per regime |
 | 3 | 5 and 6 | LegacyBridge's classification, and the crosswalk to lab evidence and gaps |
 | 4 | 7 and 8 | The one-page map, and the client questionnaire with its filter script |
 | 5 | 9 and 10 | The independent review, the READMEs, criterion 25 and the hand-off to week 26 |
@@ -120,10 +120,10 @@ secondary sources, except where noted. They are leads, not facts for the map.
 | Item | Where |
 |---|---|
 | This plan | `semana-25/Fas6Sema25.md` |
-| A `semana25` dependency group, locked (`jsonschema` and `pytest`; a PDF or HTML renderer only if activity 7 needs one) | `pyproject.toml`, `uv.lock`, `semana-25/setup/versions.json` |
-| A readiness check ($0): the schema loads, the lab evidence files the crosswalk will cite exist, no cloud credentials needed | `semana-25/setup/check_environment.py` |
+| A `semana25` dependency group, locked (`jsonschema` and `pytest`; a PDF or HTML renderer only if activity 7 needs one) | `pyproject.toml`, `uv.lock`, `semana-25/setup/versions.json`, `semana-25/requirements.txt` |
+| A readiness check ($0): the pinned packages are installed and the lab evidence files the crosswalk will cite exist; no cloud credentials needed | `semana-25/setup/check_environment.py` |
 | `semana-25/**` in the paths of the required `regresion` check | `.github/workflows/evals-semana-06.yml` |
-| `eval-semana-25` workflow (no model): register schema, source and review-date checks, links from the crosswalk to existing files, the one-page check, no skipped tests; plus the weekly freshness run | `.github/workflows/eval-semana-25.yml` |
+| `eval-semana-25` workflow (no model): register schema, source and review-date checks, links from the crosswalk to existing files, the one-page check, no skipped tests; and a separate freshness workflow, weekly and on this week's pull requests | `.github/workflows/eval-semana-25.yml`, `freshness-semana-25.yml` |
 
 ## Dependencies and parallel work
 
@@ -143,7 +143,7 @@ secondary sources, except where noted. They are leads, not facts for the map.
 
 | Can start right after activity 1 | Part | Needs |
 |---|---|---|
-| 2, 3 and 4 | Each regime fills its own file under `register/`; a script merges the three | The schema |
+| 2, 3 and 4 | Each regime fills its own file under `register/` | The schema |
 | 6 (part) | The list of lab evidence files, by week and type | The repository |
 
 What must wait: the classification (after 2 to 4), the map (after 5 and 6), the review (after the map) and the README
@@ -161,7 +161,7 @@ What must wait: the classification (after 2 to 4), the map (after 5 and 6), the 
 - **The schema:** the entry fields above, as JSON Schema, with tests: required fields, allowed roles and statuses, ISO
   dates, an `https` source, a review date no later than 180 days after the read date (90 days for anything scheduled or
   challenged).
-- **Deliverable:** `results/sources.md`, `register/schema.json`, `baseline/check.py` ($0 checks), the tests.
+- **Deliverable:** `results/sources.md`, `register/schema.json`, `register/check_register.py` ($0 checks), the tests.
 
 ### 2. EU AI Act after the Digital Omnibus
 - **The amended timeline:** every application date that applies today, from the consolidated text and the amending
@@ -211,7 +211,7 @@ What must wait: the classification (after 2 to 4), the map (after 5 and 6), the 
 - **Two tables:**
   - each AI Act obligation that applies to LegacyBridge → the evidence file that covers it, or "gap";
   - each NIST AI 600-1 risk that applies → the eval, test, report or ADR that measures or mitigates it, or "gap".
-- **Examples of evidence to cite:** the golden set and the week 10 rule (validity, confabulation), the week 17 guardrails
+- **Examples of evidence to cite:** the gold set and the week 10 rule (validity, confabulation), the week 17 guardrails
   and the deterministic layer (information security, harmful content), the week 21 red teaming report and its OWASP
   map (security), the traces with content capture off (privacy, ADR 0019), the human approval on purchase orders
   (human oversight), the week 22 data-residency note (cross-border processing), the cost and budget controls
@@ -247,8 +247,8 @@ What must wait: the classification (after 2 to 4), the map (after 5 and 6), the 
 - **Deliverable:** `results/review.md` (what was checked, what changed), the register updated.
 
 ### 10. CI, README and criterion 25
-- **`eval-semana-25` workflow ($0):** register schema, every entry with an `https` source and dates, none past its review
-  date, every crosswalk link pointing to an existing file, the classification consistent with the register, the
+- **`eval-semana-25` and `freshness-semana-25` workflows ($0):** register schema, every entry with an `https` source and
+  dates, none past its review date, every crosswalk link pointing to an existing file, the classification consistent with the register, the
   questionnaire tests, the one-page check, no skipped tests.
 - **`semana-25/README.md`:** scope, the map, the register and how to keep it fresh, LegacyBridge's classification, the
   crosswalk and its gaps, the questionnaire, the limits (not legal advice; sector and member-state law out of scope).
@@ -272,3 +272,8 @@ What must wait: the classification (after 2 to 4), the map (after 5 and 6), the 
 - 2026-12-28: plan corrected before starting. Manuel approved the five pull requests, instead of one per activity, and English only.
   Updated leads for the Omnibus, Colorado, California, New York and the federal order; the freshness check no longer blocks
   other weeks; the cost of the `regresion` check is stated; file names are in English.
+- 2026-12-28: preparation and activity 1. The leads were checked against official texts ([sources.md](results/sources.md)). Corrected: the
+  Omnibus reworded Article 4 and added two prohibitions, in force since 2 December 2026; California removed SB 942's user threshold; Utah's
+  duties moved to Chapter 13-77. Colorado's enforcement is not settled, and NIST published a draft 2.0 of its framework.
+- 2026-12-28: changes from the plan's first version. The three regime files are the register, with no merged copy that could drift. The freshness
+  check has a workflow of its own, so it does not run on other weeks. The packages are installed with their hashes.
