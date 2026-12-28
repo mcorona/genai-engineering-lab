@@ -9,12 +9,24 @@ LegacyBridge. The plan, with its decisions and log, is [Fas6Sema25.md](Fas6Sema2
 > **Not legal advice.** This material orients a client and their counsel. The classification of any system is for review by the
 > client's counsel.
 
-**Status: in progress.** The official sources, the register's schema and its checks are done. The register has no entries yet.
+**Status: in progress.** The register has 72 entries: 26 for the EU, 16 for NIST and 30 for U.S. laws. The classification of
+LegacyBridge, the evidence, the map and the questionnaire come next.
 
 ## Sources and scope
 
 [results/sources.md](results/sources.md) says who the map is for, what is out of scope, and what each official source confirmed
 or corrected.
+
+## The rules, by regime
+
+| Page | What it answers |
+|---|---|
+| [EU AI Act](results/eu_ai_act.md) | When a U.S. company is caught, which dates apply today, and what the Omnibus changed |
+| [NIST](results/nist.md) | How a small team uses the framework, and why it matters although it is voluntary |
+| [U.S. laws](results/us_laws.md) | Who each state or city law binds, its penalty, what starts on January 1, 2027, and what is under challenge |
+
+[build_pages.py](register/build_pages.py) writes the table of obligations of each page from the register, and CI fails when a page is out of
+date.
 
 ## The register
 
@@ -35,6 +47,7 @@ An official address does not prove that the entry says what the law says. That i
 uv sync --only-group semana25
 uv run --no-sync python semana-25/setup/check_environment.py
 uv run --no-sync python semana-25/register/check_register.py --fresh
+uv run --no-sync python semana-25/register/build_pages.py
 uv run --no-sync python -m pytest -q semana-25/tests
 ```
 

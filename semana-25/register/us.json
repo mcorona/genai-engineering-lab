@@ -1,1 +1,574 @@
-[]
+[
+  {
+    "id": "us-co-notice",
+    "regime": "Colorado SB 26-189",
+    "section": "C.R.S. 6-1-1704(1)-(2)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Doing business in Colorado and using technology that materially influences a decision about a person in education, jobs, housing, finance, insurance, health care or essential government services; HIPAA covered entities are mostly exempt outside employment",
+    "obligation": "Before using the technology in such a decision, give the person a clear and conspicuous notice of its use, with instructions to get more information; a prominent public notice at the points of interaction is enough.",
+    "status": "scheduled",
+    "challenged": true,
+    "effective_date": "2027-01-01",
+    "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-co-adverse-explanation",
+    "regime": "Colorado SB 26-189",
+    "section": "C.R.S. 6-1-1704(3)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "The same Colorado uses, when the decision ends in an adverse outcome for the person",
+    "obligation": "Within 30 days of the decision, describe in plain language the decision and the role the technology played, how to request more information about it and its data, and the person's rights.",
+    "status": "scheduled",
+    "challenged": true,
+    "effective_date": "2027-01-01",
+    "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-co-correction",
+    "regime": "Colorado SB 26-189",
+    "section": "C.R.S. 6-1-1705(1)(a)(I)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "The same Colorado uses, when the decision ends in an adverse outcome for the person",
+    "obligation": "On request, give instructions to obtain the personal data used in the decision and to correct data that is factually incorrect or materially inaccurate; opinions, predictions and scores need not be corrected.",
+    "status": "scheduled",
+    "challenged": true,
+    "effective_date": "2027-01-01",
+    "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-co-human-review",
+    "regime": "Colorado SB 26-189",
+    "section": "C.R.S. 6-1-1705(1)(a)(II)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "The same Colorado uses, when the decision ends in an adverse outcome for the person",
+    "obligation": "On request, offer meaningful human review and reconsideration of the decision, to the extent commercially reasonable, by a trained person with authority to change it.",
+    "status": "scheduled",
+    "challenged": true,
+    "effective_date": "2027-01-01",
+    "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-co-records",
+    "regime": "Colorado SB 26-189",
+    "section": "C.R.S. 6-1-1703",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Doing business in Colorado and using technology that materially influences a decision about a person in education, jobs, housing, finance, insurance, health care or essential government services; HIPAA covered entities are mostly exempt outside employment",
+    "obligation": "Keep, for at least three years after each decision, the records reasonably necessary to show compliance.",
+    "status": "scheduled",
+    "challenged": true,
+    "effective_date": "2027-01-01",
+    "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-co-developer-documentation",
+    "regime": "Colorado SB 26-189",
+    "section": "C.R.S. 6-1-1702(1)",
+    "roles": [
+      "developer"
+    ],
+    "trigger": "Doing business in Colorado and making or selling technology that is marketed, configured, contracted or licensed to materially influence such decisions; systems made only for internal use are excluded",
+    "obligation": "Give each deployer understandable documentation: intended and known harmful uses, categories of training data, known limitations, and instructions for use, monitoring and human review.",
+    "status": "scheduled",
+    "challenged": true,
+    "effective_date": "2027-01-01",
+    "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-sb53-framework",
+    "regime": "California SB 53",
+    "section": "Bus. and Prof. Code 22757.12(a)",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "Developers of a model trained with more than 10^26 operations and, with affiliates, more than 500 million dollars of revenue in the prior year",
+    "obligation": "Write, implement, comply with and publish a frontier AI framework that describes how the company assesses and mitigates catastrophic risks.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-01-01",
+    "source_url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-sb53-transparency-report",
+    "regime": "California SB 53",
+    "section": "Bus. and Prof. Code 22757.12(c)",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "Any developer of a model trained with more than 10^26 operations, before or when it deploys a new or substantially modified one; large developers must add risk summaries",
+    "obligation": "Publish a transparency report with the model's release date, languages, output types, intended uses and restrictions, and a way to contact the developer.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-01-01",
+    "source_url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-sb53-incidents",
+    "regime": "California SB 53",
+    "section": "Bus. and Prof. Code 22757.13(c)",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "Any developer of a model trained with more than 10^26 operations",
+    "obligation": "Report a critical safety incident to the Office of Emergency Services within 15 days of discovering it, and to an appropriate authority within 24 hours if it poses an imminent risk of death or serious physical injury.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-01-01",
+    "source_url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-ab2013-training-data",
+    "regime": "California AB 2013",
+    "section": "Civil Code 3111",
+    "roles": [
+      "developer"
+    ],
+    "trigger": "Making, or substantially modifying (including by fine-tuning), a GenAI system released since 2022-01-01 and offered to the public in California, paid or free; three narrow exemptions, such as security-only systems",
+    "obligation": "Post on the developer's website documentation about the data used to train the system, including a high-level summary of the datasets, before the system or a substantial modification is made available.",
+    "status": "in_force",
+    "challenged": true,
+    "effective_date": "2026-01-01",
+    "source_url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-sb942-detection-tool",
+    "regime": "California SB 942",
+    "section": "Bus. and Prof. Code 22757.2",
+    "roles": [
+      "provider"
+    ],
+    "trigger": "Producing a GenAI system that is publicly accessible in California, with no user threshold since 2026-09-30; game-only services are exempt, and mainly assistive systems until 2029",
+    "obligation": "Offer a free tool that lets a user assess whether image, video or audio content was created or altered by the provider's system; a compliant third-party tool is allowed.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-08-02",
+    "source_url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-sb942-latent-disclosure",
+    "regime": "California SB 942",
+    "section": "Bus. and Prof. Code 22757.3(a)",
+    "roles": [
+      "provider"
+    ],
+    "trigger": "Producing a GenAI system that is publicly accessible in California, with no user threshold since 2026-09-30; game-only services are exempt, and mainly assistive systems until 2029",
+    "obligation": "Where technically feasible, embed in generated or altered image, video and audio content a hidden disclosure of the provider, the system and its version, the time and date, and a unique identifier.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-08-02",
+    "source_url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-sb942-licensees",
+    "regime": "California SB 942",
+    "section": "Bus. and Prof. Code 22757.3(b)",
+    "roles": [
+      "provider"
+    ],
+    "trigger": "Producing a GenAI system that is publicly accessible in California, with no user threshold since 2026-09-30; game-only services are exempt, and mainly assistive systems until 2029; applies when the system is licensed to others",
+    "obligation": "Notify each licensee of its obligations when licensing the system and, on learning that a licensee's changes broke compliance, end the license or send it a notice of noncompliance within 72 hours.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-08-02",
+    "source_url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-ccpa-pre-use-notice",
+    "regime": "California CCPA rules",
+    "section": "11 CCR 7220",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "A business under the CCPA (by revenue or data volume) that uses technology to replace, or substantially replace, human decisions on finance, housing, education, jobs or health care",
+    "obligation": "Before using the technology for such a decision, give consumers a prominent notice of its specific purpose, how it works, and their rights to opt out and to access information.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-01-01",
+    "source_url": "https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-ccpa-opt-out",
+    "regime": "California CCPA rules",
+    "section": "11 CCR 7221",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "A business under the CCPA (by revenue or data volume) that uses technology to replace, or substantially replace, human decisions on finance, housing, education, jobs or health care",
+    "obligation": "Let consumers opt out of the technology for such decisions, unless an exception applies, such as an appeal to a human reviewer with authority to overturn the decision.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-01-01",
+    "source_url": "https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-ccpa-access",
+    "regime": "California CCPA rules",
+    "section": "11 CCR 7222",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "A business under the CCPA (by revenue or data volume) that uses technology to replace, or substantially replace, human decisions on finance, housing, education, jobs or health care",
+    "obligation": "On a consumer's request, explain in plain language why the technology was used, its logic, and how its output was used in the decision.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-01-01",
+    "source_url": "https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ca-ccpa-risk-assessment",
+    "regime": "California CCPA rules",
+    "section": "11 CCR 7150 and 7155",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "A business under the CCPA (by revenue or data volume) that uses technology to replace, or substantially replace, human decisions on finance, housing, education, jobs or health care; uses that began before 2026 have until 2027-12-31",
+    "obligation": "Conduct and document a risk assessment before using the technology for such a decision, and review it at least every three years.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-01-01",
+    "source_url": "https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-tx-prohibited-intent",
+    "regime": "Texas TRAIGA (HB 149)",
+    "section": "Bus. and Com. Code 552.052, 552.055, 552.057",
+    "roles": [
+      "developer",
+      "deployer"
+    ],
+    "trigger": "Any person who does business in Texas, makes a product used by its residents, or develops or deploys an AI system there; no size exemption",
+    "obligation": "Do not develop or deploy AI that intentionally aims to incite self-harm, harm to others or crime, or whose sole intent is to impair constitutional rights, nor develop or distribute AI made solely for child sexual abuse material or unlawful sexual deepfakes, or that intentionally imitates a child in sexual chats.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-01-01",
+    "source_url": "https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-tx-discrimination",
+    "regime": "Texas TRAIGA (HB 149)",
+    "section": "Bus. and Com. Code 552.056",
+    "roles": [
+      "developer",
+      "deployer"
+    ],
+    "trigger": "Any person who does business in Texas, makes a product used by its residents, or develops or deploys an AI system there; no size exemption; special rules for insurers and federally insured banks",
+    "obligation": "Do not develop or deploy an AI system with the intent to unlawfully discriminate against a protected class; a disparate impact alone does not prove that intent.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-01-01",
+    "source_url": "https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-tx-disclosure",
+    "regime": "Texas TRAIGA (HB 149)",
+    "section": "Bus. and Com. Code 552.051",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Only state and local government agencies whose AI interacts with consumers, and providers of health care services or treatment that use AI in relation to them",
+    "obligation": "Tell the consumer, clearly and in plain language, that they are interacting with an AI system: before or at the interaction or, in health care, no later than the first service, except in an emergency.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-01-01",
+    "source_url": "https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-il-notice",
+    "regime": "Illinois HB 3773 (P.A. 103-0804)",
+    "section": "775 ILCS 5/2-102(L)(2)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Employing one or more people in Illinois for 20 or more weeks in a year and using AI in recruitment, hiring, promotion, discipline, discharge or other terms of employment",
+    "obligation": "Give employees notice that the employer is using AI for those employment purposes.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-01-01",
+    "source_url": "https://www.ilga.gov/documents/legislation/publicacts/103/103-0804.htm",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-il-discrimination",
+    "regime": "Illinois HB 3773 (P.A. 103-0804)",
+    "section": "775 ILCS 5/2-102(L)(1)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Employing one or more people in Illinois for 20 or more weeks in a year and using AI in recruitment, hiring, promotion, discipline, discharge or other terms of employment",
+    "obligation": "Do not use AI that has the effect of subjecting employees to discrimination on the basis of protected classes, or use zip codes as a proxy for them.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-01-01",
+    "source_url": "https://www.ilga.gov/documents/legislation/publicacts/103/103-0804.htm",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-il-proposed-rules",
+    "regime": "Illinois proposed rules on AI in employment",
+    "section": "56 Ill. Adm. Code 2520 (50 Ill. Reg. 16982)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Employers in Illinois that use AI in covered employment decisions, if the Department of Human Rights adopts the rules as proposed",
+    "obligation": "As proposed, notify applicants in job postings, and employees every year and within 30 days of a substantial change, and keep records of notices and AI use for three years.",
+    "status": "proposed",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://dceo.illinois.gov/content/dam/soi/en/web/dceo/smallbizassistance/regulatoryalert/documents/regulatoryalert.pdf",
+    "verified": false,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ut-on-request",
+    "regime": "Utah Code Chapter 13-77",
+    "section": "13-77-103(1)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "A supplier that uses generative AI to interact with a person in connection with a consumer transaction, when the person clearly asks whether it is AI or a human",
+    "obligation": "Disclose that the person is interacting with generative AI and not a human.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2025-05-07",
+    "source_url": "https://le.utah.gov/xcode/Title13/Chapter77/C13-77-S103_2025050720250507.html",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ut-regulated-occupations",
+    "regime": "Utah Code Chapter 13-77",
+    "section": "13-77-103(2)-(3)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "People in occupations licensed or certified through Utah's Department of Commerce, when generative AI handles sensitive data or gives advice for significant personal decisions, such as financial, legal or medical ones",
+    "obligation": "Prominently disclose the use of generative AI: verbally at the start of a verbal interaction, and in writing before a written one.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2025-05-07",
+    "source_url": "https://le.utah.gov/xcode/Title13/Chapter77/C13-77-S103_2025050720250507.html",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-nyc-bias-audit",
+    "regime": "New York City Local Law 144",
+    "section": "Admin. Code 20-871(a)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Employers and employment agencies that use a tool to substantially assist or replace discretion when they screen candidates or employees for promotion in New York City",
+    "obligation": "Do not use the tool unless an independent bias audit was done within the past year and a summary of its results is public on the employer's or agency's website.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2023-01-01",
+    "source_url": "https://legistar.council.nyc.gov/LegislationDetail.aspx?ID=4344524&GUID=B051915D-A9AC-451E-81F8-6596032FA3F9&Options=ID%7CText%7C&Search=",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-nyc-notice",
+    "regime": "New York City Local Law 144",
+    "section": "Admin. Code 20-871(b)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Employers and employment agencies that use a tool to substantially assist or replace discretion when they screen candidates or employees for promotion in New York City; for people who live in the city",
+    "obligation": "At least 10 business days before using the tool, notify the candidate or employee of its use and of the job qualifications and characteristics it will assess.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2023-01-01",
+    "source_url": "https://legistar.council.nyc.gov/LegislationDetail.aspx?ID=4344524&GUID=B051915D-A9AC-451E-81F8-6596032FA3F9&Options=ID%7CText%7C&Search=",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ny-raise-framework",
+    "regime": "New York RAISE Act",
+    "section": "Gen. Bus. Law 1421(1)",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "Developers of a model trained with more than 10^26 operations and, with affiliates, more than 500 million dollars of revenue in the prior year; models developed, deployed or operating in New York",
+    "obligation": "Write, implement, comply with and publish a frontier AI framework that describes in detail how the company handles catastrophic risks.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-01-01",
+    "source_url": "https://legislation.nysenate.gov/pdf/bills/2025/S8828",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ny-raise-incidents",
+    "regime": "New York RAISE Act",
+    "section": "Gen. Bus. Law 1422(3)",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "Any developer of a model trained with more than 10^26 operations that is developed, deployed or operating in New York; accredited universities doing research are exempt",
+    "obligation": "Report a critical safety incident to the state's office within 72 hours of determining, or reasonably believing, that it occurred, and to an appropriate authority within 24 hours if it poses an imminent risk of death or serious physical injury.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-01-01",
+    "source_url": "https://legislation.nysenate.gov/pdf/bills/2025/S8828",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "us-ny-raise-disclosure-statement",
+    "regime": "New York RAISE Act",
+    "section": "Gen. Bus. Law 1428",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "Developers of a model trained with more than 10^26 operations and, with affiliates, more than 500 million dollars of revenue in the prior year; models developed, deployed or operating in New York",
+    "obligation": "File a disclosure statement with the state's office, renew it every two years or on a material change, and pay the assessed share of the office's costs.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-01-01",
+    "source_url": "https://legislation.nysenate.gov/pdf/bills/2025/S8828",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04",
+    "coverage": "pending",
+    "evidence": []
+  }
+]

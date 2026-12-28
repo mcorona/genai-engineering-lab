@@ -47,6 +47,9 @@ scheduled, and the freshness check fails if they still say so afterward.
   18 December 2026 (document 31), and the Justice Department
   [announced its own dismissal](https://www.justice.gov/opa/pr/justice-department-secures-relief-colorados-algorithmic-discrimination-law),
   "without prejudice to future litigation". No official text found says whether the order still holds. The map will use 1 January 2027.
+- **California's AB 2013.** xAI is challenging it (X.AI LLC v. Bonta, 26-1591). The Ninth Circuit's
+  [list of hearings](https://www.ca9.uscourts.gov/media/video/) shows it on 18 November 2026. No decision was found, and the duty still
+  applies. That the case is about AB 2013 comes from secondary sources.
 - **Illinois's rules.** The Illinois Register could not be downloaded, so the proposal's details come from a
   [state agency's summary](https://dceo.illinois.gov/content/dam/soi/en/web/dceo/smallbizassistance/regulatoryalert/documents/regulatoryalert.pdf).
 - **Absences.** "No amendment" and "no statute" rest on searches of official sites, not on a complete reading of every docket or law.

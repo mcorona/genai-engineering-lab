@@ -1,1 +1,328 @@
-[]
+[
+  {
+    "id": "nist-rmf-govern",
+    "regime": "NIST AI RMF 1.0",
+    "section": "Section 5.1; GOVERN 1 to 6",
+    "roles": [
+      "deployer",
+      "provider",
+      "developer"
+    ],
+    "trigger": "Govern: any organization that designs, develops, deploys, evaluates or acquires AI systems; it applies across all of them",
+    "obligation": "NIST suggests setting the policies, roles, training and supplier rules for AI risk, with leadership responsible for the decisions.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-rmf-map",
+    "regime": "NIST AI RMF 1.0",
+    "section": "Section 5.2; MAP 1 to 5",
+    "roles": [
+      "deployer",
+      "provider",
+      "developer"
+    ],
+    "trigger": "Map: each AI system, before the first decision to go ahead and again when its context changes",
+    "obligation": "NIST suggests documenting the system's purpose, users, limits, third-party components, human oversight and likely impacts, to support a go or no-go decision.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-rmf-measure",
+    "regime": "NIST AI RMF 1.0",
+    "section": "Section 5.3; MEASURE 1 to 4",
+    "roles": [
+      "deployer",
+      "provider",
+      "developer"
+    ],
+    "trigger": "Measure: each AI system, before deployment and regularly while it operates",
+    "obligation": "NIST suggests testing the system with documented methods in conditions like those of its real use, starting with the most significant risks, and tracking those risks over time.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-rmf-manage",
+    "regime": "NIST AI RMF 1.0",
+    "section": "Section 5.4; MANAGE 1 to 4",
+    "roles": [
+      "deployer",
+      "provider",
+      "developer"
+    ],
+    "trigger": "Manage: each AI system whose risks have been mapped and measured, for as long as it is in use",
+    "obligation": "NIST suggests treating risks by priority, monitoring third-party components, keeping a way to switch the system off, and responding to and communicating incidents.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-cbrn",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.1; MS-2.6-006",
+    "roles": [
+      "deployer",
+      "provider"
+    ],
+    "trigger": "CBRN Information or Capabilities: easier access to information on chemical, biological, radiological or nuclear weapons",
+    "obligation": "NIST suggests verifying that the system properly handles queries that may lead to malicious or illegal use, including weapons creation.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-confabulation",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.2; MS-2.5-001, MS-2.5-003",
+    "roles": [
+      "deployer",
+      "provider"
+    ],
+    "trigger": "Confabulation: false content stated with confidence, which may mislead users",
+    "obligation": "NIST suggests checking the sources and citations in outputs before deployment and during monitoring, and not judging performance from narrow or anecdotal tests.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-dangerous-content",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.3; MS-2.5-006, MG-3.2-005",
+    "roles": [
+      "deployer",
+      "provider"
+    ],
+    "trigger": "Dangerous, Violent, or Hateful Content: content that is violent, threatening or hateful, or that recommends self-harm or illegal acts",
+    "obligation": "NIST suggests filtering harmful, illegal or violent content, and regularly reviewing the safety guardrails, especially when the system is used in new circumstances.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-data-privacy",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.4; MP-4.1-001, MP-4.1-009",
+    "roles": [
+      "deployer",
+      "provider"
+    ],
+    "trigger": "Data Privacy: leakage, unauthorized use or de-anonymization of personal or sensitive data",
+    "obligation": "NIST suggests periodically monitoring generated content for personal or sensitive data, with methods that detect it, and addressing any exposure.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-environmental",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.5; MS-2.12-002, MS-2.12-003",
+    "roles": [
+      "deployer",
+      "provider",
+      "developer"
+    ],
+    "trigger": "Environmental Impacts: high use of computing resources to train or operate models",
+    "obligation": "NIST suggests documenting the expected environmental impacts in design decisions, and measuring or estimating them, for example energy and water use.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-harmful-bias",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.6; MS-2.11-002",
+    "roles": [
+      "deployer",
+      "provider"
+    ],
+    "trigger": "Harmful Bias and Homogenization: biased output, uneven performance between groups or languages, or output that is too uniform",
+    "obligation": "NIST suggests assessing fairness by measuring the system's performance across demographic groups, including the quality of service each group receives.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-human-ai",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.7; GV-3.2-003, MP-5.1-003",
+    "roles": [
+      "deployer",
+      "provider"
+    ],
+    "trigger": "Human-AI Configuration: people who rely too much on the system, avoid it without reason or treat it as human",
+    "obligation": "NIST suggests defining acceptable use, including the kinds of queries the system should refuse, and considering whether to tell end users that generative AI is in use.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-information-integrity",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.8; MP-2.3-001, MP-2.3-003",
+    "roles": [
+      "deployer",
+      "provider"
+    ],
+    "trigger": "Information Integrity: false or misleading content produced or spread at scale, by accident or on purpose",
+    "obligation": "NIST suggests comparing outputs with known correct data, and using documented fact-checking, especially when information comes from multiple or unknown sources.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-information-security",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.9; GV-3.2-005, MS-2.7-007",
+    "roles": [
+      "deployer",
+      "provider",
+      "developer"
+    ],
+    "trigger": "Information Security: attacks made easier by generative AI, and attacks on the system itself such as prompt injection",
+    "obligation": "NIST suggests threat modeling, and red teaming that tests the system's resilience against attacks such as prompt injection and data poisoning.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-intellectual-property",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.10; GV-6.1-004, MP-4.1-002",
+    "roles": [
+      "deployer",
+      "provider"
+    ],
+    "trigger": "Intellectual Property: output that copies protected or licensed content without authorization, or exposes trade secrets",
+    "obligation": "NIST suggests contracts that specify content ownership, usage rights and security requirements, and a process to respond to possible infringement claims.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-abusive-content",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.11; GV-1.4-001, MG-3.2-005",
+    "roles": [
+      "deployer",
+      "provider"
+    ],
+    "trigger": "Obscene, Degrading, and/or Abusive Content: sexual abuse material of children, or intimate images of adults without consent",
+    "obligation": "NIST suggests policies and mechanisms, including content filters, that prevent the system from generating this material or content that violates the law.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "nist-genai-value-chain",
+    "regime": "NIST AI 600-1",
+    "section": "Section 2.12; GV-6.1-007, GV-6.1-009, GV-6.2-004",
+    "roles": [
+      "deployer",
+      "provider"
+    ],
+    "trigger": "Value Chain and Component Integration: third-party models, data or software that are not properly vetted or cannot be traced",
+    "obligation": "NIST suggests keeping a list of approved AI providers, vetting vendors for security, privacy and intellectual property risks, and monitoring third-party systems in use.",
+    "status": "voluntary",
+    "challenged": false,
+    "effective_date": null,
+    "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-02-15",
+    "coverage": "pending",
+    "evidence": []
+  }
+]

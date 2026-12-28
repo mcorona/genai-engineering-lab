@@ -25,7 +25,7 @@ REGIMES = ("eu", "nist", "us")
 OFFICIAL = (".europa.eu", ".gov")
 REVIEW_DAYS, REVIEW_DAYS_MOVING = 180, 90
 PROSE = ("regime", "section", "trigger", "obligation")
-PLAIN = set(string.ascii_letters + string.digits + string.punctuation + " §") - set("<>|[]")
+PLAIN = set(string.ascii_letters + string.digits + string.punctuation + " §") - set("<>|[]@`\\")
 Entry = dict[str, Any]
 
 SCHEMA = Draft202012Validator(json.loads((HERE / "schema.json").read_text(encoding="utf-8")), format_checker=FormatChecker())
@@ -39,7 +39,7 @@ def _text_defect(entry: Entry) -> str | None:
     """An allowed set, because no list of invisible characters is complete. GitHub turns a bare address into a link."""
     texts = [*(value for value in entry.values() if isinstance(value, str)), *entry["evidence"]]
     clean = all(text.strip() and set(text) <= PLAIN for text in texts)
-    linked = any(mark in entry[field].lower() for field in PROSE for mark in ("://", "www."))
+    linked = any(mark in entry[field].lower() for field in PROSE for mark in ("://", "www.", "&#"))
     return None if clean and not linked else "empty text, markup, a link or a character outside plain English"
 
 

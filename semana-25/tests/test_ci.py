@@ -28,6 +28,7 @@ def test_the_packages_are_pinned_with_their_hashes(flow):
 def test_the_eval_checks_the_register_and_runs_every_test_with_none_skipped():
     assert "python semana-25/setup/check_environment.py\n" in EVAL
     assert "python semana-25/register/check_register.py\n" in EVAL
+    assert "python semana-25/register/build_pages.py\n" in EVAL
     assert "python -m pytest -q semana-25/tests" in EVAL and "set -o pipefail" in EVAL
     assert 'grep -q "SKIPPED"' in EVAL and "exit 1" in EVAL
 

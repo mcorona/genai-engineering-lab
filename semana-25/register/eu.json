@@ -1,1 +1,499 @@
-[]
+[
+  {
+    "id": "eu-art5-prohibited-practices",
+    "regime": "EU AI Act",
+    "section": "Article 5(1)(a) to (h)",
+    "roles": [
+      "provider",
+      "deployer"
+    ],
+    "trigger": "Placing on the EU market, putting into service or using an AI system for one of the listed practices",
+    "obligation": "Do not engage in the listed practices, such as harmful manipulation, social scoring, untargeted scraping of facial images, or inferring emotions at work or school except for medical or safety reasons.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2025-02-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art5-intimate-material",
+    "regime": "EU AI Act",
+    "section": "Article 5(1)(ba) and (bb), 5(1a) and 5(1b), as amended",
+    "roles": [
+      "provider",
+      "deployer"
+    ],
+    "trigger": "Offering a system intended for such material, or one that foreseeably makes it without reasonable safeguards; or using a system in order to make it",
+    "obligation": "Do not offer or use AI to generate or manipulate realistic intimate or sexual material of an identifiable person without explicit consent, or child sexual abuse material, except where national law allows a 'without right' defense.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32026R1744",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art4-ai-literacy",
+    "regime": "EU AI Act",
+    "section": "Article 4(1), as amended",
+    "roles": [
+      "provider",
+      "deployer"
+    ],
+    "trigger": "Any AI system, whatever its risk level",
+    "obligation": "Take measures to support the AI literacy of staff and others who operate or use AI systems on the company's behalf; no specific level has to be guaranteed for any individual.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2025-02-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32026R1744",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art26-use-as-instructed",
+    "regime": "EU AI Act",
+    "section": "Article 26(1)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Use of an AI system that is high-risk under Annex III, for example in hiring, managing workers or credit scoring",
+    "obligation": "Take appropriate technical and organizational measures to use the system in accordance with its instructions for use.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art26-human-oversight",
+    "regime": "EU AI Act",
+    "section": "Article 26(2)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Use of an AI system that is high-risk under Annex III, for example in hiring, managing workers or credit scoring",
+    "obligation": "Assign human oversight to people who have the necessary competence, training, authority and support.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art26-monitoring-incidents",
+    "regime": "EU AI Act",
+    "section": "Article 26(5)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Use of an AI system that is high-risk under Annex III, for example in hiring, managing workers or credit scoring",
+    "obligation": "Monitor the system using its instructions; if it may present a risk, inform the provider or distributor and the authority and suspend its use; report a serious incident immediately, first to the provider, then to the importer or distributor and the authorities.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art26-log-retention",
+    "regime": "EU AI Act",
+    "section": "Article 26(6)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Use of an AI system that is high-risk under Annex III, for example in hiring, managing workers or credit scoring, when the logs are under the deployer's control",
+    "obligation": "Keep the automatically generated logs for a period that fits the system's purpose, at least six months unless other EU or national law provides otherwise.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art26-inform-workers",
+    "regime": "EU AI Act",
+    "section": "Article 26(7)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "An employer that puts into service or uses a high-risk AI system at the workplace",
+    "obligation": "Before the system is used, inform workers' representatives and the affected workers that they will be subject to it.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art26-inform-affected-people",
+    "regime": "EU AI Act",
+    "section": "Article 26(11)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "An Annex III high-risk system that makes, or assists in making, decisions related to natural persons",
+    "obligation": "Inform those people that they are subject to the use of the high-risk AI system; separate rules cover law enforcement.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art27-fundamental-rights-assessment",
+    "regime": "EU AI Act",
+    "section": "Article 27, as amended",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Annex III use, except critical infrastructure, by public bodies or private entities providing public services; or any deployer using AI for credit scoring, or for life and health insurance risk and pricing",
+    "obligation": "Before first use, assess the impact on fundamental rights and notify the market surveillance authority of the results; relevant parts of a data protection impact assessment may be reused.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32026R1744",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art50-tell-people-it-is-ai",
+    "regime": "EU AI Act",
+    "section": "Article 50(1)",
+    "roles": [
+      "provider"
+    ],
+    "trigger": "An AI system intended to interact directly with people, such as a chatbot",
+    "obligation": "Design the system so that people are informed that they are interacting with AI, at the latest at the first interaction, unless this is obvious to a reasonably well-informed person; a law enforcement exception exists.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-08-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art50-mark-generated-content",
+    "regime": "EU AI Act",
+    "section": "Article 50(2)",
+    "roles": [
+      "provider"
+    ],
+    "trigger": "An AI system that generates synthetic audio, image, video or text; one on the market before 2 August 2026 had until 2 December 2026",
+    "obligation": "Mark outputs in a machine-readable format so they are detectable as AI-generated or manipulated, as far as technically feasible; assistive standard editing and insubstantial changes to the input are exempt.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-08-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art50-emotion-biometric-notice",
+    "regime": "EU AI Act",
+    "section": "Article 50(3)",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Use of an emotion recognition or biometric categorization system, where it is not prohibited",
+    "obligation": "Inform the people exposed that the system is operating, and process their personal data under EU data protection law; systems permitted by law to fight crime are exempt.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-08-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art50-disclose-deep-fakes",
+    "regime": "EU AI Act",
+    "section": "Article 50(4), first subparagraph",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "Use of AI to generate or manipulate image, audio or video content that is a deep fake",
+    "obligation": "Disclose that the content is artificially generated or manipulated; the disclosure is lighter for evidently artistic, satirical or fictional works, and uses authorized by law to fight crime are exempt.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-08-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art50-disclose-public-interest-text",
+    "regime": "EU AI Act",
+    "section": "Article 50(4), second subparagraph",
+    "roles": [
+      "deployer"
+    ],
+    "trigger": "AI-generated or manipulated text published to inform the public on matters of public interest",
+    "obligation": "Disclose that the text is artificially generated or manipulated, unless it had human review or editorial control and a person or company holds editorial responsibility, or the law authorizes the use to fight crime.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2026-08-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art16-conformity-before-market",
+    "regime": "EU AI Act",
+    "section": "Article 16(a), (f), (g) and (h)",
+    "roles": [
+      "provider"
+    ],
+    "trigger": "Placing an Annex III high-risk AI system on the EU market or putting it into service there",
+    "obligation": "Meet the high-risk requirements, complete the conformity assessment before release, draw up the EU declaration of conformity and affix the CE marking.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art16-quality-system-records",
+    "regime": "EU AI Act",
+    "section": "Article 16(c), (d) and (e), with Articles 17 to 19",
+    "roles": [
+      "provider"
+    ],
+    "trigger": "Being the provider of an Annex III high-risk AI system",
+    "obligation": "Run a quality management system, proportionate to the company's size; keep the documentation for 10 years; and keep logs under the provider's control for a fitting period, at least six months unless other law provides otherwise.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art22-authorized-representative",
+    "regime": "EU AI Act",
+    "section": "Article 22(1)",
+    "roles": [
+      "provider"
+    ],
+    "trigger": "A provider established outside the EU that makes an Annex III high-risk AI system available on the EU market",
+    "obligation": "Before making the system available, appoint by written mandate an authorized representative established in the EU.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art49-register-high-risk",
+    "regime": "EU AI Act",
+    "section": "Articles 16(i) and 49(1)",
+    "roles": [
+      "provider"
+    ],
+    "trigger": "An Annex III high-risk AI system, except critical infrastructure, which is registered at national level",
+    "obligation": "Before placing the system on the market or putting it into service, register the company and the system in the EU database; an authorized representative may do it where applicable.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art49-register-not-high-risk",
+    "regime": "EU AI Act",
+    "section": "Articles 6(4) and 49(2)",
+    "roles": [
+      "provider"
+    ],
+    "trigger": "An Annex III system that its provider considers not high-risk under Article 6(3)",
+    "obligation": "Before placing the system on the market or putting it into service, document the assessment and register the company and the system in the EU database.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art53-model-documentation",
+    "regime": "EU AI Act",
+    "section": "Article 53(1)(a) and (b)",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "Placing a general-purpose AI model on the EU market; a model placed there before 2 August 2025 has until 2 August 2027",
+    "obligation": "Keep technical documentation of the model for the authorities and give system builders the information they need to integrate it; open-source models without systemic risk are exempt.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2025-08-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art53-copyright-training-summary",
+    "regime": "EU AI Act",
+    "section": "Article 53(1)(c) and (d)",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "Placing a general-purpose AI model on the EU market; a model placed there before 2 August 2025 has until 2 August 2027",
+    "obligation": "Put in place a policy to comply with EU copyright law and publish a sufficiently detailed summary of the content used to train the model.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2025-08-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art54-model-representative",
+    "regime": "EU AI Act",
+    "section": "Article 54(1) and (6)",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "A model provider established outside the EU that places a general-purpose AI model on the EU market; a model placed there before 2 August 2025 has until 2 August 2027",
+    "obligation": "Before placing the model on the market, appoint by written mandate an authorized representative established in the EU; open-source models without systemic risk are exempt.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2025-08-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art55-systemic-risk",
+    "regime": "EU AI Act",
+    "section": "Article 55(1)",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "A general-purpose AI model classified as having systemic risk; a model on the EU market before 2 August 2025 has until 2 August 2027",
+    "obligation": "Evaluate and adversarially test the model, assess and mitigate systemic risks, report serious incidents without undue delay, and ensure adequate cybersecurity.",
+    "status": "in_force",
+    "challenged": false,
+    "effective_date": "2025-08-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-06-26",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art23-importer-checks",
+    "regime": "EU AI Act",
+    "section": "Article 23",
+    "roles": [
+      "importer"
+    ],
+    "trigger": "A company located in the EU that places on the EU market an Annex III high-risk AI system under the name or trademark of a non-EU company",
+    "obligation": "Before placing the system on the market, verify the conformity assessment, technical documentation, CE marking, EU declaration, instructions and authorized representative, and hold the system back if it does not conform.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  },
+  {
+    "id": "eu-art24-distributor-checks",
+    "regime": "EU AI Act",
+    "section": "Article 24",
+    "roles": [
+      "distributor"
+    ],
+    "trigger": "A company in the supply chain, other than the provider or importer, that makes an Annex III high-risk AI system available on the EU market",
+    "obligation": "Before making the system available, verify the CE marking, EU declaration, instructions, and the provider's and importer's identification and quality system duties; hold it back if it does not conform.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-12-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R1689",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28",
+    "coverage": "pending",
+    "evidence": []
+  }
+]
