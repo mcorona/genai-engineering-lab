@@ -52,7 +52,8 @@ or more before booking.
   texts are paraphrased, not copied.
 - **$0 by default.** The labs run offline with doubles. An offline lab shows the pattern, not the service, and says so.
   Anything on AWS is estimated, authorized by Manuel and capped first.
-- **No new dependency.** The labs, the map and the drill use the Python standard library, and the tests use `pytest`.
+- **No new dependency.** The labs, the map and the drill use the Python standard library, and the tests use `pytest`. The live
+  checks of activity 7 use `boto3`, at the version the repository already pins.
 
 ## Activities
 

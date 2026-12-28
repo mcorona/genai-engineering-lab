@@ -26,8 +26,8 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.13"
-      - name: Test runner
-        run: pip install "pytest==9.2.0" "pytest-cov==7.1.0" "coverage==7.17.4"
+      - name: Test runner, and the SDK for its API definitions (no call to AWS)
+        run: pip install "pytest==9.2.0" "pytest-cov==7.1.0" "coverage==7.17.4" "boto3==1.43.122" "botocore==1.43.122"
       - name: The coverage map is backed and its page is up to date
         run: |
           python semana-23/skill_map/build_map.py
