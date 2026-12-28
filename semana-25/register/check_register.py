@@ -1,6 +1,6 @@
 """Check the register of obligations: eu.json, nist.json and us.json of this folder. Offline.
 
-    python semana-25/register/check_register.py            # shape, sources, dates and evidence
+    python semana-25/register/check_register.py            # shape, sources and dates
     python semana-25/register/check_register.py --fresh    # the same, and nothing is past its review date
 
 The entries' text ends up in public pages, so markup, links in prose and any character outside plain
@@ -26,21 +26,29 @@ OFFICIAL = (".europa.eu", ".gov")
 REVIEW_DAYS, REVIEW_DAYS_MOVING = 180, 90
 PROSE = ("regime", "section", "trigger", "obligation")
 PLAIN = set(string.ascii_letters + string.digits + string.punctuation + " §") - set("<>|[]@`\\")
+UNSAFE = "empty text, markup, a link or a character outside plain English"
 Entry = dict[str, Any]
 
 SCHEMA = Draft202012Validator(json.loads((HERE / "schema.json").read_text(encoding="utf-8")), format_checker=FormatChecker())
 
 
-def _shape_defects(entry: Any) -> list[str]:
-    return [f"{error.json_path}: {error.message}" for error in SCHEMA.iter_errors(entry)]
+def shape_defects(schema: Draft202012Validator, value: Any) -> list[str]:
+    return [f"{error.json_path}: {error.message}" for error in schema.iter_errors(value)]
+
+
+def is_plain(text: str) -> bool:
+    """An allowed set, because no list of invisible characters is complete."""
+    return bool(text.strip()) and set(text) <= PLAIN
+
+
+def is_prose(text: str) -> bool:
+    """Plain text with no address in it: GitHub turns a bare one into a link."""
+    return is_plain(text) and not any(mark in text.lower() for mark in ("://", "www.", "&#"))
 
 
 def _text_defect(entry: Entry) -> str | None:
-    """An allowed set, because no list of invisible characters is complete. GitHub turns a bare address into a link."""
-    texts = [*(value for value in entry.values() if isinstance(value, str)), *entry["evidence"]]
-    clean = all(text.strip() and set(text) <= PLAIN for text in texts)
-    linked = any(mark in entry[field].lower() for field in PROSE for mark in ("://", "www.", "&#"))
-    return None if clean and not linked else "empty text, markup, a link or a character outside plain English"
+    clean = all(is_plain(value) for value in entry.values() if isinstance(value, str))
+    return None if clean and all(is_prose(entry[field]) for field in PROSE) else UNSAFE
 
 
 def _source_defect(entry: Entry) -> str | None:
@@ -71,23 +79,12 @@ def _review_defect(entry: Entry) -> str | None:
     return None if in_time else f"the review must come 1 to {days} days after the reading"
 
 
-def _evidence_defect(entry: Entry, root: Path) -> str | None:
-    coverage, evidence = entry["coverage"], entry["evidence"]
-    if (coverage in ("covered", "partial")) != bool(evidence):
-        return f"{coverage} has no evidence" if evidence else f"{coverage} needs evidence"
-    for path in evidence:
-        if Path(path).is_absolute() or ".." in Path(path).parts or not (root / path).is_file():
-            return f"not a file of the repository: {path}"
-    return None
-
-
-def _entry_defects(entry: Any, regime: str, root: Path) -> list[str]:
+def _entry_defects(entry: Any, regime: str) -> list[str]:
     """Every defect of the shape or, when the shape is right, the ones between fields."""
-    if found := _shape_defects(entry):
+    if found := shape_defects(SCHEMA, entry):
         return found
     prefix = None if entry["id"].startswith(f"{regime}-") else f"the id does not start with {regime}-"
-    return list(filter(None, (prefix, _text_defect(entry), _source_defect(entry), _status_defect(entry), _review_defect(entry),
-                              _evidence_defect(entry, root))))
+    return list(filter(None, (prefix, _text_defect(entry), _source_defect(entry), _status_defect(entry), _review_defect(entry))))
 
 
 def load(folder: Path) -> dict[str, Any]:
@@ -98,12 +95,12 @@ def _name(entry: Any) -> str:
     return str(entry.get("id", "entry without id")) if isinstance(entry, dict) else "entry that is not an object"
 
 
-def defects(folder: Path, root: Path) -> list[str]:
+def defects(folder: Path) -> list[str]:
     files = load(folder)
     if wrong := [f"{regime}.json: it is not a list of entries" for regime, entries in files.items() if not isinstance(entries, list)]:
         return wrong
     found = [f"{_name(entry)}: {reason}" for regime, entries in files.items() for entry in entries
-             for reason in _entry_defects(entry, regime, root)]
+             for reason in _entry_defects(entry, regime)]
     ids = Counter(_name(entry) for entries in files.values() for entry in entries)
     return found + [f"{name}: repeated id" for name, count in ids.items() if count > 1]
 
@@ -128,7 +125,7 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     parser.add_argument("--folder", type=Path, default=HERE, help="the folder with the three files")
     parser.add_argument("--fresh", action="store_true", help="also fail on an entry past its review date")
     args = parser.parse_args(argv)
-    found = defects(args.folder, ROOT)
+    found = defects(args.folder)
     entries = [] if found else [entry for group in load(args.folder).values() for entry in group]
     if args.fresh:
         found += stale(entries, today or date.today())

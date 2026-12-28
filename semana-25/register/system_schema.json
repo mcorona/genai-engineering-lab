@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One system assessed against the regulatory register",
+  "description": "One verdict per entry of the register. Only what applies today carries coverage. The rules that compare fields are in check_system.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "assessed_on", "entries"],
+  "properties": {
+    "name": {"type": "string", "maxLength": 60, "pattern": "^[A-Za-z0-9 -]+$"},
+    "assessed_on": {"type": "string", "format": "date"},
+    "entries": {"type": "object", "additionalProperties": {"$ref": "#/$defs/entry"}}
+  },
+  "$defs": {
+    "reason": {"type": "string", "minLength": 1, "maxLength": 400},
+    "entry": {
+      "type": "object",
+      "required": ["verdict"],
+      "properties": {
+        "verdict": {
+          "enum": ["applies", "conditional", "does_not_apply"],
+          "description": "conditional: it would apply if a client used or offered the system in another way, which the reason names"
+        }
+      },
+      "if": {"properties": {"verdict": {"const": "applies"}}},
+      "then": {
+        "additionalProperties": false,
+        "required": ["reason", "coverage", "evidence", "missing", "next"],
+        "properties": {
+          "verdict": true,
+          "reason": {"$ref": "#/$defs/reason"},
+          "coverage": {"enum": ["covered", "partial", "gap"]},
+          "evidence": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "shows"],
+              "properties": {"path": {"type": "string", "maxLength": 200}, "shows": {"$ref": "#/$defs/reason"}}
+            }
+          },
+          "missing": {"type": "string", "maxLength": 400},
+          "next": {"enum": ["week 26", "week 27", "client", "none"], "description": "Who closes the gap: a later week of the lab, or each client"}
+        }
+      },
+      "else": {
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": {"verdict": true, "reason": {"$ref": "#/$defs/reason"}}
+      }
+    }
+  }
+}

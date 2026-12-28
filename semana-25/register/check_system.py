@@ -1,0 +1,76 @@
+"""Check one system's assessment: a verdict for every entry of the register, and evidence for every claim. Offline.
+
+    python semana-25/register/check_system.py                    # LegacyBridge
+    python semana-25/register/check_system.py --file other.json
+
+The register says what a law asks; the assessment says how one system stands before it. The texts end up in public pages, so
+they follow the register's rules.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections.abc import Collection
+from pathlib import Path
+from typing import Any
+
+from check_register import HERE, ROOT, UNSAFE, Entry, is_plain, is_prose, load, shape_defects
+from jsonschema import Draft202012Validator, FormatChecker
+
+LEGACYBRIDGE = HERE.parent / "systems" / "legacybridge.json"
+SCHEMA = Draft202012Validator(json.loads((HERE / "system_schema.json").read_text(encoding="utf-8")), format_checker=FormatChecker())
+
+
+def _text_defect(entry: Entry) -> str | None:
+    evidence = entry.get("evidence", [])
+    prose = [entry["reason"], *(item["shows"] for item in evidence), *filter(None, [entry.get("missing")])]
+    return None if all(map(is_prose, prose)) and all(is_plain(item["path"]) for item in evidence) else UNSAFE
+
+
+def _coverage_defect(entry: Entry) -> str | None:
+    """Whether the coverage agrees with the evidence, what is missing and the next step."""
+    if entry["verdict"] != "applies":
+        return None
+    coverage, evidence = entry["coverage"], entry["evidence"]
+    if (coverage == "gap") == bool(evidence):
+        return "gap has no evidence" if evidence else f"{coverage} needs evidence"
+    pending = bool(entry["missing"]), entry["next"] != "none"
+    if coverage == "covered":
+        return "covered, so nothing is missing and there is no next step" if any(pending) else None
+    return None if all(pending) else f"{coverage} needs what is missing and a next step"
+
+
+def _evidence_defect(entry: Entry, root: Path) -> str | None:
+    for path in (Path(item["path"]) for item in entry.get("evidence", [])):
+        if path.is_absolute() or ".." in path.parts or not (root / path).is_file():
+            return f"not a file of the repository: {path}"
+    return None
+
+
+def defects(system: Any, ids: Collection[str], root: Path) -> list[str]:
+    if found := shape_defects(SCHEMA, system):
+        return found
+    entries = system["entries"]
+    found = [f"{name}: no verdict" for name in ids if name not in entries]
+    found += [f"{name}: not in the register" for name in entries if name not in ids]
+    for name, entry in entries.items():
+        reasons = _text_defect(entry), _coverage_defect(entry), _evidence_defect(entry, root)
+        found += [f"{name}: {reason}" for reason in reasons if reason]
+    return found
+
+
+def register_ids(folder: Path) -> list[str]:
+    return [entry["id"] for entries in load(folder).values() for entry in entries]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check a system's assessment against the register.")
+    parser.add_argument("--file", type=Path, default=LEGACYBRIDGE, help="the assessment")
+    system = json.loads(parser.parse_args(argv).file.read_text(encoding="utf-8"))
+    found = defects(system, register_ids(HERE), ROOT)
+    print("\n".join(found) or f"{system['name']}: {len(system['entries'])} verdicts checked")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
