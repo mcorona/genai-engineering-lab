@@ -1,0 +1,252 @@
+[
+  {
+    "id": "d2-01", "skill": "2.1.1", "type": "choice",
+    "stem": "A retailer runs a Strands agent on Amazon Bedrock AgentCore Runtime. Customers come back days later in a new session, and the agent must apply the preferences they stated before. Prompts must not grow with every past conversation, and the two-person team does not want to maintain its own extraction pipeline. What should the team use?",
+    "options": [
+      {"text": "Session storage on AgentCore Runtime, with one preferences file that the agent writes for each customer", "correct": false, "why": "Wrong: managed session storage is isolated per session, so a new session does not see the file, and the team would write the extraction logic itself."},
+      {"text": "A DynamoDB table that keeps every full transcript, loaded into the prompt when the customer returns", "correct": false, "why": "Wrong: the data survives, but each return visit loads a longer history, which is the prompt growth that the team wants to avoid."},
+      {"text": "AgentCore Memory with long-term memory, which extracts preferences in the background from stored events", "correct": true, "why": "Right: long-term memory extracts and consolidates insights such as preferences asynchronously and keeps them across sessions, with no pipeline to maintain."},
+      {"text": "AgentCore Memory with short-term memory only, replaying the raw events of the customer's past sessions", "correct": false, "why": "Wrong: short-term memory stores raw interactions. Replaying them grows the prompt, and no preference is extracted."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-types.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-02", "skill": "2.1.3", "type": "choice",
+    "stem": "Hundreds of concurrent Lambda execution environments call the same third-party model endpoint. When the endpoint fails, each environment keeps retrying until it times out, and the outage spreads to the callers. All environments must stop calling soon after the first ones detect the failure, answer with a fallback, and try the endpoint again later without an operator. Which design meets this?",
+    "options": [
+      {"text": "Keep a failure counter in each environment's global memory and open the circuit when the counter reaches a limit", "correct": false, "why": "Wrong: execution environments do not share memory, so each one has to fail several times by itself before it stops calling."},
+      {"text": "Store the circuit status with an expiry time in DynamoDB and have every environment read it before the call", "correct": true, "why": "Right: the shared record opens the circuit for all environments at once, and when it expires calls are allowed again without an operator."},
+      {"text": "Set the SDK to adaptive retry mode and raise the maximum attempts so that each client slows down by itself", "correct": false, "why": "Wrong: the rate limiter lives in each client and reacts to throttling. More attempts keep the callers waiting on an endpoint that is down."},
+      {"text": "Create a CloudWatch alarm on errors that sets the function's reserved concurrency to zero until it clears", "correct": false, "why": "Wrong: zero concurrency stops the whole function, so nothing is left to return the fallback answer."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-03", "skill": "2.1.5", "type": "choice",
+    "stem": "A new AWS customer has an agent that drafts supplier contracts. A lawyer must approve each draft, which can take up to three days. The process must resume as soon as the lawyer decides, use no compute while it waits, close by itself when nobody answers, and keep an execution history for auditors. Which solution fits?",
+    "options": [
+      {"text": "An Express workflow whose approval task uses .waitForTaskToken, with the token returned through API Gateway", "correct": false, "why": "Wrong: Express workflows support only the request-response pattern and run for at most five minutes."},
+      {"text": "A Standard workflow that loops through Wait and Choice states and polls an approvals table in DynamoDB", "correct": false, "why": "Wrong: it can work, but it resumes only at the next poll and pays state transitions for every loop during three days."},
+      {"text": "An Amazon Augmented AI human review loop, started by the agent for each draft and sent to a private work team", "correct": false, "why": "Wrong: Amazon A2I is no longer open to new customers, and this company is new to AWS."},
+      {"text": "A Standard workflow whose approval task uses .waitForTaskToken, with a timeout and a branch for expiry", "correct": true, "why": "Right: the task pauses until the token returns, resumes at once, and fails with States.Timeout if nobody answers. Standard keeps the execution history."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-04", "skill": "2.1.7", "type": "choice",
+    "stem": "A company that is new to AWS has dozens of internal REST services with OpenAPI definitions and several Lambda functions. Teams that use different agent frameworks need all of them as MCP tools behind one endpoint, with inbound and outbound authentication and search over the tool catalog. The platform team does not want to run servers. What should it choose?",
+    "options": [
+      {"text": "Amazon Bedrock AgentCore Gateway, with the OpenAPI definitions and the Lambda functions as targets", "correct": true, "why": "Right: the managed gateway turns APIs and Lambda functions into MCP tools behind one endpoint, with authentication in both directions and semantic tool search."},
+      {"text": "Amazon ECS on Fargate, with one containerized MCP server for each service behind a load balancer", "correct": false, "why": "Wrong: it suits complex tools, but the team would build and operate dozens of servers, plus the authentication and the search."},
+      {"text": "Amazon Bedrock Agents Classic, with one action group for each OpenAPI definition and Lambda function", "correct": false, "why": "Wrong: Agents Classic is closed to new customers, and its action groups serve its own agents, not other frameworks over MCP."},
+      {"text": "Local MCP servers over standard input and output, distributed to each team from an internal registry", "correct": false, "why": "Wrong: every team would install and update its own copies, so there is no single endpoint and no central access control."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-05", "skill": "2.1.2", "type": "response",
+    "stem": "A Standard Step Functions workflow runs a reason-and-act loop: a model task proposes a tool call, a Lambda task runs it, and a Choice state decides whether to continue. Some executions never end, some tool calls hang, and the model sometimes sends arguments of the wrong type. Some tools write to an ERP system. Which THREE changes give enforceable control and a clean result?",
+    "options": [
+      {"text": "Count the iterations in the workflow state and have the Choice state end the loop at a fixed maximum", "correct": true, "why": "Right: the stopping condition is in the orchestrator, so the model cannot ignore it."},
+      {"text": "Tell the model in the system prompt how many steps it may take and ask it to finish before that number", "correct": false, "why": "Wrong: a prompt is guidance, not a limit. The model can still ask for another step."},
+      {"text": "Set TimeoutSeconds on the tool task and catch States.Timeout with a branch that closes the case", "correct": true, "why": "Right: a hung call ends at a known time, and the catch leads to a defined result."},
+      {"text": "Add a Catch for States.TaskFailed to the tool task so that the calls that hang are handled as well", "correct": false, "why": "Wrong: States.TaskFailed matches any known error except States.Timeout, and without a task timeout a hung call raises nothing."},
+      {"text": "Move the loop to an Express workflow so that its maximum duration stops the executions that never end", "correct": false, "why": "Wrong: the run would be cut without a clean result, and at-least-once execution could repeat the ERP writes."},
+      {"text": "Check the arguments against the tool's schema in Lambda and return a structured error to the model", "correct": true, "why": "Right: a bad call never reaches the ERP system, and the model gets what it needs to correct its next step."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-06", "skill": "2.2.1", "type": "choice",
+    "stem": "An engineering firm fine-tuned an open-weight model that runs in its own GPU container. A few times a day it receives a burst of jobs, each with about 300 MB of input and 10 to 40 minutes of processing. Requests that arrive while nothing is running must be kept, and idle hours should cost nothing in instances. Which deployment fits?",
+    "options": [
+      {"text": "A SageMaker AI real-time endpoint with inference components that scales in to zero instances when idle", "correct": false, "why": "Wrong: while it is at zero instances, invocations return errors, and a real-time request allows neither this payload nor this duration."},
+      {"text": "A SageMaker AI asynchronous endpoint with payloads in Amazon S3 and automatic scaling down to zero", "correct": true, "why": "Right: it queues requests, even at zero instances, and accepts payloads up to 1 GB and processing up to one hour."},
+      {"text": "A SageMaker AI serverless endpoint that reuses the firm's container and charges only for the requests", "correct": false, "why": "Wrong: Serverless Inference does not support GPUs, and its limits on payload and duration are far below these jobs."},
+      {"text": "An Amazon Bedrock batch inference job over the model, brought in with Custom Model Import, for each burst", "correct": false, "why": "Wrong: batch inference cannot be used with a model brought in through Custom Model Import."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/sagemaker/latest/dg/async-inference.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-07", "skill": "2.2.2", "type": "response",
+    "stem": "A 70-billion-parameter open-weight model runs on a SageMaker AI real-time endpoint. It does not fit in one GPU. During traffic peaks, new instances take too long to start serving because of the time spent loading the weights, and throughput collapses with many simultaneous users. Which TWO changes address these causes?",
+    "options": [
+      {"text": "Raise the model download timeout and the container startup health check timeout of the endpoint", "correct": false, "why": "Wrong: this prevents a slow start from being treated as a failure, but the instance does not load any faster."},
+      {"text": "Pack the weights in one compressed tar.gz archive to shorten the transfer from Amazon S3", "correct": false, "why": "Wrong: decompressing a very large artifact on the endpoint takes significant time. AWS recommends uncompressed artifacts for large models."},
+      {"text": "Apply fast model loading, which streams the prepared weights from Amazon S3 straight to the GPUs", "correct": true, "why": "Right: it skips the download to disk, the load into host memory and the sharding on the host, which are the slow steps of scaling out."},
+      {"text": "Move the model to a multi-model endpoint so that its weights are loaded only when they are requested", "correct": false, "why": "Wrong: loading on demand adds cold starts. That option is for many models with uneven traffic, not for one busy large model."},
+      {"text": "Serve it with a large model inference container, using tensor parallelism and continuous batching", "correct": true, "why": "Right: tensor parallelism splits the model across GPUs, and continuous batching keeps them busy when many requests overlap."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-optimize.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-08", "skill": "2.2.1", "type": "choice",
+    "stem": "Every night an agent reviews support tickets through the Converse API on demand, calling tools in several turns. Nobody waits for the answers, so slower responses are fine. The model supports every Amazon Bedrock service tier. The team wants to pay less for inference without a commitment and without redesigning the agent. What should it do?",
+    "options": [
+      {"text": "Submit the tickets as a batch inference job with the Converse format and the tool configuration", "correct": false, "why": "Wrong: batch jobs in the Converse format reject records with a tool configuration, and a multi-turn agent would have to be redesigned."},
+      {"text": "Reserve capacity in the Reserved tier, sized to the tokens per minute of the nightly window", "correct": false, "why": "Wrong: the reservation is a commitment of months, billed around the clock for a load that lasts only part of the night."},
+      {"text": "Set the service tier of the requests to Priority so that the nightly run finishes much sooner", "correct": false, "why": "Wrong: Priority costs more than Standard and buys speed, which this workload does not need."},
+      {"text": "Set the service tier of the requests to Flex and keep the agent and its tool calls as they are", "correct": true, "why": "Right: Flex gives a discount for work that tolerates longer processing times, and it is one parameter in the same request."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-09", "skill": "2.2.3", "type": "choice",
+    "stem": "A software vendor has one open-weight base model and a small LoRA adapter for each of its 30 customers. Each customer sends little traffic, but expects low latency at any hour. The vendor wants to share GPUs across customers and update one customer's adapter without touching the others. What should it deploy on AWS?",
+    "options": [
+      {"text": "One SageMaker AI endpoint with the base model as an inference component and one adapter component per customer", "correct": true, "why": "Right: the adapter components use the compute assigned to the base component, so 30 customers share one copy of the model and each adapter is managed separately."},
+      {"text": "One SageMaker AI real-time endpoint per customer, each with the adapter merged into its own copy of the model", "correct": false, "why": "Wrong: it isolates the customers, but it keeps 30 mostly idle GPU endpoints running."},
+      {"text": "One SageMaker AI multi-model endpoint with 30 merged copies of the model, loaded when a customer calls", "correct": false, "why": "Wrong: customers with little traffic would hit cold starts while a full copy of the model loads into memory."},
+      {"text": "One Amazon Bedrock custom model per customer, each with its own purchase of Provisioned Throughput", "correct": false, "why": "Wrong: Provisioned Throughput is billed by the hour for each model, used or not, so nothing is shared."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints-adapt.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-10", "skill": "2.3.1", "type": "choice",
+    "stem": "An order system on AWS must feed three AI features: a fraud summary, a demand forecast note and a customer email draft. More consumers will be added by other teams, and the order system cannot be changed each time. When a consumer has a bug, the team wants to send it past events again after the fix. Which integration fits best?",
+    "options": [
+      {"text": "Publish the orders to one Amazon SQS queue and let the consumers of the three features poll it", "correct": false, "why": "Wrong: the consumers would compete for the messages. Once one of them processes and deletes a message, the others never see it."},
+      {"text": "Connect the source to each feature with an Amazon EventBridge pipe that filters and enriches the orders", "correct": false, "why": "Wrong: pipes are for point-to-point integration, one source to one target. Many consumers are the case for an event bus."},
+      {"text": "Publish the orders to an Amazon EventBridge event bus with a rule for each consumer and an event archive", "correct": true, "why": "Right: a new consumer is a new rule, the producer does not change, and archived events can be replayed after a fix."},
+      {"text": "Have the order system invoke one Lambda function per feature asynchronously, with failure destinations", "correct": false, "why": "Wrong: the producer has to know every consumer, so each new feature changes the order system."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-11", "skill": "2.3.2", "type": "response",
+    "stem": "A CRM sends a webhook to API Gateway whenever a case closes, and a Lambda function asks a model for a summary, which takes about 40 seconds. The CRM signs each request with a shared secret, gives up after 10 seconds and sends the event again. The team sees duplicate summaries and cannot tell whether requests are genuine. Which THREE changes solve this?",
+    "options": [
+      {"text": "Raise the integration timeout of the REST API above the time that the model needs to answer", "correct": false, "why": "Wrong: the CRM still gives up after 10 seconds and sends the event again, whatever API Gateway allows."},
+      {"text": "Compute the HMAC of the request body with the shared secret and reject a signature that differs", "correct": true, "why": "Right: this is the usual authentication for webhooks. It proves that the sender knows the secret and that the body was not changed."},
+      {"text": "Protect the route with a JWT authorizer that accepts tokens from an Amazon Cognito user pool", "correct": false, "why": "Wrong: the CRM signs its requests and does not obtain tokens, so its genuine calls would be rejected."},
+      {"text": "Put the verified event in an Amazon SQS queue, answer at once, and let a worker call the model", "correct": true, "why": "Right: the CRM gets its answer within its limit, and the slow model call runs apart from the request."},
+      {"text": "Configure provisioned concurrency for the function so that the CRM gets its answer in time", "correct": false, "why": "Wrong: it removes cold starts, but the 40 seconds are the model's own time."},
+      {"text": "Record each event ID in DynamoDB with a conditional write and skip the ones already recorded", "correct": true, "why": "Right: the same event can still arrive twice, and the conditional write makes the processing idempotent."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-webhook-tutorial.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-12", "skill": "2.3.3", "type": "choice",
+    "stem": "A GitHub Actions workflow evaluates prompts on Amazon Bedrock. The security team forbids long-lived AWS credentials outside AWS and requires that only the main branch of one repository can call one approved model. What should the engineer configure?",
+    "options": [
+      {"text": "An IAM user limited to the approved model, with its access keys stored as GitHub secrets and rotated monthly", "correct": false, "why": "Wrong: the permission is narrow, but rotated access keys are still long-lived credentials stored outside AWS."},
+      {"text": "An IAM OIDC provider and a role trusted for that repository and branch, limited to the approved model", "correct": true, "why": "Right: each run exchanges its token for temporary credentials, the trust policy checks the repository and branch, and the permissions policy names one model."},
+      {"text": "An IAM OIDC provider and a role trusted for the whole organization, with Amazon Bedrock full access", "correct": false, "why": "Wrong: the credentials are temporary, but any repository in the organization could use any model."},
+      {"text": "An Amazon Cognito user pool with a client for the workflow, whose access token is sent to Amazon Bedrock", "correct": false, "why": "Wrong: a user pool token is not an AWS credential, and it does not limit the caller to a branch or a model in IAM."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-13", "skill": "2.3.4", "type": "choice",
+    "stem": "A hospital must keep patient records, and every step that processes them, inside its own building. It wants a self-managed small language model to summarize them, and its team wants to use the same AWS APIs and tools as in the Region, where only de-identified statistics are sent. Which option meets the rule?",
+    "options": [
+      {"text": "Amazon Bedrock in the nearest Region, reached over AWS Direct Connect and an interface VPC endpoint", "correct": false, "why": "Wrong: the path is private, but the records leave the building and are processed in the Region."},
+      {"text": "Amazon EC2 instances in the closest AWS Local Zone, in a subnet that extends the hospital's VPC", "correct": false, "why": "Wrong: a Local Zone is an AWS location near a city. It lowers latency, but it is not the hospital's building."},
+      {"text": "Amazon EC2 instances in an AWS Wavelength Zone, reached from the hospital through a carrier gateway", "correct": false, "why": "Wrong: Wavelength runs in the networks of communications providers, for applications that need low latency or edge resiliency."},
+      {"text": "Amazon EC2 instances on an AWS Outposts rack in the hospital, reached through its local gateway", "correct": true, "why": "Right: Outposts puts AWS compute and storage on the customer's premises with the same APIs, and the local gateway connects it to the hospital's network."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-14", "skill": "2.3.5", "type": "choice",
+    "stem": "An AWS CodePipeline pipeline releases a Lambda function that contains the prompt and the model settings of an assistant. The golden set runs in AWS CodeBuild before each release, but two releases still raised the error rate with real traffic. The company wants few users exposed to a bad release and a return to the previous version with no human action. What should it add?",
+    "options": [
+      {"text": "An AWS CodeDeploy canary deployment of the function, with CloudWatch alarms and automatic rollback", "correct": true, "why": "Right: a small share of the traffic goes to the new version first, and an alarm during the deployment sends it back automatically."},
+      {"text": "A manual approval action before an all-at-once deployment, with the golden set report attached to it", "correct": false, "why": "Wrong: it needs a person, and after the approval every user gets the new version at the same time."},
+      {"text": "A larger golden set in AWS CodeBuild with a stricter threshold, before an all-at-once deployment", "correct": false, "why": "Wrong: it may catch more defects before the release, but it neither limits the exposure nor reverts a bad version."},
+      {"text": "Automatic stage rollback in AWS CodePipeline on failure, with an all-at-once deployment action", "correct": false, "why": "Wrong: it acts when the stage fails. An all-at-once deployment succeeds, so all users are already on the version when errors rise."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-groups-configure-advanced-options.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-15", "skill": "2.4.1", "type": "choice",
+    "stem": "Partners sometimes upload 50,000 documents to Amazon S3 within minutes. One Lambda function calls a model for each document and also serves an interactive API. The model quota allows about 20 document calls at a time. No document may be lost, even if the backlog takes days, and the API must keep its capacity. How should the documents reach the function?",
+    "options": [
+      {"text": "S3 invokes the function asynchronously, with two retries and an on-failure destination for the errors", "correct": false, "why": "Wrong: nothing limits the document calls to 20, and events that wait longer than the maximum age leave the queue unprocessed."},
+      {"text": "S3 sends events to an Amazon SNS topic that invokes the function, with a dead-letter queue attached", "correct": false, "why": "Wrong: SNS pushes the messages as they arrive, so the burst reaches the function and the model quota at full speed."},
+      {"text": "S3 sends events to an Amazon SQS queue whose event source mapping has a maximum concurrency of 20", "correct": true, "why": "Right: the queue holds the backlog, and the limit applies only to that event source, so the API can still use the rest of the function's concurrency."},
+      {"text": "S3 sends events to an Amazon SQS queue, and the function has a reserved concurrency of 20", "correct": false, "why": "Wrong: reserved concurrency limits the whole function, so the documents would leave no capacity for the interactive API."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-16", "skill": "2.4.2", "type": "choice",
+    "stem": "An assistant is served by an Amazon API Gateway Regional REST API that uses AWS WAF, API keys and request validation, with a Lambda proxy integration. Answers can take two minutes, and users now wait for the whole text. They must see it as it is generated, the client only sends one request per question, and the current controls must stay. What is the smallest change that works?",
+    "options": [
+      {"text": "Move the route to an HTTP API with a Lambda proxy integration and call ConverseStream in the function", "correct": false, "why": "Wrong: API Gateway supports response streaming only for REST APIs, and an HTTP API has no AWS WAF integration, API keys or request validation."},
+      {"text": "Set the integration's response transfer mode to STREAM and call ConverseStream in a streaming function", "correct": true, "why": "Right: a REST API can stream a Lambda proxy response for up to 15 minutes, and the controls on the request stay in place."},
+      {"text": "Create a WebSocket API and have the function send each fragment to the client's connection as a callback", "correct": false, "why": "Wrong: it can deliver the text, but it adds a second API, connection handling and a new client protocol for one-way output."},
+      {"text": "Raise the integration timeout of the REST API and keep calling Converse from the current function", "correct": false, "why": "Wrong: the request would no longer be cut, but the response stays buffered, so users still wait for the whole text."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/response-transfer-mode.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-17", "skill": "2.4.3", "type": "response",
+    "stem": "A chat service streams answers with ConverseStream. At peak hours some calls fail with ThrottlingException or a 503 error, and others break after the user has read half of the answer. Users must not see an answer that joins two different generations, and retries must not make the overload worse. Which TWO behaviors should the client have?",
+    "options": [
+      {"text": "Retry every failed call after a fixed one-second wait until the model accepts the request again", "correct": false, "why": "Wrong: clients that retry together at a fixed interval, with no limit, add load to a model that is already overloaded."},
+      {"text": "Retry a ValidationException on a fallback model, because another model may accept the request", "correct": false, "why": "Wrong: the error means that the request itself is invalid. The code has to be corrected, and this is not the failure described."},
+      {"text": "Once text has been delivered, report the interruption and let the user ask for a new answer", "correct": true, "why": "Right: a new generation is not a continuation of the first one, so an automatic retry at that point would join two answers."},
+      {"text": "Once text has been delivered, send the partial answer to a fallback model and append its output", "correct": false, "why": "Wrong: the user would read one answer made by two models, which the requirement forbids."},
+      {"text": "Before any text is delivered, retry throttling and 503 errors with backoff, jitter and a limit", "correct": true, "why": "Right: both errors can be temporary, AWS recommends exponential backoff with jitter for throttling, and nothing has been shown yet."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-18", "skill": "2.4.4", "type": "choice",
+    "stem": "A company receives requests in Spanish and English of three kinds: contract questions, code reviews and short FAQs. Its evaluations chose a different model for each kind, from three different providers on Amazon Bedrock. Auditors want to see, for every request, which kind was detected and which model answered. Which routing design fits?",
+    "options": [
+      {"text": "A configured Amazon Bedrock intelligent prompt router that predicts which model will answer best", "correct": false, "why": "Wrong: a router works within one model family and is optimized only for English prompts."},
+      {"text": "A cross-Region inference profile for each model, with the application calling the closest profile", "correct": false, "why": "Wrong: an inference profile sends requests for one model to several Regions. It does not choose a model by content."},
+      {"text": "A weighted Lambda alias with one function version per model, adjusted from the monthly quality report", "correct": false, "why": "Wrong: the weights split the traffic at random, without looking at what the request is about."},
+      {"text": "A Step Functions workflow where a small model classifies and a Choice state calls the assigned model", "correct": true, "why": "Right: the rule follows the content, each branch can call any provider, and the execution shows the detected kind and the path taken."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-routing.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-19", "skill": "2.5.2", "type": "choice",
+    "stem": "In a new AWS account, business analysts who do not write code want to build and change a workflow that links prompts, a knowledge base and an existing Lambda function. The application that calls it must not change when they release a new version, and a bad release must be easy to revert. Which option should the architect recommend?",
+    "options": [
+      {"text": "Amazon Bedrock Flows, with a published version for each release and an alias that the application calls", "correct": true, "why": "Right: it has a visual builder with those node types, versions are immutable, and moving the alias releases or reverts without changing the application."},
+      {"text": "Amazon Bedrock Agents Classic, with an action group for the function and an alias for the application", "correct": false, "why": "Wrong: Agents Classic is closed to new customers. It also lets the model plan the steps, while the analysts want to draw them."},
+      {"text": "A Strands agent on Amazon Bedrock AgentCore Runtime, with a named endpoint that the application calls", "correct": false, "why": "Wrong: a Strands agent is defined in code, which the analysts do not write."},
+      {"text": "An AWS Lambda durable function that chains the calls, with an alias that points to each published version", "correct": false, "why": "Wrong: it can chain model calls reliably, but it is written in a programming language."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-20", "skill": "2.5.3", "type": "choice",
+    "stem": "An insurer receives scanned claim forms and recorded calls. It needs its own list of fields from both, in a structured format, and a confidence score for each field taken from the forms so that doubtful ones go to a person. It wants one managed API instead of several AI services and prompts to coordinate. What should it use?",
+    "options": [
+      {"text": "Amazon Textract for the forms and Amazon Transcribe for the calls, with a model that merges the results", "correct": false, "why": "Wrong: it can be built, but the insurer would coordinate several services and a prompt, which it wants to avoid."},
+      {"text": "Amazon Bedrock Data Automation with the standard output of a project for documents and audio files", "correct": false, "why": "Wrong: standard output returns commonly needed information for each data type, not the insurer's own list of fields."},
+      {"text": "Amazon Bedrock Data Automation with a project whose custom output uses blueprints for each file type", "correct": true, "why": "Right: a blueprint defines the fields to extract, one API handles documents and audio, and document blueprints return a confidence score."},
+      {"text": "A multimodal model through the Converse API with structured output that follows the insurer's schema", "correct": false, "why": "Wrong: the schema guarantees the format of the answer, not a measured confidence, and the insurer would maintain the prompts for each file type."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/bedrock/latest/userguide/bda-how-it-works.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-21", "skill": "2.5.1", "type": "response",
+    "stem": "A service on Amazon ECS calls a model on Amazon Bedrock through a NAT gateway. It sends max_tokens at the model's maximum, although answers are short, and it is throttled while the tokens it really uses are far below the quota. In addition, the first call after a quiet period of ten minutes hangs for more than a minute. Which TWO changes fix the causes?",
+    "options": [
+      {"text": "Send the requests with the Flex service tier so that they stop counting against the on-demand quota", "correct": false, "why": "Wrong: the Priority, Standard and Flex tiers share the same on-demand quota of the model."},
+      {"text": "Lower max_tokens to a value a little above the length of the answers that the service really gets", "correct": true, "why": "Right: max_tokens is deducted from the quota when each request starts, so an oversized value uses it up before any token is generated."},
+      {"text": "Replace the NAT gateway with an interface VPC endpoint so that idle connections are not dropped", "correct": false, "why": "Wrong: interface VPC endpoints have the same fixed idle timeout as NAT gateways."},
+      {"text": "Raise the read timeout of the SDK client so that the first call has more time to be answered", "correct": false, "why": "Wrong: the pooled connection is already dead, so a longer timeout only makes the client wait longer on it."},
+      {"text": "Turn on TCP keep-alive in the SDK client and set the system's interval below the idle timeout", "correct": true, "why": "Right: both settings are needed. Together they keep the idle connection alive, so the network does not drop it silently."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html", "read": "2026-12-28"}
+  },
+  {
+    "id": "d2-22", "skill": "2.5.6", "type": "response",
+    "stem": "Several applications in one account use Converse on Amazon Bedrock. Support engineers must search the actual prompts and answers of the last days to explain wrong replies, without changes to the applications. The text can contain email addresses, which only two people may see. Which TWO steps meet this?",
+    "options": [
+      {"text": "Search the Converse events in AWS CloudTrail, which records every call that the applications make", "correct": false, "why": "Wrong: CloudTrail helps to see who called which API and which errors came back. It is not a log of prompts and answers."},
+      {"text": "Turn on model invocation logging to CloudWatch Logs and search it with CloudWatch Logs Insights", "correct": true, "why": "Right: it records the requests and responses of the account in that Region, is off by default, and needs no change in the applications."},
+      {"text": "Open the AWS X-Ray traces of the applications and read the text in the segment of each model call", "correct": false, "why": "Wrong: traces show the path, timing and errors of a request. The text appears only if each application is changed to add it."},
+      {"text": "Add a data protection policy to the log group and grant logs:Unmask only to the two people", "correct": true, "why": "Right: matching data is masked everywhere, Logs Insights included, except for identities that have the unmask permission."},
+      {"text": "Build a dashboard with the Amazon Bedrock runtime metrics, filtered by the model of each application", "correct": false, "why": "Wrong: the metrics count invocations, tokens, latency and errors. They hold no text to search."}
+    ],
+    "source": {"url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html", "read": "2026-12-28"}
+  }
+]
