@@ -74,7 +74,8 @@ def test_a_value_outside_the_schema_is_refused(tmp_path, changes):
 @pytest.mark.parametrize("text", ["<script>alert(1)</script>", "a | b", "[link](https://example.com)", "two\nlines", "ends\n",
                                   "right-to-left \u202e override", "zero\u200bwidth", "filler\u3164", "joiner\u034f", "variation\ufe0f",
                                   "supplement\U000e0100", "l\u0430w with a Cyrillic letter", "see https://evil.example/login",
-                                  "see WWW.evil.example"])
+                                  "see WWW.evil.example", "write to a@evil.example", "`code`", "ends with \\",
+                                  "http:&#47;&#47;evil.example"])
 @pytest.mark.parametrize("field", ["regime", "section", "trigger", "obligation"])
 def test_markup_and_invisible_text_never_reach_a_page(tmp_path, field, text):
     assert defects(tmp_path, entry(**{field: text}))

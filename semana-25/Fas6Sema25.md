@@ -277,3 +277,8 @@ What must wait: the classification (after 2 to 4), the map (after 5 and 6), the 
   duties moved to Chapter 13-77. Colorado's enforcement is not settled, and NIST published a draft 2.0 of its framework.
 - 2026-12-28: changes from the plan's first version. The three regime files are the register, with no merged copy that could drift. The freshness
   check has a workflow of its own, so it does not run on other weeks. The packages are installed with their hashes.
+- 2026-12-28: activities 2 to 4. 72 entries: 26 for the EU, 16 for NIST and 30 for U.S. laws, written by three subagents, one per regime. The main
+  session compared the riskiest claims with the official texts. One entry is unverified, Illinois's proposed rules, so it does not reach the map.
+- 2026-12-28: the tables of the three pages are generated from the register, so a date cannot differ between them.
+- 2026-12-28: left on the U.S. page and not in the register: Colorado's chatbot act (HB 26-1263), which excludes customer service and business
+  tools, and SB 942's duties for hosting and large online platforms.

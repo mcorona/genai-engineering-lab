@@ -33,6 +33,7 @@ jobs:
         run: |
           python semana-25/setup/check_environment.py
           python semana-25/register/check_register.py
+          python semana-25/register/build_pages.py
       - name: Tests
         run: |
           set -o pipefail
