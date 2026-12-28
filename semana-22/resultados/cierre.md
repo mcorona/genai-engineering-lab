@@ -95,7 +95,7 @@ From decision H3 of the [activity 10 plan](../../docs/superpowers/plans/2026-12-
 | Budget | What it does | At the close |
 |---|---|---|
 | `presupuestoD4` | A spend cap: it can pause the model service | Stays |
-| `semana22` | Alerts only | **Planned, not done:** Manuel deletes it after the merge |
+| `semana22` | Alerts only | Deleted by Manuel on 2026-12-27 |
 
 ## Limitations
 
