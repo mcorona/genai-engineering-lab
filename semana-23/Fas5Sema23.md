@@ -144,4 +144,7 @@ close of week 21. The guides and questions follow the map. Activities 6 and 7 wa
   a person), so the two banks are not fully independent.
 - 2026-12-28: Manuel approved criterion 23, the pull request with its merge on green checks, and the estimate of activity 7. The live
   checks themselves are not authorized yet.
-- Open: activity 6 (Manuel's first official practice set) and activity 7 (optional, paid).
+- 2026-12-28: activity 7, authorized by Manuel with a cap of 0.20 USD and run by Manuel, because only the admin profile can create the roles.
+  About 0.0430 USD at most, 25% under the estimate, and nothing left in the account. The script stopped at a log record without
+  tokens, after the three checks; the missing totals came from CloudWatch's metrics, with no second paid run ([live_checks.md](results/live_checks.md)).
+- Open: activity 6 (Manuel's first official practice set).

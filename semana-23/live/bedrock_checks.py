@@ -83,7 +83,9 @@ class Budget:
 
 
 def redact(value: object) -> str:
-    return re.sub(r"\d{12}", "<account>", str(value))[:400]
+    """The result is committed to a public repository: no ARN, email or account ID."""
+    text = re.sub(r"arn:aws[^\s\"',]*", "<arn>", str(value))
+    return re.sub(r"\d{12}", "<account>", re.sub(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", "<email>", text))[:400]
 
 
 # ---------- what is sent ----------
@@ -250,16 +252,19 @@ def _query(aws: Clients, text: str, since: int, sleep: Sleep) -> list[dict[str, 
     return [{cell["field"]: cell["value"] for cell in row} for row in reply["results"]]
 
 
-def read_logs(aws: Clients, since: int, expected: int, sleep: Sleep) -> tuple[list[dict[str, str]], int]:
-    """The logged calls, once all of them have arrived or five minutes have passed, and the hits of a text search."""
+def read_logs(aws: Clients, since: int, expected: int, sleep: Sleep) -> tuple[list[dict[str, str]], dict[str, int]]:
+    """The logged model calls, once all of them have arrived or five minutes have passed, and a summary of the search. A
+    record without its request ID and tokens is not one of the calls: it is only counted."""
     for _ in range(20):
         rows = _query(aws, "fields operation, requestId, input.inputTokenCount as tokens_in, output.outputTokenCount as tokens_out"
                            " | limit 100", since, sleep)
-        if len(rows) >= expected:
+        calls = [row for row in rows if {"requestId", "tokens_in", "tokens_out"}.issubset(row)]
+        if len(calls) >= expected:
             break
         sleep(15)
     found = _query(aws, f"filter @message like /{MARKER}/ | stats count(*) as found", since, sleep)
-    return rows, int(found[0]["found"]) if found else 0
+    return calls, {"records": len(calls), "expected": expected, "other_records": len(rows) - len(calls),
+                   "search_hits": int(found[0]["found"]) if found else 0}
 
 
 # ---------- cleanup ----------
@@ -348,9 +353,7 @@ def _measure(aws: Clients, account: str, budget: Budget, clock: Callable[[], flo
     result["streams"], result["cut"], cut_id = run_streams(aws, budget, clock)
     flow, alias = create_flow(aws, flow_role, sleep)
     result["flow"] = run_flow(aws, budget, flow, alias)
-    expected = STREAMS + FLOW_CALLS * len(MESSAGES)
-    rows, hits = read_logs(aws, since, expected, sleep)
-    result["logging"] = {"records": len(rows), "expected": expected, "search_hits": hits}
+    rows, result["logging"] = read_logs(aws, since, STREAMS + FLOW_CALLS * len(MESSAGES), sleep)
     result["cost_usd"] = _cost(rows, result["flow"])
     for row in rows:
         if row["requestId"] == cut_id:

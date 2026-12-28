@@ -1,0 +1,11 @@
+{
+  "source": "CloudWatch, namespace AWS/Bedrock, dimension ModelId, period 60 s, read with the read-only role",
+  "read": "2026-12-28",
+  "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "minutes_utc": [
+    {"minute": "2026-12-28T19:11:00Z", "invocations": 8, "input_tokens": 10924, "output_tokens": 3967},
+    {"minute": "2026-12-28T19:12:00Z", "invocations": 12, "input_tokens": 3092, "output_tokens": 735}
+  ],
+  "second_minute_calls_by_output_tokens": {"up_to_5": 6, "up_to_20": 6, "total": 12},
+  "second_minute_output_tokens_of_the_six_shortest": 21
+}

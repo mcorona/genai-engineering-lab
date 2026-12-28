@@ -3,10 +3,10 @@
 > Spanish names (folders, files, JSON keys, flags, stack names, status values) are explained in the [glossary](../docs/glossary.md). This week's own files and names are in English.
 
 The AWS Certified Generative AI Developer - Professional exam (AIP-C01), read skill by skill against what this lab built and
-measured. Everything here runs offline at $0. The plan, with its decisions and log, is [Fas5Sema23.md](Fas5Sema23.md).
+measured. Everything here runs offline at $0, except three small live checks on Bedrock. The plan, with its decisions and log, is [Fas5Sema23.md](Fas5Sema23.md).
 
-**Status: in progress.** The map, the labs, the guides and the question bank are done. The first official practice set and
-the optional live checks wait for Manuel.
+**Status: in progress.** The map, the labs, the guides and the question bank are done. The first official practice set
+waits for Manuel.
 
 ## The coverage map
 
@@ -31,6 +31,16 @@ Both use the standard library only and replace AWS with a fake in memory. They s
 
 **Limitations:** the breaker's state lives in one process, so Lambda functions running side by side would need a shared store. The sync
 expects each tenant's whole document set, not a stream of changes.
+
+## The live checks on Bedrock
+
+[results/live_checks.md](results/live_checks.md): one small run on 2026-12-28, for 0.0430 USD at most, with everything deleted at the end.
+
+- **Streaming:** the first text at 0.60 s, against 3.65 s for the whole answer (medians of 9).
+- **Invocation logging:** the calls and one prompt found again with Logs Insights.
+- **Bedrock Flows:** 5 of 5 messages took the expected branch.
+
+[`bedrock_checks.py`](live/bedrock_checks.py) prints its plan and calls nothing unless it gets `--yes`.
 
 ## Study
 

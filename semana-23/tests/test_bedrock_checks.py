@@ -180,7 +180,7 @@ def test_a_run_measures_the_three_checks_and_leaves_nothing(world):
     assert result["cut"] == {"deltas_read": 5, "tokens_in": 900, "tokens_out": 400}
     assert [r["branch"] for r in result["flow"]] == [r["expected"] for r in result["flow"]]
     assert {r["branch"] for r in result["flow"]} == {"complaint", "order"}
-    assert result["logging"] == {"records": 20, "expected": 20, "search_hits": 1}
+    assert result["logging"] == {"records": 20, "expected": 20, "other_records": 0, "search_hits": 1}
     assert result["error"] is None and result["left"] == [] and result["cleanup_errors"] == []
     assert (world.groups, world.roles, world.flows, world.logging) == (set(), {}, {}, None)
 
@@ -194,7 +194,7 @@ def test_the_cost_comes_from_the_logged_tokens(world):
 def test_the_result_has_no_account_id(world):
     world.fail["create_flow"] = [error("ValidationException", f"arn:aws:iam::{ACCOUNT}:role/x")]
     result = run(world)
-    assert "<account>" in result["error"] and ACCOUNT not in json.dumps(result)
+    assert "<arn>" in result["error"] and ACCOUNT not in json.dumps(result)
 
 
 # ---------- it stops, and still cleans up ----------
@@ -522,3 +522,24 @@ def test_the_refusal_names_the_amount_and_the_cap():
         budget = B.Budget(cap_usd=0.20)
         budget.reserve(0.1)
         budget.reserve(0.2)
+
+
+def test_a_record_that_is_not_a_model_call_is_counted_apart(world):
+    """The live run of 2026-12-28 found 21 records for 20 calls, and at least one had no tokens: the script stopped there."""
+    whole = world.on_get_query_results
+
+    def with_an_extra_record(params):
+        reply = whole(params)
+        if params["queryId"] == "all":
+            reply["results"].insert(0, [{"field": "operation", "value": "Other"}])
+        return reply
+    world.on_get_query_results = with_an_extra_record
+    result = run(world)
+    assert result["error"] is None and result["cut"]["tokens_out"] == 400
+    assert result["logging"] == {"records": 20, "expected": 20, "other_records": 1, "search_hits": 1}
+
+
+def test_an_error_never_names_who_ran_it():
+    who = "arn:aws:sts::" + ACCOUNT + ":assumed-role/Admin/some.one@" + "example.com"
+    assert B.redact(f"User: {who} is not authorized") == "User: <arn> is not authorized"
+    assert B.redact("some.one@" + "example.com, account " + ACCOUNT) == "<email>, account <account>"
