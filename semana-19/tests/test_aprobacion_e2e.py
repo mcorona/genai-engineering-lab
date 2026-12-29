@@ -238,6 +238,21 @@ def test_topes_en_el_codigo_y_simulacion_sin_aws(monkeypatch, capsys):
     assert A.main([]) == 0 and "Simulation" in capsys.readouterr().out
 
 
+def test_a_new_run_can_leave_the_evidence_of_week_19_as_it_is(monkeypatch, tmp_path):
+    class Aws:
+        def __init__(self, perfil):
+            pass
+
+        def cuentas(self):
+            return []
+    monkeypatch.setattr(A, "AwsAprobacion", Aws)
+    monkeypatch.setattr(A, "flujo", lambda *a, **k: {"pasos": [{"paso": 0, "ok": False, "comprobacion": "x"}]})
+    antes = (A.SALIDA / A.ARCHIVO).read_bytes()
+    assert A.main(["--yes", "--output", str(tmp_path / "live")]) == 1
+    assert json.loads((tmp_path / "live" / A.ARCHIVO).read_text(encoding="utf-8"))["pasos"][0]["paso"] == 0
+    assert (A.SALIDA / A.ARCHIVO).read_bytes() == antes
+
+
 def test_the_live_check_reuses_the_eval_of_activity_8_from_its_file():
     E = A._eval_aws()
     assert Path(E.__file__) == S19 / "eval" / "eval_aws.py"

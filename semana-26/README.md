@@ -30,6 +30,7 @@ with its decisions and log, is [Fas6Sema26.md](Fas6Sema26.md).
 | [AI policy](governance/ai_policy.md), [forbidden uses](governance/forbidden_uses.md), [literacy plan](governance/literacy_plan.md), [incident procedure](governance/incident_procedure.md) | The governance documents, all drafts. The last one has the way to switch the agent off |
 | [Blank assessment for clients](template/README.md) | The same form, empty, with help for each field and an invented example |
 | [The three defects](results/defects.md) | Why each one happened, how it was fixed in the code, and what a run on AWS has to show |
+| [The live run on AWS](results/live_run.md) | What that run costs, its steps and what each verdict means. It has not run yet |
 | [Sources](results/sources.md) and [review](results/review.md) | What confirms each clause, and what the independent reviews found |
 
 ## How it works

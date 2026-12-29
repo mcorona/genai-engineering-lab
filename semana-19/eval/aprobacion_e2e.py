@@ -51,7 +51,7 @@ TOPE_USD = 0.20
 TOPE_TOKENS = 100_000
 ESPERA_MAXIMA_DE_PRUEBA_S = 600       # the expiry part needs the short wait deployed; 24 h would never end here
 CANTIDAD = 5
-FECHA_REQUERIDA = "2026-12-15"
+FECHA_REQUERIDA = "2027-06-30"        # after the day of the run: the model may object to a date in the past
 SALIDA = S19 / "resultados" / "eval_aws"
 ARCHIVO = "aprobacion_e2e.json"
 ESTADOS_DECIDIDOS = ("APPROVED", "REJECTED")
@@ -395,6 +395,7 @@ def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested func
     import os
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--si", "--yes", action="store_true", help="act (by default it only simulates)")
+    ap.add_argument("--salida", "--output", type=Path, default=SALIDA, help="the folder of the result (default: week 19's)")
     a = ap.parse_args(argv)
     if not a.si:
         print(json.dumps(plan(), ensure_ascii=False, indent=2))
@@ -407,8 +408,8 @@ def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested func
     resultado = flujo(aws, medir=medir, tope=tope)
     resultado.update({"fecha": time.strftime("%Y-%m-%d"), "tope": {"usd": TOPE_USD, "tokens": TOPE_TOKENS},
                       "gasto": {"usd": round(tope.gastado_usd, 6), "tokens": tope.gastado_tokens}})
-    SALIDA.mkdir(parents=True, exist_ok=True)
-    archivo = SALIDA / ARCHIVO
+    a.salida.mkdir(parents=True, exist_ok=True)
+    archivo = a.salida / ARCHIVO
     archivo.write_text(json.dumps(redactar(resultado, aws.cuentas()), ensure_ascii=False, indent=2, sort_keys=True) + "\n",
                        encoding="utf-8")
     print(archivo)
