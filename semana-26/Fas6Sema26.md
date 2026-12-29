@@ -142,3 +142,5 @@ next one is merged.
   that harm went from low to medium (now 4 high, 12 medium and 2 low), and a wrong figure was cited in the wrong run ([review.md](results/review.md)).
 - 2026-12-28: week 25's file corrected. Two risks went from low to medium, and two gaps became partial.
 - 2026-12-28: criterion 26 is met, with notes. The decision waits for Manuel's signature.
+- 2026-12-28: after the close, Manuel asked to fix the three defects first. They are fixed in the code of week 19 and tested offline
+  ([defects.md](results/defects.md)). No rating changed, because no run on AWS has shown it.

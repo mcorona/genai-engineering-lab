@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]      # not resolved: the mutator's worker is a symlink overlay
 sys.path.insert(0, str(S19))
 
 from agente import capa_determinista as C  # noqa: E402
@@ -57,6 +57,20 @@ def test_la_regla_de_riesgo_llega_en_los_dos_idiomas_y_es_la_de_la_semana_13():
     (r,) = [x for x in res["reglas"] if x["id"] == "R-RIESGO"]
     assert r["definicion"] == riesgo["es"] and r["definition"] == riesgo["en"] and r["fuente"] == riesgo["fuente"]
     assert llamar("buscar_regla_negocio", {"consulta": "R-COB"})["reglas"][0]["id"] == "R-COB"
+
+
+def test_la_regla_del_punto_de_reorden_dice_que_hacer_si_la_pregunta_habla_de_cada_almacen():
+    """Week 26: s02 asks for products below the reorder point "in at least one warehouse"; the rule says total stock and
+    the prompt says to apply it exactly, so 2 of 5 runs added the warehouses up and left out SKU-0108."""
+    reglas = {r["id"]: r for r in llamar("buscar_regla_negocio", {"consulta": "punto de reorden"})["reglas"]}
+    regla = {r["id"]: r for r in REGLAS}["R-REORDEN"]
+    assert reglas["R-REORDEN"]["definicion"] == regla["es"] and reglas["R-REORDEN"]["definition"] == regla["en"]
+    assert "exidet.exi_qty" in reglas["R-REORDEN"]["alcance"] and "sin sumar" in reglas["R-REORDEN"]["alcance"]
+    assert "at least one warehouse" in reglas["R-REORDEN"]["scope"] and "do not add" in reglas["R-REORDEN"]["scope"]
+    # s01 asks for the stock "summed across all warehouses": the total still applies there, and by default.
+    assert "suma de todos los almacenes" in reglas["R-REORDEN"]["alcance"]
+    assert "summed across all warehouses" in reglas["R-REORDEN"]["scope"]
+    assert [i for i, r in reglas.items() if "alcance" in r or "scope" in r] == ["R-REORDEN"]
 
 
 def test_sin_coincidencias_sugiere_los_ids_y_argumentos_extra_se_rechazan():

@@ -75,7 +75,7 @@ From the [log](../Fas5Sema22.md#log) and the activity plans:
 
 ## 4. What stays open
 
-- **Security gaps of the port.** [paridad_seguridad.md](paridad_seguridad.md#summary) counts 14 gaps over 58 rows, with 20 rows not ported. In the lab,
+- **Security gaps of the port.** [paridad_seguridad.md](paridad_seguridad.md#summary) counts 14 gaps over 59 rows, with 21 rows not ported. In the lab,
   none is above low. In production, the sign-in settings (T1.5) are high; the shared rate limit (T1.6), Firestore's encryption (T2.1), the single
   database reader (T4.4), the missing service perimeter (T9.1) and the reach of the spend cap (T11.2) are medium.
 - **Attack cases not measured: 19 of 49.** They are not counted as defenses ([ataques_gcp.md](ataques_gcp.md#1-the-result)). The sanitizer's fix was

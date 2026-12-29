@@ -23,7 +23,7 @@ COPY semana-17/presupuestos/__init__.py semana-17/presupuestos/estimacion.py sem
      semana-17/presupuestos/
 COPY semana-19/agente/capa_determinista.py semana-19/agente/cliente_gateway.py semana-19/agente/construccion.py \
      semana-19/agente/converse_adaptador.py semana-19/agente/escritor_orden.py semana-19/agente/exportador.py \
-     semana-19/agente/handler.py semana-19/agente/metricas.py semana-19/agente/modelo.py semana-19/agente/otlp.py \
+     semana-19/agente/handler.py semana-19/agente/idioma.py semana-19/agente/metricas.py semana-19/agente/modelo.py semana-19/agente/otlp.py \
      semana-19/agente/perillas.py semana-19/agente/presupuesto.py semana-19/agente/ruteo.py \
      semana-19/agente/significados.py semana-19/agente/sumidero_logs.py semana-19/agente/traza.py \
      semana-19/agente/trazado.py semana-19/agente/

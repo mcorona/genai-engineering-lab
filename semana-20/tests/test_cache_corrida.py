@@ -127,8 +127,17 @@ def test_columnas_por_paso_y_aciertos():
     assert l["region"] is None and len(l["pasos_modelo"]) == 3 and l["spans_modelo_validos"] is True
 
 
-@pytest.mark.parametrize("fila", [{**FILA, "pasos": 2},                  # another warm-up task's call leaked in
-                                  {**FILA, "spans_completos": False}])   # spans incomplete or not the task's own
+def test_una_correccion_del_idioma_es_una_llamada_mas_en_el_mismo_paso():
+    """Week 26: the loop counts one step and the model was called twice; the agent line has one duration per call."""
+    (l,) = CORR.columnas({"filas": [{**FILA, "pasos": 2}]}, [{"id": "s03-es", "fase": "principal"}])
+    assert l["spans_modelo_validos"] is True and len(l["pasos_modelo"]) == 3
+
+
+@pytest.mark.parametrize("fila", [
+    {**FILA, "pasos": 2, "duracion_pasos_ms": [900.0, 600.0]},          # another warm-up task's call leaked in
+    {**FILA, "pasos": 2, "duracion_pasos_ms": None},                    # nothing says how many calls there were
+    {**FILA, "pasos": 4},                                               # a step with no call (the budget stopped it)
+    {**FILA, "spans_completos": False}])                                # spans incomplete or not the task's own
 def test_spans_de_modelo_que_no_cuadran_con_la_tarea_no_dan_columnas(fila):
     (l,) = CORR.columnas({"calentamiento": [fila]}, [{"id": "s03-es", "fase": "calentamiento"}])
     assert l["spans_modelo_validos"] is False

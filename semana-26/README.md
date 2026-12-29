@@ -17,7 +17,7 @@ with its decisions and log, is [Fas6Sema26.md](Fas6Sema26.md).
 - **None of the 38 controls of ISO/IEC 42001 is fully covered.** The technical side has something to show. What is missing is an organization: names, signatures, goals and
   audits.
 - **The assessment found three defects that the pass rates had hidden:** the approver's missing view, English questions answered in Spanish, and a list of products to
-  reorder that left one out, in two of five runs.
+  reorder that left one out, in two of five runs. The three are [fixed in the code](results/defects.md) and tested offline. No run on AWS has shown it yet, so no rating changed.
 
 ## What is here
 
@@ -29,6 +29,7 @@ with its decisions and log, is [Fas6Sema26.md](Fas6Sema26.md).
 | [Energy](results/energy.md) | How much a question may use, as a range with its assumptions |
 | [AI policy](governance/ai_policy.md), [forbidden uses](governance/forbidden_uses.md), [literacy plan](governance/literacy_plan.md), [incident procedure](governance/incident_procedure.md) | The governance documents, all drafts. The last one has the way to switch the agent off |
 | [Blank assessment for clients](template/README.md) | The same form, empty, with help for each field and an invented example |
+| [The three defects](results/defects.md) | Why each one happened, how it was fixed in the code, and what a run on AWS has to show |
 | [Sources](results/sources.md) and [review](results/review.md) | What confirms each clause, and what the independent reviews found |
 
 ## How it works
@@ -79,5 +80,4 @@ requests.
 **Week 28, the ISO/IEC 42001 Lead Implementer course,** receives the [38 controls and the clauses](results/statement_of_applicability.md), as a worked example to read
 again with the full text of the standard.
 
-**With no date yet:** show the order to its approver, answer in the language of the question, the list that leaves out a product, the
-second factor at sign-in, and a test of the switch.
+**With no date yet:** a run on AWS of the three fixes, the second factor at sign-in, and a test of the switch.

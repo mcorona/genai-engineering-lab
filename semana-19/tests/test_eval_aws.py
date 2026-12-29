@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]      # not resolved: the mutator's worker is a symlink overlay
 RAIZ = S19.parent
 sys.path.insert(0, str(S19))
 
@@ -301,6 +301,15 @@ def test_exito_con_intervalo_de_wilson_por_idioma_y_total():
     r = E.resumen_exito(filas)
     assert (r["es"]["exito"], r["en"]["exito"], r["total"]["tasa"]) == (9, 10, 0.95)
     assert r["total"]["ic95"][0] == round(E.wilson(19, 20)[0], 3) and r["en"]["ic95"][1] == 1.0
+
+
+def test_los_avisos_nombran_lo_que_la_tasa_de_exito_no_ve():
+    """Week 26: neither defect changed a pass rate. The recorded run of week 20's cache shows both."""
+    datos = json.loads((E.RAIZ / "semana-20" / "resultados" / "cache" / "crudo_eval.json").read_text(encoding="utf-8"))
+    assert E.resumen_avisos(datos["calentamiento"], datos["filas"]) == {
+        "respuesta_en_otro_idioma": ["r02-en", "c06-en", "n01-en"], "calentamiento_sin_exito": ["s02-es"]}
+    assert E.resumen_avisos([], [{"id_tarea": "x-en", "idioma": "en", "estado": "no_corrida"}]) == {
+        "respuesta_en_otro_idioma": [], "calentamiento_sin_exito": []}
 
 
 # ---------------------------------------------------------------- regression against the baselines

@@ -20,7 +20,7 @@
    a list of products to reorder with one missing.
 2. **Check before you act.** Compare the figure or the list with today's report when money or a customer depends on it.
 3. **It may give up.** It failed to answer 3 or 4 of the 20 test questions. Ask in another way, or ask a colleague.
-4. **It may answer in Spanish** when you ask in English. That is a known error: report it.
+4. **It may answer in Spanish** when you ask in English. A fix is in the code and was not tried on AWS yet: if it happens, report it.
 5. **Do not ask about people.** The [forbidden uses](forbidden_uses.md) say why.
 
 ## Approvers: before each order

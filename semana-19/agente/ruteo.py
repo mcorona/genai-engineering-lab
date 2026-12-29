@@ -15,43 +15,17 @@ resend fits and with which max_tokens (None: it does not, and the cheap answer s
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass
 from typing import Callable
 
 from agente.converse_adaptador import peticion_a_converse, respuesta_a_anthropic
+from agente.idioma import idioma_de, tarea_sin_bloque
 
 # The deterministic layer's error types (agente/capa_determinista.py, week 17's core): a block, not a tool failure.
 TIPOS_BLOQUEO = ("guardrail", "herramienta_desconocida")
 # The loop's own error type when `responder`'s input does not validate (semana-13/agente/loop.py).
 TIPO_RESPUESTA_INVALIDA = "respuesta_invalida"
 ESTADOS_SIN_RESPUESTA = ("abstenida", "requiere_aclaracion")
-# The eval appends an English block with the output keys to every task (semana-13 `mensaje_tarea`); the task's own
-# language is read before it.
-_CORTE_TAREA = "\n\nOutput keys to report"
-_PALABRAS = {
-    "es": {"el", "la", "los", "las", "de", "del", "que", "y", "en", "un", "una", "por", "para", "con", "es", "son",
-           "hay", "se", "su", "sus", "al", "lo", "como", "más", "está", "están", "fue", "cuántos", "cuántas", "qué",
-           "cuál", "cuáles"},
-    # No SQL keywords (from, and, in, on, by, not, is), so a SQL text decides nothing.
-    "en": {"the", "of", "to", "are", "what", "which", "how", "many", "much", "for", "with", "there", "this", "that",
-           "it", "be", "has", "have", "were", "was", "items", "total"},
-}
-
-
-def idioma_de(texto: str) -> str | None:
-    """"es", "en" or None (too little text, or no clear winner): at least 3 function words, twice the other's."""
-    palabras = re.findall(r"[a-záéíóúñü]+", (texto or "").lower())
-    es = sum(p in _PALABRAS["es"] for p in palabras)
-    en = sum(p in _PALABRAS["en"] for p in palabras)
-    if es + en < 3:
-        return None
-    if es >= 2 * en and es > en:
-        return "es"
-    if en >= 2 * es and en > es:
-        return "en"
-    return None
-
 
 @dataclass(frozen=True)
 class Candidato:
@@ -94,7 +68,7 @@ def senales_de_peticion(cuerpo: dict) -> list[str]:
 def _tarea(cuerpo: dict) -> str:
     primero = cuerpo["messages"][0]["content"]
     texto = primero if isinstance(primero, str) else " ".join(b.get("text", "") for b in primero if isinstance(b, dict))
-    return texto.split(_CORTE_TAREA, 1)[0]
+    return tarea_sin_bloque(texto)
 
 
 def senales_de_respuesta(crudo: dict, idioma_tarea: str | None) -> list[str]:

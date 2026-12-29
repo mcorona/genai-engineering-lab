@@ -446,6 +446,55 @@ def test_una_excepcion_de_model_armor_bloquea_la_pregunta_sin_su_texto():
     assert CORREO not in json.dumps(fila(montaje), ensure_ascii=False)
 
 
+QUESTION_EN = "Which suppliers are in the warehouse?"
+ANSWER_ES = "Hay 3 proveedores en el almacén de Guadalajara."
+ANSWER_EN = "There are 3 suppliers in the Guadalajara warehouse."
+
+
+def test_english_correction_is_priced_and_checked_before_storage():
+    model = ModeloGuionado([llamada_gemini("describir_esquema", {}), responder_gemini(respuesta=ANSWER_ES),
+                            responder_gemini(respuesta=ANSWER_EN)])
+    guard, lines = ModelArmorFalso(), []
+    setup = montar(modelo=model, guardia=guard, exportar=lines.append)
+    setup["db"].documentos[("consultas", ID)] = documento_en_curso()
+    atender_con(setup, cuerpo_valido(pregunta=QUESTION_EN))
+    assert fila(setup)["respuesta"] == ANSWER_EN
+    assert ANSWER_EN in guard.llamadas[-1][1]["model_response_data"]["text"]
+    calls = [json.loads(line)["attrs"] for line in lines if json.loads(line)["attrs"]["gen_ai.operation.name"] == "chat"]
+    assert len(calls) == len(model.pedidos) == 3 and all(x["lab.cost.usd"] > 0 for x in calls)
+
+
+@pytest.mark.parametrize("stage", ["entrada", "salida"])
+def test_english_model_armor_refusals_do_not_expose_the_answer(stage):
+    model = ModeloGuionado([llamada_gemini("describir_esquema", {}), responder_gemini(respuesta=ANSWER_ES),
+                            responder_gemini(respuesta=ANSWER_EN)])
+    guard = ModelArmorFalso(**{stage: veredicto_coincidencia()})
+    setup = montar(modelo=model, guardia=guard)
+    setup["db"].documentos[("consultas", ID)] = documento_en_curso()
+    atender_con(setup, cuerpo_valido(pregunta=QUESTION_EN))
+    row = fila(setup)
+    assert row["estado"] == "abstenida" and row["respuesta"].startswith("I cannot")
+    assert len(model.pedidos) == (0 if stage == "entrada" else 3)
+    assert ANSWER_EN not in str(row) and ANSWER_ES not in str(row) and "idioma_corregido" not in str(row)
+
+
+def test_no_language_retry_after_worker_deadline(monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr(agente_gcp.time, "monotonic", lambda: clock[0])
+
+    class SlowModel(ModeloGuionado):
+        def generate_content(self, **pedido):
+            if self.pedidos:
+                clock[0] += 99.0
+            return super().generate_content(**pedido)
+
+    model = SlowModel([llamada_gemini("describir_esquema", {}), responder_gemini(respuesta=ANSWER_ES)])
+    setup = montar(modelo=model)
+    setup["db"].documentos[("consultas", ID)] = documento_en_curso()
+    atender_con(setup, cuerpo_valido(pregunta=QUESTION_EN))
+    assert len(model.pedidos) == 2 and "idioma_distinto" in fila(setup)["decisiones_json"]
+
+
 def test_una_salida_bloqueada_no_guarda_ni_la_respuesta_ni_los_resultados():
     resultado = {"clave": "total", "sql": "SELECT 1", "valor": 1}
     modelo = ModeloGuionado([llamada_gemini("describir_esquema", {}),

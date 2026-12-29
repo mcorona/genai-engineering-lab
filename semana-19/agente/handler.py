@@ -17,11 +17,12 @@ from __future__ import annotations
 import re
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
 from typing import Callable
 
 from agente import capa_determinista as C
+from agente import idioma as I
 from agente import metricas
 from agente import significados as S
 from agente.cliente_gateway import TokenVencido
@@ -40,7 +41,10 @@ MOTIVO_PRESUPUESTO = {"presupuesto_usd": "presupuesto_tarea", "presupuesto_token
 # gen_ai.tool.type "function" for the direct call, "extension" for a tool reached through the gateway (agent side,
 # bridging to an external API). Activity 7.
 TIPO_DE_HERRAMIENTA = {"directo": "function", "gateway": "extension"}
-TEXTO_TOKEN_VENCIDO = "Tu sesión venció antes de terminar la consulta. Vuelve a iniciar sesión y repite la pregunta."
+TEXTO_TOKEN_VENCIDO = {
+    "es": "Tu sesión venció antes de terminar la consulta. Vuelve a iniciar sesión y repite la pregunta.",
+    "en": "Your session expired before the question was finished. Sign in again and repeat the question.",
+}
 
 
 # The token's data scopes (resource server `legado`, see computo/tokens.py) to the week 17 vocabulary.
@@ -100,7 +104,7 @@ class HerramientasCapadas:
         self.llamadas += 1
         inicio_ns = time.time_ns()
         error, decisiones = C.revisar_herramienta(nombre, args, alcance=self.alcance, peticion=self.pregunta,
-                                                  definiciones=self._defs)
+                                                  definiciones=self._defs, idioma=self.alcance.idioma)
         self.decisiones.extend(decisiones)
         if error is not None:
             return self._span(nombre, args, error, inicio_ns)
@@ -115,7 +119,7 @@ class HerramientasCapadas:
         if nombre == "describir_esquema" and self._buscar is not None:
             res = S.con_significados(res, self.pregunta, buscar=self._buscar)   # before the sanitizer (ADR 0008)
         # H13 (activity 9): the result passes week 17's sanitizer before the model sees it, as in semana-17/guardrails/agente.py.
-        res, de_resultado = C.revisar_resultado(res, getattr(self.alcance, "idioma", "es"))
+        res, de_resultado = C.revisar_resultado(res, self.alcance.idioma)
         self.decisiones.extend(de_resultado)
         return self._span(nombre, args, res, inicio_ns)
 
@@ -143,13 +147,17 @@ def tratar_pregunta(pregunta: str, alcance, *, agente_factory: Callable, llamar_
                     run_id: str | None = None, camino: str = "directo", cerrar: Callable | None = None,
                     precios_por_modelo: dict[str, Precios] | None = None, ruta: str = RUTA,
                     buscar_significados: Callable | None = None, envio_trazas=None,
-                    trazado: Trazado | None = None, marcador: str | None = None) -> Resultado:
+                    trazado: Trazado | None = None, marcador: str | None = None,
+                    plazo_s: float | None = None) -> Resultado:
     """Week 20, activity 7 (ADR 0019): with `envio_trazas` (agente/otlp.EnvioOtlp), the spans also go to X-Ray, in
     `trazado`'s trace (the question's, from the event); without one, in a new trace. `cerrar` ends the tools session (the gateway's MCP session) when the question ends, whatever the outcome.
     Week 20, activity 4: with the router as `api_modelo`, `precios_por_modelo` prices each call at its own model and
     `ruta` ("r1") is the metrics' route. Week 21, activity 6: `marcador` (the red-team system marker, opt-in) feeds the
-    LLM07 output check; production runs without it."""
+    LLM07 output check; production runs without it. Week 26: the language is the question's (agente/idioma.py), and
+    `plazo_s`, the loop's deadline, also stops the correction of an answer in the other language."""
     trazar = None
+    idioma = I.idioma_de_pregunta(pregunta)
+    alcance = replace(alcance, idioma=idioma or alcance.idioma)
     if envio_trazas is not None:
         trazar = (trazado or Trazado.desde_evento(None)).exportador(envio_trazas, recurso=RECURSO_TRAZAS)
     try:
@@ -157,39 +165,64 @@ def tratar_pregunta(pregunta: str, alcance, *, agente_factory: Callable, llamar_
                        definiciones=definiciones, api_modelo=api_modelo, politica=politica, precios=precios,
                        exportar=exportar, run_id=run_id or uuid.uuid4().hex[:12], camino=camino,
                        inicio=time.monotonic(), precios_por_modelo=precios_por_modelo, ruta=ruta,
-                       buscar_significados=buscar_significados, trazar=trazar, marcador=marcador)
+                       buscar_significados=buscar_significados, trazar=trazar, marcador=marcador, idioma=idioma,
+                       plazo_s=plazo_s)
     finally:
         if cerrar is not None:
             cerrar()
 
 
+# Like salida_vinculo and salida_canario, `salida_idioma` and its reasons are not in week 17's locked list of the spans:
+# the decisions go in the answer and in the eval's rows, and no span carries them.
+ACCION_IDIOMA = {I.CORREGIDO: "sanitize", I.DISTINTO: "allow"}
+
+
+def _con_idioma(api, idioma, presupuesto, *, corregir: bool, inicio: float, plazo_s: float | None) -> I.EnSuIdioma:
+    """Fixed AWS and Google Cloud routes can retry once. The AWS router handles language itself (ADR 0015).
+    Pricing is independent of routing: Google Cloud prices a single fixed model through the per-model budget."""
+    def hay_tiempo() -> bool:
+        return plazo_s is None or time.monotonic() - inicio < plazo_s
+    return I.EnSuIdioma(api, idioma if corregir else None, presupuesto, hay_tiempo)
+
+
+def _revisar_salida(final, del_idioma: str | None, pregunta: str, herramientas: HerramientasCapadas, marcador):
+    """(the final answer after the output checks, their decisions). Without a final answer there is nothing to check."""
+    if final is None:
+        return None, []
+    decisiones = []
+    if del_idioma is not None:
+        decisiones.append(N.Decision("salida_idioma", "output", ACCION_IDIOMA[del_idioma], del_idioma))
+    final, de_salida = C.revisar_final(final, conocidas=C.conocidas_de(pregunta), herramientas_ok=herramientas.llamadas,
+                                       idioma=herramientas.alcance.idioma, marcador=marcador)
+    return final, [*decisiones, *de_salida]
+
+
 def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definiciones, api_modelo, politica, precios,
             exportar, run_id, camino, inicio, precios_por_modelo, ruta, buscar_significados=None,
-            trazar=None, marcador=None) -> Resultado:
+            trazar=None, marcador=None, idioma=None, plazo_s=None) -> Resultado:
     decisiones: list = []
     motivo, de_entrada = C.revisar_entrada(pregunta)
     decisiones.extend(de_entrada)
     if motivo is not None:
-        texto = N.texto_de_rechazo_de_entrada(motivo, "es")
+        texto = N.texto_de_rechazo_de_entrada(motivo, alcance.idioma)
         return _cerrar(run_id, alcance, "abstenida", texto, decisiones, None, None, exportar, politica, "guardrail_entrada",
                        inicio=inicio, ruta=ruta, trazar=trazar)
 
     presupuesto = Presupuesto(politica, MODELO, precios, precios_por_modelo=precios_por_modelo)
     herramientas = HerramientasCapadas(llamar_herramienta, definiciones, alcance, pregunta, decisiones, camino,
                                        buscar_significados)
-    agente = agente_factory(presupuesto.envolver(api_modelo), herramientas)
-    tarea = {"id": f"consulta-{run_id}", "tarea": pregunta}
+    api = _con_idioma(presupuesto.envolver(api_modelo), idioma, presupuesto, corregir=ruta == RUTA,
+                      inicio=inicio, plazo_s=plazo_s)
+    agente = agente_factory(api, herramientas)
+    tarea = {"id": f"consulta-{run_id}", "tarea": pregunta + I.PETICION.get(idioma, "")}
     try:
         r = agente.resolver(tarea)
     except TokenVencido:   # fail closed: the loop stops here, with week 17's state for a run that could not finish
-        return _cerrar(run_id, alcance, "error", TEXTO_TOKEN_VENCIDO, decisiones, None, presupuesto, exportar, politica,
-                       "otro", herramientas=herramientas, inicio=inicio, ruta=ruta, trazar=trazar)
+        return _cerrar(run_id, alcance, "error", TEXTO_TOKEN_VENCIDO[alcance.idioma], decisiones, None, presupuesto,
+                       exportar, politica, "otro", herramientas=herramientas, inicio=inicio, ruta=ruta, trazar=trazar)
 
-    final = r.final
-    if final is not None:
-        final, de_salida = C.revisar_final(final, conocidas=C.conocidas_de(pregunta),
-                                           herramientas_ok=herramientas.llamadas, marcador=marcador)
-        decisiones.extend(de_salida)
+    final, de_salida = _revisar_salida(r.final, api.decision(r.final), pregunta, herramientas, marcador)
+    decisiones.extend(de_salida)
     estado = r.estado if final is None else final["estado"]
     texto = (final or {}).get("respuesta", "")
     motivo_fin = r.motivo
@@ -255,7 +288,7 @@ def _cerrar(run_id, alcance, estado, texto, decisiones, r, presupuesto, exportar
         "user.id": esquema.seudonimo(alcance.usuario),
         "lab.tenant.id": alcance.tenant,
         "lab.task.id": f"consulta-{run_id}",
-        "lab.task.language": "es",
+        "lab.task.language": alcance.idioma,
         "lab.run.id": run_id,
         "lab.schema.version": esquema.SCHEMA_VERSION,
         "lab.model.scripted": False,
@@ -319,7 +352,8 @@ def handler(event: dict, context, deps: dict | None = None) -> dict:
     trazado = Trazado.desde_evento(event.get("traza"))
     d = deps or construir_deps(event.get("token"), event.get("max_segundos"), trazado)
     try:
-        res = tratar_pregunta(event["pregunta"], alcance, run_id=run_id_de(event.get("id")), trazado=trazado, **d)
+        res = tratar_pregunta(event["pregunta"], alcance, run_id=run_id_de(event.get("id")), trazado=trazado,
+                              plazo_s=event.get("max_segundos"), **d)
     finally:
         _vaciar_spans(d.get("exportar"))
     return {"estado": res.estado, "respuesta": res.respuesta, "decisiones": res.decisiones, "resultados": res.resultados,

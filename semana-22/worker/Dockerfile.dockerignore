@@ -31,6 +31,7 @@
 !semana-19/agente/escritor_orden.py
 !semana-19/agente/exportador.py
 !semana-19/agente/handler.py
+!semana-19/agente/idioma.py
 !semana-19/agente/metricas.py
 !semana-19/agente/modelo.py
 !semana-19/agente/otlp.py

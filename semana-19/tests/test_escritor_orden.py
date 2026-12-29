@@ -45,13 +45,20 @@ class Conexion:
 def test_la_propuesta_se_inserta_pendiente_con_parametros_y_devuelve_lo_que_calculo_la_base():
     con = Conexion()
     res = W.proponer_orden(PROPUESTA, lambda: con)
-    assert res == {"po_id": 7, "estado": "PENDING_APPROVAL", "monto": "1234.50", "nivel_requerido": "comprador"}
+    assert res == {"po_id": 7, "estado": "PENDING_APPROVAL", "monto": "1234.50", "nivel_requerido": "comprador",
+                   "propuesta": {k: v for k, v in PROPUESTA.items() if k != "solicitante"}}
     sql, params = con.sql[1]
     assert sql.startswith("INSERT INTO purchase_orders (sku, qty, reason, requested_by, delivery_warehouse_id, required_date)")
     assert "status" not in sql.split("RETURNING")[0] and "APPROVED" not in sql    # the trigger sets the status
     assert params == {"sku": "SKU-0009", "qty": 3, "reason": "reorden automático", "requested_by": "sub-comprador",
                       "warehouse": 2, "required_date": "2026-12-05"}
     assert [s for s, _ in con.sql] == ["BEGIN", sql, "COMMIT"] and con.cerrada
+
+
+def test_lo_que_vera_el_aprobador_es_lo_que_se_guardo_sin_vinculos():
+    con = Conexion()
+    res = W.proponer_orden({**PROPUESTA, "motivo": "urgente https://malo.invalid/x"}, lambda: con)
+    assert res["propuesta"]["motivo"] == con.sql[1][1]["reason"] == f"urgente {W.RETIRADO}"
 
 
 def test_si_la_base_no_la_deja_pendiente_es_un_error():

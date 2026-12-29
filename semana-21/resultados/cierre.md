@@ -94,7 +94,7 @@ were read on 2026-12-22 with Semgrep (`p/default` and `p/owasp-top-ten`) and osv
 |---|---|---|---|
 | Semgrep | `insufficient-rsa-key-size` | [`semana-14/servidor/lab.py`](../../semana-14/servidor/lab.py), line 73 | A 2048-bit key, created on each run to sign the tokens of a local test issuer; the rule asks for more |
 | Semgrep | `insufficient-rsa-key-size` | [`semana-17/aprobaciones/identidad.py`](../../semana-17/aprobaciones/identidad.py), line 59 | The same, in week 17's test issuer |
-| osv-scanner | `transformers` 5.19.0, GHSA-p9cj-vqc4-6qf6 (high), fixed in 5.25.0 | [`semana-21/entornos/garak/requirements.txt`](../entornos/garak/requirements.txt) | garak's isolated environment, used offline; a new pin means running the scanner again |
+| osv-scanner | `transformers` 5.19.0, GHSA-p9cj-vqc4-6qf6 (high), fixed in 5.25.0 | [`semana-21/entornos/garak/requirements.txt`](../entornos/garak/requirements.txt) | garak's isolated environment, used offline. Checked again on 2026-12-28: garak 0.17.1 needs `transformers` below 5.20.0, and garak 0.18.0 also resolves to 5.19.0, so neither can take the fix. Check again with the next garak version; a new pin means running the scanner again |
 
 `eval-semana-21` scans `uv.lock`, the pins only CI installs and the vendored packages, not garak's or PyRIT's
 environments. The pillow exception (GHSA-rr9w-vmjp-9cg9) also applies to both of them.

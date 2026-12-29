@@ -42,6 +42,12 @@ def test_los_tokens_que_cuentan_para_la_cuota_no_incluyen_las_lecturas_de_cache(
     assert L.tokens_cuota(fila(1, entrada=1000, salida=100, escritura=500, lectura=90_000), 5) == 2000
 
 
+def test_una_correccion_del_idioma_cuenta_como_otra_solicitud():
+    m = L.medir([fila(2, pasos_ms=(1000.0, 1000.0, 3000.0))], 0.95, burndown=5)
+    assert m.llamadas_max == 3 and m.paso_max_s == 3.0
+    assert L.medir([{**fila(2), "pasos_modelo": None}], 0.95, burndown=5).llamadas_max == 2
+
+
 def test_la_medicion_usa_solo_la_fase_principal():
     filas = [fila(99, latencia=999.0, fase="calentamiento"), fila(2, latencia=10.0), fila(4, latencia=20.0)]
     m = L.medir(filas, 0.95, burndown=5)
@@ -85,6 +91,7 @@ def test_get_y_aprobaciones():
     assert r["throttling"]["GET /consultas/{id}"] == {"rate": agente * 1.0 * 2.0, "burst": int(2 * agente * 2.0)}
     assert r["throttling"]["POST /aprobaciones/{id}"] == {"rate": 1.0, "burst": 2}
     assert r["throttling"]["$default"] == r["throttling"]["POST /aprobaciones/{id}"]
+    assert r["throttling"]["GET /aprobaciones/{id}"] == r["throttling"]["POST /aprobaciones/{id}"]   # week 26
 
 
 def test_los_plazos_del_agente():

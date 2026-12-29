@@ -59,10 +59,19 @@ def test_maquina_de_aprobacion_con_traza_y_log_sin_datos():
 
 
 def test_ruta_de_aprobacion_exige_el_scope_de_aprobaciones_y_jwt():
-    (ruta,) = [r for r in recursos("AWS::ApiGatewayV2::Route").values()
-               if r["Properties"].get("RouteKey") == "POST /aprobaciones/{id}"]
-    assert ruta["Properties"]["AuthorizationType"] == "JWT"
-    assert ruta["Properties"]["AuthorizationScopes"] == ["legacybridge/aprobaciones"]
+    rutas = {r["Properties"]["RouteKey"]: r["Properties"] for r in recursos("AWS::ApiGatewayV2::Route").values()}
+    for clave in ("POST /aprobaciones/{id}", "GET /aprobaciones/{id}"):       # to decide, and to see what is decided
+        assert rutas[clave]["AuthorizationType"] == "JWT"
+        assert rutas[clave]["AuthorizationScopes"] == ["legacybridge/aprobaciones"]
+        assert rutas[clave]["Target"] == rutas["POST /aprobaciones/{id}"]["Target"]
+
+
+def test_el_escritor_se_actualiza_antes_que_quien_exige_la_propuesta():
+    """The function that stores the token refuses an order without its proposal, which only the new writer sends."""
+    funciones = recursos("AWS::Lambda::Function")
+    (registrar,) = [r for n, r in funciones.items() if n.startswith("FuncionRegistrarToken")]
+    (escritor,) = [n for n in funciones if n.startswith("FuncionEscritor")]
+    assert escritor in registrar["DependsOn"]
 
 
 def test_api_tiene_logs_de_acceso():

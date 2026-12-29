@@ -3,7 +3,7 @@
 ADR 0024 exists and declares the two things Manuel asked for on 2026-12-23: the comparison changes the cloud and the
 model at once while Claude has no quota, and whether the endpoint processes in the United States. It decides every
 pending item of the preparation. The diagram names the eleven trust boundaries of week 19. The security parity covers
-the 58 rows of the week 19 threat model, each with its Google Cloud control or a gap, and every gap carries a
+the 59 rows of the week 19 threat model, each with its Google Cloud control or a gap, and every gap carries a
 severity from ADR 0022's grid (lab and production apart when they differ).
 """
 from __future__ import annotations
@@ -70,7 +70,7 @@ def test_el_diagrama_existe_y_nombra_las_once_fronteras():
 def test_la_paridad_cubre_las_mismas_filas_que_el_modelo_de_amenazas():
     del_modelo = set(FILA.findall(AMENAZAS.read_text(encoding="utf-8")))
     de_la_paridad = set(FILA.findall(PARIDAD.read_text(encoding="utf-8")))
-    assert len(del_modelo) == 58
+    assert len(del_modelo) == 59      # week 26 added T6.8, the route that shows an order to its approver
     assert de_la_paridad == del_modelo
 
 

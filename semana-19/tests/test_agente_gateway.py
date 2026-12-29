@@ -250,7 +250,7 @@ def test_un_token_que_vence_a_mitad_del_bucle_cierra_con_error_y_no_sigue():
                        token=jwt(), abrir_mcp=s.abrir)
     deps["llamar_herramienta"]._reloj = lambda: next(instantes)
     res = H.tratar_pregunta(PREGUNTA, H.alcance_desde_claims(CLAIMS), **deps)
-    assert res.estado == "error" and res.respuesta == H.TEXTO_TOKEN_VENCIDO
+    assert res.estado == "error" and res.respuesta == H.TEXTO_TOKEN_VENCIDO["es"]
     assert len(s.llamadas) == 1 and modelo.turno == 2 and s.cerradas == 1
     ok, vencida, agente = [x for x in res.spans if x["tipo"] != "chat"]
     assert ok["attrs"]["lab.tool.status"] == "ok"
