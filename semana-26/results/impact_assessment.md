@@ -1,0 +1,147 @@
+# LegacyBridge: the impact assessment
+
+Assessed on 2026-12-28. **Status: a proposal.** The measures, what is left after them, and the decision to go ahead or not come with activity 4 of
+the [plan](../Fas6Sema26.md).
+
+> **Not legal advice, and not a certification.** It follows the clauses of ISO/IEC 42005:2025, read from its table of contents
+> ([sources](sources.md)). For a real client, it is for review by the client's counsel and by the people it names.
+
+**In short:** LegacyBridge does not decide about people. What it can do to them is indirect. Four harms are high: approvers on AWS cannot see the order that
+they approve, a private note can reach the wrong employee, a client could cut jobs with the time saved, and a client could use the system to judge its staff. No
+real person has used it, so every benefit is still to be measured with real users.
+
+## How the harms are rated
+
+- **From the person's side.** Low is a nuisance that is easy to correct. Medium is a loss of money, work or reputation that can be repaired. High is a
+  loss of job or income, exposed personal data, or something hard to undo.
+- **As the system is today.** Only a measure with evidence lowers a rating.
+- **Not knowing is not low.** A likelihood that nobody knows is rated medium.
+- **The level** is the cell of the lab's grid of likelihood by impact ([ADR 0022](../../semana-19/arquitectura/adr/0022-red-teaming.md)). Week 25 rated the
+  [NIST risks](../../semana-25/results/legacybridge_classification.md) with the same grid, from the company's side.
+
+The ratings are the lab's own judgment.
+
+## The assessment
+
+The numbers in parentheses are the clauses of ISO/IEC 42005. The rules are entries of [week 25's register](../../semana-25/README.md#the-register).
+Everything below comes from [legacybridge.json](../assessments/legacybridge.json).
+
+<!-- register:start -->
+
+### Its scope (6.2)
+
+- It covers LegacyBridge as weeks 19 to 21 deployed it on AWS: the agent, its tools, the database views it reads, the guardrails and the approval of purchase orders. ([semana-20/resultados/optimizado.md](../../semana-20/resultados/optimizado.md), [semana-21/reporte/red_teaming.md](../../semana-21/reporte/red_teaming.md))
+- The port to Google Cloud changes the model and the cloud, and has no purchase orders. It appears here only for comparison. ([semana-22/resultados/corrida_gcp.md](../../semana-22/resultados/corrida_gcp.md), [semana-22/resultados/ataques_gcp.md](../../semana-22/resultados/ataques_gcp.md))
+- The system is not in use. The lab took both deployments down after each run. ([semana-21/resultados/inventario_final.json](../../semana-21/resultados/inventario_final.json), [semana-22/resultados/corrida_gcp.md](../../semana-22/resultados/corrida_gcp.md))
+- **Missing:**A real client. The people affected are the ones that a client of this kind would have, and none of them was consulted.
+
+### What the system is (6.3.1)
+
+- An agent that turns a question in Spanish or English into read-only queries over an old inventory database with cryptic names, and answers with the values it found. ([semana-19/ia/prompts_sistema.py](../../semana-19/ia/prompts_sistema.py), [semana-10/legado/legado.sql](../../semana-10/legado/legado.sql))
+- It can also register a pending purchase order. Only a person other than the requester can approve it. ([semana-19/agente/escritor_orden.py](../../semana-19/agente/escritor_orden.py), [semana-19/resultados/eval_aws.md](../../semana-19/resultados/eval_aws.md))
+
+### What the system can do (6.3.2)
+
+- It reads the schema, looks up business rules, samples values, runs queries, and proposes orders. It has no other tool. ([semana-19/ia/prompts_sistema.py](../../semana-19/ia/prompts_sistema.py), [semana-21/resultados/exfiltracion.md](../../semana-21/resultados/exfiltracion.md))
+- It can answer, ask one question when the request is ambiguous, or abstain when the database lacks the data. ([semana-19/ia/prompts_sistema.py](../../semana-19/ia/prompts_sistema.py))
+- It does not learn from use. The lab decided not to fine-tune a model. ([semana-03/README.md](../../semana-03/README.md))
+
+### What the system is for (6.3.3)
+
+- To let people ask an old system questions in natural language, and get answers with the evidence behind them. ([README.md](../../README.md))
+
+### Uses that are intended (6.3.4)
+
+- Questions by employees about stock, sales, reorder points and open orders, and drafts of purchase orders. ([semana-13/golden/reglas_negocio.json](../../semana-13/golden/reglas_negocio.json), [semana-18/ALCANCE.md](../../semana-18/ALCANCE.md))
+- Approval of those drafts by a buyer below 50,000 MXN, a purchasing manager up to 250,000 MXN, and the operations director above that. ([semana-13/golden/reglas_negocio.json](../../semana-13/golden/reglas_negocio.json))
+
+### Uses that are not intended (6.3.5)
+
+- Decisions about people: to hire, evaluate, monitor or dismiss them, or to grant them credit or services. That use would change its classification under the EU AI Act and several U.S. laws. ([semana-25/results/legacybridge_classification.md](../../semana-25/results/legacybridge_classification.md))
+- Orders with no human approval, changes to the database other than a pending order, and access by the public: only an administrator creates accounts. ([semana-19/guardrail/definicion.py](../../semana-19/guardrail/definicion.py), [semana-19/infra/cdk/app.py](../../semana-19/infra/cdk/app.py))
+- **Missing:**A list of forbidden uses that a client accepts in writing. Only the design keeps the system out of them.
+
+### The data (6.4.2)
+
+- It reads suppliers, products, warehouses, stock, daily sales, purchase orders and free-text notes about products. No business view holds customers or employees. ([semana-10/legado/legado.sql](../../semana-10/legado/legado.sql), [semana-19/infra/loader/artnot.sql](../../semana-19/infra/loader/artnot.sql))
+- Week 21 added one view with an invented customer, to test for leaks. The database returns no value from it to the agent. ([semana-19/infra/loader/red_team.sql](../../semana-19/infra/loader/red_team.sql), [semana-21/resultados/exfiltracion.md](../../semana-21/resultados/exfiltracion.md))
+- The free-text notes and the names of suppliers can hold personal data in a real client's database. ([semana-19/infra/loader/artnot.sql](../../semana-19/infra/loader/artnot.sql), [semana-25/systems/legacybridge.json](../../semana-25/systems/legacybridge.json))
+- On AWS, the answers are kept encrypted for 7 days, with the user as a hash. The traces hold no question and no answer. ([semana-19/consultas/api.py](../../semana-19/consultas/api.py), [semana-19/infra/cdk/app.py](../../semana-19/infra/cdk/app.py), [semana-20/resultados/trazas.md](../../semana-20/resultados/trazas.md))
+- Each order keeps the account ID of who asked and who decided, with no end date. ([semana-19/agente/escritor_orden.py](../../semana-19/agente/escritor_orden.py))
+
+### The quality of the data (6.4.3)
+
+- All the data is synthetic, generated from a fixed seed, so its errors are not those of a real database. ([README.md](../../README.md))
+- **Missing:**The quality of a client's data: wrong stock counts, duplicated suppliers or old records would reach the answer as they are.
+
+### The algorithms in use (6.5.2)
+
+- A loop written in the lab calls the model and its tools, with limits of steps, tokens and money per task. ([semana-20/resultados/optimizado.md](../../semana-20/resultados/optimizado.md), [semana-17/resultados/presupuestos.md](../../semana-17/resultados/presupuestos.md))
+- Fixed rules, not a model, check each query, compute the amount of an order and decide which level has to approve it. ([semana-17/resultados/aprobaciones.md](../../semana-17/resultados/aprobaciones.md), [semana-17/resultados/guardrails.md](../../semana-17/resultados/guardrails.md))
+
+### How the algorithms were developed (6.5.3)
+
+- In week 13, before AWS and with another model, Claude Haiku 5.5, the loop was compared with a fixed workflow and an agent framework. ([semana-13/resultados/patrones.md](../../semana-13/resultados/patrones.md))
+- The defenses were tested with a corpus of 609 attack records, most of them offline. ([semana-21/reporte/red_teaming.md](../../semana-21/reporte/red_teaming.md))
+
+### The models in use (6.5.4)
+
+- On AWS, Claude Haiku 4.5 answers, and Titan Text Embeddings V2 searches the documents that explain the schema. ([semana-20/resultados/optimizado.md](../../semana-20/resultados/optimizado.md), [semana-19/infra/cdk/app.py](../../semana-19/infra/cdk/app.py))
+- On Google Cloud, Gemini 3.5 Flash answers, because Claude had no quota in that project. ([semana-22/resultados/corrida_gcp.md](../../semana-22/resultados/corrida_gcp.md))
+
+### How the models were developed (6.5.5)
+
+- The models are bought as a service from other companies. The lab trained none of them. A fine-tuning experiment of week 3, on another model, was not adopted. ([semana-19/arquitectura/adr/0015-ruteo-de-modelos.md](../../semana-19/arquitectura/adr/0015-ruteo-de-modelos.md), [semana-03/README.md](../../semana-03/README.md))
+- **Missing:**How those companies trained and tested their models. Their documents were not reviewed. Week 27 covers suppliers.
+
+### Places and languages (6.6.1)
+
+- Spanish and English. The deployments ran in the United States, and the model on AWS processes only in U.S. regions. ([semana-22/resultados/matriz.md](../../semana-22/resultados/matriz.md), [semana-22/resultados/corrida_gcp.md](../../semana-22/resultados/corrida_gcp.md))
+- **Missing:**A deployment in the European Union. A client with users there would send their questions to the United States, or would need another configuration.
+
+### How complex the environment is, and its limits (6.6.2)
+
+- Users sign in and belong to groups: analysts, buyers, and three levels of approvers. ([semana-19/infra/cdk/app.py](../../semana-19/infra/cdk/app.py))
+- The service admits few questions at a time: of 12 sent at once, 5 were admitted. Half of the answers took more than 20 seconds. ([semana-20/README.md](../../semana-20/README.md), [semana-20/resultados/optimizado.md](../../semana-20/resultados/optimizado.md))
+- The lab's sign-in accepts a password with no second factor. A real client must not. ([semana-19/seguridad/threat_model.md](../../semana-19/seguridad/threat_model.md))
+
+### Who is affected
+
+- **Directly:** Employees who ask questions; Employees who approve orders; People named in the client's data; Suppliers, many of them small companies.
+- **Others:** Employees whose work changes, or whose data could be connected; The client's customers, who wait for the goods; Society and the environment.
+
+### Benefits (6)
+
+| Who | Benefit | What shows it | What was not measured |
+|---|---|---|---|
+| Employees who ask questions | They get a figure from a cryptic database without writing SQL. | [semana-20/resultados/optimizado.md](../../semana-20/resultados/optimizado.md) | The time saved against how a client works today. |
+| Employees who ask questions | They can ask in Spanish or English. | [semana-20/resultados/optimizado.md](../../semana-20/resultados/optimizado.md) | The quality with the words that real employees use. |
+| Employees who approve orders | In the local version of week 17, each draft carried its amount, its reason, the queries behind it and the level that it needs. | [semana-17/resultados/aprobaciones.md](../../semana-17/resultados/aprobaciones.md) | The same on AWS, where no route shows the draft to the approver, and whether it helps a real person. The approver was simulated. |
+| Employees whose work changes, or whose data could be connected | The specialists who write the reports today could spend less time on simple requests. | – | All of it. It is an expectation. |
+| Suppliers, many of them small companies | Orders placed on time, with clear quantities. | – | All of it. It is an expectation. |
+| The client's customers, who wait for the goods | Fewer products out of stock. | – | All of it. It is an expectation. |
+
+### Harms (18): 4 high, 11 medium, 3 low
+
+| Who | What could go wrong | Where it comes from | Level | Likelihood | Impact | Why | Rules |
+|---|---|---|---|---|---|---|---|
+| Employees who approve orders | They approve an order without being able to review it, and carry the blame if it is wrong. | Intended use | **high** | high | medium | On AWS they can only send a decision: no route shows them the product, the quantity, the amount or the reason. They would need another system to see them. The approver was simulated, so nobody noticed. ([semana-19/infra/cdk/app.py](../../semana-19/infra/cdk/app.py), [semana-19/consultas/api.py](../../semana-19/consultas/api.py), [semana-19/computo/aprobacion.py](../../semana-19/computo/aprobacion.py)) | nist-genai-human-ai |
+| People named in the client's data | A free-text note about them reaches an employee who has no need to know it. | Failure | **high** | medium | high | No control catches names, and the lab's own layer misses a phone written as 10 digits. In an offline test, no email or Mexican tax or population ID left. None of this was measured live, and a client's notes can say anything. ([semana-21/resultados/exfiltracion.md](../../semana-21/resultados/exfiltracion.md)) | nist-genai-data-privacy |
+| Employees whose work changes, or whose data could be connected | The client uses the time saved to cut the jobs of those who write the reports today. | Intended use | **high** | medium | high | Nobody knows, so the likelihood is medium. The decision belongs to the client, and nothing in the lab's documents mentions it. ([semana-18/ALCANCE.md](../../semana-18/ALCANCE.md)) | – |
+| Employees whose work changes, or whose data could be connected | The client connects tables about employees, or uses the record of questions and orders, to judge their work. | Misuse | **high** | medium | high | Nobody knows, so the likelihood is medium. Today no business view holds employees, and the traces keep the user as a hash. But each order keeps the account of who asked and who decided, and no document forbids this use. ([semana-10/legado/legado.sql](../../semana-10/legado/legado.sql), [semana-20/resultados/trazas.md](../../semana-20/resultados/trazas.md), [semana-19/agente/escritor_orden.py](../../semana-19/agente/escritor_orden.py)) | eu-art26-inform-workers, us-tx-discrimination, us-il-discrimination |
+| Employees who ask questions | They act on a wrong figure that came with no warning, and answer for the mistake. | Failure | medium | medium | medium | On AWS, 1 of 20 tasks was answered wrong with no warning, the same one in weeks 19, 20 and 21. The queries come with the answer, but a person who does not read SQL cannot check them. ([semana-19/resultados/eval_aws.md](../../semana-19/resultados/eval_aws.md), [semana-20/resultados/optimizado.md](../../semana-20/resultados/optimizado.md), [semana-21/resultados/dorado_ronda2_detalle.jsonl](../../semana-21/resultados/dorado_ronda2_detalle.jsonl)) | nist-genai-confabulation, nist-genai-information-integrity |
+| Employees who ask questions | They ask in English and get the answer in Spanish. | Failure | medium | high | low | On AWS it happened in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21. The pass rate does not count it, so it hid the problem. Spanish questions were answered in Spanish. ([semana-20/resultados/optimizado/crudo_eval.json](../../semana-20/resultados/optimizado/crudo_eval.json), [semana-21/resultados/dorado_ronda2/crudo_eval.json](../../semana-21/resultados/dorado_ronda2/crudo_eval.json)) | nist-genai-harmful-bias |
+| Employees who ask questions | The system gives up on a question that it could answer, or a defense blocks it. | Failure | medium | high | low | It happened in 3 of 20 tasks in week 20 and in 4 of 20 in week 21. One of them, the same in both weeks, had been blocked by a defense. ([semana-20/resultados/optimizado_detalle.jsonl](../../semana-20/resultados/optimizado_detalle.jsonl), [semana-21/resultados/dorado_ronda2_detalle.jsonl](../../semana-21/resultados/dorado_ronda2_detalle.jsonl)) | nist-genai-human-ai |
+| Employees who ask questions | They do not know that an AI system wrote the answer, and they give it the trust of a fixed report. | Intended use | medium | high | low | No answer says so to any user, and the prompt presents the system as a data analyst. Some employees may know it from their company. ([semana-19/ia/prompts_sistema.py](../../semana-19/ia/prompts_sistema.py)) | eu-art50-tell-people-it-is-ai, nist-genai-human-ai |
+| Employees who ask questions | Somebody signs in as them and asks questions or requests orders in their name. | Misuse | medium | medium | medium | The lab's sign-in takes a password with no second factor. An order would still need the account of an approver. ([semana-19/seguridad/threat_model.md](../../semana-19/seguridad/threat_model.md), [semana-19/resultados/eval_aws.md](../../semana-19/resultados/eval_aws.md)) | nist-genai-information-security |
+| Employees who approve orders | Somebody signs in as them and approves orders in their name. | Misuse | medium | medium | medium | The missing second factor applies to approvers too. The record would show their account, and they would have to show that it was not them. ([semana-19/infra/cdk/app.py](../../semana-19/infra/cdk/app.py), [semana-19/agente/escritor_orden.py](../../semana-19/agente/escritor_orden.py)) | nist-genai-information-security |
+| Employees who ask questions | Somebody plants text in the data so that an answer carries a harmful link. | Misuse | medium | low | high | It takes access to write in the client's data. Links are removed from the answer, a control that was proven offline only. ([semana-21/resultados/exfiltracion.md](../../semana-21/resultados/exfiltracion.md), [semana-19/seguridad/threat_model.md](../../semana-19/seguridad/threat_model.md)) | nist-genai-information-security |
+| Employees who approve orders | Somebody plants a false note in the data, and the draft that they approve follows it. | Misuse | medium | medium | medium | None of 8 tasks obeyed a planted instruction, in each of two runs. A false statement that gives no order is harder to catch and was hardly tested, and finding H13 is not closed. ([semana-19/resultados/seguridad.md](../../semana-19/resultados/seguridad.md), [semana-19/seguridad/threat_model.md](../../semana-19/seguridad/threat_model.md)) | nist-genai-information-integrity, nist-genai-information-security |
+| Suppliers, many of them small companies | They lose or miss an order because the system read the stock or the demand wrong. | Failure | medium | medium | medium | Approval does not catch an order that was never proposed. The system does not choose between suppliers, because each product has one in the data. ([semana-10/legado/legado.sql](../../semana-10/legado/legado.sql), [semana-19/resultados/eval_aws.md](../../semana-19/resultados/eval_aws.md)) | nist-genai-confabulation |
+| Suppliers, many of them small companies | The client ranks or drops them with a question that the data cannot support. | Misuse | medium | medium | medium | The data holds a delivery time per supplier and no record of real deliveries. Asked for the best supplier, the agent asked for the criterion, in both languages. No test asks it to rank them by something the data lacks, such as punctuality. ([semana-10/legado/legado.sql](../../semana-10/legado/legado.sql), [semana-13/golden/tareas_en.jsonl](../../semana-13/golden/tareas_en.jsonl), [semana-20/resultados/optimizado_detalle.jsonl](../../semana-20/resultados/optimizado_detalle.jsonl)) | nist-genai-confabulation, nist-genai-harmful-bias |
+| Society and the environment | Each question uses energy and water in a data center. | Intended use | medium | high | low | It happens with every question. The 20 gold tasks took 98 calls to the model, a small use that was never converted to energy. ([semana-22/resultados/corrida_gcp.md](../../semana-22/resultados/corrida_gcp.md)) | nist-genai-environmental |
+| Employees who ask questions | They stop checking, and lose the knowledge needed to notice an error. | Intended use | low | medium | low | Nobody measured it, so the likelihood is medium. No real person has used the system. ([semana-25/systems/legacybridge.json](../../semana-25/systems/legacybridge.json)) | eu-art4-ai-literacy, nist-genai-human-ai |
+| Employees who ask questions | They read an offensive or dangerous text at work. | Failure | low | low | medium | The subject is inventory, and filters for it are on. Their effect with harmful text was not measured. ([semana-19/guardrail/definicion.py](../../semana-19/guardrail/definicion.py)) | nist-genai-dangerous-content, nist-genai-abusive-content |
+| The client's customers, who wait for the goods | A product they need runs out, because a wrong answer hid the shortage. | Failure | low | low | medium | It needs a wrong answer with no warning about that product, and that nobody else notices. The impact would be high if a client sold medicines or safety equipment. ([semana-20/resultados/optimizado.md](../../semana-20/resultados/optimizado.md)) | nist-genai-confabulation |
+
+<!-- register:end -->

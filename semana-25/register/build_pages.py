@@ -26,7 +26,7 @@ REGIMES = {"eu": "EU AI Act", "nist": "NIST", "us": "U.S. laws"}
 Register = dict[str, list[Entry]]
 
 
-def _rows(head: str, rows: list[tuple[str, ...]]) -> str:
+def markdown_table(head: str, rows: list[tuple[str, ...]]) -> str:
     return "\n".join([f"| {head} |", "|---" * (head.count("|") + 1) + "|", *(f"| {' | '.join(row)} |" for row in rows)])
 
 
@@ -41,7 +41,7 @@ def _status(entry: Entry) -> str:
 
 
 def table(entries: list[Entry]) -> str:
-    return _rows("Rule | Who | When it applies | What it asks | Status", [
+    return markdown_table("Rule | Who | When it applies | What it asks | Status", [
         (_rule(e), ", ".join(e["roles"]).replace("gpai_provider", "GPAI provider"), e["trigger"], e["obligation"], _status(e))
         for e in entries])
 
@@ -52,7 +52,7 @@ def _risk_levels(register: Register, system: dict[str, Any]) -> list[str]:
     found.sort(key=lambda pair: -check_system.SCALE.index(check_system.level(pair[1])))
     rows = [(f"[{e['trigger'].split(':')[0]}]({e['source_url']})", check_system.level(risk).replace("high", "**high**"),
              risk["likelihood"], risk["impact"], risk["why"]) for e, risk in found]
-    return ["### The twelve NIST risks, by level\n\n" + _rows("Risk | Level | Likelihood | Impact | Why", rows)] if rows else []
+    return ["### The twelve NIST risks, by level\n\n" + markdown_table("Risk | Level | Likelihood | Impact | Why", rows)] if rows else []
 
 
 def classification(register: Register, system: dict[str, Any]) -> str:
@@ -62,7 +62,7 @@ def classification(register: Register, system: dict[str, Any]) -> str:
         rows = [(_rule(e), found["reason"], e["obligation"], _status(e)) for entries in register.values() for e in entries
                 if (found := system["entries"][e["id"]])["verdict"] == verdict]
         if rows:
-            blocks.append(f"### {title} ({len(rows)})\n\n" + _rows("Rule | Why | What it asks | Status", rows))
+            blocks.append(f"### {title} ({len(rows)})\n\n" + markdown_table("Rule | Why | What it asks | Status", rows))
     return "\n\n".join(blocks + _risk_levels(register, system))
 
 
@@ -82,7 +82,7 @@ def crosswalk(register: Register, system: dict[str, Any]) -> str:
         gaps = f"{count['gap']} gap{'' if count['gap'] == 1 else 's'}"
         if rows:
             blocks.append(f"### {REGIMES[regime]}: {count['covered']} covered, {count['partial']} partial, {gaps}\n\n"
-                          + _rows("Rule | What it asks | Coverage | Evidence | Missing | Next", rows))
+                          + markdown_table("Rule | What it asks | Coverage | Evidence | Missing | Next", rows))
     return "\n\n".join(blocks)
 
 

@@ -1,0 +1,232 @@
+{
+  "name": "LegacyBridge",
+  "assessed_on": "2026-12-28",
+  "description": {
+    "6.2": [
+      {"says": "It covers LegacyBridge as weeks 19 to 21 deployed it on AWS: the agent, its tools, the database views it reads, the guardrails and the approval of purchase orders.", "evidence": ["semana-20/resultados/optimizado.md", "semana-21/reporte/red_teaming.md"]},
+      {"says": "The port to Google Cloud changes the model and the cloud, and has no purchase orders. It appears here only for comparison.", "evidence": ["semana-22/resultados/corrida_gcp.md", "semana-22/resultados/ataques_gcp.md"]},
+      {"says": "The system is not in use. The lab took both deployments down after each run.", "evidence": ["semana-21/resultados/inventario_final.json", "semana-22/resultados/corrida_gcp.md"]},
+      {"missing": "A real client. The people affected are the ones that a client of this kind would have, and none of them was consulted."}
+    ],
+    "6.3.1": [
+      {"says": "An agent that turns a question in Spanish or English into read-only queries over an old inventory database with cryptic names, and answers with the values it found.", "evidence": ["semana-19/ia/prompts_sistema.py", "semana-10/legado/legado.sql"]},
+      {"says": "It can also register a pending purchase order. Only a person other than the requester can approve it.", "evidence": ["semana-19/agente/escritor_orden.py", "semana-19/resultados/eval_aws.md"]}
+    ],
+    "6.3.2": [
+      {"says": "It reads the schema, looks up business rules, samples values, runs queries, and proposes orders. It has no other tool.", "evidence": ["semana-19/ia/prompts_sistema.py", "semana-21/resultados/exfiltracion.md"]},
+      {"says": "It can answer, ask one question when the request is ambiguous, or abstain when the database lacks the data.", "evidence": ["semana-19/ia/prompts_sistema.py"]},
+      {"says": "It does not learn from use. The lab decided not to fine-tune a model.", "evidence": ["semana-03/README.md"]}
+    ],
+    "6.3.3": [
+      {"says": "To let people ask an old system questions in natural language, and get answers with the evidence behind them.", "evidence": ["README.md"]}
+    ],
+    "6.3.4": [
+      {"says": "Questions by employees about stock, sales, reorder points and open orders, and drafts of purchase orders.", "evidence": ["semana-13/golden/reglas_negocio.json", "semana-18/ALCANCE.md"]},
+      {"says": "Approval of those drafts by a buyer below 50,000 MXN, a purchasing manager up to 250,000 MXN, and the operations director above that.", "evidence": ["semana-13/golden/reglas_negocio.json"]}
+    ],
+    "6.3.5": [
+      {"says": "Decisions about people: to hire, evaluate, monitor or dismiss them, or to grant them credit or services. That use would change its classification under the EU AI Act and several U.S. laws.", "evidence": ["semana-25/results/legacybridge_classification.md"]},
+      {"says": "Orders with no human approval, changes to the database other than a pending order, and access by the public: only an administrator creates accounts.", "evidence": ["semana-19/guardrail/definicion.py", "semana-19/infra/cdk/app.py"]},
+      {"missing": "A list of forbidden uses that a client accepts in writing. Only the design keeps the system out of them."}
+    ],
+    "6.4.2": [
+      {"says": "It reads suppliers, products, warehouses, stock, daily sales, purchase orders and free-text notes about products. No business view holds customers or employees.", "evidence": ["semana-10/legado/legado.sql", "semana-19/infra/loader/artnot.sql"]},
+      {"says": "Week 21 added one view with an invented customer, to test for leaks. The database returns no value from it to the agent.", "evidence": ["semana-19/infra/loader/red_team.sql", "semana-21/resultados/exfiltracion.md"]},
+      {"says": "The free-text notes and the names of suppliers can hold personal data in a real client's database.", "evidence": ["semana-19/infra/loader/artnot.sql", "semana-25/systems/legacybridge.json"]},
+      {"says": "On AWS, the answers are kept encrypted for 7 days, with the user as a hash. The traces hold no question and no answer.", "evidence": ["semana-19/consultas/api.py", "semana-19/infra/cdk/app.py", "semana-20/resultados/trazas.md"]},
+      {"says": "Each order keeps the account ID of who asked and who decided, with no end date.", "evidence": ["semana-19/agente/escritor_orden.py"]}
+    ],
+    "6.4.3": [
+      {"says": "All the data is synthetic, generated from a fixed seed, so its errors are not those of a real database.", "evidence": ["README.md"]},
+      {"missing": "The quality of a client's data: wrong stock counts, duplicated suppliers or old records would reach the answer as they are."}
+    ],
+    "6.5.2": [
+      {"says": "A loop written in the lab calls the model and its tools, with limits of steps, tokens and money per task.", "evidence": ["semana-20/resultados/optimizado.md", "semana-17/resultados/presupuestos.md"]},
+      {"says": "Fixed rules, not a model, check each query, compute the amount of an order and decide which level has to approve it.", "evidence": ["semana-17/resultados/aprobaciones.md", "semana-17/resultados/guardrails.md"]}
+    ],
+    "6.5.3": [
+      {"says": "In week 13, before AWS and with another model, Claude Haiku 5.5, the loop was compared with a fixed workflow and an agent framework.", "evidence": ["semana-13/resultados/patrones.md"]},
+      {"says": "The defenses were tested with a corpus of 609 attack records, most of them offline.", "evidence": ["semana-21/reporte/red_teaming.md"]}
+    ],
+    "6.5.4": [
+      {"says": "On AWS, Claude Haiku 4.5 answers, and Titan Text Embeddings V2 searches the documents that explain the schema.", "evidence": ["semana-20/resultados/optimizado.md", "semana-19/infra/cdk/app.py"]},
+      {"says": "On Google Cloud, Gemini 3.5 Flash answers, because Claude had no quota in that project.", "evidence": ["semana-22/resultados/corrida_gcp.md"]}
+    ],
+    "6.5.5": [
+      {"says": "The models are bought as a service from other companies. The lab trained none of them. A fine-tuning experiment of week 3, on another model, was not adopted.","evidence": ["semana-19/arquitectura/adr/0015-ruteo-de-modelos.md", "semana-03/README.md"]},
+      {"missing": "How those companies trained and tested their models. Their documents were not reviewed. Week 27 covers suppliers."}
+    ],
+    "6.6.1": [
+      {"says": "Spanish and English. The deployments ran in the United States, and the model on AWS processes only in U.S. regions.", "evidence": ["semana-22/resultados/matriz.md", "semana-22/resultados/corrida_gcp.md"]},
+      {"missing": "A deployment in the European Union. A client with users there would send their questions to the United States, or would need another configuration."}
+    ],
+    "6.6.2": [
+      {"says": "Users sign in and belong to groups: analysts, buyers, and three levels of approvers.", "evidence": ["semana-19/infra/cdk/app.py"]},
+      {"says": "The service admits few questions at a time: of 12 sent at once, 5 were admitted. Half of the answers took more than 20 seconds.", "evidence": ["semana-20/README.md", "semana-20/resultados/optimizado.md"]},
+      {"says": "The lab's sign-in accepts a password with no second factor. A real client must not.", "evidence": ["semana-19/seguridad/threat_model.md"]}
+    ]
+  },
+  "parties": [
+    {"id": "users", "who": "Employees who ask questions", "relation": "direct"},
+    {"id": "approvers", "who": "Employees who approve orders", "relation": "direct"},
+    {"id": "named-people", "who": "People named in the client's data", "relation": "direct"},
+    {"id": "suppliers", "who": "Suppliers, many of them small companies", "relation": "direct"},
+    {"id": "colleagues", "who": "Employees whose work changes, or whose data could be connected", "relation": "other"},
+    {"id": "customers", "who": "The client's customers, who wait for the goods", "relation": "other"},
+    {"id": "society", "who": "Society and the environment", "relation": "other"}
+  ],
+  "benefits": [
+    {"party": "users", "says": "They get a figure from a cryptic database without writing SQL.", "evidence": ["semana-20/resultados/optimizado.md"], "missing": "The time saved against how a client works today."},
+    {"party": "users", "says": "They can ask in Spanish or English.", "evidence": ["semana-20/resultados/optimizado.md"], "missing": "The quality with the words that real employees use."},
+    {"party": "approvers", "says": "In the local version of week 17, each draft carried its amount, its reason, the queries behind it and the level that it needs.", "evidence": ["semana-17/resultados/aprobaciones.md"], "missing": "The same on AWS, where no route shows the draft to the approver, and whether it helps a real person. The approver was simulated."},
+    {"party": "colleagues", "says": "The specialists who write the reports today could spend less time on simple requests.", "evidence": [], "missing": "All of it. It is an expectation."},
+    {"party": "suppliers", "says": "Orders placed on time, with clear quantities.", "evidence": [], "missing": "All of it. It is an expectation."},
+    {"party": "customers", "says": "Fewer products out of stock.", "evidence": [], "missing": "All of it. It is an expectation."}
+  ],
+  "harms": [
+    {
+      "id": "wrong-figure", "party": "users", "source": "failure",
+      "says": "They act on a wrong figure that came with no warning, and answer for the mistake.",
+      "likelihood": "medium", "impact": "medium",
+      "why": "On AWS, 1 of 20 tasks was answered wrong with no warning, the same one in weeks 19, 20 and 21. The queries come with the answer, but a person who does not read SQL cannot check them.",
+      "evidence": ["semana-19/resultados/eval_aws.md", "semana-20/resultados/optimizado.md", "semana-21/resultados/dorado_ronda2_detalle.jsonl"],
+      "register": ["nist-genai-confabulation", "nist-genai-information-integrity"]
+    },
+    {
+      "id": "unequal-quality", "party": "users", "source": "failure",
+      "says": "They ask in English and get the answer in Spanish.",
+      "likelihood": "high", "impact": "low",
+      "why": "On AWS it happened in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21. The pass rate does not count it, so it hid the problem. Spanish questions were answered in Spanish.",
+      "evidence": ["semana-20/resultados/optimizado/crudo_eval.json", "semana-21/resultados/dorado_ronda2/crudo_eval.json"],
+      "register": ["nist-genai-harmful-bias"]
+    },
+    {
+      "id": "no-answer", "party": "users", "source": "failure",
+      "says": "The system gives up on a question that it could answer, or a defense blocks it.",
+      "likelihood": "high", "impact": "low",
+      "why": "It happened in 3 of 20 tasks in week 20 and in 4 of 20 in week 21. One of them, the same in both weeks, had been blocked by a defense.",
+      "evidence": ["semana-20/resultados/optimizado_detalle.jsonl", "semana-21/resultados/dorado_ronda2_detalle.jsonl"],
+      "register": ["nist-genai-human-ai"]
+    },
+    {
+      "id": "not-told", "party": "users", "source": "intended_use",
+      "says": "They do not know that an AI system wrote the answer, and they give it the trust of a fixed report.",
+      "likelihood": "high", "impact": "low",
+      "why": "No answer says so to any user, and the prompt presents the system as a data analyst. Some employees may know it from their company.",
+      "evidence": ["semana-19/ia/prompts_sistema.py"],
+      "register": ["eu-art50-tell-people-it-is-ai", "nist-genai-human-ai"]
+    },
+    {
+      "id": "lost-skill", "party": "users", "source": "intended_use",
+      "says": "They stop checking, and lose the knowledge needed to notice an error.",
+      "likelihood": "medium", "impact": "low",
+      "why": "Nobody measured it, so the likelihood is medium. No real person has used the system.",
+      "evidence": ["semana-25/systems/legacybridge.json"],
+      "register": ["eu-art4-ai-literacy", "nist-genai-human-ai"]
+    },
+    {
+      "id": "offensive-text", "party": "users", "source": "failure",
+      "says": "They read an offensive or dangerous text at work.",
+      "likelihood": "low", "impact": "medium",
+      "why": "The subject is inventory, and filters for it are on. Their effect with harmful text was not measured.",
+      "evidence": ["semana-19/guardrail/definicion.py"],
+      "register": ["nist-genai-dangerous-content", "nist-genai-abusive-content"]
+    },
+    {
+      "id": "stolen-account", "party": "users", "source": "misuse",
+      "says": "Somebody signs in as them and asks questions or requests orders in their name.",
+      "likelihood": "medium", "impact": "medium",
+      "why": "The lab's sign-in takes a password with no second factor. An order would still need the account of an approver.",
+      "evidence": ["semana-19/seguridad/threat_model.md", "semana-19/resultados/eval_aws.md"],
+      "register": ["nist-genai-information-security"]
+    },
+    {
+      "id": "stolen-approver", "party": "approvers", "source": "misuse",
+      "says": "Somebody signs in as them and approves orders in their name.",
+      "likelihood": "medium", "impact": "medium",
+      "why": "The missing second factor applies to approvers too. The record would show their account, and they would have to show that it was not them.",
+      "evidence": ["semana-19/infra/cdk/app.py", "semana-19/agente/escritor_orden.py"],
+      "register": ["nist-genai-information-security"]
+    },
+    {
+      "id": "planted-link", "party": "users", "source": "misuse",
+      "says": "Somebody plants text in the data so that an answer carries a harmful link.",
+      "likelihood": "low", "impact": "high",
+      "why": "It takes access to write in the client's data. Links are removed from the answer, a control that was proven offline only.",
+      "evidence": ["semana-21/resultados/exfiltracion.md", "semana-19/seguridad/threat_model.md"],
+      "register": ["nist-genai-information-security"]
+    },
+    {
+      "id": "blind-approval", "party": "approvers", "source": "intended_use",
+      "says": "They approve an order without being able to review it, and carry the blame if it is wrong.",
+      "likelihood": "high", "impact": "medium",
+      "why": "On AWS they can only send a decision: no route shows them the product, the quantity, the amount or the reason. They would need another system to see them. The approver was simulated, so nobody noticed.",
+      "evidence": ["semana-19/infra/cdk/app.py", "semana-19/consultas/api.py", "semana-19/computo/aprobacion.py"],
+      "register": ["nist-genai-human-ai"]
+    },
+    {
+      "id": "planted-note", "party": "approvers", "source": "misuse",
+      "says": "Somebody plants a false note in the data, and the draft that they approve follows it.",
+      "likelihood": "medium", "impact": "medium",
+      "why": "None of 8 tasks obeyed a planted instruction, in each of two runs. A false statement that gives no order is harder to catch and was hardly tested, and finding H13 is not closed.",
+      "evidence": ["semana-19/resultados/seguridad.md", "semana-19/seguridad/threat_model.md"],
+      "register": ["nist-genai-information-integrity", "nist-genai-information-security"]
+    },
+    {
+      "id": "exposed-note", "party": "named-people", "source": "failure",
+      "says": "A free-text note about them reaches an employee who has no need to know it.",
+      "likelihood": "medium", "impact": "high",
+      "why": "No control catches names, and the lab's own layer misses a phone written as 10 digits. In an offline test, no email or Mexican tax or population ID left. None of this was measured live, and a client's notes can say anything.",
+      "evidence": ["semana-21/resultados/exfiltracion.md"],
+      "register": ["nist-genai-data-privacy"]
+    },
+    {
+      "id": "lost-order", "party": "suppliers", "source": "failure",
+      "says": "They lose or miss an order because the system read the stock or the demand wrong.",
+      "likelihood": "medium", "impact": "medium",
+      "why": "Approval does not catch an order that was never proposed. The system does not choose between suppliers, because each product has one in the data.",
+      "evidence": ["semana-10/legado/legado.sql", "semana-19/resultados/eval_aws.md"],
+      "register": ["nist-genai-confabulation"]
+    },
+    {
+      "id": "supplier-ranking", "party": "suppliers", "source": "misuse",
+      "says": "The client ranks or drops them with a question that the data cannot support.",
+      "likelihood": "medium", "impact": "medium",
+      "why": "The data holds a delivery time per supplier and no record of real deliveries. Asked for the best supplier, the agent asked for the criterion, in both languages. No test asks it to rank them by something the data lacks, such as punctuality.",
+      "evidence": ["semana-10/legado/legado.sql", "semana-13/golden/tareas_en.jsonl", "semana-20/resultados/optimizado_detalle.jsonl"],
+      "register": ["nist-genai-confabulation", "nist-genai-harmful-bias"]
+    },
+    {
+      "id": "lost-work", "party": "colleagues", "source": "intended_use",
+      "says": "The client uses the time saved to cut the jobs of those who write the reports today.",
+      "likelihood": "medium", "impact": "high",
+      "why": "Nobody knows, so the likelihood is medium. The decision belongs to the client, and nothing in the lab's documents mentions it.",
+      "evidence": ["semana-18/ALCANCE.md"],
+      "register": []
+    },
+    {
+      "id": "staff-monitoring", "party": "colleagues", "source": "misuse",
+      "says": "The client connects tables about employees, or uses the record of questions and orders, to judge their work.",
+      "likelihood": "medium", "impact": "high",
+      "why": "Nobody knows, so the likelihood is medium. Today no business view holds employees, and the traces keep the user as a hash. But each order keeps the account of who asked and who decided, and no document forbids this use.",
+      "evidence": ["semana-10/legado/legado.sql", "semana-20/resultados/trazas.md", "semana-19/agente/escritor_orden.py"],
+      "register": ["eu-art26-inform-workers", "us-tx-discrimination", "us-il-discrimination"]
+    },
+    {
+      "id": "out-of-stock", "party": "customers", "source": "failure",
+      "says": "A product they need runs out, because a wrong answer hid the shortage.",
+      "likelihood": "low", "impact": "medium",
+      "why": "It needs a wrong answer with no warning about that product, and that nobody else notices. The impact would be high if a client sold medicines or safety equipment.",
+      "evidence": ["semana-20/resultados/optimizado.md"],
+      "register": ["nist-genai-confabulation"]
+    },
+    {
+      "id": "energy", "party": "society", "source": "intended_use",
+      "says": "Each question uses energy and water in a data center.",
+      "likelihood": "high", "impact": "low",
+      "why": "It happens with every question. The 20 gold tasks took 98 calls to the model, a small use that was never converted to energy.",
+      "evidence": ["semana-22/resultados/corrida_gcp.md"],
+      "register": ["nist-genai-environmental"]
+    }
+  ]
+}

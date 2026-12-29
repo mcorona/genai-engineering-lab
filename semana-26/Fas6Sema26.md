@@ -37,7 +37,8 @@ next one is merged.
   template for clients.
 - **People first, then the company.** A risk to the company and an impact on a person are kept apart. The assessment starts from who is affected.
 - **One scale.** Likelihood and impact use the lab's grid ([ADR 0022](../semana-19/arquitectura/adr/0022-red-teaming.md)), the one that week 25 used.
-- **A measure counts only with evidence.** A control that was designed and not measured does not lower a residual risk.
+- **A measure counts only with evidence.** A control that was designed and not measured does not lower a rating. A likelihood that nobody knows is
+  rated medium, never low.
 - **Decisions belong to a person.** The policy, the acceptance of each residual risk and the decision to go ahead or not are written as proposals
   until Manuel signs them.
 - **Not harmonised in the EU.** ISO/IEC 42001 gives no presumption of conformity with the EU AI Act. EN 18286:2026 does, for the quality system of
@@ -82,8 +83,8 @@ next one is merged.
 - **Deliverable:** the impacts in the assessment, and `results/impact_assessment.md`, generated.
 
 ### 4. Risks and treatment
-- The risks after the measures that have evidence, the treatment of each one (reduce, avoid, share or accept), its owner and what is left
-  (ISO/IEC 23894, clause 6; ISO/IEC 42005, clause 6.9).
+- For each harm of activity 3, already rated with the measures that have evidence: its treatment (reduce, avoid, share or accept), its owner, and
+  what would be left once the treatment has evidence (ISO/IEC 23894, clause 6; ISO/IEC 42005, clause 6.9).
 - An estimate of energy use per question, as a range with its assumptions, from the tokens measured in week 20.
 - **Deliverable:** the treatment in the assessment, `results/energy.md`, and a decision for Manuel to sign.
 
@@ -104,7 +105,9 @@ next one is merged.
 
 ### 8. Review and close
 - An independent review of every claim against its evidence, and of every clause against its source.
-- Week 25's file updated where a gap closed, the READMEs, criterion 26, and the hand-off to weeks 27 and 28.
+- Week 25's file corrected with what activity 3 found: the likelihood of the environmental risk, the English questions answered in Spanish, and the test
+  view with an invented customer. Also updated where a gap closed.
+- The READMEs, criterion 26, and the hand-off to weeks 27 and 28.
 - **Deliverable:** `results/review.md`, `README.md`, the root README and `docs/exit-criteria.md`.
 
 ## Risks of the week
@@ -123,3 +126,7 @@ next one is merged.
 - 2026-12-28: ISO/IEC 42005:2025 was added to the plan's two ISO standards, because it is the one about impact assessments.
 - 2026-12-28: activity 1. EN 18286:2026, cited in the Official Journal on 14 October 2026, is the EU's harmonised standard for quality systems, and
   ISO/IEC 42001 is not one. The numbers of the 38 controls come from a crosswalk that cites the final draft, and two secondary lists confirm them.
+- 2026-12-28: activities 2 and 3. The harms are rated as the system is today, and activity 4 adds the treatment. LegacyBridge has 18 harms: 4 high, 11
+  medium and 3 low. An independent review of the assessment and the model card found 25 inaccuracies, all fixed.
+- 2026-12-28: that review found two defects of the AWS deployment that its pass rates hide. On AWS, no route shows an order to the person who approves
+  it. And 3 of 10 English tasks in week 20, and 4 of 10 in week 21, were answered in Spanish without counting as a failure.

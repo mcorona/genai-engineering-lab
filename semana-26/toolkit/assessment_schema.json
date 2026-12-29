@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The impact assessment of one AI system",
+  "description": "It follows ISO/IEC 42005, clause 6. The harms are rated as the system is today: only a measure with proof lowers a rating, and a likelihood that nobody knows is medium. The level is not written here: it is the cell of the lab's grid (ADR 0022). The rules that compare fields are in check_assessment.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "assessed_on", "description", "parties", "benefits", "harms"],
+  "properties": {
+    "name": {"type": "string", "maxLength": 60, "pattern": "^[A-Za-z0-9 -]+$"},
+    "assessed_on": {"type": "string", "format": "date"},
+    "description": {
+      "description": "One list of claims per clause, from 6.2 to 6.6.2",
+      "type": "object",
+      "additionalProperties": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}}
+    },
+    "parties": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "who", "relation"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "who": {"$ref": "#/$defs/text"},
+          "relation": {"enum": ["direct", "other"], "description": "Directly affected (6.7.2), or another party with a stake (6.7.3)"}
+        }
+      }
+    },
+    "benefits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["party", "says", "evidence"],
+        "properties": {
+          "party": {"$ref": "#/$defs/id"},
+          "says": {"$ref": "#/$defs/text"},
+          "evidence": {"$ref": "#/$defs/files"},
+          "missing": {"$ref": "#/$defs/text"}
+        },
+        "anyOf": [{"properties": {"evidence": {"minItems": 1}}}, {"required": ["missing"]}]
+      }
+    },
+    "harms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "party", "source", "says", "likelihood", "impact", "why", "evidence", "register"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "party": {"$ref": "#/$defs/id"},
+          "source": {
+            "enum": ["intended_use", "failure", "misuse"],
+            "description": "The system works as designed, it fails, or somebody uses it in another way that could be foreseen"
+          },
+          "says": {"$ref": "#/$defs/text"},
+          "likelihood": {
+            "enum": ["low", "medium", "high"],
+            "description": "low: several unlikely things must happen. medium: it was seen in the lab, it is plausible in normal use, or nobody knows. high: expected in normal use"
+          },
+          "impact": {
+            "enum": ["low", "medium", "high"],
+            "description": "For the person: low, a nuisance that is easy to correct. medium: a loss of money, work or reputation that can be repaired. high: a loss of job or income, exposed personal data, or something hard to undo"
+          },
+          "why": {"$ref": "#/$defs/text"},
+          "evidence": {"allOf": [{"$ref": "#/$defs/files"}, {"minItems": 1}]},
+          "register": {
+            "description": "The entries of week 25's register that touch this harm",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 400},
+    "files": {"type": "array", "uniqueItems": true, "items": {"type": "string", "maxLength": 200}},
+    "claim": {
+      "description": "Something that a file shows, or something that nobody knows yet",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["says", "evidence"],
+          "properties": {"says": {"$ref": "#/$defs/text"}, "evidence": {"allOf": [{"$ref": "#/$defs/files"}, {"minItems": 1}]}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["missing"],
+          "properties": {"missing": {"$ref": "#/$defs/text"}}
+        }
+      ]
+    }
+  }
+}
