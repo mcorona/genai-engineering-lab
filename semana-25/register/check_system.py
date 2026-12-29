@@ -55,11 +55,14 @@ def _risk_defect(name: str, entry: Entry) -> str | None:
     return "a NIST risk needs its likelihood and impact" if expected else "only a NIST risk has a likelihood and an impact"
 
 
+def file_defect(name: str, root: Path) -> str | None:
+    path = Path(name)
+    outside = path.is_absolute() or ".." in path.parts
+    return f"not a file of the repository: {path}" if outside or not (root / path).is_file() else None
+
+
 def _evidence_defect(entry: Entry, root: Path) -> str | None:
-    for path in (Path(item["path"]) for item in entry.get("evidence", [])):
-        if path.is_absolute() or ".." in path.parts or not (root / path).is_file():
-            return f"not a file of the repository: {path}"
-    return None
+    return next((reason for item in entry.get("evidence", []) if (reason := file_defect(item["path"], root))), None)
 
 
 def defects(system: Any, ids: Collection[str], root: Path) -> list[str]:

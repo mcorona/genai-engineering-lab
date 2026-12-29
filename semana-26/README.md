@@ -7,13 +7,23 @@ with its decisions and log, is [Fas6Sema26.md](Fas6Sema26.md).
 
 > **Not legal advice, and not a certification.** Nothing here says that LegacyBridge or the lab conforms to an ISO standard.
 
-**Status: in progress.** Activity 1 is done: the [sources](results/sources.md) and the [clause index](toolkit/references.json).
+**Status: in progress.** Activities 1 to 3 of 8 are done:
+
+- [The impact assessment](results/impact_assessment.md): what the system is, who it affects, the benefits and the harms. The measures come next.
+- [The model card](results/model_card.md): what it is for, how well it works, its known errors and what was never measured.
+- [The sources](results/sources.md) and the [clause index](toolkit/references.json).
+
+The assessment is data, in [legacybridge.json](assessments/legacybridge.json). [check_assessment.py](toolkit/check_assessment.py) refuses a clause left out, a
+claim without a file that shows it, and a person affected with no benefit and no harm.
+[build_assessment.py](toolkit/build_assessment.py) writes the page.
 
 ## Run it
 
 ```bash
 uv sync --only-group semana25
 uv run --no-sync python semana-26/toolkit/check_references.py
+uv run --no-sync python semana-26/toolkit/check_assessment.py
+uv run --no-sync python semana-26/toolkit/build_assessment.py
 uv run --no-sync python -m pytest -q semana-26/tests
 ```
 

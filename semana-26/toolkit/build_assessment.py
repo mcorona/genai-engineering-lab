@@ -1,0 +1,92 @@
+"""Fill the page of the impact assessment from its data, or check it. Offline.
+
+    python semana-26/toolkit/build_assessment.py            # fail if the page is out of date
+    python semana-26/toolkit/build_assessment.py --write    # write it
+
+Only the text between the two markers changes; the rest of the page is written by hand.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Any
+
+import check_assessment
+from check_references import HERE, load
+from build_pages import END, START, fill, markdown_table  # noqa: F401  (END and START: the tests build pages with them)
+from check_system import SCALE, level
+
+PAGE = "impact_assessment.md"
+SOURCES = {"intended_use": "Intended use", "failure": "Failure", "misuse": "Misuse"}
+Assessment = dict[str, Any]
+
+
+def _links(paths: Iterable[str]) -> str:
+    return ", ".join(f"[{path}](../../{path})" for path in paths)
+
+
+def _claim(claim: dict[str, Any]) -> str:
+    return f"- **Missing:**{claim['missing']}" if "missing" in claim else f"- {claim['says']} ({_links(claim['evidence'])})"
+
+
+def _description(data: Assessment) -> list[str]:
+    topics = check_assessment.topics()
+    return [f"### {topics[clause]} ({clause})\n\n" + "\n".join(map(_claim, data["description"][clause]))
+            for clause in check_assessment.description_clauses()]
+
+
+def _parties(data: Assessment) -> str:
+    groups = [(title, "; ".join(party["who"] for party in data["parties"] if party["relation"] == relation))
+              for relation, title in (("direct", "Directly"), ("other", "Others"))]
+    return "### Who is affected\n\n" + "\n".join(f"- **{title}:** {who}." for title, who in groups if who)
+
+
+def _benefits(data: Assessment, who: dict[str, str]) -> str:
+    rows = [(who[item["party"]], item["says"], _links(item["evidence"]) or "–", item.get("missing", "–")) for item in data["benefits"]]
+    return f"### Benefits ({len(rows)})\n\n" + markdown_table("Who | Benefit | What shows it | What was not measured", rows)
+
+
+def _rating(harm: dict[str, Any]) -> tuple[str, ...]:
+    rules = ", ".join(harm["register"]) or "–"
+    why = f"{harm['why']} ({_links(harm['evidence'])})"
+    return level(harm).replace("high", "**high**"), harm["likelihood"], harm["impact"], why, rules
+
+
+def _harms(data: Assessment, who: dict[str, str]) -> str:
+    """From the highest level to the lowest; in the assessment's order within a level."""
+    harms = sorted(data["harms"], key=lambda harm: -SCALE.index(level(harm)))
+    count = Counter(map(level, harms))
+    rows = [(who[harm["party"]], harm["says"], SOURCES[harm["source"]], *_rating(harm)) for harm in harms]
+    totals = ", ".join(f"{count[name]} {name}" for name in reversed(SCALE))
+    head = "Who | What could go wrong | Where it comes from | Level | Likelihood | Impact | Why | Rules"
+    return f"### Harms ({len(rows)}): {totals}\n\n" + markdown_table(head, rows)
+
+
+def content(data: Assessment) -> str:
+    who = {party["id"]: party["who"] for party in data["parties"]}
+    return "\n\n".join([*_description(data), _parties(data), _benefits(data, who), _harms(data, who)])
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build the page of LegacyBridge's impact assessment.")
+    parser.add_argument("--week", type=Path, default=HERE.parent, help="the folder with assessments/ and results/")
+    parser.add_argument("--write", action="store_true", help="write the page")
+    args = parser.parse_args(argv)
+    data = load(args.week / "assessments" / "legacybridge.json")
+    found = check_assessment.defects(data)
+    path = args.week / "results" / PAGE
+    if not found:
+        page = path.read_text(encoding="utf-8")
+        built = fill(page, content(data))
+        if args.write:
+            path.write_text(built, encoding="utf-8")
+        elif built != page:
+            found = [f"{PAGE} is out of date: run again with --write"]
+    print("\n".join(found) or "page up to date")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

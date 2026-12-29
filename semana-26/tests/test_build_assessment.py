@@ -1,0 +1,84 @@
+"""The impact assessment's page shows the assessment exactly, and an out-of-date page fails the check."""
+import json
+
+import build_assessment as ba
+import pytest
+from test_check_assessment import assessment, harm
+
+PAGE = f"# Title\n\nBefore.\n\n{ba.START}\n{ba.END}\n\nAfter.\n"
+
+
+def section(content, title):
+    return content.split(f"### {title}\n\n")[1].split("\n\n### ")[0]
+
+
+def test_the_harms_go_from_the_highest_level_to_the_lowest_with_their_proof():
+    harms = [harm(id="a", says="Small.", likelihood="low", impact="low"),
+             harm(id="b", says="Big.", source="misuse", register=[]),
+             harm(id="c", says="Middle.", source="intended_use", impact="medium")]
+    lines = section(ba.content(assessment(harms=harms)), "Harms (3): 1 high, 1 medium, 1 low").splitlines()
+    assert lines[0] == "| Who | What could go wrong | Where it comes from | Level | Likelihood | Impact | Why | Rules |"
+    assert lines[2] == ("| People who ask | Big. | Misuse | **high** | medium | high | It was seen once. "
+                        "([README.md](../../README.md)) | – |")
+    assert [line.split(" | ")[1:4] for line in lines[3:]] == [["Middle.", "Intended use", "medium"], ["Small.", "Failure", "low"]]
+    assert lines[4].endswith("| nist-genai-confabulation |")
+
+
+def test_a_benefit_says_what_shows_it_and_what_was_not_measured():
+    benefits = [{"party": "users", "says": "Fast.", "evidence": ["README.md", "LICENSE"], "missing": "The time saved."},
+                {"party": "users", "says": "Clear.", "evidence": ["README.md"]},
+                {"party": "users", "says": "Calm.", "evidence": [], "missing": "Everything."}]
+    assert section(ba.content(assessment(benefits=benefits)), "Benefits (3)").splitlines()[2:] == [
+        "| People who ask | Fast. | [README.md](../../README.md), [LICENSE](../../LICENSE) | The time saved. |",
+        "| People who ask | Clear. | [README.md](../../README.md) | – |",
+        "| People who ask | Calm. | – | Everything. |"]
+
+
+def test_the_parties_are_split_into_directly_affected_and_others():
+    parties = [{"id": "users", "who": "People who ask", "relation": "direct"}, {"id": "buyers", "who": "Customers", "relation": "other"}]
+    page = ba.content(assessment(parties=parties, benefits=[{"party": "buyers", "says": "Good.", "evidence": ["LICENSE"]}]))
+    assert section(page, "Who is affected") == "- **Directly:** People who ask.\n- **Others:** Customers."
+
+
+def test_the_description_follows_the_clauses_and_names_what_is_not_known():
+    description = assessment()["description"] | {"6.2": [{"says": "It is a tool.", "evidence": ["README.md"]}, {"missing": "Its owner."}]}
+    page = ba.content(assessment(description=description))
+    assert page.startswith("### Its scope (6.2)\n\n- It is a tool. ([README.md](../../README.md))\n- **Missing:**Its owner.\n\n### What the system is (6.3.1)\n")
+
+
+def files(tmp_path, data=None):
+    (tmp_path / "assessments").mkdir()
+    (tmp_path / "results").mkdir()
+    (tmp_path / "assessments" / "legacybridge.json").write_text(json.dumps(data or assessment()), encoding="utf-8")
+    page = tmp_path / "results" / "impact_assessment.md"
+    page.write_text(PAGE, encoding="utf-8")
+    return page
+
+
+def test_write_fills_the_page_and_the_check_then_passes(tmp_path, capsys):
+    page = files(tmp_path)
+    assert ba.main(["--week", str(tmp_path)]) == 1
+    assert capsys.readouterr().out == "impact_assessment.md is out of date: run again with --write\n"
+    assert page.read_text(encoding="utf-8") == PAGE
+    assert ba.main(["--week", str(tmp_path), "--write"]) == 0
+    text = page.read_text(encoding="utf-8")
+    assert text.startswith("# Title\n\nBefore.") and text.endswith("After.\n") and "### Harms (3): 3 high" in text
+    assert ba.main(["--week", str(tmp_path)]) == 0
+    assert capsys.readouterr().out == "page up to date\n" * 2
+
+
+def test_a_wrong_assessment_is_never_written(tmp_path, capsys):
+    page = files(tmp_path, assessment(harms=[harm(says="<b>x</b>"), *assessment()["harms"][1:]]))
+    assert ba.main(["--week", str(tmp_path), "--write"]) == 1
+    assert page.read_text(encoding="utf-8") == PAGE
+    assert "markup" in capsys.readouterr().out
+
+
+def test_the_page_of_the_repository_is_up_to_date():
+    assert ba.main([]) == 0
+
+
+@pytest.mark.parametrize("line", ["Not legal advice", "not a certification", "for review by the client's counsel"])
+def test_the_page_says_what_it_is_not(line):
+    page = (ba.HERE.parent / "results" / "impact_assessment.md").read_text(encoding="utf-8")
+    assert line in page.split(ba.START)[0]

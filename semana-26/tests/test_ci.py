@@ -19,9 +19,11 @@ def test_the_packages_are_week_25s_with_their_hashes():
     assert re.findall(r"pip install .+", flow("eval-semana-26.yml")) == ["pip install --require-hashes -r semana-25/requirements.txt"]
 
 
-def test_it_checks_the_index_and_runs_every_test_with_none_skipped():
+def test_it_runs_each_check_and_every_test_with_none_skipped():
     text = flow("eval-semana-26.yml")
     assert "python semana-26/toolkit/check_references.py\n" in text
+    assert "python semana-26/toolkit/check_assessment.py\n" in text
+    assert "python semana-26/toolkit/build_assessment.py\n" in text
     assert "python -m pytest -q semana-26/tests" in text and "set -o pipefail" in text
     assert 'grep -q "SKIPPED"' in text and "exit 1" in text
 
