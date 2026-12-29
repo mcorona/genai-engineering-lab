@@ -3,7 +3,7 @@ import json
 
 import build_assessment as ba
 import pytest
-from test_check_assessment import assessment, harm
+from test_check_assessment import assessment, harm, treatment
 
 PAGE = f"# Title\n\nBefore.\n\n{ba.START}\n{ba.END}\n\nAfter.\n"
 
@@ -22,6 +22,30 @@ def test_the_harms_go_from_the_highest_level_to_the_lowest_with_their_proof():
                         "([README.md](../../README.md)) | – |")
     assert [line.split(" | ")[1:4] for line in lines[3:]] == [["Middle.", "Intended use", "medium"], ["Small.", "Failure", "low"]]
     assert lines[4].endswith("| nist-genai-confabulation |")
+
+
+def test_the_treatment_shows_what_is_left_from_the_highest_level_to_the_lowest():
+    kept = {"likelihood": "medium", "impact": "high"}
+    harms = [harm(id="a", says="Small."), harm(id="b", says="Big.", source="misuse", treatment=treatment(option="share", when="in use", left=kept)),
+             harm(id="c", says="Middle.", source="intended_use", treatment=treatment(left={"likelihood": "low", "impact": "medium"}))]
+    lines = section(ba.content(assessment(harms=harms)), "Treatment (3): what would be left is 1 high, 1 medium, 1 low").splitlines()
+    assert lines[0] == "| What could go wrong | Today | What to do | How | Who | When | What would be left |"
+    assert lines[2:] == ["| Big. | **high** | Share | Check the figure. | System owner | In use | **high** |",
+                         "| Small. | **high** | Reduce | Check the figure. | System owner | Before first use | medium |",
+                         "| Middle. | **high** | Reduce | Check the figure. | System owner | Before first use | low |"]
+
+
+def test_the_decision_shows_its_status_and_what_it_accepts():
+    kept = {"likelihood": "medium", "impact": "high"}
+    harms = [harm(says="Big.", treatment=treatment(option="share", left=kept)), *assessment()["harms"][1:]]
+    decision = {"status": "proposed", "says": "Do not go ahead yet.", "accepts": ["wrong-figure"]}
+    assert section(ba.content(assessment(harms=harms, decision=decision)), "Decision: proposed, not signed") == (
+        "Do not go ahead yet.\n\nHarms that would stay high, which whoever signs has to accept by name:\n\n- Big.")
+
+
+def test_a_signed_decision_shows_who_and_when():
+    decision = {"status": "signed", "says": "Go ahead.", "accepts": [], "signed_by": "A Person", "signed_on": "2026-12-28"}
+    assert section(ba.content(assessment(decision=decision)), "Decision: signed by A Person on 2026-12-28") == "Go ahead."
 
 
 def test_a_benefit_says_what_shows_it_and_what_was_not_measured():

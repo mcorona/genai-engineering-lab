@@ -130,3 +130,8 @@ next one is merged.
   medium and 3 low. An independent review of the assessment and the model card found 25 inaccuracies, all fixed.
 - 2026-12-28: that review found two defects of the AWS deployment that its pass rates hide. On AWS, no route shows an order to the person who approves
   it. And 3 of 10 English tasks in week 20, and 4 of 10 in week 21, were answered in Spanish without counting as a failure.
+- 2026-12-28: activities 4 and 5. The proposed decision is not to go ahead with a real client yet. If every treatment worked, 1 harm would stay high, 4
+  medium and 13 low. The energy per question is between about 1 and 40 watt-hours, because no figure for this model is published.
+- 2026-12-28: the switch sets the limit of four AWS functions to 0. It comes from the deployed code and AWS's documentation, and it never ran.
+- 2026-12-28: a second independent review, of the treatments and the governance documents, found 20 problems, all fixed. The first version of the switch
+  left the answers already given open to read, and the proposed decision contradicted its own dates.

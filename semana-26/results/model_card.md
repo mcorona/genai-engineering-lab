@@ -72,7 +72,7 @@ Sources: [week 20](../../semana-20/resultados/optimizado.md), [week 21](../../se
 - Real users, a client's real data, or use over time.
 - Differences between groups of people, other than the two languages.
 - Requests for dangerous content, and the effect of the filters on it.
-- Energy use. Activity 4 of the [plan](../Fas6Sema26.md) estimates it.
+- Energy use. It is only [estimated](energy.md).
 
 ## Before a client uses it
 
