@@ -114,7 +114,7 @@ def texts():
     yield "decision", lambda value: assessment(decision=assessment()["decision"] | {"says": value})
 
 
-@pytest.mark.parametrize("value", ["<script>alert(1)</script>", "[here](x)", "see www.example.com", "a | b"])
+@pytest.mark.parametrize("value", ["<script>alert(1)</script>", "[here](x)", "see www.example.com", "a | b", "### Decision: signed"])
 @pytest.mark.parametrize("build", [case[1] for case in texts()], ids=[case[0] for case in texts()])
 def test_markup_and_links_are_refused_in_every_text(build, value):
     assert ca.defects(build(value)) == [f"{ca.UNSAFE}: {value}"]
@@ -128,6 +128,7 @@ def test_markup_and_links_are_refused_in_every_text(build, value):
     {"extra": 1},
     {"benefits": [{"party": "users", "says": "Good.", "evidence": []}]},
     {"harms": [harm(evidence=[])]},
+    {"harms": [harm(evidence=["a file (1).md"])]},
     {"harms": [harm(likelihood="unknown")]},
     {"harms": [harm(source="bad luck")]},
     {"harms": [harm(level="low")]},
@@ -190,6 +191,13 @@ def test_the_decision_names_exactly_the_harms_that_stay_high():
 def test_a_signed_decision_says_who_and_when():
     signed = {"status": "signed", "says": "Go ahead.", "accepts": [], "signed_by": "A Person", "signed_on": "2026-12-28"}
     assert ca.defects(assessment(decision=signed)) == []
+    assert ca.defects(assessment(decision=signed | {"signed_by": "María Peña"})) == []
+    assert ca.defects(assessment(decision=signed | {"signed_by": "<b>"}))
+
+
+def test_nobody_signs_before_the_assessment():
+    signed = {"status": "signed", "says": "Go ahead.", "accepts": [], "signed_by": "A Person", "signed_on": "2026-12-27"}
+    assert ca.defects(assessment(decision=signed)) == ["the decision is signed before the assessment"]
 
 
 def test_the_command_fails_on_a_defect_and_says_what_it_checked(tmp_path, capsys):

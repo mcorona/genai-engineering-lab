@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -66,10 +67,16 @@ def classification(register: Register, system: dict[str, Any]) -> str:
     return "\n\n".join(blocks + _risk_levels(register, system))
 
 
-def _crosswalk_row(entry: Entry, found: dict[str, Any]) -> tuple[str, ...]:
+def coverage_cells(found: Entry) -> tuple[str, ...]:
+    """How something that applies is covered: the coverage, its evidence, what is missing and who works on it next."""
     proofs = "<br>".join(f"[{item['path']}](../../{item['path']}): {item['shows']}" for item in found["evidence"])
     coverage = "**gap**" if found["coverage"] == "gap" else found["coverage"]
-    return _rule(entry), entry["obligation"], coverage, proofs or "–", found["missing"] or "–", found["next"].replace("none", "–")
+    return coverage, proofs or "–", found["missing"] or "–", found["next"].replace("none", "–")
+
+
+def coverage_totals(entries: Iterable[Entry]) -> str:
+    count = Counter(entry.get("coverage") for entry in entries)
+    return f"{count['covered']} covered, {count['partial']} partial, {count['gap']} gap{'' if count['gap'] == 1 else 's'}"
 
 
 def crosswalk(register: Register, system: dict[str, Any]) -> str:
@@ -77,11 +84,9 @@ def crosswalk(register: Register, system: dict[str, Any]) -> str:
     blocks = []
     for regime, entries in register.items():
         found = [(e, system["entries"][e["id"]]) for e in entries]
-        rows = [_crosswalk_row(e, item) for e, item in found if item["verdict"] == "applies"]
-        count = Counter(item.get("coverage") for _, item in found)
-        gaps = f"{count['gap']} gap{'' if count['gap'] == 1 else 's'}"
+        rows = [(_rule(e), e["obligation"], *coverage_cells(item)) for e, item in found if item["verdict"] == "applies"]
         if rows:
-            blocks.append(f"### {REGIMES[regime]}: {count['covered']} covered, {count['partial']} partial, {gaps}\n\n"
+            blocks.append(f"### {REGIMES[regime]}: {coverage_totals(item for _, item in found)}\n\n"
                           + markdown_table("Rule | What it asks | Coverage | Evidence | Missing | Next", rows))
     return "\n\n".join(blocks)
 
@@ -92,6 +97,20 @@ def fill(page: str, content: str) -> str:
     if not (start and end) or START in rest or END in before + after:
         raise ValueError("the page needs one pair of markers, in order")
     return f"{before}{START}\n\n{content}\n\n{END}{after}"
+
+
+def update(path: Path, built: str, write: bool) -> list[str]:
+    """Write a generated file, or say that it is out of date."""
+    if write:
+        path.write_text(built, encoding="utf-8")
+    elif built != path.read_text(encoding="utf-8"):
+        return [f"{path.name} is out of date: run again with --write"]
+    return []
+
+
+def update_page(path: Path, content: str, write: bool) -> list[str]:
+    """The same for a page that is only generated between its markers."""
+    return update(path, fill(path.read_text(encoding="utf-8"), content), write)
 
 
 def contents(register: Register, system: dict[str, Any]) -> dict[str, str]:
@@ -109,13 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     system = json.loads((args.week / "systems" / "legacybridge.json").read_text(encoding="utf-8"))
     found = check_register.defects(folder) or check_system.defects(system, check_system.register_ids(folder), ROOT)
     for name, content in ({} if found else contents(load(folder), system)).items():
-        path = args.week / "results" / name
-        page = path.read_text(encoding="utf-8")
-        built = fill(page, content)
-        if args.write:
-            path.write_text(built, encoding="utf-8")
-        elif built != page:
-            found.append(f"{name} is out of date: run again with --write")
+        found += update_page(args.week / "results" / name, content, args.write)
     print("\n".join(found) or "pages up to date")
     return 1 if found else 0
 

@@ -79,6 +79,7 @@ def test_the_coverage_agrees_with_what_the_entry_holds(tmp_path, changes, reason
 @pytest.mark.parametrize("changes", [
     {"coverage": "covered", "missing": "", "next": "none"},
     {"coverage": "gap", "evidence": []},
+    {"next": "lab"},
 ])
 def test_the_combinations_each_coverage_accepts(tmp_path, changes):
     assert defects(tmp_path, with_one(**changes)) == []
@@ -153,3 +154,8 @@ def test_the_command_checks_the_real_assessment(tmp_path, capsys):
     bad.write_text(json.dumps(system()), encoding="utf-8")
     assert cs.main(["--file", str(bad)]) == 1
     assert "eu-one: not in the register" in capsys.readouterr().out
+
+
+def test_nothing_of_legacybridge_waits_for_a_week_that_is_over():
+    entries = json.loads(cs.LEGACYBRIDGE.read_text(encoding="utf-8"))["entries"]
+    assert not [name for name, entry in entries.items() if entry.get("next") == "week 26"]

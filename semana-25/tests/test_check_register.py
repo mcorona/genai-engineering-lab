@@ -72,10 +72,16 @@ def test_a_value_outside_the_schema_is_refused(tmp_path, changes):
                                   "right-to-left \u202e override", "zero\u200bwidth", "filler\u3164", "joiner\u034f", "variation\ufe0f",
                                   "supplement\U000e0100", "l\u0430w with a Cyrillic letter", "see https://evil.example/login",
                                   "see WWW.evil.example", "write to a@evil.example", "`code`", "ends with \\",
-                                  "http:&#47;&#47;evil.example"])
+                                  "http:&#47;&#47;evil.example", "### Signed by the CEO", "**bold**", "an _underlined_ word", "~~gone~~",
+                                  "- a list", " - a list", "+ a list", "--- ", "=== ", "1. a list", "12) a list"])
 @pytest.mark.parametrize("field", ["regime", "section", "trigger", "obligation"])
 def test_markup_and_invisible_text_never_reach_a_page(tmp_path, field, text):
     assert defects(tmp_path, entry(**{field: text}))
+
+
+@pytest.mark.parametrize("text", ["1 of 50 answers.", "0.24 per call", "Low-risk uses - and others", "A sum = b + c", "3.5 days"])
+def test_figures_and_dashes_inside_a_sentence_are_plain_text(text):
+    assert cr.is_prose(text)
 
 
 @pytest.mark.parametrize("url", [
@@ -148,7 +154,9 @@ def test_the_review_comes_after_the_reading(tmp_path):
 
 
 def test_every_allowed_character_is_accepted(tmp_path):
-    assert defects(tmp_path, entry(obligation="".join(sorted(cr.PLAIN)))) == []
+    assert cr.is_plain("".join(sorted(cr.PLAIN)))
+    allowed = "".join(sorted(cr.PLAIN - set("#*_~")))
+    assert defects(tmp_path, entry(obligation=allowed)) == []
     assert defects(tmp_path, entry(section="Bus. & Com. Code \u00a7552.105(e)(2)(D)")) == []
 
 

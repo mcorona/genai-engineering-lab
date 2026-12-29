@@ -1,7 +1,7 @@
 name: eval-semana-26
 
-# Week 26 (the impact assessment of LegacyBridge). No credentials and no model: the clause index, the assessment, its page and the
-# tests. No skipped tests.
+# Week 26 (the impact assessment of LegacyBridge). No credentials and no model: the clause index, the assessment, the 38 controls,
+# the client template, their pages and the tests. No skipped tests.
 #
 # When: the assessment cites files of any week, so a change in any of them runs it. The packages are week 25's.
 on:
@@ -28,11 +28,13 @@ jobs:
           python-version: "3.13"
       - name: Packages, from the lock's export
         run: pip install --require-hashes -r semana-25/requirements.txt
-      - name: The clause index, the assessment and its page
+      - name: The clause index, the assessment, the 38 controls and the client template
         run: |
           python semana-26/toolkit/check_references.py
           python semana-26/toolkit/check_assessment.py
           python semana-26/toolkit/build_assessment.py
+          python semana-26/toolkit/build_controls.py
+          python semana-26/toolkit/build_template.py
       - name: Tests
         run: |
           set -o pipefail

@@ -1,0 +1,73 @@
+{
+  "name": "Reply Helper - an invented example",
+  "assessed_on": "2026-12-28",
+  "description": {
+    "6.2": [{"says": "It covers the first version, in one invented garden shop.", "evidence": ["semana-26/template/example_evidence.md"]}],
+    "6.3.1": [{"says": "It drafts answers to the emails of customers. It takes an email and the shop's help pages, and gives back a draft.", "evidence": ["semana-26/template/example_evidence.md"]}],
+    "6.3.2": [{"says": "It writes a draft. It cannot send it, and it does not learn from use.", "evidence": ["semana-26/template/example_evidence.md"]}],
+    "6.3.3": [{"says": "Customers wait two days for an answer today. The shop wants it to be one.", "evidence": ["semana-26/template/example_evidence.md"]}],
+    "6.3.4": [{"says": "Three employees use it to answer questions about orders and plants. One of them reads every draft before sending it.", "evidence": ["semana-26/template/example_evidence.md"]}],
+    "6.3.5": [{"missing": "A written list. The shop has not said yet what the system must not be used for."}],
+    "6.4.2": [{"says": "It reads the customer's email, which has a name and sometimes an address. The drafts are deleted after 30 days.", "evidence": ["semana-26/template/example_evidence.md"]}],
+    "6.4.3": [{"missing": "Whether the help pages are up to date. Nobody has read them all this year."}],
+    "6.5.2": [{"says": "It looks for the help pages that fit the email, and the model writes the draft with them.", "evidence": ["semana-26/template/example_evidence.md"]}],
+    "6.5.3": [{"says": "It was tried on 50 old emails: 44 drafts needed no change.", "evidence": ["semana-26/template/example_evidence.md"]}],
+    "6.5.4": [{"says": "One commercial model, bought as a service.", "evidence": ["semana-26/template/example_evidence.md"]}],
+    "6.5.5": [{"missing": "How its maker trained it. The shop has not asked."}],
+    "6.6.1": [{"says": "One shop in the United States, in English only.", "evidence": ["semana-26/template/example_evidence.md"]}],
+    "6.6.2": [{"says": "Three employees sign in with the account of the shop's mailbox.", "evidence": ["semana-26/template/example_evidence.md"]}]
+  },
+  "parties": [
+    {"id": "customers", "who": "Customers who write to the shop", "relation": "direct"},
+    {"id": "employees", "who": "Employees who answer the emails", "relation": "direct"},
+    {"id": "owner", "who": "The owner of the shop", "relation": "other"}
+  ],
+  "benefits": [
+    {"party": "customers", "says": "They get an answer sooner.", "evidence": [], "missing": "The time to answer, before and after."},
+    {"party": "employees", "says": "They write less of what they have written many times.", "evidence": ["semana-26/template/example_evidence.md"]},
+    {"party": "owner", "says": "The same team can answer more emails.", "evidence": [], "missing": "All of it. It is an expectation."}
+  ],
+  "harms": [
+    {
+      "id": "false-promise", "party": "customers", "source": "failure",
+      "says": "They get a promise that the shop will not keep, such as a refund.",
+      "likelihood": "medium", "impact": "medium",
+      "why": "1 of 50 drafts in the test promised a refund that the shop does not offer. An employee reads each draft, but can miss it.",
+      "evidence": ["semana-26/template/example_evidence.md"],
+      "register": ["nist-genai-confabulation"],
+      "treatment": {"option": "reduce", "action": "Mark in color any draft with a refund, a price or a date, and keep any promise that was sent by mistake.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "low"}}
+    },
+    {
+      "id": "fewer-hours", "party": "employees", "source": "intended_use",
+      "says": "The shop needs fewer hours of work, and one of them loses income.",
+      "likelihood": "medium", "impact": "high",
+      "why": "One employee fears it. The owner promised in writing to keep everybody's hours, but only for the first year.",
+      "evidence": ["semana-26/template/example_evidence.md"],
+      "register": [],
+      "treatment": {"option": "share", "action": "The owner tells the employees before the end of the first year what will happen next, and listens to them first.", "owner": "system owner", "when": "in use", "left": {"likelihood": "medium", "impact": "high"}}
+    },
+    {
+      "id": "speed-ranking", "party": "employees", "source": "misuse",
+      "says": "The number of drafts that each one sends is used to compare them.",
+      "likelihood": "low", "impact": "high",
+      "why": "The three employees sign in with one account, so the system cannot tell them apart.",
+      "evidence": ["semana-26/template/example_evidence.md"],
+      "register": [],
+      "treatment": {"option": "avoid", "action": "Forbid it in writing, and keep no count by person if each one gets an account.", "owner": "system owner", "when": "before first use", "left": {"likelihood": "low", "impact": "high"}}
+    },
+    {
+      "id": "cold-tone", "party": "customers", "source": "failure",
+      "says": "They get an answer that sounds cold after a bad experience.",
+      "likelihood": "medium", "impact": "low",
+      "why": "5 of 50 drafts needed a correction. The test did not count how many because of their tone.",
+      "evidence": ["semana-26/template/example_evidence.md"],
+      "register": [],
+      "treatment": {"option": "accept", "action": "Leave it. An employee can change the tone of any draft.", "owner": "system owner", "when": "in use", "left": {"likelihood": "medium", "impact": "low"}}
+    }
+  ],
+  "decision": {
+    "status": "proposed",
+    "says": "Go ahead for three months, once the mark on refunds works and the list of forbidden uses is written. Look at it again before the end of the first year.",
+    "accepts": ["fewer-hours"]
+  }
+}

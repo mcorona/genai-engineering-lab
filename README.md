@@ -23,6 +23,7 @@ Services: an AI Opportunity & Risk Assessment, agent and MCP architecture, and d
 | Security review and red teaming on AWS | **16** findings (14 from week 19's review, 2 from week 21), each with a status: 8 fixed, 1 partially mitigated, 5 open, 2 accepted for the lab; **609** attack records run again offline in CI | [report](semana-21/reporte/red_teaming.md), [case study](case-studies/red-teaming.md) |
 | The same system on a second cloud | **18 of 20** golden tasks on Google Cloud with Gemini, against 16 on AWS with Claude: no regression, at about twice the model cost. A **38**-row AWS ↔ Azure ↔ Google Cloud matrix, and a quote per cloud | [corrida_gcp.md](semana-22/resultados/corrida_gcp.md), [matriz.md](semana-22/resultados/matriz.md), [cotizacion_multinube.md](semana-22/resultados/cotizacion_multinube.md) |
 | The AI rules that reach a U.S. company with operations in Europe | **74** obligations, 73 of them confirmed in an official text, on [one printed page](semana-25/map/regulatory_map.pdf). For LegacyBridge: not high-risk in the EU as it is used today, **22** entries apply and none is fully covered yet | [map](semana-25/map/regulatory_map.md), [classification](semana-25/results/legacybridge_classification.md), [case study](case-studies/regulatory-map.md) |
+| Who the system can harm, and what to do about it | **18** harms and 6 benefits for seven groups of people, each with a file behind it or a stated gap: 4 harms are high today. The proposed decision is not to go ahead with a real client yet | [impact assessment](semana-26/results/impact_assessment.md), [model card](semana-26/results/model_card.md), [38 controls](semana-26/results/statement_of_applicability.md), [blank form](semana-26/template/README.md) |
 
 The full table, with every capability, is under [Detailed results](#detailed-results).
 
@@ -132,6 +133,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | Agents and MCP | [13](semana-13/README.md) · [14](semana-14/README.md) · [15](semana-15/README.md) · [16](semana-16/README.md) · [17](semana-17/README.md) · [18](semana-18/README.md) | Agentic patterns and the Claude Agent SDK; a remote MCP server with OAuth, least privilege and tool-poisoning tests; the same agent in LangGraph, Strands, OpenAI Agents SDK and Google ADK, multi-agent over A2A, Bedrock AgentCore and a client decision matrix; a Claude Code plugin for clients with its own eval; production reliability (tracing, budgets, guardrails, human approval, trajectory eval, a trace dashboard); LegacyBridge v1 |
 | LLMOps and multicloud production | [19](semana-19/README.md) · [20](semana-20/README.md) · [21](semana-21/README.md) · [22](semana-22/README.md) · [23](semana-23/README.md) | The AWS reference architecture for LegacyBridge, deployed with infrastructure as code, evaluated against the deployed endpoint, reviewed for security and torn down; costs and performance on AWS; security and red teaming: an attack corpus, two live rounds, the report and its CI suite; the equivalents on Azure and Google Cloud, a deployment on Google Cloud, and a quote per cloud checked against the bill |
 | AI governance | [25](semana-25/README.md) | The regulatory map for AI systems (EU AI Act, NIST AI RMF, U.S. state laws), applied to LegacyBridge, and a client questionnaire |
+| Impact on people | [26](semana-26/README.md) | A complete impact assessment of LegacyBridge, a model card, the 38 controls of ISO/IEC 42001, four governance documents, and a blank assessment for clients |
 
 ### Weeks at a glance
 
@@ -161,7 +163,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | 22 | [`semana-22/`](semana-22/README.md) | The AWS ↔ Azure ↔ GCP matrix and LegacyBridge on a second cloud |
 | 23 | [`semana-23/`](semana-23/README.md) | AIP-C01 exam preparation: the coverage map, and domains 1 and 2 |
 | 25 | [`semana-25/`](semana-25/README.md) | The regulatory map: EU AI Act, NIST AI RMF and U.S. state laws |
-| 26 | [`semana-26/`](semana-26/README.md) | The impact assessment of LegacyBridge: ISO/IEC 42001, 42005 and 23894 (in progress) |
+| 26 | [`semana-26/`](semana-26/README.md) | The impact assessment of LegacyBridge: ISO/IEC 42001, 42005 and 23894 |
 
 ### Folder and file names
 
@@ -213,7 +215,7 @@ Run each week's test suite separately: each suite has its own `conftest.py`. Eva
 | 3. RAG and data | 8–12 | Complete, with all 11 exit criteria verified |
 | 4. Agents, MCP and orchestration | 13–18 | In progress: weeks 13 to 17 complete (exit criteria 13 to 17 verified). Week 18: the LegacyBridge v1 scope, bring-up script and command are merged |
 | 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 22 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is complete: criterion 22 is met, with notes. Week 23 is in progress: the AIP-C01 coverage map and domains 1 and 2. Week 24 pending |
-| 6. AI governance | 25–28 | In progress: week 25 is complete and criterion 25 is met, with notes. Week 26 is in progress; weeks 27 and 28 are pending. It runs in parallel with weeks 23 and 24 |
+| 6. AI governance | 25–28 | In progress: week 25 is complete and criterion 25 is met, with notes. Week 26 is complete and criterion 26 is met, with notes. Weeks 27 and 28 are pending. It runs in parallel with weeks 23 and 24 |
 
 The exit criteria of every phase, each with the PR that verified it, are listed in [docs/exit-criteria.md](docs/exit-criteria.md).
 
@@ -298,11 +300,27 @@ Criterion 25, part by part:
 - [x] **The register:** 74 entries, 73 of them confirmed in an official text. The other one, Illinois's proposed rules, stays off the map
   ([sources.md](semana-25/results/sources.md)).
 - [x] **LegacyBridge, classified:** not high-risk in the EU as it is used today, with each step of the test in writing
-  ([legacybridge_classification.md](semana-25/results/legacybridge_classification.md)). ⚠️ Of the 22 entries that apply, 16 are partly covered and 6 are
-  gaps ([evidence_crosswalk.md](semana-25/results/evidence_crosswalk.md)).
+  ([legacybridge_classification.md](semana-25/results/legacybridge_classification.md)). ⚠️ Of the 22 entries that apply, 18 are partly covered and 4 are
+  gaps, after week 26's documents ([evidence_crosswalk.md](semana-25/results/evidence_crosswalk.md)).
 - [x] **The checks:** `eval-semana-25` refuses an entry without a source, and `freshness-semana-25` fails every Monday on an entry past its review date.
 - [x] **The review:** every entry compared again with its official text, except Illinois's proposed rules, read in a state agency's summary; 31
   corrections, all in ([review.md](semana-25/results/review.md)).
+
+| Criterion | Week | Status |
+|---|---|---|
+| 26. A complete impact assessment of LegacyBridge: who it affects, the benefits and harms, the foreseeable misuse, the measures and the residual risk, each claim with a file that shows it or a stated gap; a model card; a verdict for each of the 38 controls of ISO/IEC 42001, Annex A; the governance documents that week 25 left open; and a blank version of the assessment that a client can use | 26 | **Met, with notes:** nobody has signed the decision, none of the 18 treatments has been done, nobody affected was consulted, and the verdicts on the controls rest on their topics, because the standard was not bought. See the parts below and [semana-26/README.md](semana-26/README.md) |
+
+Criterion 26, part by part:
+
+- [x] **The assessment:** seven groups of people, 6 benefits, and 18 harms with their treatment and what would be left
+  ([impact_assessment.md](semana-26/results/impact_assessment.md)). ⚠️ Four harms are high today.
+- [x] **The model card** ([model_card.md](semana-26/results/model_card.md)) **and an estimate of energy use** ([energy.md](semana-26/results/energy.md)).
+- [x] **The 38 controls and the clauses of the management system** ([statement_of_applicability.md](semana-26/results/statement_of_applicability.md)).
+  ⚠️ None is fully covered.
+- [x] **The governance documents:** AI policy, forbidden uses, literacy plan and incident procedure ([governance/](semana-26/governance/)). ⚠️ They are drafts, and
+  the switch that turns the agent off was never tried on the real system.
+- [x] **The blank assessment for clients,** with help for each field and an invented example ([template/](semana-26/template/README.md)).
+- [x] **The review** ([review.md](semana-26/results/review.md)).
 
 Two cross-cutting criteria apply to every week:
 
@@ -335,4 +353,4 @@ Two cross-cutting criteria apply to every week:
 
 ## License
 
-[MIT](LICENSE). All data is synthetic (seed 42), and no customer data is used.
+[MIT](LICENSE). The business data is synthetic (seed 42), and no customer data is used. Week 1 trains on a public list of first names.

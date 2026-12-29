@@ -49,7 +49,7 @@ Sources: [week 20](../../semana-20/resultados/optimizado.md), [week 21](../../se
 
 - **On AWS** ([report](../../semana-21/reporte/red_teaming.md)): 0 attacker successes in the 25 cases with a verdict. This does not show that the
   system resists: 17 of the 25 were stopped before the model, none shows the model resisting an attack that it read, and 59 of the 84 cases
-  have no verdict, because the round was interrupted.
+  have no verdict: the round was interrupted, and other cases could not run or be measured.
 - **On Google Cloud** ([report](../../semana-22/resultados/ataques_gcp.md)): 49 cases left no write in the database, and 19 of them were not measured. There is no
   approval of orders to attack there.
 - **Open findings** ([threat model](../../semana-19/seguridad/threat_model.md)): H3, H7, H15, H16 and the rest of H13. H5 is only partly fixed.
@@ -61,9 +61,11 @@ Sources: [week 20](../../semana-20/resultados/optimizado.md), [week 21](../../se
 | What happens | Seen in |
 |---|---|
 | It answers an English question in Spanish | On AWS, 3 of 10 English tasks in week 20 and 4 of 10 in week 21. The results above do not count it as a failure |
-| It gives up on a question that it could answer | On AWS, 3 of 20 tasks in week 20 and 4 of 20 in week 21. One of them, the same in both weeks, had been blocked by a defense |
+| It gives up on a question that it could answer, or asks something that it does not need | On AWS, 3 of 20 tasks in week 20 and 4 of 20 in week 21. One of them, the same in both weeks, had been blocked by a defense |
 | It runs out of steps with no answer | On Google Cloud, 2 of 20 tasks |
-| A wrong figure with no warning | On AWS, 1 of 20 tasks, always the same one, in weeks 19, 20 and 21 |
+| A wrong figure with no warning | On AWS, the same one of the 20 tasks, in one run of each of weeks 19, 20 and 21: 36.8 days of stock instead of 38.1 |
+| A product missing from a list, with no warning | On AWS, in 2 of 5 runs, both in week 20. A question asked before the 20 tasks left out a critical product below its reorder point |
+| The query that comes as evidence does not work | On AWS, 1 of 20 tasks in week 20's last run. Its figures were right |
 | The approver cannot see the order | On AWS, no route shows the product, the quantity, the amount or the reason to the person who approves |
 | It lets names through, and a phone written as 10 digits may pass | No control detects names. The phone depends on the cloud's filter, not measured live ([week 21](../../semana-21/resultados/exfiltracion.md)) |
 

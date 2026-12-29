@@ -24,6 +24,8 @@ def test_it_runs_each_check_and_every_test_with_none_skipped():
     assert "python semana-26/toolkit/check_references.py\n" in text
     assert "python semana-26/toolkit/check_assessment.py\n" in text
     assert "python semana-26/toolkit/build_assessment.py\n" in text
+    assert "python semana-26/toolkit/build_controls.py\n" in text
+    assert "python semana-26/toolkit/build_template.py\n" in text
     assert "python -m pytest -q semana-26/tests" in text and "set -o pipefail" in text
     assert 'grep -q "SKIPPED"' in text and "exit 1" in text
 

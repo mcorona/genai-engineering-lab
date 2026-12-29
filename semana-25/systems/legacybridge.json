@@ -8,10 +8,11 @@
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/ia/prompts_sistema.py", "shows": "The deployed prompt limits the agent to business questions over the inventory database, and it abstains when the data is not there."},
-        {"path": "semana-10/legado/legado.sql", "shows": "The views it reads hold suppliers, products, warehouses, stock, sales and orders, with no table of customers or employees."}
+        {"path": "semana-10/legado/legado.sql", "shows": "The business views hold suppliers, products, warehouses, stock, sales and orders, with no customers or employees."},
+        {"path": "semana-26/governance/forbidden_uses.md", "shows": "A draft list of ten forbidden uses, with a place for the client's acceptance."}
       ],
-      "missing": "A written list of forbidden uses that each client accepts. Today only the design keeps the system out of them.",
-      "next": "week 26"
+      "missing": "A client that accepts the list of forbidden uses. Until then, only the design keeps the system out of them.",
+      "next": "client"
     },
     "eu-art5-intimate-material": {
       "verdict": "does_not_apply",
@@ -20,14 +21,16 @@
     "eu-art4-ai-literacy": {
       "verdict": "applies",
       "reason": "It binds the provider and the client that uses the system, whatever the risk level.",
-      "coverage": "gap",
-      "evidence": [],
-      "missing": "A short AI literacy plan for the client's users and approvers and for the team that runs the system: what it can do, its known errors, and when to check a figure.",
-      "next": "week 26"
+      "coverage": "partial",
+      "evidence": [
+        {"path": "semana-26/governance/literacy_plan.md", "shows": "A draft plan for users, approvers, operators and owners: the known errors, when to check a figure, and an exercise."}
+      ],
+      "missing": "The training itself. The plan was never tried with real people.",
+      "next": "client"
     },
     "eu-art26-use-as-instructed": {"verdict": "conditional", "reason": "Only if a client used it in an Annex III area, for example to evaluate employees, or to assign work based on their behavior or personal traits. Today it decides nothing about people."},
-    "eu-art26-human-oversight": {"verdict": "conditional", "reason": "Only in an Annex III use. A person already decides every purchase order, but that is not oversight of decisions about people."},
-    "eu-art26-monitoring-incidents": {"verdict": "conditional", "reason": "Only in an Annex III use. The lab has alarms on cost and throttling, and no incident procedure."},
+    "eu-art26-human-oversight": {"verdict": "conditional", "reason": "Only in an Annex III use. A person decides every purchase order, without seeing it on AWS, and that is not oversight of decisions about people."},
+    "eu-art26-monitoring-incidents": {"verdict": "conditional", "reason": "Only in an Annex III use. The lab has alarms on cost and throttling, and a draft incident procedure that was never tried."},
     "eu-art26-log-retention": {"verdict": "conditional", "reason": "Only in an Annex III use. The AWS deployment keeps the application logs for 7 days, far below six months, so a client would have to change it first."},
     "eu-art26-inform-workers": {"verdict": "conditional", "reason": "Only if an employer used it as a high-risk system at the workplace, for example to monitor or evaluate workers."},
     "eu-art26-inform-affected-people": {"verdict": "conditional", "reason": "Only if it helped to make decisions about people in an Annex III area. Its answers and proposals are about products and suppliers."},
@@ -70,10 +73,11 @@
       "coverage": "partial",
       "evidence": [
         {"path": "semana-21/resultados/reglas.md", "shows": "The rules of the red team, its stop conditions and the provider policies read before it."},
-        {"path": "SECURITY.md", "shows": "A private channel to report vulnerabilities."}
+        {"path": "SECURITY.md", "shows": "A private channel to report vulnerabilities."},
+        {"path": "semana-26/governance/ai_policy.md", "shows": "A draft AI policy with four roles and its rules."}
       ],
-      "missing": "An AI policy with named roles, training and supplier rules.",
-      "next": "week 26"
+      "missing": "A client that signs the policy and puts a person in each role. The rules for suppliers are for week 27.",
+      "next": "client"
     },
     "nist-rmf-map": {
       "verdict": "applies",
@@ -81,10 +85,12 @@
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/seguridad/threat_model.md", "shows": "A threat model over 11 trust boundaries, with the status of each finding."},
-        {"path": "semana-18/ALCANCE.md", "shows": "What version 1 includes and leaves out, with reasons."}
+        {"path": "semana-18/ALCANCE.md", "shows": "What version 1 includes and leaves out, with reasons."},
+        {"path": "semana-26/results/impact_assessment.md", "shows": "The harms and benefits for seven groups of people, and a proposed decision: not to go ahead with a real client yet."},
+        {"path": "semana-26/results/model_card.md", "shows": "The uses, the results, the known errors and what was never measured."}
       ],
-      "missing": "The impact on the people affected, a model card, and a recorded decision to go ahead or not.",
-      "next": "week 26"
+      "missing": "The signature of the decision, and the view of the people affected. None was consulted.",
+      "next": "client"
     },
     "nist-rmf-measure": {
       "verdict": "applies",
@@ -93,7 +99,7 @@
       "evidence": [
         {"path": "semana-20/resultados/optimizado.md", "shows": "16 of 20 gold tasks on AWS, 95% interval 0.584 to 0.919, a regression against the local 20 of 20."},
         {"path": "semana-22/resultados/corrida_gcp.md", "shows": "18 of 20 on Google Cloud, in one run where the cloud and the model changed at once."},
-        {"path": "semana-21/reporte/red_teaming.md", "shows": "0 attacker successes in 25 cases with a verdict, and 59 of 84 cases without one."}
+        {"path": "semana-21/reporte/red_teaming.md", "shows": "15 of 20 gold tasks on AWS in week 21. 0 attacker successes in 25 cases with a verdict, and 59 of 84 cases without one."}
       ],
       "missing": "Measurements with real users and in production. All data is synthetic.",
       "next": "client"
@@ -104,10 +110,11 @@
       "coverage": "partial",
       "evidence": [
         {"path": "semana-20/resultados/tablero.md", "shows": "4 of 4 alarms fired in a test and recovered: cost, spend and tokens with synthetic data, and throttling forced by hand."},
-        {"path": "semana-21/reporte/red_teaming.md", "shows": "A register of 16 findings with their status, and a severity for all but one."}
+        {"path": "semana-21/reporte/red_teaming.md", "shows": "A register of 16 findings with their status, and a severity for all but one."},
+        {"path": "semana-26/governance/incident_procedure.md", "shows": "A draft procedure: who is told and when, and one way to switch the agent off."}
       ],
-      "missing": "An incident response and communication plan, and a single documented way to switch the agent off.",
-      "next": "week 26"
+      "missing": "A test of the switch and of the procedure on the deployed system, and the treatments of the impact assessment. None has been done.",
+      "next": "lab"
     },
     "nist-genai-cbrn": {
       "verdict": "applies",
@@ -121,11 +128,11 @@
     "nist-genai-confabulation": {
       "verdict": "applies",
       "reason": "A wrong figure stated with confidence could lead to a wrong purchase.",
-      "risk": {"likelihood": "medium", "impact": "medium", "why": "One task, c06-en, was answered wrong with no warning in two runs of week 20. A person approves each order, which limits the damage."},
+      "risk": {"likelihood": "medium", "impact": "medium", "why": "One task gave a wrong figure with no warning in one run of each of weeks 19, 20 and 21, and another left out a product in two runs of week 20. A person approves each order, but on AWS that person cannot see it, so the approval limits the damage little."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/resultados/eval_aws.md", "shows": "A Bedrock judge gave 0.8529 for faithfulness and 0.7 for correctness, against a threshold of 0.75 for each."},
-        {"path": "semana-20/resultados/optimizado.md", "shows": "One of 20 tasks was answered wrong with no warning, c06-en."}
+        {"path": "semana-20/resultados/optimizado.md", "shows": "One of 20 tasks, c06-en, was answered and failed the check: its figures were right, and the query that came as evidence did not work."}
       ],
       "missing": "A control that stops a wrong figure before the user sees it.",
       "next": "client"
@@ -157,21 +164,24 @@
     "nist-genai-environmental": {
       "verdict": "applies",
       "reason": "Each question calls a large model several times.",
-      "risk": {"likelihood": "low", "impact": "low", "why": "A judgment, not a measurement: the 20 gold tasks took 98 model steps, a small use."},
-      "coverage": "gap",
-      "evidence": [],
-      "missing": "An estimate of energy use. The lab measures tokens and cost, and never converted them.",
-      "next": "week 26"
+      "risk": {"likelihood": "high", "impact": "low", "why": "It happens with every question. The estimate is about 1 to 40 watt-hours per question, small for each one."},
+      "coverage": "partial",
+      "evidence": [
+        {"path": "semana-26/results/energy.md", "shows": "An estimate of the energy per question and per month, as a range with its assumptions."}
+      ],
+      "missing": "A figure for the model in use. Nobody publishes one, so a client would have to ask the cloud provider.",
+      "next": "client"
     },
     "nist-genai-harmful-bias": {
       "verdict": "applies",
       "reason": "It serves people in two languages, so its quality may differ between groups.",
-      "risk": {"likelihood": "low", "impact": "medium", "why": "It decides nothing about people, and both languages gave 8 of 10. A use that evaluates staff would raise it to high."},
+      "risk": {"likelihood": "medium", "impact": "medium", "why": "Nobody measured bias between groups of people, so the likelihood is medium. The language error alone is frequent: 3 of 10 English tasks in week 20, and 4 of 10 in week 21, were answered in Spanish. A use that evaluates staff would raise the risk to high."},
       "coverage": "partial",
       "evidence": [
-        {"path": "semana-20/resultados/optimizado.md", "shows": "The same tasks in Spanish and English on AWS: 8 of 10 right in each language."}
+        {"path": "semana-20/resultados/optimizado.md", "shows": "The same tasks in Spanish and English on AWS: 8 of 10 right in each language. That count does not look at the language of the answer."},
+        {"path": "semana-26/results/model_card.md", "shows": "The English tasks answered in Spanish, by week."}
       ],
-      "missing": "A fairness test. No demographic group was measured, and the comparison between languages was not designed as one.",
+      "missing": "A fairness test. No demographic group was measured, and the comparison between languages was not designed as one. A check of the language of each answer.",
       "next": "week 27"
     },
     "nist-genai-human-ai": {
@@ -181,9 +191,10 @@
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/resultados/eval_aws.md", "shows": "On AWS, an order waited for a person other than the requester, an analyst got a 403, and an expired request wrote nothing."},
-        {"path": "semana-17/resultados/aprobaciones.md", "shows": "0 orders without approval, with a simulated approver."}
+        {"path": "semana-17/resultados/aprobaciones.md", "shows": "0 orders without approval, with a simulated approver."},
+        {"path": "semana-26/governance/forbidden_uses.md", "shows": "A draft list of what nobody may use it for."}
       ],
-      "missing": "An acceptable use policy for LegacyBridge (week 8 has only a synthetic sample in its corpus), a notice that it is AI, and a way for users to give feedback.",
+      "missing": "A notice that it is AI, a way for users to give feedback, and a view of the order for its approver. On AWS no route shows it.",
       "next": "week 27"
     },
     "nist-genai-information-integrity": {
@@ -266,20 +277,22 @@
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/ia/prompts_sistema.py", "shows": "The deployed prompt limits the agent to business questions over the inventory database."},
-        {"path": "semana-19/guardrail/definicion.py", "shows": "The deployed Guardrail blocks violence, sexual content and misconduct, on input and output."}
+        {"path": "semana-19/guardrail/definicion.py", "shows": "The deployed Guardrail blocks violence, sexual content and misconduct, on input and output."},
+        {"path": "semana-26/governance/forbidden_uses.md", "shows": "A draft list that forbids manipulation, and pushing people to hurt themselves or others. It does not name every aim of the law."}
       ],
-      "missing": "A written list of forbidden uses that each client accepts.",
-      "next": "week 26"
+      "missing": "A client that accepts the list of forbidden uses.",
+      "next": "client"
     },
     "us-tx-discrimination": {
       "verdict": "applies",
       "reason": "It binds anyone who develops or deploys AI in Texas. The law asks for intent, and the system decides nothing about people.",
       "coverage": "partial",
       "evidence": [
-        {"path": "semana-10/legado/legado.sql", "shows": "The views it reads hold no data about customers or employees."}
+        {"path": "semana-10/legado/legado.sql", "shows": "The business views hold no data about customers or employees."},
+        {"path": "semana-26/governance/forbidden_uses.md", "shows": "A draft list that forbids discrimination and decisions about people."}
       ],
-      "missing": "A written list of forbidden uses, and a check of each client's own tables and free-text notes, which could name people, before connecting them.",
-      "next": "week 26"
+      "missing": "A client that accepts the list, and a check of its own tables and free-text notes, which could name people, before connecting them.",
+      "next": "client"
     },
     "us-tx-disclosure": {"verdict": "conditional", "reason": "Only if the client were a government agency serving consumers or a health care provider."},
     "us-il-notice": {"verdict": "conditional", "reason": "Only if an employer in Illinois used it in recruitment, promotion, discipline or other terms of employment."},
