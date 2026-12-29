@@ -289,3 +289,9 @@ What must wait: the classification (after 2 to 4), the map (after 5 and 6), the 
   An independent review opened every cited file and corrected seven statements.
 - 2026-12-28: LegacyBridge's verdicts left the register for a file of their own. What a law asks and how one system meets it change at different
   times and for different reasons.
+- 2026-12-28: activities 7 and 8. The map prints on one Letter page. No renderer was added to the `semana25` group: Chrome prints the PDF on the Mac,
+  and CI checks its page count, its size and the checksum of the page it came from. The questionnaire has eight questions and one rule per entry.
+  LegacyBridge's answers give exactly the 22 entries of its classification. One entry was added, for AI in regulated products (2 August 2028), so
+  the register has 73. The case study for the portfolio waits for Manuel's approval.
+- 2026-12-28: an independent review of the map and the questionnaire found 18 inaccuracies, all fixed. The worst ones told a company that a rule did
+  not reach it when it did, for example a frontier lab in New York City or a hospital in Texas. Each is now a test.

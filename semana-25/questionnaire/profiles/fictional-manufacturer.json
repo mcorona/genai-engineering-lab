@@ -1,0 +1,14 @@
+{
+  "name": "Fictional manufacturer",
+  "about": "Invented for the tests. A U.S. manufacturer in Texas that uses an inventory assistant bought from another company, for its own employees, with no operations in the EU.",
+  "answers": {
+    "market": ["texas"],
+    "role": ["use"],
+    "people": ["employees"],
+    "decision": ["none"],
+    "weight": ["none"],
+    "output": ["text"],
+    "company": ["none"],
+    "model": ["none"]
+  }
+}

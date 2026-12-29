@@ -1,0 +1,14 @@
+{
+  "name": "LegacyBridge",
+  "about": "The case of the classification: supplied under its own name to a U.S. company with employees in the EU. Every market is marked, so that only the use decides.",
+  "answers": {
+    "market": ["eu", "california", "colorado", "illinois", "new_york", "nyc", "texas", "utah"],
+    "role": ["use", "offer"],
+    "people": ["employees"],
+    "decision": ["none"],
+    "weight": ["none"],
+    "output": ["text"],
+    "company": ["none"],
+    "model": ["none"]
+  }
+}

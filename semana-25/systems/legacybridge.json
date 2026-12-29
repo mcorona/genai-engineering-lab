@@ -60,6 +60,7 @@
     "eu-art53-copyright-training-summary": {"verdict": "does_not_apply", "reason": "It falls on the model providers. Their summaries are something to ask for in the supplier review of week 27."},
     "eu-art54-model-representative": {"verdict": "does_not_apply", "reason": "It falls on the model providers established outside the EU."},
     "eu-art55-systemic-risk": {"verdict": "does_not_apply", "reason": "It falls on the providers of models with systemic risk."},
+    "eu-art6-annex-i-products": {"verdict": "does_not_apply", "reason": "It is not a product covered by Annex I, nor a safety component of one."},
     "eu-art23-importer-checks": {"verdict": "conditional", "reason": "Only if an EU company imported it as an Annex III high-risk system."},
     "eu-art24-distributor-checks": {"verdict": "conditional", "reason": "Only if a company in the EU distributed it as an Annex III high-risk system."},
 

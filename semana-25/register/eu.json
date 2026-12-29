@@ -411,6 +411,24 @@
     "review_by": "2027-06-26"
   },
   {
+    "id": "eu-art6-annex-i-products",
+    "regime": "EU AI Act",
+    "section": "Articles 6(1) and 113(c)(ii), as amended",
+    "roles": [
+      "provider",
+      "deployer"
+    ],
+    "trigger": "AI that is, or is a safety component of, a product covered by the EU laws of Annex I that must pass a third-party conformity assessment, such as lifts or medical devices",
+    "obligation": "Meet the high-risk duties of providers and deployers for that AI; the rules of each product can limit some of them.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2028-08-02",
+    "source_url": "https://publications.europa.eu/resource/celex/32026R1744",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-03-28"
+  },
+  {
     "id": "eu-art23-importer-checks",
     "regime": "EU AI Act",
     "section": "Article 23",

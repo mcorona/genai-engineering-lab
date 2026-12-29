@@ -9,8 +9,20 @@ LegacyBridge. The plan, with its decisions and log, is [Fas6Sema25.md](Fas6Sema2
 > **Not legal advice.** This material orients a client and their counsel. The classification of any system is for review by the
 > client's counsel.
 
-**Status: in progress.** The register has 72 entries: 26 for the EU, 16 for NIST and 30 for U.S. laws. LegacyBridge is
-classified against each one. The map and the questionnaire come next.
+**Status: in progress.** The register has 73 entries: 27 for the EU, 16 for NIST and 30 for U.S. laws. LegacyBridge is
+classified against each one. The one-page map and the client questionnaire are done. The independent review comes next.
+
+## The map and the questionnaire
+
+- **[The one-page map](map/regulatory_map.md)**, also as a [printed Letter page](map/regulatory_map.pdf): what each role owes and since when, what
+  starts next, and three things to do now. [build_map.py](register/build_map.py) takes every start date from the register, and refuses a map that leaves
+  out a verified entry or cites an unverified one.
+- **[The questionnaire](questionnaire/questionnaire.md)**: eight questions that sort the register for one company and one AI system.
+  [filter_register.py](register/filter_register.py) prints the result, and marks what depends on an answer that the company does not have yet.
+  LegacyBridge's answers give exactly the 22 entries of its classification, and a test checks it.
+
+The PDF is printed with Chrome on a Mac. CI has no Chrome: it checks that the PDF is one Letter page and that it was printed from the current version.
+After a date changes, run `build_map.py --print` and commit the new page.
 
 ## Sources and scope
 
@@ -27,8 +39,8 @@ or corrected.
 
 ## LegacyBridge before those rules
 
-- [The classification](results/legacybridge_classification.md): **not high-risk in the EU as it is used today.** 22 of the 72 entries apply, 34 would
-  apply only if the use changed, and 16 do not apply.
+- [The classification](results/legacybridge_classification.md): **not high-risk in the EU as it is used today.** 22 of the 73 entries apply, 34 would
+  apply only if the use changed, and 17 do not apply.
 - [The crosswalk](results/evidence_crosswalk.md): what covers the 22 that apply. None is fully covered: 16 are partial and 6 are gaps. The first gap
   to close is the notice that tells users that they are dealing with AI.
 
@@ -58,6 +70,8 @@ uv run --no-sync python semana-25/setup/check_environment.py
 uv run --no-sync python semana-25/register/check_register.py --fresh
 uv run --no-sync python semana-25/register/check_system.py
 uv run --no-sync python semana-25/register/build_pages.py
+uv run --no-sync python semana-25/register/build_map.py
+uv run --no-sync python semana-25/register/filter_register.py --check
 uv run --no-sync python -m pytest -q semana-25/tests
 ```
 

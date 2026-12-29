@@ -1,0 +1,93 @@
+{
+  "title": "AI rules for U.S. companies with operations in Europe",
+  "columns": ["You use AI (deployer)", "You offer it, or put your name on it (provider, developer or reseller)", "You train the model (model provider)"],
+  "rows": [
+    {
+      "name": "EU AI Act",
+      "cells": [
+        [
+          {"text": "Stay out of prohibited practices, and support your staff's AI literacy", "entries": ["eu-art5-prohibited-practices", "eu-art4-ai-literacy"]},
+          {"text": "Disclose deepfakes, emotion or biometric systems, and public-interest texts published without human review and an editor responsible", "entries": ["eu-art50-emotion-biometric-notice", "eu-art50-disclose-deep-fakes", "eu-art50-disclose-public-interest-text"]},
+          {"text": "No sexual deepfakes or child abuse material", "entries": ["eu-art5-intimate-material"]},
+          {"text": "High-risk uses (hiring, credit, education and others): follow the instructions, assign human oversight, monitor, keep logs at least six months, tell workers and people affected; some must assess rights", "entries": ["eu-art26-use-as-instructed", "eu-art26-human-oversight", "eu-art26-monitoring-incidents", "eu-art26-log-retention", "eu-art26-inform-workers", "eu-art26-inform-affected-people", "eu-art27-fundamental-rights-assessment"]},
+          {"text": "High-risk duties for AI in regulated products", "entries": ["eu-art6-annex-i-products"]}
+        ],
+        [
+          {"text": "The same prohibitions and AI literacy", "entries": ["eu-art5-prohibited-practices", "eu-art4-ai-literacy"]},
+          {"text": "Tell people that it is AI, and mark generated content", "entries": ["eu-art50-tell-people-it-is-ai", "eu-art50-mark-generated-content"]},
+          {"text": "High-risk systems: conformity assessment, quality system and a representative in the EU; register the system, even one you judge not high-risk", "entries": ["eu-art16-conformity-before-market", "eu-art16-quality-system-records", "eu-art22-authorized-representative", "eu-art49-register-high-risk", "eu-art49-register-not-high-risk"]},
+          {"text": "No tools that make sexual deepfakes or child abuse material", "entries": ["eu-art5-intimate-material"]},
+          {"text": "Importers and resellers of high-risk systems: check the provider's papers", "entries": ["eu-art23-importer-checks", "eu-art24-distributor-checks"]},
+          {"text": "High-risk duties for AI in regulated products", "entries": ["eu-art6-annex-i-products"]}
+        ],
+        [
+          {"text": "Documentation, copyright policy, training summary and a representative in the EU; tests and incident reports if the risk is systemic. Models offered before Aug 2, 2025 have until Aug 2, 2027", "entries": ["eu-art53-model-documentation", "eu-art53-copyright-training-summary", "eu-art54-model-representative", "eu-art55-systemic-risk"]}
+        ]
+      ]
+    },
+    {
+      "name": "U.S.: decisions about people",
+      "cells": [
+        [
+          {"text": "Colorado: notice, reasons within 30 days, correction, human review, records for at least three years", "entries": ["us-co-notice", "us-co-adverse-explanation", "us-co-correction", "us-co-human-review", "us-co-records"]},
+          {"text": "California (CCPA), if AI replaces the human decision: notice, opt-out and explanation", "entries": ["us-ca-ccpa-pre-use-notice", "us-ca-ccpa-opt-out", "us-ca-ccpa-access"]},
+          {"text": "California (CCPA), same case: risk assessment; uses older than 2026 have until the end of 2027", "entries": ["us-ca-ccpa-risk-assessment"]},
+          {"text": "Illinois, jobs: notice, and no discriminatory effect", "entries": ["us-il-notice", "us-il-discrimination"]},
+          {"text": "New York City, jobs: yearly bias audit, and notice 10 business days before", "entries": ["us-nyc-bias-audit", "us-nyc-notice"]}
+        ],
+        [
+          {"text": "Colorado: documentation for each deployer", "entries": ["us-co-developer-documentation"]}
+        ],
+        []
+      ]
+    },
+    {
+      "name": "U.S.: AI that people meet",
+      "cells": [
+        [
+          {"text": "Utah: say that it is AI when asked, and up front in high-risk licensed services", "entries": ["us-ut-on-request", "us-ut-regulated-occupations"]},
+          {"text": "Texas: no AI meant to harm or discriminate; agencies and health care must disclose AI", "entries": ["us-tx-prohibited-intent", "us-tx-discrimination", "us-tx-disclosure"]}
+        ],
+        [
+          {"text": "Texas: the same prohibitions", "entries": ["us-tx-prohibited-intent", "us-tx-discrimination"]},
+          {"text": "California, generative AI open to the public: publish a summary of the training data", "entries": ["us-ca-ab2013-training-data"]},
+          {"text": "California, public image, video or audio systems: detection tool and hidden disclosure", "entries": ["us-ca-sb942-detection-tool", "us-ca-sb942-latent-disclosure", "us-ca-sb942-licensees"]}
+        ],
+        []
+      ]
+    },
+    {
+      "name": "U.S.: frontier models, over 10^26 operations",
+      "cells": [
+        [],
+        [],
+        [
+          {"text": "California: transparency and incident reports; a safety framework if revenue is over $500 million", "entries": ["us-ca-sb53-framework", "us-ca-sb53-transparency-report", "us-ca-sb53-incidents"]},
+          {"text": "New York: incident reports; a safety framework and a disclosure statement if revenue is over $500 million", "entries": ["us-ny-raise-framework", "us-ny-raise-incidents", "us-ny-raise-disclosure-statement"]}
+        ]
+      ]
+    },
+    {
+      "name": "NIST AI RMF and AI 600-1",
+      "cells": [
+        [
+          {"text": "Govern, map, measure and manage the risk, with twelve generative AI risks as a checklist", "entries": ["nist-rmf-govern", "nist-rmf-map", "nist-rmf-measure", "nist-rmf-manage", "nist-genai-cbrn", "nist-genai-confabulation", "nist-genai-dangerous-content", "nist-genai-data-privacy", "nist-genai-environmental", "nist-genai-harmful-bias", "nist-genai-human-ai", "nist-genai-information-integrity", "nist-genai-information-security", "nist-genai-intellectual-property", "nist-genai-abusive-content", "nist-genai-value-chain"]}
+        ],
+        [
+          {"text": "The same, for what you offer", "entries": ["nist-rmf-govern", "nist-rmf-map", "nist-rmf-measure", "nist-rmf-manage"]}
+        ],
+        []
+      ]
+    }
+  ],
+  "timeline": {
+    "2027-01-01": "Colorado, California's CCPA rules on automated decisions, and New York's RAISE Act",
+    "2027-12-02": "EU high-risk uses, such as hiring and credit",
+    "2028-08-02": "EU high-risk AI in regulated products"
+  },
+  "now": [
+    "List every AI use, and mark the ones that decide about people: they carry most of the duties.",
+    "In the EU, start the AI literacy plan. If you offer the AI, also add the AI notice and the content mark. All three are in force.",
+    "Ask your model provider for its EU documentation and training summary, and for its safety framework if it has one."
+  ]
+}
