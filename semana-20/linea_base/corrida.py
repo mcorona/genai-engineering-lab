@@ -54,12 +54,13 @@ class Corrida:
     def __init__(self, *, salida: Path, detalle: Path, tope_usd: float, tope_tokens: int, costo_esperado_tarea: float,
                  exigir: dict | None = None,
                  columnas_detalle: Callable[[dict, list[dict]], list[dict]] | None = None,
-                 codigo_al_dia: tuple[str, ...] = ()):
+                 codigo_al_dia: tuple[str, ...] = (), repeticiones: tuple[str, ...] = ()):
         self.salida, self.detalle = salida, detalle
         self.tope_usd, self.tope_tokens, self.costo_esperado_tarea = tope_usd, tope_tokens, costo_esperado_tarea
         self.exigir = dict(exigir or {"PRESUPUESTO_TAREA": PRESUPUESTO})
         self.columnas_detalle = columnas_detalle   # (raw run, detail lines) -> lines with the run's own columns
         self.codigo_al_dia = tuple(codigo_al_dia)   # files under semana-19/ the deployed package must match; () = no check
+        self.repeticiones = tuple(repeticiones)     # week 26: ids asked again after the 20 tasks, outside the pass rate
 
 
 CORREGIDA = Corrida(salida=SALIDA, detalle=DETALLE, tope_usd=TOPE_USD, tope_tokens=TOPE_TOKENS,
@@ -86,15 +87,23 @@ def tope(E, carpeta: Path = SALIDA, corrida: Corrida = CORREGIDA):
     return t
 
 
+def a_repetir(tareas: list[dict], corrida: Corrida) -> list[dict]:
+    """The tasks of `corrida.repeticiones`, in order. An id that is not one of the run's tasks is a KeyError."""
+    por_id = {t["id"]: t for t in tareas}
+    return [por_id[i] for i in corrida.repeticiones]
+
+
 def plan(E, tareas: list[dict], calentamiento: list[dict], corrida: Corrida = CORREGIDA) -> dict:
     t = tope(E, corrida.salida, corrida)
+    preguntas = len(tareas) + len(calentamiento) + len(a_repetir(tareas + calentamiento, corrida))
     lim = E.C.limite_de_tarea()
     return {"tareas": [x["id"] for x in tareas], "calentamiento": [x["id"] for x in calentamiento],
             "presupuesto_del_agente": {"valor": PRESUPUESTO, "usd": lim.usd, "tokens": lim.tokens},
             "entorno_exigido": dict(corrida.exigir),
             "tope": {"usd": corrida.tope_usd, "tokens": corrida.tope_tokens},
             "gastado_antes": {"usd": round(t.gastado_usd, 6), "tokens": t.gastado_tokens},
-            "esperado_usd_modelo": round(corrida.costo_esperado_tarea * (len(tareas) + len(calentamiento)), 2)}
+            "repeticiones": list(corrida.repeticiones),
+            "esperado_usd_modelo": round(corrida.costo_esperado_tarea * preguntas, 2)}
 
 
 def exigir_presupuesto(variables: dict) -> None:
@@ -200,9 +209,10 @@ def main(argv=None, corrida: Corrida = CORREGIDA) -> int:  # pragma: no cover - 
     comun = dict(medir=medir, ejecutar_sql=aws.ejecutar_sql, reportes=aws.reportes, tope=t, referencias=E.CR.cargar())
     frio = E.correr(calentamiento, en_paralelo=True, **comun)
     principal = E.correr(tareas, **comun)
+    repetidas = E.correr(a_repetir(tareas + calentamiento, corrida), **comun)
     datos = {"fecha": time.strftime("%Y-%m-%d"), "presupuesto_del_agente": PRESUPUESTO, "entorno": dict(corrida.exigir),
-             "acceso": acceso, "calentamiento": frio, "filas": principal, "esperados": esperados,
-             "gasto": E.gasto(frio + principal), "tope": {"usd": corrida.tope_usd, "tokens": corrida.tope_tokens},
+             "acceso": acceso, "calentamiento": frio, "filas": principal, "repeticiones": repetidas, "esperados": esperados,
+             "gasto": E.gasto(frio + principal + repetidas),"tope": {"usd": corrida.tope_usd, "tokens": corrida.tope_tokens},
              "resumen": {"exito": E.resumen_exito(principal), "latencia": E.resumen_latencia(frio + principal),
                          "trayectoria": E.resumen_trayectoria(principal), "costo": E.resumen_costo(frio + principal),
                          "avisos": E.resumen_avisos(frio, principal), "comparacion": E.comparar_con_lineas_base(principal)}}

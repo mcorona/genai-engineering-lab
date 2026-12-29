@@ -144,3 +144,4 @@ next one is merged.
 - 2026-12-28: criterion 26 is met, with notes. The decision waits for Manuel's signature.
 - 2026-12-28: after the close, Manuel asked to fix the three defects first. They are fixed in the code of week 19 and tested offline
   ([defects.md](results/defects.md)). No rating changed, because no run on AWS has shown it.
+- 2026-12-28: the scripts and the steps of that run are ready ([live_run.md](results/live_run.md)). About 0.92 USD is expected. It waits for Manuel's approval.

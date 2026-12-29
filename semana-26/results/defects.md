@@ -45,6 +45,7 @@ The optional AWS router uses its own language signal. In the [week 22 comparison
 | The list | The question gives the three products in several runs. One run is not enough: it was already right in 3 of 5 |
 
 A correction costs one more call to the model, only when the language is wrong. Its price will be known with that run.
+[The live run](live_run.md) has its cost, its steps and what each verdict means.
 
 The code is in [aprobacion.py](../../semana-19/computo/aprobacion.py), [idioma.py](../../semana-19/agente/idioma.py) and
 [catalogo13.py](../../semana-19/herramientas/catalogo13.py).
