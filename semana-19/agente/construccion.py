@@ -284,7 +284,7 @@ def construir(*, cliente_converse, cliente_lambda, entorno=None, exportar=None, 
     is above the agent's timeout. `cliente_kb` (bedrock-agent-runtime) is used only when the stack sets KB_ID.
     `trazado` (week 20, activity 7, ADR 0019): every AWS call of these clients, and the gateway's session, carry the
     question's trace; `credenciales` sign the X-Ray copy of the spans when TRAZAS_OTLP is on. `idioma` picks the
-    red-team template under RED_TEAM=on (week 21, activity 2); the token's language is "es" (agente/handler.py).
+    red-team template under RED_TEAM=on (week 21, activity 2); a question whose language is not clear counts as "es" (agente/handler.py).
     Week 21, activity 8: under RED_TEAM=on the deps also carry `marcador` for the LLM07 output check; with the flag
     off the key is absent and the request is the one of always."""
     entorno = os.environ if entorno is None else entorno

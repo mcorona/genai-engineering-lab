@@ -9,6 +9,10 @@
         "ThrottlingRateLimit": 1,
         "ThrottlingBurstLimit": 2
       },
+      "GET /aprobaciones/{id}": {
+        "ThrottlingRateLimit": 1,
+        "ThrottlingBurstLimit": 2
+      },
       "POST /consultas": {
         "ThrottlingRateLimit": 0.066,
         "ThrottlingBurstLimit": 4

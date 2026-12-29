@@ -47,6 +47,7 @@ for ruta in (S19, RAIZ / "semana-17"):
     if str(ruta) not in sys.path:
         sys.path.insert(0, str(ruta))
 
+from agente import idioma as I  # noqa: E402
 from agentes import comparar as C  # noqa: E402
 from comun.cargar import cargar  # noqa: E402
 from comun.constante import constante  # noqa: E402
@@ -264,6 +265,13 @@ def resumen_exito(filas: list[dict]) -> dict:
                 "abortadas": sum(f.get("estado") == "no_corrida" for f in fs)}
     return {"es": bloque([f for f in filas if f["idioma"] == "es"]), "en": bloque([f for f in filas if f["idioma"] == "en"]),
             "total": bloque(filas)}
+
+
+def resumen_avisos(calentamiento: list[dict], filas: list[dict]) -> dict:
+    """What the success rate does not see (week 26), by task: an answer in the other language, and a warm-up task that
+    failed. The rate keeps its definition, so the runs stay comparable."""
+    return {"respuesta_en_otro_idioma": [f["id_tarea"] for f in calentamiento + filas if I.en_otro_idioma(f, f["idioma"])],
+            "calentamiento_sin_exito": [f["id_tarea"] for f in calentamiento if not _exito(f)]}
 
 
 def resumen_latencia(filas: list[dict]) -> dict:
@@ -604,7 +612,7 @@ def main(argv=None) -> int:  # pragma: no cover - the CLI around the tested func
              "gasto": gasto(frio + principal), "tope": {"usd": TOPE_USD, "tokens": TOPE_TOKENS},
              "resumen": {"exito": resumen_exito(filas), "latencia": resumen_latencia(frio + principal),
                          "trayectoria": resumen_trayectoria(filas), "costo": resumen_costo(frio + principal),
-                         "comparacion": comparar_con_lineas_base(filas)}}
+                         "avisos": resumen_avisos(frio, principal), "comparacion": comparar_con_lineas_base(filas)}}
     print(escribir(CRUDO, datos, [aws.cuenta]))
     print(json.dumps(datos["resumen"], ensure_ascii=False, indent=2))
     return 0

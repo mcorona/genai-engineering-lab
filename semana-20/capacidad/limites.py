@@ -17,7 +17,7 @@ The math, per profile:
 3. The agent's reserved concurrency: enough to run that rate at the percentile latency, so no event waits in
    Lambda's queue while the API admits it.
 4. GET /consultas/{id}: each question in flight polls once per `sondeo_s`, with a slack factor.
-5. POST /aprobaciones/{id} and the stage's default route: a person deciding, `aprobaciones_rps`.
+5. POST and GET /aprobaciones/{id} and the stage's default route: a person deciding, `aprobaciones_rps`.
 6. Deadlines: the loop stops early enough that its longest measured step (times a factor) and the final write still
    end before the Lambda timeout; a question still `en_curso` after the event's maximum age, the timeout and a margin
    can no longer be running.
@@ -46,7 +46,7 @@ PERFILES = RAIZ / "semana-19" / "spike" / "perfiles.json"
 OTRAS_RESERVADAS = 12
 EDAD_MINIMA_S, EDAD_MAXIMA_S = 60, 21_600          # MaximumEventAgeInSeconds range (Lambda API reference)
 TIMEOUT_MAXIMO_S = 900                              # Lambda's maximum timeout
-RUTAS = ("POST /consultas", "GET /consultas/{id}", "POST /aprobaciones/{id}", "$default")
+RUTAS = ("POST /consultas", "GET /consultas/{id}", "POST /aprobaciones/{id}", "GET /aprobaciones/{id}", "$default")
 
 
 @dataclass(frozen=True)
@@ -70,7 +70,8 @@ def medir(filas: list[dict], p: float, *, burndown: int) -> Medicion:
     principales = [f for f in filas if f.get("fase") == "principal"]
     if not principales:
         raise ValueError("no main-phase rows to measure")
-    llamadas = [f["pasos"] for f in principales]
+    # A corrected answer (week 26) is one more call in the same step.
+    llamadas = [max(f["pasos"], len(f.get("pasos_modelo") or [])) for f in principales]
     tokens = [tokens_cuota(f, burndown) for f in principales]
     pasos_s = [x["ms"] / 1000 for f in principales for x in f.get("pasos_modelo") or []]
     return Medicion(llamadas_mediana=float(statistics.median(llamadas)), llamadas_p95=round(percentil(llamadas, p), 4),
@@ -116,6 +117,7 @@ def calcular(par: dict, m: Medicion, cuotas: dict) -> dict:
             "POST /consultas": {"rate": round(qpm / 60, 4), "burst": agente},
             "GET /consultas/{id}": {"rate": round(get_rps, 4), "burst": int(2 * get_rps)},
             "POST /aprobaciones/{id}": humano,
+            "GET /aprobaciones/{id}": dict(humano),
             "$default": dict(humano),
         },
         "concurrencia": {"agente": agente, "consultas": par["concurrencia_consultas"]},

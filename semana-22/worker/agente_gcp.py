@@ -34,8 +34,10 @@ MODELO_BUCLE = "claude-haiku-4-5-20251001"   # the loop's name for its own cost 
 ESFUERZO = "low"
 SERVICIO = "worker"
 MODELOS = {"gemini": modelo_gemini, "vertex": modelo_vertex}
-TEXTO_SALIDA_BLOQUEADA = ("No puedo dar esta respuesta: no superó la revisión de seguridad de la salida. "
-                          "Reformula la pregunta.")
+TEXTO_SALIDA_BLOQUEADA = {
+    "es": "No puedo dar esta respuesta: no superó la revisión de seguridad de la salida. Reformula la pregunta.",
+    "en": "I cannot provide this answer because it failed the output safety check. Please rephrase the question.",
+}
 # The approval workflow is not ported: the agent never gets the purchase-order proposal (week 19 keeps it for AWS only).
 DEFINICIONES = [d for d in C.definiciones_semana19() if d["name"] != "proponer_orden_compra"]
 # The week 13 loop, loaded from its file once at import (construccion.cargar_bucle_semana13 isolates its package names).
@@ -66,6 +68,7 @@ def correr(evento: dict, dep: Dependencias) -> dict:
     _registrar(dep, run, "input", entrada)
     api = _api_modelo(dep)
     salidas: list = []
+    restante = max(0.0, vence - time.monotonic())      # for the language correction: what the input check left
     res = handler.tratar_pregunta(
         evento["pregunta"], alcance,
         agente_factory=_fabrica(dep, run, entrada, salidas, vence),
@@ -73,6 +76,7 @@ def correr(evento: dict, dep: Dependencias) -> dict:
         definiciones=DEFINICIONES, api_modelo=api, politica=dep.politica,
         precios=precios.PRECIOS_POR_MODELO[_modulo(dep).MODELO], exportar=_sin_tenant(dep.exportar), run_id=run,
         precios_por_modelo=precios.PRECIOS_POR_MODELO, envio_trazas=dep.envio_trazas,
+        plazo_s=restante,
         trazado=_TrazadoConVentanas.desde_evento(evento.get("traza"), ventanas=api.ventanas))
     decisiones = [_decision("input", entrada), *res.decisiones, *(_decision("output", v) for v in salidas)]
     return {"estado": res.estado, "respuesta": res.respuesta, "decisiones": decisiones, "resultados": res.resultados,
@@ -119,11 +123,12 @@ def _api_modelo(dep: Dependencias) -> precios.ModeloConPrecio:
 
 def _fabrica(dep: Dependencias, run: str | None, entrada, salidas: list, vence: float) -> Callable[[Any, Any], Any]:
     def fabricar(api_envuelta, herramientas):
+        idioma = herramientas.alcance.idioma
         if not entrada.permite:
-            return _Abstencion(C.N.texto_de_rechazo_de_entrada(entrada.motivo, "es"))
+            return _Abstencion(C.N.texto_de_rechazo_de_entrada(entrada.motivo, idioma))
         limites = MODULO_BUCLE.Limites(max_segundos=max(0.0, vence - time.monotonic()))
         agente = CLASE_AGENTE(herramientas, modelo=MODELO_BUCLE, esfuerzo=ESFUERZO, api=api_envuelta, limites=limites)
-        return _VigilaSalida(agente, dep, run, salidas)
+        return _VigilaSalida(agente, dep, run, salidas, idioma)
 
     return fabricar
 
@@ -144,8 +149,9 @@ class _Abstencion:
 class _VigilaSalida:
     """The loop, with Model Armor on its final answer and results: what the owner reads is what is checked."""
 
-    def __init__(self, agente, dep: Dependencias, run: str | None, salidas: list):
+    def __init__(self, agente, dep: Dependencias, run: str | None, salidas: list, idioma: str):
         self._agente, self._dep, self._run, self._salidas = agente, dep, run, salidas
+        self._refusal = TEXTO_SALIDA_BLOQUEADA[idioma]
 
     def resolver(self, tarea: dict):
         r = self._agente.resolver(tarea)
@@ -157,7 +163,7 @@ class _VigilaSalida:
         _registrar(self._dep, self._run, "output", veredicto)
         self._salidas.append(veredicto)
         if not veredicto.permite:
-            r.final = {"estado": "abstenida", "respuesta": TEXTO_SALIDA_BLOQUEADA, "resultados": []}
+            r.final = {"estado": "abstenida", "respuesta": self._refusal, "resultados": []}
             r.motivo = "guardrail_salida"
         return r
 

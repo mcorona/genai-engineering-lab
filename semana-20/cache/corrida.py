@@ -51,7 +51,7 @@ TOPE_TOKENS = 2_200_000     # 22 tasks at the 100,000-token ceiling, counting ca
 COSTO_ESPERADO_TAREA = 0.0257   # prediction, optimistic scenario with the warm-up: 0.565418 USD / 22
 # The agent files the cache support changed (#356), relative to semana-19/: the deployed package must carry these bytes.
 CODIGO_CACHE = ("agente/converse_adaptador.py", "agente/modelo.py", "agente/presupuesto.py", "agente/handler.py",
-                "agente/exportador.py", "agente/construccion.py")
+                "agente/idioma.py", "agente/exportador.py", "agente/construccion.py")
 
 
 def linea_base():
@@ -82,12 +82,14 @@ def aciertos(pasos: list[dict]) -> dict:
 def columnas(datos: dict, lineas: list[dict]) -> list[dict]:
     """The corrected run's detail lines plus the cache columns of each task.
     The chat spans are not filtered by run id (agentes/comparar.py), so the parallel warm-up can mix two tasks' calls:
-    a task whose chat spans do not match its steps (or whose spans are incomplete) gets no per-call columns."""
+    a task whose chat spans do not match its calls (or whose spans are incomplete) gets no per-call columns. Its calls
+    are its steps, or more when an answer was corrected (week 26): the agent line has one duration per call."""
     filas = {f["id_tarea"]: f for f in datos.get("calentamiento", []) + datos.get("filas", [])}
     salida = []
     for l in lineas:
         fila = filas.get(l["id"], {})
-        if len(fila.get("spans_modelo") or []) != fila.get("pasos") or fila.get("spans_completos") is False:
+        llamadas = max(fila.get("pasos") or 0, len(fila.get("duracion_pasos_ms") or []))
+        if not llamadas or len(fila.get("spans_modelo") or []) != llamadas or fila.get("spans_completos") is False:
             salida.append({**l, "pasos_modelo": None, "aciertos_cache": None, "latencia_primer_paso_ms": None,
                            "latencia_pasos_siguientes_ms_mediana": None, "spans_modelo_validos": False, "region": None})
             continue

@@ -29,7 +29,8 @@ class AwsFalso:
     """Two proposals; the first is approved, the second expires. Knobs break one check at a time."""
 
     def __init__(self, espera_s=120, propone=True, analista_http=403, aprobador_http=200, escritor_como=("order_writer",),
-                 token_en_logs=0, vence_con="States.Timeout"):
+                 token_en_logs=0, vence_con="States.Timeout", vista=None, vista_http=200):
+        self.vista, self.vista_http = vista, vista_http
         self.espera_s, self.propone, self.analista_http, self.aprobador_http = espera_s, propone, analista_http, aprobador_http
         self.escritor_como, self.n_logs, self.vence_con = escritor_como, token_en_logs, vence_con
         self.reloj, self.ejecs, self.ordenes, self.llamadas = 1000.0, [], {}, []
@@ -95,10 +96,15 @@ class AwsFalso:
         return self.n_logs
 
     def http(self, metodo, ruta, token, cuerpo):
-        self.llamadas.append((ruta, token))
+        self.llamadas.append((metodo, token))
         e = self._ejec(ruta.rsplit("/", 1)[-1])
         if token == "jwt-analista":
             return self.analista_http, {}
+        if metodo == "GET":
+            n = 100 + int(e["nombre"][1:])
+            propuesta = {"sku": self.ordenes[n]["sku"], "cantidad": A.CANTIDAD, "motivo": "prueba", "cedis": 1,
+                         "fecha_requerida": A.FECHA_REQUERIDA}
+            return self.vista_http, {"po_id": n, "monto": "10.00", "propuesta": {**propuesta, **(self.vista or {})}}
         if e["estado"] != "RUNNING":
             return 404, {"estado": "no_encontrada"}
         if self.aprobador_http != 200:
@@ -152,6 +158,22 @@ def test_el_solicitante_y_el_aprobador_son_personas_distintas():
     r = correr(AwsFalso())
     assert r["pasos"][3]["aprobador_distinto_del_solicitante"] is True
     assert r["pasos"][4]["orden"]["requested_by"] == "<sub:comprador>" and r["pasos"][4]["orden"]["decided_by"] == "<sub:aprobador>"
+
+
+def test_el_aprobador_ve_la_orden_antes_de_aprobarla():
+    aws = AwsFalso()
+    r = correr(aws)
+    assert r["pasos"][3]["orden_vista"]["sku"] == "SKU-0012" and r["pasos"][3]["orden_vista"]["cantidad"] == A.CANTIDAD
+    assert [m for m, t in aws.llamadas if t == "jwt-aprobador"][:2] == ["GET", "POST"]
+
+
+@pytest.mark.parametrize("perilla", [{"vista": {"sku": "SKU-9999"}}, {"vista": {"cantidad": 6}}, {"vista": {"fecha_requerida": "x"}},
+                                     {"vista_http": 404}])
+def test_si_la_orden_no_se_ve_bien_no_se_aprueba(perilla):
+    aws = AwsFalso(**perilla)
+    r = correr(aws)
+    assert r["pasos"][-1]["ok"] is False and r["pasos"][-1]["paso"] == 3
+    assert ("POST", "jwt-aprobador") not in aws.llamadas
 
 
 @pytest.mark.parametrize("perilla, paso_que_falla", [

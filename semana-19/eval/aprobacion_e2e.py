@@ -6,7 +6,8 @@ tools function starts the state machine semana19-aprobacion. Then, in order:
 1. the state machine waits: DescribeExecution is RUNNING. The task token is in the DynamoDB table, and no log group
    of the workflow carries it (FilterLogEvents for a prefix of it; the token is never printed or stored);
 2. the `analista` calls POST /aprobaciones/{id} and gets 403 at the gateway (no `legacybridge/aprobaciones` scope);
-3. the `aprobador` (group aprobadores-gerente) approves. The requester is not the approver: separation of duties, #244;
+3. the `aprobador` (group aprobadores-gerente) reads the order (GET /aprobaciones/{id}, week 26), which has to be the one
+   that was asked for, and only then approves. The requester is not the approver: separation of duties, #244;
 4. the row is written by order_writer. Evidence:
    - the loader's read-only lookup (`leer_ordenes`): the order is APPROVED, decided by the approver and requested by
      the buyer, and only order_writer may write the table;
@@ -209,15 +210,22 @@ def flujo(aws, *, medir: Callable, tope: C.Tope, reloj=time.time, dormir=time.sl
     if not comprobar(pasos, 2, "the analyst gets 403 at the gateway", st == 403, http=st,
                      estado_despues=aws.estado_de(ejec["arn"])):
         return resultado
-    # 3. the approver approves (not the requester)
+    # 3. the approver sees the order, and approves it (not the requester)
+    st, vista = aws.http("GET", f"/aprobaciones/{ejec['nombre']}", aws.token("aprobador"), None)
+    pedida = {"sku": sku_ok, "cantidad": CANTIDAD, "cedis": cedis, "fecha_requerida": FECHA_REQUERIDA}
+    orden_vista = vista.get("propuesta") or {}
+    if st != 200 or vista.get("po_id") != po_ok or not vista.get("monto") or pedida.items() - orden_vista.items():
+        comprobar(pasos, 3, "the approver sees the order", False, http=st, orden_vista=orden_vista)
+        return resultado
     st, cuerpo = aws.http("POST", f"/aprobaciones/{ejec['nombre']}", aws.token("aprobador"), {"decision": "aprobar"})
     for _ in range(30):
         final = aws.estado_de(ejec["arn"])
         if final != "RUNNING":
             break
         dormir(2)
-    if not comprobar(pasos, 3, "the approver approves", st == 200 and cuerpo.get("estado") == "aprobada" and final == "SUCCEEDED",
-                     http=st, respuesta=cuerpo.get("estado"), estado_de_la_ejecucion=final,
+    if not comprobar(pasos, 3, "the approver sees the order and approves it",
+                     st == 200 and cuerpo.get("estado") == "aprobada" and final == "SUCCEEDED", http=st,
+                     orden_vista=orden_vista, respuesta=cuerpo.get("estado"), estado_de_la_ejecucion=final,
                      aprobador_distinto_del_solicitante=subs["aprobador"] != subs["comprador"]):
         return resultado
     # 4. the row is written by order_writer

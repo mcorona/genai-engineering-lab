@@ -38,7 +38,8 @@ def test_proponer_con_la_solicitud_como_texto_json_o_como_objeto():
     for solicitud in (json.dumps(SOLICITUD), SOLICITUD):
         con = Conexion()
         res = E.handler_escritor({"operacion": "proponer", "solicitud": solicitud}, None, conectar=lambda: con)
-        assert res == {"po_id": 42, "estado": "PENDING_APPROVAL", "monto": "10.00", "nivel_requerido": "comprador"}
+        assert res == {"po_id": 42, "estado": "PENDING_APPROVAL", "monto": "10.00", "nivel_requerido": "comprador",
+                       "propuesta": {k: v for k, v in SOLICITUD.items() if k != "solicitante"}}
         assert con.sql[1][1]["requested_by"] == "sub-c" and con.cerrada
         json.dumps(res)   # the workflow carries it: it must be JSON (no Decimal)
 

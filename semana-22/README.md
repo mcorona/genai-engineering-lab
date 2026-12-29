@@ -123,7 +123,7 @@ Prompt Shields also detected 9, not the same ones, when tool results were sent a
 
 ## The security gaps
 
-[`paridad_seguridad.md`](resultados/paridad_seguridad.md) goes through the 58 rows of week 19's threat model. 20 are not ported, because
+[`paridad_seguridad.md`](resultados/paridad_seguridad.md) goes through the 59 rows of week 19's threat model. 21 are not ported, because
 the surface does not exist on Google Cloud. 14 have a gap. All of them are low in the lab. These six are higher in production:
 
 | Gap | Row | Severity in production |

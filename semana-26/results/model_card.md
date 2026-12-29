@@ -66,8 +66,11 @@ Sources: [week 20](../../semana-20/resultados/optimizado.md), [week 21](../../se
 | A wrong figure with no warning | On AWS, the same one of the 20 tasks, in one run of each of weeks 19, 20 and 21: 36.8 days of stock instead of 38.1 |
 | A product missing from a list, with no warning | On AWS, in 2 of 5 runs, both in week 20. A question asked before the 20 tasks left out a critical product below its reorder point |
 | The query that comes as evidence does not work | On AWS, 1 of 20 tasks in week 20's last run. Its figures were right |
-| The approver cannot see the order | On AWS, no route shows the product, the quantity, the amount or the reason to the person who approves |
+| The approver cannot see the order | In every AWS run, no route showed the product, the quantity, the amount or the reason to the person who approves |
 | It lets names through, and a phone written as 10 digits may pass | No control detects names. The phone depends on the cloud's filter, not measured live ([week 21](../../semana-21/resultados/exfiltracion.md)) |
+
+**Three of them are fixed in the code since 2026-12-28, and not measured on AWS yet:** the answer in the wrong language, the order that the approver could not see, and the
+product missing from a list ([what changed](defects.md)). They stay in this table until a run on AWS shows it.
 
 ## What was never measured
 

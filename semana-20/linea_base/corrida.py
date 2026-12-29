@@ -205,7 +205,7 @@ def main(argv=None, corrida: Corrida = CORREGIDA) -> int:  # pragma: no cover - 
              "gasto": E.gasto(frio + principal), "tope": {"usd": corrida.tope_usd, "tokens": corrida.tope_tokens},
              "resumen": {"exito": E.resumen_exito(principal), "latencia": E.resumen_latencia(frio + principal),
                          "trayectoria": E.resumen_trayectoria(principal), "costo": E.resumen_costo(frio + principal),
-                         "comparacion": E.comparar_con_lineas_base(principal)}}
+                         "avisos": E.resumen_avisos(frio, principal), "comparacion": E.comparar_con_lineas_base(principal)}}
     print(E.escribir("crudo_eval.json", datos, [aws.cuenta], carpeta=corrida.salida))
     print(escribir_detalle(E, datos, corrida))
     print(json.dumps(datos["resumen"], ensure_ascii=False, indent=2))

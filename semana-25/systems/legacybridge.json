@@ -29,7 +29,7 @@
       "next": "client"
     },
     "eu-art26-use-as-instructed": {"verdict": "conditional", "reason": "Only if a client used it in an Annex III area, for example to evaluate employees, or to assign work based on their behavior or personal traits. Today it decides nothing about people."},
-    "eu-art26-human-oversight": {"verdict": "conditional", "reason": "Only in an Annex III use. A person decides every purchase order, without seeing it on AWS, and that is not oversight of decisions about people."},
+    "eu-art26-human-oversight": {"verdict": "conditional", "reason": "Only in an Annex III use. A person decides every purchase order, which the AWS runs did not show to them, and that is not oversight of decisions about people."},
     "eu-art26-monitoring-incidents": {"verdict": "conditional", "reason": "Only in an Annex III use. The lab has alarms on cost and throttling, and a draft incident procedure that was never tried."},
     "eu-art26-log-retention": {"verdict": "conditional", "reason": "Only in an Annex III use. The AWS deployment keeps the application logs for 7 days, far below six months, so a client would have to change it first."},
     "eu-art26-inform-workers": {"verdict": "conditional", "reason": "Only if an employer used it as a high-risk system at the workplace, for example to monitor or evaluate workers."},
@@ -128,7 +128,7 @@
     "nist-genai-confabulation": {
       "verdict": "applies",
       "reason": "A wrong figure stated with confidence could lead to a wrong purchase.",
-      "risk": {"likelihood": "medium", "impact": "medium", "why": "One task gave a wrong figure with no warning in one run of each of weeks 19, 20 and 21, and another left out a product in two runs of week 20. A person approves each order, but on AWS that person cannot see it, so the approval limits the damage little."},
+      "risk": {"likelihood": "medium", "impact": "medium", "why": "One task gave a wrong figure with no warning in one run of each of weeks 19, 20 and 21, and another left out a product in two runs of week 20. A person approves each order, but in the AWS runs that person could not see it, so the approval limits the damage little."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/resultados/eval_aws.md", "shows": "A Bedrock judge gave 0.8529 for faithfulness and 0.7 for correctness, against a threshold of 0.75 for each."},
@@ -194,7 +194,7 @@
         {"path": "semana-17/resultados/aprobaciones.md", "shows": "0 orders without approval, with a simulated approver."},
         {"path": "semana-26/governance/forbidden_uses.md", "shows": "A draft list of what nobody may use it for."}
       ],
-      "missing": "A notice that it is AI, a way for users to give feedback, and a view of the order for its approver. On AWS no route shows it.",
+      "missing": "A notice that it is AI, a way for users to give feedback, and a run on AWS where the approver sees the order. The route that shows it is new.",
       "next": "week 27"
     },
     "nist-genai-information-integrity": {

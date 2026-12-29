@@ -1514,6 +1514,8 @@ class Computo(Stack):
             vpc=red, vpc_subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_ISOLATED),
             security_groups=[sg_escritor], environment={"HOST_BD": bd.db_instance_endpoint_address},
             description="Order writer (activity 6): writes the pending order and then the decision, as order_writer.")
+        # The token's function refuses an order without its proposal, so the writer that sends it is updated first (week 26).
+        registrar.node.add_dependency(escritor)
         escritor.add_to_role_policy(_declaracion(
             sid="ConectarComoOrderWriter", actions=["rds-db:connect"],
             resources=[f"arn:{Aws.PARTITION}:rds-db:{REGION}:{Aws.ACCOUNT_ID}:dbuser:{bd.instance_resource_id}/order_writer"]))
@@ -1697,7 +1699,7 @@ class Computo(Stack):
             jwt_audience=[cliente.ref], identity_source=["$request.header.Authorization"])
         api = apigwv2.HttpApi(self, "Api", api_name="semana19-api", create_default_stage=True)
         api.add_routes(
-            path="/aprobaciones/{id}", methods=[apigwv2.HttpMethod.POST],
+            path="/aprobaciones/{id}", methods=[apigwv2.HttpMethod.POST, apigwv2.HttpMethod.GET],   # decide, and see it first
             integration=apigwv2_int.HttpLambdaIntegration("IntegracionAprobar", aprobar), authorizer=autorizador)
         etapa = api.default_stage.node.default_child
         etapa.access_log_settings = apigwv2.CfnStage.AccessLogSettingsProperty(
@@ -1705,7 +1707,7 @@ class Computo(Stack):
             format=json.dumps({"requestId": "$context.requestId", "routeKey": "$context.routeKey",
                                "status": "$context.status", "responseLatency": "$context.responseLatency"}))
         for hijo in api.node.find_all():
-            if isinstance(hijo, apigwv2.CfnRoute) and hijo.route_key == "POST /aprobaciones/{id}":
+            if isinstance(hijo, apigwv2.CfnRoute) and hijo.route_key.endswith(" /aprobaciones/{id}"):
                 hijo.authorization_scopes = ["legacybridge/aprobaciones"]
 
         NagSuppressions.add_resource_suppressions(tabla, [NagPackSuppression(

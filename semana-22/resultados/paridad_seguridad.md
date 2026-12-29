@@ -5,7 +5,7 @@ Activity 5 deployed the foundation, checked it and tore it down: what it measure
 Activity 6 ran the agent on it: [`agente_gcp.md`](agente_gcp.md).
 
 - Rows: the same IDs and STRIDE letters as the week 19 [threat model](../../semana-19/seguridad/threat_model.md), F1 to
-  F11 and its 58 rows. **Control** is what holds the row on Google Cloud in the design, or **Not ported** when the
+  F11 and its 59 rows. **Control** is what holds the row on Google Cloud in the design, or **Not ported** when the
   surface does not exist there. **Gap** is what the control does not cover; its **severity** follows ADR 0022's grid
   (likelihood × impact), lab and production apart when they differ. A dash means no gap.
 - A row is a design until an activity measures it; activities 4 to 7 add the offline tests and the live evidence. The service facts come
@@ -27,13 +27,13 @@ Activity 6 ran the agent on it: [`agente_gcp.md`](agente_gcp.md).
 | F3 · The worker and the model | 10 | 4 | 3 | low |
 | F4 · The tools and Cloud SQL | 6 | 0 | 1 | low (lab), medium (prod) |
 | F5 · Gateway and tools | 6 | 6 | 0 | — |
-| F6 · The approver | 7 | 7 | 0 | — |
+| F6 · The approver | 8 | 8 | 0 | — |
 | F7 · The Knowledge Base | 3 | 3 | 0 | — |
 | F8 · Logs, traces and audit | 4 | 0 | 2 | low |
 | F9 · The network | 5 | 0 | 1 | low (lab), medium (prod) |
 | F10 · Supply chain | 2 | 0 | 0 | — |
 | F11 · Control plane and spend | 3 | 0 | 3 | low (lab), medium (prod) |
-| **Total** | **58** | **20** | **14** | |
+| **Total** | **59** | **21** | **14** | |
 
 ## F1 · The user and the API (API Gateway, the api service, Cognito)
 
@@ -105,6 +105,7 @@ Activity 6 ran the agent on it: [`agente_gcp.md`](agente_gcp.md).
 | T6.5 | S | Not ported: no approval route; where identity is used it comes from verified claims. | — | — |
 | T6.6 | T | Not ported: no `order_writer`; the only database user is read-only. | — | — |
 | T6.7 | R | Not ported: no approval decision to record; Cloud Audit Logs Admin Activity is always on. | — | — |
+| T6.8 | I | Not ported: no approval route, so no order is shown to anyone (row added in week 26). | — | — |
 
 ## F7 · The Knowledge Base and its documents
 

@@ -107,6 +107,7 @@ The agent has a reserved concurrency of 2, and the stage has no throttling.
 | `POST /consultas` | 0.066 | 4 | §1 |
 | `GET /consultas/{id}` | 8 | 16 | each question in flight (4) polls once a second (the eval's `SONDEO_S`), with a slack of 2; the burst is two seconds of polls. The questions function reads one DynamoDB item per call |
 | `POST /aprobaciones/{id}` | 1 | 2 | a person deciding one proposal at a time; 1 per second is far above human speed and stops a script |
+| `GET /aprobaciones/{id}` | 1 | 2 | the same person, reading the order first (added in week 26) |
 | stage default (`$default`) | 1 | 2 | any route without its own setting, so none is unthrottled |
 
 All of them are far below the account's 10,000 per second.

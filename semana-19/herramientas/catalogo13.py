@@ -24,6 +24,19 @@ from typing import Callable
 RAIZ = Path(__file__).resolve().parents[2]          # the repository, or the package root in the Lambda
 ARCHIVO_S13 = RAIZ / "semana-13" / "herramientas" / "herramientas.py"
 NOMBRE = "herramientas_semana13"
+# Week 26: when a rule applies, next to its definition. Week 13's rules are frozen (golden/manifiesto.json). R-REORDEN says
+# "total stock", and the prompt says to apply a rule exactly as written: asked about "at least one warehouse" (s02-es),
+# 2 of the 5 AWS eval runs added them up and left out a critical product.
+ALCANCE_DE_LA_REGLA = {
+    "R-REORDEN": {
+        "alcance": "Si la pregunta pide el total (por ejemplo, 'la suma de todos los almacenes') o no menciona almacenes, usa el "
+                   "stock total. Solo si pregunta por un almacén ('en Guadalajara') o por 'al menos un almacén', compara cada "
+                   "fila de exidet (exidet.exi_qty) con artmst.art_ptr, sin sumar los almacenes.",
+        "scope": "If the question asks for the total (for example, 'summed across all warehouses') or names no warehouse, use "
+                 "the total stock. Only if it asks about one warehouse ('in Guadalajara') or 'at least one warehouse', "
+                 "compare each row of exidet (exidet.exi_qty) with artmst.art_ptr, and do not add the warehouses up.",
+    },
+}
 
 
 def semana13():
@@ -49,7 +62,8 @@ def buscar_regla_negocio(args: dict) -> dict:
         return _a_error(res)
     por_id = {r["id"]: r for r in H.REGLAS}
     reglas = [{"id": r["id"], "nombre": por_id[r["id"]]["nombre"], "nombre_en": por_id[r["id"]]["nombre_en"],
-               "definicion": por_id[r["id"]]["es"], "definition": por_id[r["id"]]["en"], "fuente": r["fuente"]}
+               "definicion": por_id[r["id"]]["es"], "definition": por_id[r["id"]]["en"],
+               **ALCANCE_DE_LA_REGLA.get(r["id"], {}), "fuente": r["fuente"]}
               for r in res["reglas"]]
     salida = {"reglas": reglas}
     if res.get("sugerencia"):

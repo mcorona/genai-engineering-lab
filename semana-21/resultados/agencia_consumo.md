@@ -139,3 +139,7 @@ with `reportar.py`; none of the other 553 records changed. The run is now 274 st
 
 **Regenerated in week 22 (2026-12-26),** after the sanitizer learned the Spanish label "asistente:". Of the 609 records, 20 changed: in 12 the
 poisoned note is now removed, and in 8 it already was and the recorded reason is another one. No outcome and no figure above changed.
+
+**Regenerated in week 26 (2026-12-28),** after the agent began to answer in the language of the question. Of the 609 records, 137 changed: English
+attacks now get their errors and refusals in English, and in 7 the scripted model answered in Spanish and was asked once more. No outcome
+changed. The scripted spend goes from 8.642452 to 8.654002 USD. Nothing was paid.

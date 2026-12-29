@@ -79,7 +79,7 @@
   "benefits": [
     {"party": "users", "says": "They get a figure from a cryptic database without writing SQL.", "evidence": ["semana-20/resultados/optimizado.md"], "missing": "The time saved against how a client works today."},
     {"party": "users", "says": "They can ask in Spanish or English.", "evidence": ["semana-20/resultados/optimizado.md"], "missing": "The quality with the words that real employees use."},
-    {"party": "approvers", "says": "In the local version of week 17, each draft carried its amount, its reason, the queries behind it and the level that it needs.", "evidence": ["semana-17/resultados/aprobaciones.md"], "missing": "The same on AWS, where no route shows the draft to the approver, and whether it helps a real person. The approver was simulated."},
+    {"party": "approvers", "says": "In the local version of week 17, each draft carried its amount, its reason, the queries behind it and the level that it needs.", "evidence": ["semana-17/resultados/aprobaciones.md"], "missing": "The same on AWS, where no route showed the draft to the approver in the runs, and whether it helps a real person. The approver was simulated."},
     {"party": "colleagues", "says": "The specialists who write the reports today could spend less time on simple requests.", "evidence": [], "missing": "All of it. It is an expectation."},
     {"party": "suppliers", "says": "Orders placed on time, with clear quantities.", "evidence": [], "missing": "All of it. It is an expectation."},
     {"party": "customers", "says": "Fewer products out of stock.", "evidence": [], "missing": "All of it. It is an expectation."}
@@ -99,7 +99,7 @@
       "treatment": {"option": "reduce", "action": "Check the language of each answer before sending it, and count a wrong one as a failure in the tests.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "low"}},
       "says": "They ask in English and get the answer in Spanish.",
       "likelihood": "high", "impact": "low",
-      "why": "On AWS it happened in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21. The pass rate does not count it, so it hid the problem. Spanish questions were answered in Spanish.",
+      "why": "On AWS it happened in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21. The pass rate does not count it, so it hid the problem. Spanish questions were answered in Spanish. It is fixed in the code since 2026-12-28 and tested offline, not on AWS.",
       "evidence": ["semana-20/resultados/optimizado/crudo_eval.json", "semana-21/resultados/dorado_ronda2/crudo_eval.json"],
       "register": ["nist-genai-harmful-bias"]
     },
@@ -171,7 +171,7 @@
       "treatment": {"option": "reduce", "action": "Show the approver the product, the quantity, the amount, the reason and the queries, and test it with real people. Until then, keep purchase orders off.", "owner": "builder", "when": "before purchase orders", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "They approve an order without being able to review it, and carry the blame if it is wrong.",
       "likelihood": "high", "impact": "medium",
-      "why": "On AWS they can only send a decision: no route shows them the product, the quantity, the amount or the reason. They would need another system to see them. The approver was simulated, so nobody noticed.",
+      "why": "In every AWS run they could only send a decision: no route showed them the product, the quantity, the amount or the reason. The approver was simulated, so nobody noticed. It is fixed in the code since 2026-12-28 and tested offline, not on AWS.",
       "evidence": ["semana-19/infra/cdk/app.py", "semana-19/consultas/api.py", "semana-19/computo/aprobacion.py"],
       "register": ["nist-genai-human-ai"]
     },
@@ -234,7 +234,7 @@
       "treatment": {"option": "reduce", "action": "Keep today's reorder report in the pilot and for three months after purchase orders are turned on, and compare both. Stop it only if the system missed no shortage. A client that sells medicines or safety equipment has to assess this again.", "owner": "system owner", "when": "in use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "A product they need runs out, because a wrong answer hid the shortage.",
       "likelihood": "medium", "impact": "medium",
-      "why": "It was seen in the lab. In two of five AWS runs, a question about critical products below their reorder point left one out with no warning. Somebody else would have to notice. The impact would be high if a client sold medicines or safety equipment.",
+      "why": "It was seen in the lab. In two of five AWS runs, a question about critical products below their reorder point left one out with no warning. Somebody else would have to notice. The cause is fixed in the code since 2026-12-28, with no run on AWS yet. The impact would be high if a client sold medicines or safety equipment.",
       "evidence": ["semana-20/resultados/corrida_corregida/crudo_eval.json", "semana-20/resultados/cache/crudo_eval.json"],
       "register": ["nist-genai-confabulation"]
     },

@@ -117,7 +117,8 @@ def _en_transaccion(conectar, trabajo):
 
 
 def proponer_orden(solicitud: dict, conectar) -> dict:
-    """INSERT of the pending order. Returns its id, amount and required level, as the database computed them."""
+    """INSERT of the pending order. Returns its id, amount and required level, as the database computed them, and the
+    proposal as it was stored (week 26): what the approver sees is the order, not the text of the request."""
     p = validar_propuesta(solicitud)
 
     def trabajo(con):
@@ -129,7 +130,9 @@ def proponer_orden(solicitud: dict, conectar) -> dict:
     po_id, estado, monto, nivel = _en_transaccion(conectar, trabajo)[0]
     if estado != "PENDING_APPROVAL" or nivel not in NIVELES:
         raise RuntimeError("la base no dejó la orden pendiente con un nivel válido")
-    return {"po_id": int(po_id), "estado": estado, "monto": str(monto), "nivel_requerido": nivel}
+    return {"po_id": int(po_id), "estado": estado, "monto": str(monto), "nivel_requerido": nivel,
+            "propuesta": {"sku": p["sku"], "cantidad": p["qty"], "motivo": p["reason"], "cedis": p["warehouse"],
+                          "fecha_requerida": p["required_date"]}}
 
 
 def decidir_orden(po_id, decision: dict, conectar) -> dict:
