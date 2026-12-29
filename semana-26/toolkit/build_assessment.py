@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -48,25 +48,49 @@ def _benefits(data: Assessment, who: dict[str, str]) -> str:
     return f"### Benefits ({len(rows)})\n\n" + markdown_table("Who | Benefit | What shows it | What was not measured", rows)
 
 
+def _level(risk: dict[str, str]) -> str:
+    return level(risk).replace("high", "**high**")
+
+
 def _rating(harm: dict[str, Any]) -> tuple[str, ...]:
     rules = ", ".join(harm["register"]) or "–"
     why = f"{harm['why']} ({_links(harm['evidence'])})"
-    return level(harm).replace("high", "**high**"), harm["likelihood"], harm["impact"], why, rules
+    return _level(harm), harm["likelihood"], harm["impact"], why, rules
+
+
+def _ranked(harms: list[dict[str, Any]], rated: Callable[[dict[str, Any]], str]) -> tuple[list[dict[str, Any]], str]:
+    """The harms from the highest level to the lowest, in the assessment's order within a level, and how many of each."""
+    count = Counter(map(rated, harms))
+    return sorted(harms, key=lambda harm: -SCALE.index(rated(harm))), ", ".join(f"{count[name]} {name}" for name in reversed(SCALE))
 
 
 def _harms(data: Assessment, who: dict[str, str]) -> str:
-    """From the highest level to the lowest; in the assessment's order within a level."""
-    harms = sorted(data["harms"], key=lambda harm: -SCALE.index(level(harm)))
-    count = Counter(map(level, harms))
+    harms, totals = _ranked(data["harms"], level)
     rows = [(who[harm["party"]], harm["says"], SOURCES[harm["source"]], *_rating(harm)) for harm in harms]
-    totals = ", ".join(f"{count[name]} {name}" for name in reversed(SCALE))
     head = "Who | What could go wrong | Where it comes from | Level | Likelihood | Impact | Why | Rules"
     return f"### Harms ({len(rows)}): {totals}\n\n" + markdown_table(head, rows)
 
 
+def _treatment(data: Assessment) -> str:
+    harms, totals = _ranked(data["harms"], lambda harm: level(harm["treatment"]["left"]))
+    rows = [(harm["says"], _level(harm), plan["option"].capitalize(), plan["action"], plan["owner"].capitalize(), plan["when"].capitalize(),
+             _level(plan["left"])) for harm in harms if (plan := harm["treatment"])]
+    head = "What could go wrong | Today | What to do | How | Who | When | What would be left"
+    return f"### Treatment ({len(rows)}): what would be left is {totals}\n\n" + markdown_table(head, rows)
+
+
+def _decision(data: Assessment) -> str:
+    decision = data["decision"]
+    signed = decision["status"] == "signed"
+    title = f"signed by {decision['signed_by']} on {decision['signed_on']}" if signed else "proposed, not signed"
+    kept = [f"- {harm['says']}" for harm in data["harms"] if harm["id"] in decision["accepts"]]
+    names = ["Harms that would stay high, which whoever signs has to accept by name:", "\n".join(kept)] if kept else []
+    return "\n\n".join([f"### Decision: {title}", decision["says"], *names])
+
+
 def content(data: Assessment) -> str:
     who = {party["id"]: party["who"] for party in data["parties"]}
-    return "\n\n".join([*_description(data), _parties(data), _benefits(data, who), _harms(data, who)])
+    return "\n\n".join([*_description(data), _parties(data), _benefits(data, who), _harms(data, who), _treatment(data), _decision(data)])
 
 
 def main(argv: list[str] | None = None) -> int:

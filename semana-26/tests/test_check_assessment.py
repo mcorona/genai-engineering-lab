@@ -11,9 +11,15 @@ ROOT = ca.ROOT
 CLAIM = {"says": "It answers questions.", "evidence": ["README.md"]}
 
 
+def treatment(**changes):
+    return {"option": "reduce", "action": "Check the figure.", "owner": "system owner", "when": "before first use",
+            "left": {"likelihood": "low", "impact": "high"}} | changes
+
+
 def harm(**changes):
     return {"id": "wrong-figure", "party": "users", "source": "failure", "says": "A wrong figure.", "likelihood": "medium",
-            "impact": "high", "why": "It was seen once.", "evidence": ["README.md"], "register": ["nist-genai-confabulation"]} | changes
+            "impact": "high", "why": "It was seen once.", "evidence": ["README.md"], "register": ["nist-genai-confabulation"],
+            "treatment": treatment()} | changes
 
 
 def assessment(**changes):
@@ -23,7 +29,14 @@ def assessment(**changes):
         "parties": [{"id": "users", "who": "People who ask", "relation": "direct"}],
         "benefits": [{"party": "users", "says": "Faster answers.", "evidence": [], "missing": "Not measured."}],
         "harms": [harm(), harm(id="overtrust", source="intended_use"), harm(id="spying", source="misuse")],
+        "decision": {"status": "proposed", "says": "Do not go ahead yet.", "accepts": []},
     } | changes
+
+
+def treated(accepts=(), likelihood="medium", impact="high", **changes):
+    """An assessment whose first harm has this rating and this treatment."""
+    first = harm(likelihood=likelihood, impact=impact, treatment=treatment(**changes))
+    return assessment(harms=[first, *assessment()["harms"][1:]], decision=assessment()["decision"] | {"accepts": list(accepts)})
 
 
 def test_the_assessment_of_legacybridge_is_right():
@@ -97,6 +110,8 @@ def texts():
     yield "missing", lambda value: assessment(benefits=[{"party": "users", "says": "Good.", "evidence": [], "missing": value}])
     yield "harm", lambda value: assessment(harms=[harm(says=value), *assessment()["harms"][1:]])
     yield "why", lambda value: assessment(harms=[harm(why=value), *assessment()["harms"][1:]])
+    yield "action", lambda value: treated(action=value)
+    yield "decision", lambda value: assessment(decision=assessment()["decision"] | {"says": value})
 
 
 @pytest.mark.parametrize("value", ["<script>alert(1)</script>", "[here](x)", "see www.example.com", "a | b"])
@@ -116,6 +131,12 @@ def test_markup_and_links_are_refused_in_every_text(build, value):
     {"harms": [harm(likelihood="unknown")]},
     {"harms": [harm(source="bad luck")]},
     {"harms": [harm(level="low")]},
+    {"harms": [harm(treatment=treatment(option="ignore"))]},
+    {"harms": [harm(treatment=treatment(owner="somebody"))]},
+    {"harms": [harm(treatment=treatment(when="someday"))]},
+    {"harms": [{key: value for key, value in harm().items() if key != "treatment"}]},
+    {"decision": {"status": "signed", "says": "Go ahead.", "accepts": []}},
+    {"decision": {"status": "proposed", "says": "Go ahead.", "accepts": [], "signed_by": "Somebody", "signed_on": "2026-12-28"}},
     {"parties": [{"id": "users", "who": "People", "relation": "friend"}]},
 ])
 def test_a_wrong_shape_is_refused(wrong):
@@ -125,6 +146,50 @@ def test_a_wrong_shape_is_refused(wrong):
 def test_a_claim_is_shown_or_missing_and_never_both_or_neither():
     for claim in ({"says": "It is."}, {"says": "It is.", "evidence": []}, CLAIM | {"missing": "Proof."}, {}):
         assert ca.defects(assessment(description=assessment()["description"] | {"6.2": [claim]}))
+
+
+@pytest.mark.parametrize("option", ["reduce", "avoid"])
+@pytest.mark.parametrize("left,fine", [(("low", "high"), True), (("medium", "medium"), True), (("medium", "high"), False)])
+def test_a_treatment_that_reduces_or_avoids_must_lower_the_harm(option, left, fine):
+    found = ca.defects(treated(accepts=[] if fine else ["wrong-figure"], option=option, left=dict(zip(("likelihood", "impact"), left, strict=True))))
+    assert found == ([] if fine else [f"wrong-figure: to {option} must lower the likelihood or the impact"])
+
+
+def test_no_treatment_may_raise_the_likelihood_or_the_impact():
+    for left in ({"likelihood": "high", "impact": "low"}, {"likelihood": "low", "impact": "high"}):
+        assert ca.defects(treated(likelihood="medium", impact="medium", left=left)) == ["wrong-figure: what is left is worse than today"]
+
+
+@pytest.mark.parametrize("impact", ["medium", "high"])
+def test_a_likelihood_that_is_already_low_has_no_lower_step(impact):
+    same = {"likelihood": "low", "impact": impact}
+    assert ca.defects(treated(**same, left=same)) == []
+
+
+def test_a_low_harm_that_is_not_unlikely_must_still_be_lowered():
+    same = {"likelihood": "medium", "impact": "low"}
+    assert ca.defects(treated(**same, left=same)) == ["wrong-figure: to reduce must lower the likelihood or the impact"]
+
+
+def test_only_a_harm_that_is_not_high_may_be_accepted_and_it_stays_as_it_is():
+    medium = {"likelihood": "medium", "impact": "medium"}
+    assert ca.defects(treated(**medium, option="accept", left=medium)) == []
+    assert ca.defects(treated(**medium, option="accept", left={"likelihood": "low", "impact": "medium"})) == [
+        "wrong-figure: to accept changes nothing"]
+    high = {"likelihood": "medium", "impact": "high"}
+    assert ca.defects(treated(accepts=["wrong-figure"], option="accept", left=high)) == ["wrong-figure: a high harm cannot just be accepted"]
+
+
+def test_the_decision_names_exactly_the_harms_that_stay_high():
+    high = {"likelihood": "medium", "impact": "high"}
+    assert ca.defects(treated(accepts=["wrong-figure"], option="share", left=high)) == []
+    assert ca.defects(treated(option="share", left=high)) == ["wrong-figure: it stays high and the decision does not name it"]
+    assert ca.defects(treated(accepts=["wrong-figure"])) == ["wrong-figure: the decision names it and it does not stay high"]
+
+
+def test_a_signed_decision_says_who_and_when():
+    signed = {"status": "signed", "says": "Go ahead.", "accepts": [], "signed_by": "A Person", "signed_on": "2026-12-28"}
+    assert ca.defects(assessment(decision=signed)) == []
 
 
 def test_the_command_fails_on_a_defect_and_says_what_it_checked(tmp_path, capsys):

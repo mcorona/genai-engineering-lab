@@ -4,7 +4,7 @@
   "description": "It follows ISO/IEC 42005, clause 6. The harms are rated as the system is today: only a measure with proof lowers a rating, and a likelihood that nobody knows is medium. The level is not written here: it is the cell of the lab's grid (ADR 0022). The rules that compare fields are in check_assessment.py.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "assessed_on", "description", "parties", "benefits", "harms"],
+  "required": ["name", "assessed_on", "description", "parties", "benefits", "harms", "decision"],
   "properties": {
     "name": {"type": "string", "maxLength": 60, "pattern": "^[A-Za-z0-9 -]+$"},
     "assessed_on": {"type": "string", "format": "date"},
@@ -48,7 +48,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "party", "source", "says", "likelihood", "impact", "why", "evidence", "register"],
+        "required": ["id", "party", "source", "says", "likelihood", "impact", "why", "evidence", "register", "treatment"],
         "properties": {
           "id": {"$ref": "#/$defs/id"},
           "party": {"$ref": "#/$defs/id"},
@@ -58,11 +58,11 @@
           },
           "says": {"$ref": "#/$defs/text"},
           "likelihood": {
-            "enum": ["low", "medium", "high"],
+            "$ref": "#/$defs/scale",
             "description": "low: several unlikely things must happen. medium: it was seen in the lab, it is plausible in normal use, or nobody knows. high: expected in normal use"
           },
           "impact": {
-            "enum": ["low", "medium", "high"],
+            "$ref": "#/$defs/scale",
             "description": "For the person: low, a nuisance that is easy to correct. medium: a loss of money, work or reputation that can be repaired. high: a loss of job or income, exposed personal data, or something hard to undo"
           },
           "why": {"$ref": "#/$defs/text"},
@@ -72,12 +72,52 @@
             "type": "array",
             "uniqueItems": true,
             "items": {"type": "string"}
-          }
+          },
+          "treatment": {"$ref": "#/$defs/treatment"}
         }
       }
+    },
+    "decision": {
+      "description": "Whether to go ahead. It is a proposal until a person signs it",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "says", "accepts"],
+      "properties": {
+        "status": {"enum": ["proposed", "signed"]},
+        "says": {"$ref": "#/$defs/text"},
+        "accepts": {"description": "The harms that would stay high, by id", "type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "signed_by": {"type": "string", "maxLength": 80, "pattern": "^[A-Za-z][A-Za-z .'-]*$"},
+        "signed_on": {"type": "string", "format": "date"}
+      },
+      "if": {"properties": {"status": {"const": "signed"}}},
+      "then": {"required": ["signed_by", "signed_on"]},
+      "else": {"properties": {"signed_by": false, "signed_on": false}}
     }
   },
   "$defs": {
+    "scale": {"enum": ["low", "medium", "high"]},
+    "treatment": {
+      "description": "What to do about a harm (ISO/IEC 23894, clause 6.5)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["option", "action", "owner", "when", "left"],
+      "properties": {
+        "option": {
+          "enum": ["reduce", "avoid", "share", "accept"],
+          "description": "avoid: do not do what causes it. share: somebody else has to decide or act. accept: leave it as it is"
+        },
+        "action": {"$ref": "#/$defs/text"},
+        "owner": {"enum": ["system owner", "privacy lead", "operator", "builder"], "description": "The roles of the AI policy"},
+        "when": {"enum": ["before first use", "before purchase orders", "in use"]},
+        "left": {
+          "description": "What would be left once the treatment has evidence. It is not today's rating",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["likelihood", "impact"],
+          "properties": {"likelihood": {"$ref": "#/$defs/scale"}, "impact": {"$ref": "#/$defs/scale"}}
+        }
+      }
+    },
     "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$"},
     "text": {"type": "string", "minLength": 1, "maxLength": 400},
     "files": {"type": "array", "uniqueItems": true, "items": {"type": "string", "maxLength": 200}},

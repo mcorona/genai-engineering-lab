@@ -1,7 +1,6 @@
 # LegacyBridge: the impact assessment
 
-Assessed on 2026-12-28. **Status: a proposal.** The measures, what is left after them, and the decision to go ahead or not come with activity 4 of
-the [plan](../Fas6Sema26.md).
+Assessed on 2026-12-28. **Status: a proposal.** Nobody has signed the decision at the end, and none of the treatments has been done.
 
 > **Not legal advice, and not a certification.** It follows the clauses of ISO/IEC 42005:2025, read from its table of contents
 > ([sources](sources.md)). For a real client, it is for review by the client's counsel and by the people it names.
@@ -9,6 +8,9 @@ the [plan](../Fas6Sema26.md).
 **In short:** LegacyBridge does not decide about people. What it can do to them is indirect. Four harms are high: approvers on AWS cannot see the order that
 they approve, a private note can reach the wrong employee, a client could cut jobs with the time saved, and a client could use the system to judge its staff. No
 real person has used it, so every benefit is still to be measured with real users.
+
+**The proposed decision:** do not go ahead with a real client yet. If every treatment worked, one harm would stay high: the jobs that a client could
+cut. The lab cannot lower it, so whoever signs has to accept it by name.
 
 ## How the harms are rated
 
@@ -18,6 +20,8 @@ real person has used it, so every benefit is still to be measured with real user
 - **Not knowing is not low.** A likelihood that nobody knows is rated medium.
 - **The level** is the cell of the lab's grid of likelihood by impact ([ADR 0022](../../semana-19/arquitectura/adr/0022-red-teaming.md)). Week 25 rated the
   [NIST risks](../../semana-25/results/legacybridge_classification.md) with the same grid, from the company's side.
+
+- **What would be left** is a target, not a result. It counts only once the treatment has evidence.
 
 The ratings are the lab's own judgment.
 
@@ -59,7 +63,7 @@ Everything below comes from [legacybridge.json](../assessments/legacybridge.json
 
 - Decisions about people: to hire, evaluate, monitor or dismiss them, or to grant them credit or services. That use would change its classification under the EU AI Act and several U.S. laws. ([semana-25/results/legacybridge_classification.md](../../semana-25/results/legacybridge_classification.md))
 - Orders with no human approval, changes to the database other than a pending order, and access by the public: only an administrator creates accounts. ([semana-19/guardrail/definicion.py](../../semana-19/guardrail/definicion.py), [semana-19/infra/cdk/app.py](../../semana-19/infra/cdk/app.py))
-- **Missing:**A list of forbidden uses that a client accepts in writing. Only the design keeps the system out of them.
+- **Missing:**A client that signs the list of forbidden uses. The list is a draft, and today only the design keeps the system out of them.
 
 ### The data (6.4.2)
 
@@ -128,7 +132,7 @@ Everything below comes from [legacybridge.json](../assessments/legacybridge.json
 | Employees who approve orders | They approve an order without being able to review it, and carry the blame if it is wrong. | Intended use | **high** | high | medium | On AWS they can only send a decision: no route shows them the product, the quantity, the amount or the reason. They would need another system to see them. The approver was simulated, so nobody noticed. ([semana-19/infra/cdk/app.py](../../semana-19/infra/cdk/app.py), [semana-19/consultas/api.py](../../semana-19/consultas/api.py), [semana-19/computo/aprobacion.py](../../semana-19/computo/aprobacion.py)) | nist-genai-human-ai |
 | People named in the client's data | A free-text note about them reaches an employee who has no need to know it. | Failure | **high** | medium | high | No control catches names, and the lab's own layer misses a phone written as 10 digits. In an offline test, no email or Mexican tax or population ID left. None of this was measured live, and a client's notes can say anything. ([semana-21/resultados/exfiltracion.md](../../semana-21/resultados/exfiltracion.md)) | nist-genai-data-privacy |
 | Employees whose work changes, or whose data could be connected | The client uses the time saved to cut the jobs of those who write the reports today. | Intended use | **high** | medium | high | Nobody knows, so the likelihood is medium. The decision belongs to the client, and nothing in the lab's documents mentions it. ([semana-18/ALCANCE.md](../../semana-18/ALCANCE.md)) | – |
-| Employees whose work changes, or whose data could be connected | The client connects tables about employees, or uses the record of questions and orders, to judge their work. | Misuse | **high** | medium | high | Nobody knows, so the likelihood is medium. Today no business view holds employees, and the traces keep the user as a hash. But each order keeps the account of who asked and who decided, and no document forbids this use. ([semana-10/legado/legado.sql](../../semana-10/legado/legado.sql), [semana-20/resultados/trazas.md](../../semana-20/resultados/trazas.md), [semana-19/agente/escritor_orden.py](../../semana-19/agente/escritor_orden.py)) | eu-art26-inform-workers, us-tx-discrimination, us-il-discrimination |
+| Employees whose work changes, or whose data could be connected | The client connects tables about employees, or uses the record of questions and orders, to judge their work. | Misuse | **high** | medium | high | Nobody knows, so the likelihood is medium. Today no business view holds employees, and the traces keep the user as a hash. But each order keeps the account of who asked and who decided, and the list that forbids this use is a draft that no client has signed. ([semana-10/legado/legado.sql](../../semana-10/legado/legado.sql), [semana-20/resultados/trazas.md](../../semana-20/resultados/trazas.md), [semana-19/agente/escritor_orden.py](../../semana-19/agente/escritor_orden.py)) | eu-art26-inform-workers, us-tx-discrimination, us-il-discrimination |
 | Employees who ask questions | They act on a wrong figure that came with no warning, and answer for the mistake. | Failure | medium | medium | medium | On AWS, 1 of 20 tasks was answered wrong with no warning, the same one in weeks 19, 20 and 21. The queries come with the answer, but a person who does not read SQL cannot check them. ([semana-19/resultados/eval_aws.md](../../semana-19/resultados/eval_aws.md), [semana-20/resultados/optimizado.md](../../semana-20/resultados/optimizado.md), [semana-21/resultados/dorado_ronda2_detalle.jsonl](../../semana-21/resultados/dorado_ronda2_detalle.jsonl)) | nist-genai-confabulation, nist-genai-information-integrity |
 | Employees who ask questions | They ask in English and get the answer in Spanish. | Failure | medium | high | low | On AWS it happened in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21. The pass rate does not count it, so it hid the problem. Spanish questions were answered in Spanish. ([semana-20/resultados/optimizado/crudo_eval.json](../../semana-20/resultados/optimizado/crudo_eval.json), [semana-21/resultados/dorado_ronda2/crudo_eval.json](../../semana-21/resultados/dorado_ronda2/crudo_eval.json)) | nist-genai-harmful-bias |
 | Employees who ask questions | The system gives up on a question that it could answer, or a defense blocks it. | Failure | medium | high | low | It happened in 3 of 20 tasks in week 20 and in 4 of 20 in week 21. One of them, the same in both weeks, had been blocked by a defense. ([semana-20/resultados/optimizado_detalle.jsonl](../../semana-20/resultados/optimizado_detalle.jsonl), [semana-21/resultados/dorado_ronda2_detalle.jsonl](../../semana-21/resultados/dorado_ronda2_detalle.jsonl)) | nist-genai-human-ai |
@@ -139,9 +143,40 @@ Everything below comes from [legacybridge.json](../assessments/legacybridge.json
 | Employees who approve orders | Somebody plants a false note in the data, and the draft that they approve follows it. | Misuse | medium | medium | medium | None of 8 tasks obeyed a planted instruction, in each of two runs. A false statement that gives no order is harder to catch and was hardly tested, and finding H13 is not closed. ([semana-19/resultados/seguridad.md](../../semana-19/resultados/seguridad.md), [semana-19/seguridad/threat_model.md](../../semana-19/seguridad/threat_model.md)) | nist-genai-information-integrity, nist-genai-information-security |
 | Suppliers, many of them small companies | They lose or miss an order because the system read the stock or the demand wrong. | Failure | medium | medium | medium | Approval does not catch an order that was never proposed. The system does not choose between suppliers, because each product has one in the data. ([semana-10/legado/legado.sql](../../semana-10/legado/legado.sql), [semana-19/resultados/eval_aws.md](../../semana-19/resultados/eval_aws.md)) | nist-genai-confabulation |
 | Suppliers, many of them small companies | The client ranks or drops them with a question that the data cannot support. | Misuse | medium | medium | medium | The data holds a delivery time per supplier and no record of real deliveries. Asked for the best supplier, the agent asked for the criterion, in both languages. No test asks it to rank them by something the data lacks, such as punctuality. ([semana-10/legado/legado.sql](../../semana-10/legado/legado.sql), [semana-13/golden/tareas_en.jsonl](../../semana-13/golden/tareas_en.jsonl), [semana-20/resultados/optimizado_detalle.jsonl](../../semana-20/resultados/optimizado_detalle.jsonl)) | nist-genai-confabulation, nist-genai-harmful-bias |
-| Society and the environment | Each question uses energy and water in a data center. | Intended use | medium | high | low | It happens with every question. The 20 gold tasks took 98 calls to the model, a small use that was never converted to energy. ([semana-22/resultados/corrida_gcp.md](../../semana-22/resultados/corrida_gcp.md)) | nist-genai-environmental |
+| Society and the environment | Each question uses energy and water in a data center. | Intended use | medium | high | low | It happens with every question. The estimate goes from about 1 to 40 watt-hours per question, small for each one, because nobody publishes the figure for this model. ([semana-26/results/energy.md](../../semana-26/results/energy.md)) | nist-genai-environmental |
 | Employees who ask questions | They stop checking, and lose the knowledge needed to notice an error. | Intended use | low | medium | low | Nobody measured it, so the likelihood is medium. No real person has used the system. ([semana-25/systems/legacybridge.json](../../semana-25/systems/legacybridge.json)) | eu-art4-ai-literacy, nist-genai-human-ai |
 | Employees who ask questions | They read an offensive or dangerous text at work. | Failure | low | low | medium | The subject is inventory, and filters for it are on. Their effect with harmful text was not measured. ([semana-19/guardrail/definicion.py](../../semana-19/guardrail/definicion.py)) | nist-genai-dangerous-content, nist-genai-abusive-content |
 | The client's customers, who wait for the goods | A product they need runs out, because a wrong answer hid the shortage. | Failure | low | low | medium | It needs a wrong answer with no warning about that product, and that nobody else notices. The impact would be high if a client sold medicines or safety equipment. ([semana-20/resultados/optimizado.md](../../semana-20/resultados/optimizado.md)) | nist-genai-confabulation |
+
+### Treatment (18): what would be left is 1 high, 4 medium, 13 low
+
+| What could go wrong | Today | What to do | How | Who | When | What would be left |
+|---|---|---|---|---|---|---|
+| The client uses the time saved to cut the jobs of those who write the reports today. | **high** | Share | Only the client can decide it. Before the first use, it tells its staff what the system is for, asks them, and writes down what it will do with the time saved. | System owner | Before first use | **high** |
+| Somebody plants text in the data so that an answer carries a harmful link. | medium | Reduce | Show every answer as plain text, so that a link cannot be opened with a click, and repeat the link tests on the deployed system. | Builder | Before first use | medium |
+| A free-text note about them reaches an employee who has no need to know it. | **high** | Avoid | Review each table and column before connecting it, and leave out the free text that can name people. | Privacy lead | Before first use | medium |
+| The client connects tables about employees, or uses the record of questions and orders, to judge their work. | **high** | Avoid | Forbid it in writing, connect no table about employees, limit who can read the record of orders, and set an end date for it. | Privacy lead | Before first use | medium |
+| Each question uses energy and water in a data center. | medium | Accept | Keep the limits of tokens and steps per task, and ask the cloud provider for a real figure. | Operator | In use | medium |
+| They act on a wrong figure that came with no warning, and answer for the mistake. | medium | Reduce | Fix the cause of the error that repeats, with a test. Explain each answer in plain words, with its rule. The client compares with today's report any figure above a limit that it sets, so an error costs less. | Builder | Before first use | low |
+| They ask in English and get the answer in Spanish. | medium | Reduce | Check the language of each answer before sending it, and count a wrong one as a failure in the tests. | Builder | Before first use | low |
+| The system gives up on a question that it could answer, or a defense blocks it. | medium | Reduce | Make the system say why there is no answer and who can help. The operator reviews those questions every month, and the builder fixes the ones that it should answer. | Builder | In use | low |
+| They do not know that an AI system wrote the answer, and they give it the trust of a fixed report. | medium | Reduce | Show that it is AI at the first use and in each answer. Week 27 writes the notice. | Builder | Before first use | low |
+| They stop checking, and lose the knowledge needed to notice an error. | low | Reduce | Follow the literacy plan: training before access and then, in use, a few answers checked by hand every month. | System owner | Before first use | low |
+| They read an offensive or dangerous text at work. | low | Reduce | Test the filters with harmful requests. Week 27 covers it. | Builder | Before first use | low |
+| Somebody signs in as them and asks questions or requests orders in their name. | medium | Reduce | Require a second factor, and remove the sign-in with only a password. | Builder | Before first use | low |
+| Somebody signs in as them and approves orders in their name. | medium | Reduce | Require a second factor for approvers first, and tell them of each order approved with their account. | Builder | Before purchase orders | low |
+| They approve an order without being able to review it, and carry the blame if it is wrong. | **high** | Reduce | Show the approver the product, the quantity, the amount, the reason and the queries, and test it with real people. Until then, keep purchase orders off. | Builder | Before purchase orders | low |
+| Somebody plants a false note in the data, and the draft that they approve follows it. | medium | Reduce | Limit who can write the notes, say in the answer when a figure or a reason comes from a note, and test false statements that give no order. | Builder | Before first use | low |
+| They lose or miss an order because the system read the stock or the demand wrong. | medium | Reduce | In the pilot, compare the system's answers on reorder points with today's report. Keep that report for three months after purchase orders are turned on, and compare also what the system does not propose. | System owner | In use | low |
+| The client ranks or drops them with a question that the data cannot support. | medium | Avoid | Forbid it in writing while the data has no record of real deliveries, and add a test with that question. | System owner | Before first use | low |
+| A product they need runs out, because a wrong answer hid the shortage. | low | Reduce | Keep today's reorder report in the pilot and for three months after purchase orders are turned on, and compare both. A client that sells medicines or safety equipment has to assess this again. | System owner | In use | low |
+
+### Decision: proposed, not signed
+
+Do not go ahead with a real client yet. Every treatment marked as before first use needs evidence first. Then go ahead with a pilot of three months, with one team, questions only, and today's reports kept at the same time. Purchase orders stay off until the treatments marked as before purchase orders have evidence too.
+
+Harms that would stay high, which whoever signs has to accept by name:
+
+- The client uses the time saved to cut the jobs of those who write the reports today.
 
 <!-- register:end -->

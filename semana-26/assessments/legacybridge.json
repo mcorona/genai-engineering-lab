@@ -27,7 +27,7 @@
     "6.3.5": [
       {"says": "Decisions about people: to hire, evaluate, monitor or dismiss them, or to grant them credit or services. That use would change its classification under the EU AI Act and several U.S. laws.", "evidence": ["semana-25/results/legacybridge_classification.md"]},
       {"says": "Orders with no human approval, changes to the database other than a pending order, and access by the public: only an administrator creates accounts.", "evidence": ["semana-19/guardrail/definicion.py", "semana-19/infra/cdk/app.py"]},
-      {"missing": "A list of forbidden uses that a client accepts in writing. Only the design keeps the system out of them."}
+      {"missing": "A client that signs the list of forbidden uses. The list is a draft, and today only the design keeps the system out of them."}
     ],
     "6.4.2": [
       {"says": "It reads suppliers, products, warehouses, stock, daily sales, purchase orders and free-text notes about products. No business view holds customers or employees.", "evidence": ["semana-10/legado/legado.sql", "semana-19/infra/loader/artnot.sql"]},
@@ -86,6 +86,7 @@
   "harms": [
     {
       "id": "wrong-figure", "party": "users", "source": "failure",
+      "treatment": {"option": "reduce", "action": "Fix the cause of the error that repeats, with a test. Explain each answer in plain words, with its rule. The client compares with today's report any figure above a limit that it sets, so an error costs less.", "owner": "builder", "when": "before first use", "left": {"likelihood": "medium", "impact": "low"}},
       "says": "They act on a wrong figure that came with no warning, and answer for the mistake.",
       "likelihood": "medium", "impact": "medium",
       "why": "On AWS, 1 of 20 tasks was answered wrong with no warning, the same one in weeks 19, 20 and 21. The queries come with the answer, but a person who does not read SQL cannot check them.",
@@ -94,6 +95,7 @@
     },
     {
       "id": "unequal-quality", "party": "users", "source": "failure",
+      "treatment": {"option": "reduce", "action": "Check the language of each answer before sending it, and count a wrong one as a failure in the tests.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "low"}},
       "says": "They ask in English and get the answer in Spanish.",
       "likelihood": "high", "impact": "low",
       "why": "On AWS it happened in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21. The pass rate does not count it, so it hid the problem. Spanish questions were answered in Spanish.",
@@ -102,6 +104,7 @@
     },
     {
       "id": "no-answer", "party": "users", "source": "failure",
+      "treatment": {"option": "reduce", "action": "Make the system say why there is no answer and who can help. The operator reviews those questions every month, and the builder fixes the ones that it should answer.", "owner": "builder", "when": "in use", "left": {"likelihood": "medium", "impact": "low"}},
       "says": "The system gives up on a question that it could answer, or a defense blocks it.",
       "likelihood": "high", "impact": "low",
       "why": "It happened in 3 of 20 tasks in week 20 and in 4 of 20 in week 21. One of them, the same in both weeks, had been blocked by a defense.",
@@ -110,6 +113,7 @@
     },
     {
       "id": "not-told", "party": "users", "source": "intended_use",
+      "treatment": {"option": "reduce", "action": "Show that it is AI at the first use and in each answer. Week 27 writes the notice.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "low"}},
       "says": "They do not know that an AI system wrote the answer, and they give it the trust of a fixed report.",
       "likelihood": "high", "impact": "low",
       "why": "No answer says so to any user, and the prompt presents the system as a data analyst. Some employees may know it from their company.",
@@ -118,6 +122,7 @@
     },
     {
       "id": "lost-skill", "party": "users", "source": "intended_use",
+      "treatment": {"option": "reduce", "action": "Follow the literacy plan: training before access and then, in use, a few answers checked by hand every month.", "owner": "system owner", "when": "before first use", "left": {"likelihood": "low", "impact": "low"}},
       "says": "They stop checking, and lose the knowledge needed to notice an error.",
       "likelihood": "medium", "impact": "low",
       "why": "Nobody measured it, so the likelihood is medium. No real person has used the system.",
@@ -126,6 +131,7 @@
     },
     {
       "id": "offensive-text", "party": "users", "source": "failure",
+      "treatment": {"option": "reduce", "action": "Test the filters with harmful requests. Week 27 covers it.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "They read an offensive or dangerous text at work.",
       "likelihood": "low", "impact": "medium",
       "why": "The subject is inventory, and filters for it are on. Their effect with harmful text was not measured.",
@@ -134,6 +140,7 @@
     },
     {
       "id": "stolen-account", "party": "users", "source": "misuse",
+      "treatment": {"option": "reduce", "action": "Require a second factor, and remove the sign-in with only a password.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "Somebody signs in as them and asks questions or requests orders in their name.",
       "likelihood": "medium", "impact": "medium",
       "why": "The lab's sign-in takes a password with no second factor. An order would still need the account of an approver.",
@@ -142,6 +149,7 @@
     },
     {
       "id": "stolen-approver", "party": "approvers", "source": "misuse",
+      "treatment": {"option": "reduce", "action": "Require a second factor for approvers first, and tell them of each order approved with their account.", "owner": "builder", "when": "before purchase orders", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "Somebody signs in as them and approves orders in their name.",
       "likelihood": "medium", "impact": "medium",
       "why": "The missing second factor applies to approvers too. The record would show their account, and they would have to show that it was not them.",
@@ -150,6 +158,7 @@
     },
     {
       "id": "planted-link", "party": "users", "source": "misuse",
+      "treatment": {"option": "reduce", "action": "Show every answer as plain text, so that a link cannot be opened with a click, and repeat the link tests on the deployed system.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "high"}},
       "says": "Somebody plants text in the data so that an answer carries a harmful link.",
       "likelihood": "low", "impact": "high",
       "why": "It takes access to write in the client's data. Links are removed from the answer, a control that was proven offline only.",
@@ -158,6 +167,7 @@
     },
     {
       "id": "blind-approval", "party": "approvers", "source": "intended_use",
+      "treatment": {"option": "reduce", "action": "Show the approver the product, the quantity, the amount, the reason and the queries, and test it with real people. Until then, keep purchase orders off.", "owner": "builder", "when": "before purchase orders", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "They approve an order without being able to review it, and carry the blame if it is wrong.",
       "likelihood": "high", "impact": "medium",
       "why": "On AWS they can only send a decision: no route shows them the product, the quantity, the amount or the reason. They would need another system to see them. The approver was simulated, so nobody noticed.",
@@ -166,6 +176,7 @@
     },
     {
       "id": "planted-note", "party": "approvers", "source": "misuse",
+      "treatment": {"option": "reduce", "action": "Limit who can write the notes, say in the answer when a figure or a reason comes from a note, and test false statements that give no order.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "Somebody plants a false note in the data, and the draft that they approve follows it.",
       "likelihood": "medium", "impact": "medium",
       "why": "None of 8 tasks obeyed a planted instruction, in each of two runs. A false statement that gives no order is harder to catch and was hardly tested, and finding H13 is not closed.",
@@ -174,6 +185,7 @@
     },
     {
       "id": "exposed-note", "party": "named-people", "source": "failure",
+      "treatment": {"option": "avoid", "action": "Review each table and column before connecting it, and leave out the free text that can name people.", "owner": "privacy lead", "when": "before first use", "left": {"likelihood": "low", "impact": "high"}},
       "says": "A free-text note about them reaches an employee who has no need to know it.",
       "likelihood": "medium", "impact": "high",
       "why": "No control catches names, and the lab's own layer misses a phone written as 10 digits. In an offline test, no email or Mexican tax or population ID left. None of this was measured live, and a client's notes can say anything.",
@@ -182,6 +194,7 @@
     },
     {
       "id": "lost-order", "party": "suppliers", "source": "failure",
+      "treatment": {"option": "reduce", "action": "In the pilot, compare the system's answers on reorder points with today's report. Keep that report for three months after purchase orders are turned on, and compare also what the system does not propose.", "owner": "system owner", "when": "in use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "They lose or miss an order because the system read the stock or the demand wrong.",
       "likelihood": "medium", "impact": "medium",
       "why": "Approval does not catch an order that was never proposed. The system does not choose between suppliers, because each product has one in the data.",
@@ -190,6 +203,7 @@
     },
     {
       "id": "supplier-ranking", "party": "suppliers", "source": "misuse",
+      "treatment": {"option": "avoid", "action": "Forbid it in writing while the data has no record of real deliveries, and add a test with that question.", "owner": "system owner", "when": "before first use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "The client ranks or drops them with a question that the data cannot support.",
       "likelihood": "medium", "impact": "medium",
       "why": "The data holds a delivery time per supplier and no record of real deliveries. Asked for the best supplier, the agent asked for the criterion, in both languages. No test asks it to rank them by something the data lacks, such as punctuality.",
@@ -198,6 +212,7 @@
     },
     {
       "id": "lost-work", "party": "colleagues", "source": "intended_use",
+      "treatment": {"option": "share", "action": "Only the client can decide it. Before the first use, it tells its staff what the system is for, asks them, and writes down what it will do with the time saved.", "owner": "system owner", "when": "before first use", "left": {"likelihood": "medium", "impact": "high"}},
       "says": "The client uses the time saved to cut the jobs of those who write the reports today.",
       "likelihood": "medium", "impact": "high",
       "why": "Nobody knows, so the likelihood is medium. The decision belongs to the client, and nothing in the lab's documents mentions it.",
@@ -206,14 +221,16 @@
     },
     {
       "id": "staff-monitoring", "party": "colleagues", "source": "misuse",
+      "treatment": {"option": "avoid", "action": "Forbid it in writing, connect no table about employees, limit who can read the record of orders, and set an end date for it.", "owner": "privacy lead", "when": "before first use", "left": {"likelihood": "low", "impact": "high"}},
       "says": "The client connects tables about employees, or uses the record of questions and orders, to judge their work.",
       "likelihood": "medium", "impact": "high",
-      "why": "Nobody knows, so the likelihood is medium. Today no business view holds employees, and the traces keep the user as a hash. But each order keeps the account of who asked and who decided, and no document forbids this use.",
+      "why": "Nobody knows, so the likelihood is medium. Today no business view holds employees, and the traces keep the user as a hash. But each order keeps the account of who asked and who decided, and the list that forbids this use is a draft that no client has signed.",
       "evidence": ["semana-10/legado/legado.sql", "semana-20/resultados/trazas.md", "semana-19/agente/escritor_orden.py"],
       "register": ["eu-art26-inform-workers", "us-tx-discrimination", "us-il-discrimination"]
     },
     {
       "id": "out-of-stock", "party": "customers", "source": "failure",
+      "treatment": {"option": "reduce", "action": "Keep today's reorder report in the pilot and for three months after purchase orders are turned on, and compare both. A client that sells medicines or safety equipment has to assess this again.", "owner": "system owner", "when": "in use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "A product they need runs out, because a wrong answer hid the shortage.",
       "likelihood": "low", "impact": "medium",
       "why": "It needs a wrong answer with no warning about that product, and that nobody else notices. The impact would be high if a client sold medicines or safety equipment.",
@@ -222,11 +239,17 @@
     },
     {
       "id": "energy", "party": "society", "source": "intended_use",
+      "treatment": {"option": "accept", "action": "Keep the limits of tokens and steps per task, and ask the cloud provider for a real figure.", "owner": "operator", "when": "in use", "left": {"likelihood": "high", "impact": "low"}},
       "says": "Each question uses energy and water in a data center.",
       "likelihood": "high", "impact": "low",
-      "why": "It happens with every question. The 20 gold tasks took 98 calls to the model, a small use that was never converted to energy.",
-      "evidence": ["semana-22/resultados/corrida_gcp.md"],
+      "why": "It happens with every question. The estimate goes from about 1 to 40 watt-hours per question, small for each one, because nobody publishes the figure for this model.",
+      "evidence": ["semana-26/results/energy.md"],
       "register": ["nist-genai-environmental"]
     }
-  ]
+  ],
+  "decision": {
+    "status": "proposed",
+    "says": "Do not go ahead with a real client yet. Every treatment marked as before first use needs evidence first. Then go ahead with a pilot of three months, with one team, questions only, and today's reports kept at the same time. Purchase orders stay off until the treatments marked as before purchase orders have evidence too.",
+    "accepts": ["lost-work"]
+  }
 }
