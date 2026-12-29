@@ -26,9 +26,9 @@ SOURCES = ("intended_use", "failure", "misuse")
 PROSE = ("says", "missing", "who", "why", "action")
 
 
-def topics() -> dict[str, str]:
-    """The clauses of ISO/IEC 42005 and their topics, from the index."""
-    return {number: topic for group in load(INDEX)[METHOD] for number, topic in group["clauses"].items()}
+def topics(standard: str = METHOD) -> dict[str, str]:
+    """The clauses of a standard and their topics, from the index."""
+    return {number: topic for group in load(INDEX)[standard] for number, topic in group["clauses"].items()}
 
 
 def description_clauses() -> list[str]:
@@ -93,6 +93,7 @@ def _decision_defects(data: dict[str, Any]) -> list[str]:
     accepted = data["decision"]["accepts"]
     high = [harm["id"] for harm in data["harms"] if level(harm["treatment"]["left"]) == "high"]
     found += [f"{name}: it stays high and the decision does not name it" for name in high if name not in accepted]
+    found += ["the decision is signed before the assessment"] * (data["decision"].get("signed_on", data["assessed_on"]) < data["assessed_on"])
     return found + [f"{name}: the decision names it and it does not stay high" for name in accepted if name not in high]
 
 

@@ -67,35 +67,52 @@ def test_the_parties_are_split_into_directly_affected_and_others():
 def test_the_description_follows_the_clauses_and_names_what_is_not_known():
     description = assessment()["description"] | {"6.2": [{"says": "It is a tool.", "evidence": ["README.md"]}, {"missing": "Its owner."}]}
     page = ba.content(assessment(description=description))
-    assert page.startswith("### Its scope (6.2)\n\n- It is a tool. ([README.md](../../README.md))\n- **Missing:**Its owner.\n\n### What the system is (6.3.1)\n")
+    assert page.startswith("**System:** Example. **Assessed on:** 2026-12-28.\n\n### Its scope (6.2)\n\n- It is a tool. ([README.md](../../README.md))\n- **Missing:** Its owner.\n\n### What the system is (6.3.1)\n")
 
 
 def files(tmp_path, data=None):
-    (tmp_path / "assessments").mkdir()
-    (tmp_path / "results").mkdir()
-    (tmp_path / "assessments" / "legacybridge.json").write_text(json.dumps(data or assessment()), encoding="utf-8")
-    page = tmp_path / "results" / "impact_assessment.md"
+    file, page = tmp_path / "example.json", tmp_path / "example.md"
+    file.write_text(json.dumps(data or assessment()), encoding="utf-8")
     page.write_text(PAGE, encoding="utf-8")
-    return page
+    return page, ["--file", str(file), "--page", str(page)]
 
 
 def test_write_fills_the_page_and_the_check_then_passes(tmp_path, capsys):
-    page = files(tmp_path)
-    assert ba.main(["--week", str(tmp_path)]) == 1
-    assert capsys.readouterr().out == "impact_assessment.md is out of date: run again with --write\n"
+    page, args = files(tmp_path)
+    assert ba.main(args) == 1
+    assert capsys.readouterr().out == "example.md is out of date: run again with --write\n"
     assert page.read_text(encoding="utf-8") == PAGE
-    assert ba.main(["--week", str(tmp_path), "--write"]) == 0
+    assert ba.main([*args, "--write"]) == 0
     text = page.read_text(encoding="utf-8")
     assert text.startswith("# Title\n\nBefore.") and text.endswith("After.\n") and "### Harms (3): 3 high" in text
-    assert ba.main(["--week", str(tmp_path)]) == 0
-    assert capsys.readouterr().out == "page up to date\n" * 2
+    assert ba.main(args) == 0
+    assert capsys.readouterr().out == "example.md is up to date\n" * 2
 
 
 def test_a_wrong_assessment_is_never_written(tmp_path, capsys):
-    page = files(tmp_path, assessment(harms=[harm(says="<b>x</b>"), *assessment()["harms"][1:]]))
-    assert ba.main(["--week", str(tmp_path), "--write"]) == 1
+    page, args = files(tmp_path, assessment(harms=[harm(says="<b>x</b>"), *assessment()["harms"][1:]]))
+    assert ba.main([*args, "--write"]) == 1
     assert page.read_text(encoding="utf-8") == PAGE
     assert "markup" in capsys.readouterr().out
+
+
+def test_without_a_page_the_result_goes_beside_its_file_and_never_to_legacybridges_page(tmp_path, monkeypatch):
+    legacybridge = tmp_path / "impact_assessment.md"
+    legacybridge.write_text(PAGE, encoding="utf-8")
+    monkeypatch.setattr(ba, "PAGE", legacybridge)
+    page, args = files(tmp_path)
+    assert ba.main([*args[:2], "--write"]) == 0
+    assert "**System:** Example." in page.read_text(encoding="utf-8")
+    assert legacybridge.read_text(encoding="utf-8") == PAGE
+
+
+def test_the_links_work_from_any_folder(tmp_path):
+    deep = tmp_path / "one" / "two" / "three"
+    deep.mkdir(parents=True)
+    page, args = files(deep)
+    assert ba.main([*args, "--write"]) == 0
+    link = page.read_text(encoding="utf-8").split("[README.md](")[1].split(")")[0]
+    assert (deep / link).resolve() == (ba.ROOT / "README.md").resolve()
 
 
 def test_the_page_of_the_repository_is_up_to_date():

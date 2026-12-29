@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import string
 from collections import Counter
 from datetime import date, timedelta
@@ -26,6 +27,8 @@ OFFICIAL = (".europa.eu", ".gov")
 REVIEW_DAYS, REVIEW_DAYS_MOVING = 180, 90
 PROSE = ("regime", "section", "trigger", "obligation")
 PLAIN = set(string.ascii_letters + string.digits + string.punctuation + " §") - set("<>|[]@`\\")
+MARKS = ("://", "www.", "&#", "#", "*", "_", "~")
+BLOCK = re.compile(r"\s*([-+=]|\d+[.)]\s)")
 UNSAFE = "empty text, markup, a link or a character outside plain English"
 Entry = dict[str, Any]
 
@@ -42,8 +45,8 @@ def is_plain(text: str) -> bool:
 
 
 def is_prose(text: str) -> bool:
-    """Plain text with no address in it: GitHub turns a bare one into a link."""
-    return is_plain(text) and not any(mark in text.lower() for mark in ("://", "www.", "&#"))
+    """Plain text with no address in it, which GitHub turns into a link, and no Markdown, which could forge a heading of the page."""
+    return is_plain(text) and not BLOCK.match(text) and not any(mark in text.lower() for mark in MARKS)
 
 
 def _text_defect(entry: Entry) -> str | None:

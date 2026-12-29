@@ -135,3 +135,10 @@ next one is merged.
 - 2026-12-28: the switch sets the limit of four AWS functions to 0. It comes from the deployed code and AWS's documentation, and it never ran.
 - 2026-12-28: a second independent review, of the treatments and the governance documents, found 20 problems, all fixed. The first version of the switch
   left the answers already given open to read, and the proposed decision contradicted its own dates.
+- 2026-12-28: activity 6. The 38 controls apply and none is fully covered: 37 are partial and 1 is a gap. Of the 27 clauses, 22 are partial and 5 are gaps. The
+  full text of the standard was not bought, so the verdicts rest on the topics.
+- 2026-12-28: activity 7. The blank form and its guide are made from the schema of the assessment. The example is an invented garden shop.
+- 2026-12-28: activity 8. Three independent reviews found 55 problems. Two changed the assessment: a list of products left one out in two of five AWS runs, so
+  that harm went from low to medium (now 4 high, 12 medium and 2 low), and a wrong figure was cited in the wrong run ([review.md](results/review.md)).
+- 2026-12-28: week 25's file corrected. Two risks went from low to medium, and two gaps became partial.
+- 2026-12-28: criterion 26 is met, with notes. The decision waits for Manuel's signature.

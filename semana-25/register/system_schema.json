@@ -51,7 +51,7 @@
             }
           },
           "missing": {"type": "string", "maxLength": 400},
-          "next": {"enum": ["week 26", "week 27", "client", "none"], "description": "Who closes the gap: a later week of the lab, or each client"}
+          "next": {"enum": ["week 26", "week 27", "client", "lab", "none"], "description": "Who closes the gap: a later week of the lab, each client, or the lab with no date yet"}
         }
       },
       "else": {

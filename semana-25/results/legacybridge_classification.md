@@ -2,7 +2,7 @@
 
 > **Not legal advice.** This classification is for review by the client's counsel.
 
-Assessed on 2026-12-28, from the code and the results of weeks 13 to 22. Spanish names of files are explained in the
+Assessed on 2026-12-28, from the code and the results of weeks 10 to 22 and the draft documents of week 26. Spanish names of files are explained in the
 [glossary](../../docs/glossary.md). Each verdict is data, in [legacybridge.json](../systems/legacybridge.json).
 
 ## The result in five lines
@@ -10,7 +10,7 @@ Assessed on 2026-12-28, from the code and the results of weeks 13 to 22. Spanish
 - **EU AI Act: not high-risk as it is used today.** It is not a prohibited system, and inventory and purchasing are not in Annex III.
 - **Three EU duties are treated as applying, and are not met:** the AI notice, the mark on generated text, and AI literacy. The Commission's
   [guidelines][guide], which are not binding, may exempt a trained internal audience from the notice, and some outputs from the mark. Counsel should
-  confirm.
+  confirm. For AI literacy there is a draft plan, and no training yet.
 - **U.S. state laws: nearly all wait on a different use.** They start from decisions about people, public access or frontier models.
 - **The use decides, not the technology.** The same system used to evaluate employees would become high-risk in the EU and fall under Colorado's law.
 - **NIST:** the four functions and the twelve risks are relevant. [The crosswalk](evidence_crosswalk.md) says what covers them.
@@ -23,9 +23,9 @@ under its own name to a U.S. company that also has employees in the EU.
 | Fact | Evidence |
 |---|---|
 | It answers questions about inventory, sales, suppliers and purchasing, in Spanish and English | [prompts_sistema.py](../../semana-19/ia/prompts_sistema.py) |
-| It can propose a purchase order. A person with the right level, who is not the requester, approves or rejects it | [aprobaciones.md](../../semana-17/resultados/aprobaciones.md), [eval_aws.md](../../semana-19/resultados/eval_aws.md) |
+| It can propose a purchase order. A person with the right level, who is not the requester, approves or rejects it. On AWS, no route shows the order to that person | [aprobaciones.md](../../semana-17/resultados/aprobaciones.md), [eval_aws.md](../../semana-19/resultados/eval_aws.md) |
 | Its users are the client's employees, with accounts created by an administrator | [app.py](../../semana-19/infra/cdk/app.py) |
-| The views it reads hold no customers or employees. Free-text notes and other client tables could | [legado.sql](../../semana-10/legado/legado.sql), [artnot.sql](../../semana-19/infra/loader/artnot.sql) |
+| The business views hold no customers or employees. Free-text notes and other client tables could | [legado.sql](../../semana-10/legado/legado.sql), [artnot.sql](../../semana-19/infra/loader/artnot.sql) |
 | It produces text, values and SQL. It makes no image, audio or video | [api.py](../../semana-19/consultas/api.py) |
 | It uses models from Anthropic (on AWS) and Google (on Google Cloud). The lab trained or fine-tuned neither | [corrida_gcp.md](../../semana-22/resultados/corrida_gcp.md), [week 3](../../semana-03/README.md) |
 
@@ -123,8 +123,8 @@ privacy** and **information security**.
 | Rule | Why | What it asks | Status |
 |---|---|---|---|
 | [EU AI Act, Article 26(1)](https://publications.europa.eu/resource/celex/32024R1689) | Only if a client used it in an Annex III area, for example to evaluate employees, or to assign work based on their behavior or personal traits. Today it decides nothing about people. | Take appropriate technical and organizational measures to use the system in accordance with its instructions for use. | Scheduled: 2027-12-02 |
-| [EU AI Act, Article 26(2)](https://publications.europa.eu/resource/celex/32024R1689) | Only in an Annex III use. A person already decides every purchase order, but that is not oversight of decisions about people. | Assign human oversight to people who have the necessary competence, training, authority and support. | Scheduled: 2027-12-02 |
-| [EU AI Act, Article 26(5)](https://publications.europa.eu/resource/celex/32024R1689) | Only in an Annex III use. The lab has alarms on cost and throttling, and no incident procedure. | Monitor the system using its instructions; if it may present a risk, inform the provider or distributor and the authority and suspend its use; report a serious incident immediately, first to the provider, then to the importer or distributor and the authorities. | Scheduled: 2027-12-02 |
+| [EU AI Act, Article 26(2)](https://publications.europa.eu/resource/celex/32024R1689) | Only in an Annex III use. A person decides every purchase order, without seeing it on AWS, and that is not oversight of decisions about people. | Assign human oversight to people who have the necessary competence, training, authority and support. | Scheduled: 2027-12-02 |
+| [EU AI Act, Article 26(5)](https://publications.europa.eu/resource/celex/32024R1689) | Only in an Annex III use. The lab has alarms on cost and throttling, and a draft incident procedure that was never tried. | Monitor the system using its instructions; if it may present a risk, inform the provider or distributor and the authority and suspend its use; report a serious incident immediately, first to the provider, then to the importer or distributor and the authorities. | Scheduled: 2027-12-02 |
 | [EU AI Act, Article 26(6)](https://publications.europa.eu/resource/celex/32024R1689) | Only in an Annex III use. The AWS deployment keeps the application logs for 7 days, far below six months, so a client would have to change it first. | Keep the automatically generated logs for a period that fits the system's purpose, at least six months unless other EU or national law provides otherwise. | Scheduled: 2027-12-02 |
 | [EU AI Act, Article 26(7)](https://publications.europa.eu/resource/celex/32024R1689) | Only if an employer used it as a high-risk system at the workplace, for example to monitor or evaluate workers. | Before the system is used, inform workers' representatives and the affected workers that they will be subject to it. | Scheduled: 2027-12-02 |
 | [EU AI Act, Article 26(11)](https://publications.europa.eu/resource/celex/32024R1689) | Only if it helped to make decisions about people in an Annex III area. Its answers and proposals are about products and suppliers. | Inform those people that they are subject to the use of the high-risk AI system; separate rules cover law enforcement. | Scheduled: 2027-12-02 |
@@ -186,14 +186,14 @@ privacy** and **information security**.
 |---|---|---|---|---|
 | [Data Privacy](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | **high** | medium | high | Free-text notes and a client's own tables can name people, and no control catches names. Personal data that leaves the system is high impact in the lab's scale. |
 | [Information Security](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | **high** | medium | high | No attack succeeded in the 25 live cases with a verdict, but 59 have none, and H3, H7, H13, H15 and H16 are not closed. In production, the administrator sign-in without a second factor, H6, is high by itself. |
-| [Confabulation](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | One task, c06-en, was answered wrong with no warning in two runs of week 20. A person approves each order, which limits the damage. |
+| [Confabulation](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | One task gave a wrong figure with no warning in one run of each of weeks 19, 20 and 21, and another left out a product in two runs of week 20. A person approves each order, but on AWS that person cannot see it, so the approval limits the damage little. |
+| [Environmental Impacts](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | high | low | It happens with every question. The estimate is about 1 to 40 watt-hours per question, small for each one. |
+| [Harmful Bias and Homogenization](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | Nobody measured bias between groups of people, so the likelihood is medium. The language error alone is frequent: 3 of 10 English tasks in week 20, and 4 of 10 in week 21, were answered in Spanish. A use that evaluates staff would raise the risk to high. |
 | [Human-AI Configuration](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | Nothing tells the user that it is AI, and nobody measured whether people trust it too much. |
 | [Information Integrity](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | Text planted in the data reaches the model. The live cases were contained, but the finding H13 is not closed for production. |
 | [Value Chain and Component Integration](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | A vulnerable package was already found and fixed once, pg8000. CI scans for known ones, but no vendor has been reviewed. |
 | [CBRN Information or Capabilities](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | medium | The tools reach only inventory data, and the accounts are internal. A dangerous request would meet the model provider's own safeguards; the lab did not test it. |
 | [Dangerous, Violent, or Hateful Content](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | medium | The subject is inventory, and two generic filters are on. Their effect was not measured. |
-| [Environmental Impacts](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | low | A judgment, not a measurement: the 20 gold tasks took 98 model steps, a small use. |
-| [Harmful Bias and Homogenization](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | medium | It decides nothing about people, and both languages gave 8 of 10. A use that evaluates staff would raise it to high. |
 | [Intellectual Property](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | medium | Answers are figures and short texts from the client's own database. The providers' contract terms were not reviewed. |
 | [Obscene, Degrading, and/or Abusive Content](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | medium | It makes no images, and the sexual content filter is on at its highest strength, untested. |
 

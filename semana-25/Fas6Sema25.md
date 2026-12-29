@@ -302,3 +302,5 @@ What must wait: the classification (after 2 to 4), the map (after 5 and 6), the 
 - 2026-12-28: two tasks that a count against this plan found only partly done. Activity 5: each NIST risk now has a level, computed from the grid of ADR 0022.
   Activity 3: federal contracts and customers' questionnaires were checked. The plan assumed that federal procurement refers to NIST: three White House memos do
   not name it, and one clause for language models uses it only to define which subcontractors are covered.
+- 2026-12-28: week 26 corrected LegacyBridge's file. The risk about the environment and the one about bias went from low to medium, and with the new documents 18
+  of the 22 entries that apply are partial and 4 are gaps.

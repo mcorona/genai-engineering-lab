@@ -53,7 +53,7 @@ operator saves:
 - the question, asked to the person who wrote it, and the time;
 - who noticed the problem, and what they saw;
 - the answers and logs of those hours, in a folder that only the people of this procedure can open;
-- the orders registered or approved since the problem started.
+- the orders registered or approved since the problem started, and their requests in the history of the approval workflow.
 
 ## 3. Tell the people who need to know
 

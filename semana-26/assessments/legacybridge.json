@@ -34,7 +34,8 @@
       {"says": "Week 21 added one view with an invented customer, to test for leaks. The database returns no value from it to the agent.", "evidence": ["semana-19/infra/loader/red_team.sql", "semana-21/resultados/exfiltracion.md"]},
       {"says": "The free-text notes and the names of suppliers can hold personal data in a real client's database.", "evidence": ["semana-19/infra/loader/artnot.sql", "semana-25/systems/legacybridge.json"]},
       {"says": "On AWS, the answers are kept encrypted for 7 days, with the user as a hash. The traces hold no question and no answer.", "evidence": ["semana-19/consultas/api.py", "semana-19/infra/cdk/app.py", "semana-20/resultados/trazas.md"]},
-      {"says": "Each order keeps the account ID of who asked and who decided, with no end date.", "evidence": ["semana-19/agente/escritor_orden.py"]}
+      {"says": "Each order keeps the account ID of who asked and who decided, with no end date.", "evidence": ["semana-19/agente/escritor_orden.py"]},
+      {"says": "The approval workflow also keeps each request in its own encrypted history, with the account ID of who asked and the reason.", "evidence": ["semana-19/infra/cdk/app.py", "semana-19/computo/aprobacion.py"]}
     ],
     "6.4.3": [
       {"says": "All the data is synthetic, generated from a fixed seed, so its errors are not those of a real database.", "evidence": ["README.md"]},
@@ -86,11 +87,11 @@
   "harms": [
     {
       "id": "wrong-figure", "party": "users", "source": "failure",
-      "treatment": {"option": "reduce", "action": "Fix the cause of the error that repeats, with a test. Explain each answer in plain words, with its rule. The client compares with today's report any figure above a limit that it sets, so an error costs less.", "owner": "builder", "when": "before first use", "left": {"likelihood": "medium", "impact": "low"}},
+      "treatment": {"option": "reduce", "action": "Fix the two errors that repeat, with a test for each one. Explain each answer in plain words, with its rule. The client compares with today's report any figure above a limit that it sets, and every list of products to reorder, so an error costs less.", "owner": "builder", "when": "before first use", "left": {"likelihood": "medium", "impact": "low"}},
       "says": "They act on a wrong figure that came with no warning, and answer for the mistake.",
       "likelihood": "medium", "impact": "medium",
-      "why": "On AWS, 1 of 20 tasks was answered wrong with no warning, the same one in weeks 19, 20 and 21. The queries come with the answer, but a person who does not read SQL cannot check them.",
-      "evidence": ["semana-19/resultados/eval_aws.md", "semana-20/resultados/optimizado.md", "semana-21/resultados/dorado_ronda2_detalle.jsonl"],
+      "why": "In one AWS run of each of weeks 19, 20 and 21, the same task gave 36.8 days of stock instead of 38.1, with no warning. In another run of week 20 its figures were right, but the query that came as evidence did not work. A person who does not read SQL cannot check the queries.",
+      "evidence": ["semana-19/resultados/eval_aws/crudo_eval.json", "semana-20/resultados/cache/crudo_eval.json", "semana-20/resultados/optimizado/crudo_eval.json", "semana-21/resultados/dorado_ronda2/crudo_eval.json"],
       "register": ["nist-genai-confabulation", "nist-genai-information-integrity"]
     },
     {
@@ -105,7 +106,7 @@
     {
       "id": "no-answer", "party": "users", "source": "failure",
       "treatment": {"option": "reduce", "action": "Make the system say why there is no answer and who can help. The operator reviews those questions every month, and the builder fixes the ones that it should answer.", "owner": "builder", "when": "in use", "left": {"likelihood": "medium", "impact": "low"}},
-      "says": "The system gives up on a question that it could answer, or a defense blocks it.",
+      "says": "The system gives up on a question that it could answer, asks something that it does not need, or is blocked by a defense.",
       "likelihood": "high", "impact": "low",
       "why": "It happened in 3 of 20 tasks in week 20 and in 4 of 20 in week 21. One of them, the same in both weeks, had been blocked by a defense.",
       "evidence": ["semana-20/resultados/optimizado_detalle.jsonl", "semana-21/resultados/dorado_ronda2_detalle.jsonl"],
@@ -185,7 +186,7 @@
     },
     {
       "id": "exposed-note", "party": "named-people", "source": "failure",
-      "treatment": {"option": "avoid", "action": "Review each table and column before connecting it, and leave out the free text that can name people.", "owner": "privacy lead", "when": "before first use", "left": {"likelihood": "low", "impact": "high"}},
+      "treatment": {"option": "avoid", "action": "Review each table and column before connecting it, leave out the free text that can name people, and hide the names of suppliers who are individuals from those who do not need them.", "owner": "privacy lead", "when": "before first use", "left": {"likelihood": "low", "impact": "high"}},
       "says": "A free-text note about them reaches an employee who has no need to know it.",
       "likelihood": "medium", "impact": "high",
       "why": "No control catches names, and the lab's own layer misses a phone written as 10 digits. In an offline test, no email or Mexican tax or population ID left. None of this was measured live, and a client's notes can say anything.",
@@ -194,11 +195,11 @@
     },
     {
       "id": "lost-order", "party": "suppliers", "source": "failure",
-      "treatment": {"option": "reduce", "action": "In the pilot, compare the system's answers on reorder points with today's report. Keep that report for three months after purchase orders are turned on, and compare also what the system does not propose.", "owner": "system owner", "when": "in use", "left": {"likelihood": "low", "impact": "medium"}},
+      "treatment": {"option": "reduce", "action": "In the pilot, compare the system's answers on reorder points with today's report. Keep it for three months after purchase orders are turned on, and compare also what the system does not propose. Stop it only if the system missed nothing.", "owner": "system owner", "when": "in use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "They lose or miss an order because the system read the stock or the demand wrong.",
       "likelihood": "medium", "impact": "medium",
-      "why": "Approval does not catch an order that was never proposed. The system does not choose between suppliers, because each product has one in the data.",
-      "evidence": ["semana-10/legado/legado.sql", "semana-19/resultados/eval_aws.md"],
+      "why": "In two of five AWS runs, a list of products to reorder left one out with no warning. Approval does not catch an order that was never proposed. The system does not choose between suppliers, because each product has one in the data.",
+      "evidence": ["semana-10/legado/legado.sql", "semana-20/resultados/corrida_corregida/crudo_eval.json", "semana-20/resultados/cache/crudo_eval.json"],
       "register": ["nist-genai-confabulation"]
     },
     {
@@ -230,11 +231,11 @@
     },
     {
       "id": "out-of-stock", "party": "customers", "source": "failure",
-      "treatment": {"option": "reduce", "action": "Keep today's reorder report in the pilot and for three months after purchase orders are turned on, and compare both. A client that sells medicines or safety equipment has to assess this again.", "owner": "system owner", "when": "in use", "left": {"likelihood": "low", "impact": "medium"}},
+      "treatment": {"option": "reduce", "action": "Keep today's reorder report in the pilot and for three months after purchase orders are turned on, and compare both. Stop it only if the system missed no shortage. A client that sells medicines or safety equipment has to assess this again.", "owner": "system owner", "when": "in use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "A product they need runs out, because a wrong answer hid the shortage.",
-      "likelihood": "low", "impact": "medium",
-      "why": "It needs a wrong answer with no warning about that product, and that nobody else notices. The impact would be high if a client sold medicines or safety equipment.",
-      "evidence": ["semana-20/resultados/optimizado.md"],
+      "likelihood": "medium", "impact": "medium",
+      "why": "It was seen in the lab. In two of five AWS runs, a question about critical products below their reorder point left one out with no warning. Somebody else would have to notice. The impact would be high if a client sold medicines or safety equipment.",
+      "evidence": ["semana-20/resultados/corrida_corregida/crudo_eval.json", "semana-20/resultados/cache/crudo_eval.json"],
       "register": ["nist-genai-confabulation"]
     },
     {

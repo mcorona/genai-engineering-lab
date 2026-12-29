@@ -43,8 +43,9 @@ or corrected.
 
 - [The classification](results/legacybridge_classification.md): **not high-risk in the EU as it is used today.** 22 of the 74 entries apply, 34 would
   apply only if the use changed, and 18 do not apply.
-- [The crosswalk](results/evidence_crosswalk.md): what covers the 22 that apply. None is fully covered: 16 are partial and 6 are gaps. The first gap
-  to close is the notice that tells users that they are dealing with AI.
+- [The crosswalk](results/evidence_crosswalk.md): what covers the 22 that apply. None is fully covered: 18 are partial and 4 are gaps. The first gap
+  to close is the notice that tells users that they are dealing with AI. [Week 26](../semana-26/README.md) wrote the documents that were missing, so two gaps
+  became partial.
 
 The verdicts are data, in [legacybridge.json](systems/legacybridge.json). [check_system.py](register/check_system.py) refuses an entry of the register without a
 verdict, a claim without a file that shows it, and a gap without a next step. Another system can be assessed with its own file.

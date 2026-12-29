@@ -1,19 +1,42 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "The impact assessment of one AI system",
-  "description": "It follows ISO/IEC 42005, clause 6. The harms are rated as the system is today: only a measure with proof lowers a rating, and a likelihood that nobody knows is medium. The level is not written here: it is the cell of the lab's grid (ADR 0022). The rules that compare fields are in check_assessment.py.",
+  "description": "It follows ISO/IEC 42005, clause 6. The harms are rated as the system is today: only a measure with evidence lowers a rating, and a likelihood that nobody knows is medium. The level is not written here: it is the cell of the lab's grid (ADR 0022). The rules that compare fields are in check_assessment.py. The clients' guide is made from the title and the description of each field.",
   "type": "object",
   "additionalProperties": false,
   "required": ["name", "assessed_on", "description", "parties", "benefits", "harms", "decision"],
   "properties": {
-    "name": {"type": "string", "maxLength": 60, "pattern": "^[A-Za-z0-9 -]+$"},
-    "assessed_on": {"type": "string", "format": "date"},
+    "name": {
+      "title": "Letters, digits, spaces and hyphens, up to 60",
+      "description": "The name of the system, as its users know it.",
+      "type": "string", "maxLength": 60, "pattern": "^[A-Za-z0-9 -]+$"
+    },
+    "assessed_on": {"$ref": "#/$defs/date", "description": "The day of this assessment. A new one has a new date."},
     "description": {
-      "description": "One list of claims per clause, from 6.2 to 6.6.2",
+      "title": "An object with 14 clauses: see below",
+      "description": "What the system is, before judging it.",
       "type": "object",
-      "additionalProperties": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}}
+      "additionalProperties": {"$ref": "#/$defs/claims"},
+      "properties": {
+        "6.2": {"$ref": "#/$defs/claims", "description": "Which version, which places and which uses are assessed, and what is left out."},
+        "6.3.1": {"$ref": "#/$defs/claims", "description": "In two sentences that a new employee would understand, what it takes in and what it gives back."},
+        "6.3.2": {"$ref": "#/$defs/claims", "description": "Each thing that it can do by itself, and whether it learns from use."},
+        "6.3.3": {"$ref": "#/$defs/claims", "description": "The problem that it solves, and for whom."},
+        "6.3.4": {"$ref": "#/$defs/claims", "description": "Who uses it, for which tasks, and who approves what it proposes."},
+        "6.3.5": {"$ref": "#/$defs/claims", "description": "The uses that somebody could try and that you do not accept, above all decisions about people."},
+        "6.4.2": {"$ref": "#/$defs/claims", "description": "The data that it reads and the data that it keeps, for how long, and whether it can name a person."},
+        "6.4.3": {"$ref": "#/$defs/claims", "description": "The errors that the data is known to have, and who checked it."},
+        "6.5.2": {"$ref": "#/$defs/claims", "description": "The steps that turn a request into an answer, and which ones are fixed rules."},
+        "6.5.3": {"$ref": "#/$defs/claims", "description": "How that method was chosen and tested."},
+        "6.5.4": {"$ref": "#/$defs/claims", "description": "Each model, its maker and its version."},
+        "6.5.5": {"$ref": "#/$defs/claims", "description": "Who trained each model, and what you know about how."},
+        "6.6.1": {"$ref": "#/$defs/claims", "description": "The countries and the languages where it works, and where the data is processed."},
+        "6.6.2": {"$ref": "#/$defs/claims", "description": "Who can sign in, how many people use it at the same time, and what it depends on."}
+      }
     },
     "parties": {
+      "title": "A list: see below",
+      "description": "Everybody that the system can help or harm, also those who never use it.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -21,28 +44,35 @@
         "additionalProperties": false,
         "required": ["id", "who", "relation"],
         "properties": {
-          "id": {"$ref": "#/$defs/id"},
-          "who": {"$ref": "#/$defs/text"},
-          "relation": {"enum": ["direct", "other"], "description": "Directly affected (6.7.2), or another party with a stake (6.7.3)"}
+          "id": {"$ref": "#/$defs/id", "description": "A short name for this group. The benefits and the harms use it."},
+          "who": {"$ref": "#/$defs/text", "description": "The group, in plain words. Never the name of a person."},
+          "relation": {
+            "enum": ["direct", "other"],
+            "description": "direct: the system affects them (6.7.2). other: they have a stake in it (6.7.3)."
+          }
         }
       }
     },
     "benefits": {
+      "title": "A list: see below",
+      "description": "What each group gains. It can be empty.",
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["party", "says", "evidence"],
         "properties": {
-          "party": {"$ref": "#/$defs/id"},
-          "says": {"$ref": "#/$defs/text"},
-          "evidence": {"$ref": "#/$defs/files"},
-          "missing": {"$ref": "#/$defs/text"}
+          "party": {"$ref": "#/$defs/id", "description": "The group, by the id of the list of parties."},
+          "says": {"$ref": "#/$defs/text", "description": "What they gain, in one sentence."},
+          "evidence": {"$ref": "#/$defs/files", "description": "The files that show the benefit. If there is none, leave the list empty and write what is missing."},
+          "missing": {"$ref": "#/$defs/text", "description": "What nobody has measured yet. Leave the field out if nothing is missing."}
         },
         "anyOf": [{"properties": {"evidence": {"minItems": 1}}}, {"required": ["missing"]}]
       }
     },
     "harms": {
+      "title": "A list: see below",
+      "description": "What could go wrong for each group: at least one harm from the intended use, one from a failure and one from misuse.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -50,44 +80,56 @@
         "additionalProperties": false,
         "required": ["id", "party", "source", "says", "likelihood", "impact", "why", "evidence", "register", "treatment"],
         "properties": {
-          "id": {"$ref": "#/$defs/id"},
-          "party": {"$ref": "#/$defs/id"},
+          "id": {"$ref": "#/$defs/id", "description": "A short name for this harm. The decision uses it."},
+          "party": {"$ref": "#/$defs/id", "description": "Who suffers it, by the id of the list of parties."},
           "source": {
             "enum": ["intended_use", "failure", "misuse"],
-            "description": "The system works as designed, it fails, or somebody uses it in another way that could be foreseen"
+            "description": "The system works as designed, it fails, or somebody uses it in another way that could be foreseen."
           },
-          "says": {"$ref": "#/$defs/text"},
+          "says": {"$ref": "#/$defs/text", "description": "What happens to them, in one sentence. Not what happens to the company."},
           "likelihood": {
             "$ref": "#/$defs/scale",
-            "description": "low: several unlikely things must happen. medium: it was seen in the lab, it is plausible in normal use, or nobody knows. high: expected in normal use"
+            "description": "As it is today. low: several unlikely things must happen. medium: it was seen in a test, it is plausible in normal use, or nobody knows. high: expected in normal use."
           },
           "impact": {
             "$ref": "#/$defs/scale",
-            "description": "For the person: low, a nuisance that is easy to correct. medium: a loss of money, work or reputation that can be repaired. high: a loss of job or income, exposed personal data, or something hard to undo"
+            "description": "For the person. low: a nuisance that is easy to correct. medium: a loss of money, work or reputation that can be repaired. high: a loss of job or income, exposed personal data, or something hard to undo."
           },
-          "why": {"$ref": "#/$defs/text"},
-          "evidence": {"allOf": [{"$ref": "#/$defs/files"}, {"minItems": 1}]},
+          "why": {"$ref": "#/$defs/text", "description": "The reason for both ratings. A measure counts only if a file shows that it works."},
+          "evidence": {"$ref": "#/$defs/files", "minItems": 1, "description": "The files that support the reason. At least one."},
           "register": {
-            "description": "The entries of week 25's register that touch this harm",
+            "title": "A list of ids, or an empty list",
+            "description": "The laws and frameworks that touch this harm, by the id of their entry in week 25's register, for example nist-genai-confabulation. An empty list is fine.",
             "type": "array",
             "uniqueItems": true,
             "items": {"type": "string"}
           },
-          "treatment": {"$ref": "#/$defs/treatment"}
+          "treatment": {"$ref": "#/$defs/treatment", "title": "An object: see below", "description": "What you will do about it."}
         }
       }
     },
     "decision": {
-      "description": "Whether to go ahead. It is a proposal until a person signs it",
+      "title": "An object: see below",
+      "description": "Whether to go ahead. It is a proposal until a person signs it.",
       "type": "object",
       "additionalProperties": false,
       "required": ["status", "says", "accepts"],
       "properties": {
-        "status": {"enum": ["proposed", "signed"]},
-        "says": {"$ref": "#/$defs/text"},
-        "accepts": {"description": "The harms that would stay high, by id", "type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
-        "signed_by": {"type": "string", "maxLength": 80, "pattern": "^[A-Za-z][A-Za-z .'-]*$"},
-        "signed_on": {"type": "string", "format": "date"}
+        "status": {"enum": ["proposed", "signed"], "description": "signed only when a person with the authority to stop the system has read it all."},
+        "says": {"$ref": "#/$defs/text", "description": "Go ahead or not, and under which conditions."},
+        "accepts": {
+          "title": "A list of ids, or an empty list",
+          "description": "The harms that would stay high after their treatment. Whoever signs accepts them by name.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "signed_by": {
+          "title": "A name, up to 80 characters",
+          "description": "Only if it is signed: the person who signs. Keep the signed file in a private place.",
+          "type": "string", "maxLength": 80, "pattern": "^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'-]*$"
+        },
+        "signed_on": {"$ref": "#/$defs/date", "description": "Only if it is signed: the day of the signature."}
       },
       "if": {"properties": {"status": {"const": "signed"}}},
       "then": {"required": ["signed_by", "signed_on"]},
@@ -95,6 +137,7 @@
     }
   },
   "$defs": {
+    "date": {"title": "A date, YYYY-MM-DD", "type": "string", "format": "date"},
     "scale": {"enum": ["low", "medium", "high"]},
     "treatment": {
       "description": "What to do about a harm (ISO/IEC 23894, clause 6.5)",
@@ -104,13 +147,14 @@
       "properties": {
         "option": {
           "enum": ["reduce", "avoid", "share", "accept"],
-          "description": "avoid: do not do what causes it. share: somebody else has to decide or act. accept: leave it as it is"
+          "description": "reduce: make it less likely or less serious. avoid: do not do what causes it. share: somebody else has to decide or act. accept: leave it as it is, never for a high harm."
         },
-        "action": {"$ref": "#/$defs/text"},
-        "owner": {"enum": ["system owner", "privacy lead", "operator", "builder"], "description": "The roles of the AI policy"},
-        "when": {"enum": ["before first use", "before purchase orders", "in use"]},
+        "action": {"$ref": "#/$defs/text", "description": "What will be done, so that another person can check it."},
+        "owner": {"enum": ["system owner", "privacy lead", "operator", "builder"], "description": "Who answers for it: one of the roles of the AI policy."},
+        "when": {"enum": ["before first use", "before purchase orders", "in use"], "description": "The latest moment. Use before purchase orders only if the system proposes them."},
         "left": {
-          "description": "What would be left once the treatment has evidence. It is not today's rating",
+          "title": "An object with likelihood and impact, each low, medium or high",
+          "description": "The rating that would be left once the treatment has evidence. It is a target, not today's rating. To reduce or avoid has to lower one of the two, unless the likelihood is already low.",
           "type": "object",
           "additionalProperties": false,
           "required": ["likelihood", "impact"],
@@ -118,25 +162,33 @@
         }
       }
     },
-    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$"},
-    "text": {"type": "string", "minLength": 1, "maxLength": 400},
-    "files": {"type": "array", "uniqueItems": true, "items": {"type": "string", "maxLength": 200}},
+    "id": {"title": "Lowercase letters, digits and hyphens, up to 40", "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$"},
+    "text": {"title": "Text, up to 400 characters", "type": "string", "minLength": 1, "maxLength": 400},
+    "files": {
+      "title": "A list of paths from the root of the repository, with no spaces",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9._/-]+$"}
+    },
+    "claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}},
     "claim": {
       "description": "Something that a file shows, or something that nobody knows yet",
-      "oneOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["says", "evidence"],
-          "properties": {"says": {"$ref": "#/$defs/text"}, "evidence": {"allOf": [{"$ref": "#/$defs/files"}, {"minItems": 1}]}}
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["missing"],
-          "properties": {"missing": {"$ref": "#/$defs/text"}}
-        }
-      ]
+      "oneOf": [{"$ref": "#/$defs/shown"}, {"$ref": "#/$defs/unknown"}]
+    },
+    "shown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["says", "evidence"],
+      "properties": {
+        "says": {"$ref": "#/$defs/text", "description": "One fact, in one or two sentences."},
+        "evidence": {"$ref": "#/$defs/files", "minItems": 1, "description": "The files that show the fact. At least one."}
+      }
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["missing"],
+      "properties": {"missing": {"$ref": "#/$defs/text", "description": "Instead of the other two: something that nobody knows yet. It is better than a guess."}}
     }
   }
 }

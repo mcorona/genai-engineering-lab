@@ -32,7 +32,7 @@ size threshold of its transparency law.
 | Is it high-risk in the EU? | Not as it is used today: it answers questions about inventory and purchasing, and decides nothing about people |
 | What would change that? | Using it to evaluate employees, or to assign work based on their behavior |
 | How many of the 74 entries reach it? | 22 apply, 34 would apply only if the use changed, and 18 do not apply |
-| How many of the 22 are fully covered? | None: 16 partly, and 6 not at all |
+| How many of the 22 are fully covered? | None: 18 partly, and 4 not at all. Before the [impact assessment](../semana-26/README.md) it was 16 and 6 |
 | What comes first? | Telling users that they are dealing with AI. That EU duty is already in force, and nothing in the system does it. Commission guidelines may exempt trained internal staff, but the notice is cheap |
 
 The uncomfortable line is the fourth one. The system had been attacked, measured and deployed on two clouds, and it still lacked the notices and

@@ -7,19 +7,42 @@ with its decisions and log, is [Fas6Sema26.md](Fas6Sema26.md).
 
 > **Not legal advice, and not a certification.** Nothing here says that LegacyBridge or the lab conforms to an ISO standard.
 
-**Status: in progress.** Activities 1 to 5 of 8 are done:
+**Status: complete.** Criterion 26 is met, with the notes under [Limitations](#limitations).
 
-- [The impact assessment](results/impact_assessment.md): what the system is, who it affects, the benefits, the harms, what to do about each one, and a
-  proposed decision that nobody has signed.
-- [The model card](results/model_card.md): what it is for, how well it works, its known errors and what was never measured.
-- [The energy estimate](results/energy.md), a range with its assumptions.
-- The governance documents, all drafts: the [AI policy](governance/ai_policy.md) with its roles, the [forbidden uses](governance/forbidden_uses.md), the
-  [literacy plan](governance/literacy_plan.md), and the [incident procedure](governance/incident_procedure.md) with the way to switch the agent off.
-- [The sources](results/sources.md) and the [clause index](toolkit/references.json).
+## The result
 
-The assessment is data, in [legacybridge.json](assessments/legacybridge.json). [check_assessment.py](toolkit/check_assessment.py) refuses a clause left out, a
-claim without a file that shows it, a person affected with no benefit and no harm, and a harm that stays high without the decision naming it.
-[build_assessment.py](toolkit/build_assessment.py) writes the page.
+- **18 harms to seven groups of people: 4 are high today.** On AWS, approvers cannot see the order that they approve. A private note can reach the wrong employee. A
+  client could cut jobs with the time saved, or use the system to judge its staff.
+- **The proposed decision: do not go ahead with a real client yet.** First the treatments, with evidence. Then a pilot of three months, with questions only.
+- **None of the 38 controls of ISO/IEC 42001 is fully covered.** The technical side has something to show. What is missing is an organization: names, signatures, goals and
+  audits.
+- **The assessment found three defects that the pass rates had hidden:** the approver's missing view, English questions answered in Spanish, and a list of products to
+  reorder that left one out, in two of five runs.
+
+## What is here
+
+| Document | What it answers |
+|---|---|
+| [Impact assessment](results/impact_assessment.md) | What the system is, who it affects, the benefits, the harms, what to do about each one, and the decision to sign |
+| [Model card](results/model_card.md) | What it is for, how well it works, its known errors and what was never measured |
+| [The 38 controls](results/statement_of_applicability.md) | For each control and clause of ISO/IEC 42001: why it applies, what covers it and what is missing |
+| [Energy](results/energy.md) | How much a question may use, as a range with its assumptions |
+| [AI policy](governance/ai_policy.md), [forbidden uses](governance/forbidden_uses.md), [literacy plan](governance/literacy_plan.md), [incident procedure](governance/incident_procedure.md) | The governance documents, all drafts. The last one has the way to switch the agent off |
+| [Blank assessment for clients](template/README.md) | The same form, empty, with help for each field and an invented example |
+| [Sources](results/sources.md) and [review](results/review.md) | What confirms each clause, and what the independent reviews found |
+
+## How it works
+
+The assessments are data, and the pages are generated from them:
+
+| Data | What refuses a wrong one | Its page |
+|---|---|---|
+| [legacybridge.json](assessments/legacybridge.json) | [check_assessment.py](toolkit/check_assessment.py): a clause left out, a claim without a file, a group with no benefit and no harm, or a harm that stays high without the decision naming it | [build_assessment.py](toolkit/build_assessment.py) |
+| [controls.json](assessments/controls.json) | [build_controls.py](toolkit/build_controls.py): a control without a verdict, a claim without a file, or a gap without a next step | The same command |
+| [assessment_schema.json](toolkit/assessment_schema.json) | Its tests | [build_template.py](toolkit/build_template.py) makes the blank form and its guide |
+| [references.json](toolkit/references.json) | [check_references.py](toolkit/check_references.py): an unknown standard or source, a repeated clause, or a text long enough to be a copy | – |
+
+**The checks do not read the evidence.** They see that a file exists, not that it says what the claim says. That is the job of the review.
 
 ## Run it
 
@@ -28,8 +51,33 @@ uv sync --only-group semana25
 uv run --no-sync python semana-26/toolkit/check_references.py
 uv run --no-sync python semana-26/toolkit/check_assessment.py
 uv run --no-sync python semana-26/toolkit/build_assessment.py
+uv run --no-sync python semana-26/toolkit/build_controls.py
+uv run --no-sync python semana-26/toolkit/build_template.py
 uv run --no-sync python -m pytest -q semana-26/tests
 ```
 
-The packages are week 25's. `uv sync --only-group` replaces the packages of the active environment. Set `UV_PROJECT_ENVIRONMENT` to another folder to
-keep it. [`eval-semana-26`](../.github/workflows/eval-semana-26.yml) runs the same on pull requests.
+After a change in the data, add `--write` to the three `build_` commands. The packages are week 25's. `uv sync --only-group` replaces the packages of the active
+environment. Set `UV_PROJECT_ENVIRONMENT` to another folder to keep it. [`eval-semana-26`](../.github/workflows/eval-semana-26.yml) runs the same on pull
+requests.
+
+## Limitations
+
+- **Nobody has signed** the decision or the governance documents, and none of the 18 treatments has been done.
+- **Nobody affected was consulted.** The ratings are the lab's own judgment, on synthetic data and with no client.
+- **The ISO texts were not bought.** The clause numbers and topics are confirmed, and the full wording was not read.
+- **The switch that turns the agent off was never tried** on the deployed system.
+- **The reviewers were AI agents,** not auditors or lawyers.
+- It covers the AWS deployment. The port to Google Cloud appears only for comparison.
+
+## Hand-off to weeks 27 and 28
+
+**Week 27, responsible AI,** receives:
+- the notice that it is AI and the mark on generated text;
+- the harms about bias, privacy and offensive text, and the tests that they need: fairness, and dangerous requests;
+- the review of suppliers and contracts, which controls A.4.4, A.10.2 and A.10.3 also ask for.
+
+**Week 28, the ISO/IEC 42001 Lead Implementer course,** receives the [38 controls and the clauses](results/statement_of_applicability.md), as a worked example to read
+again with the full text of the standard.
+
+**With no date yet:** show the order to its approver, answer in the language of the question, the list that leaves out a product, the
+second factor at sign-in, and a test of the switch.

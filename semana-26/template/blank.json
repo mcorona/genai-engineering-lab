@@ -1,0 +1,132 @@
+{
+  "name": "",
+  "assessed_on": "",
+  "description": {
+    "6.2": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.3.1": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.3.2": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.3.3": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.3.4": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.3.5": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.4.2": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.4.3": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.5.2": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.5.3": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.5.4": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.5.5": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.6.1": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ],
+    "6.6.2": [
+      {
+        "says": "",
+        "evidence": []
+      }
+    ]
+  },
+  "parties": [
+    {
+      "id": "",
+      "who": "",
+      "relation": ""
+    }
+  ],
+  "benefits": [
+    {
+      "party": "",
+      "says": "",
+      "evidence": []
+    }
+  ],
+  "harms": [
+    {
+      "id": "",
+      "party": "",
+      "source": "",
+      "says": "",
+      "likelihood": "",
+      "impact": "",
+      "why": "",
+      "evidence": [],
+      "register": [],
+      "treatment": {
+        "option": "",
+        "action": "",
+        "owner": "",
+        "when": "",
+        "left": {
+          "likelihood": "",
+          "impact": ""
+        }
+      }
+    }
+  ],
+  "decision": {
+    "status": "",
+    "says": "",
+    "accepts": []
+  }
+}

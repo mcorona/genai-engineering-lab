@@ -1,24 +1,26 @@
-"""Fill the page of the impact assessment from its data, or check it. Offline.
+"""Fill the page of an impact assessment from its data, or check it. Offline.
 
-    python semana-26/toolkit/build_assessment.py            # fail if the page is out of date
+    python semana-26/toolkit/build_assessment.py            # LegacyBridge: fail if the page is out of date
     python semana-26/toolkit/build_assessment.py --write    # write it
+    python semana-26/toolkit/build_assessment.py --file clients/one.json --write    # its page is clients/one.md
 
 Only the text between the two markers changes; the rest of the page is written by hand.
 """
 from __future__ import annotations
 
 import argparse
+import os
 from collections import Counter
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
 import check_assessment
-from check_references import HERE, load
-from build_pages import END, START, fill, markdown_table  # noqa: F401  (END and START: the tests build pages with them)
+from check_references import HERE, ROOT, load
+from build_pages import END, START, fill, markdown_table, update_page  # noqa: F401  (END, START and fill: for the tests)
 from check_system import SCALE, level
 
-PAGE = "impact_assessment.md"
+PAGE = HERE.parent / "results" / "impact_assessment.md"
 SOURCES = {"intended_use": "Intended use", "failure": "Failure", "misuse": "Misuse"}
 Assessment = dict[str, Any]
 
@@ -28,7 +30,7 @@ def _links(paths: Iterable[str]) -> str:
 
 
 def _claim(claim: dict[str, Any]) -> str:
-    return f"- **Missing:**{claim['missing']}" if "missing" in claim else f"- {claim['says']} ({_links(claim['evidence'])})"
+    return f"- **Missing:** {claim['missing']}" if "missing" in claim else f"- {claim['says']} ({_links(claim['evidence'])})"
 
 
 def _description(data: Assessment) -> list[str]:
@@ -90,26 +92,31 @@ def _decision(data: Assessment) -> str:
 
 def content(data: Assessment) -> str:
     who = {party["id"]: party["who"] for party in data["parties"]}
-    return "\n\n".join([*_description(data), _parties(data), _benefits(data, who), _harms(data, who), _treatment(data), _decision(data)])
+    title = f"**System:** {data['name']}. **Assessed on:** {data['assessed_on']}."
+    return "\n\n".join([title, *_description(data), _parties(data), _benefits(data, who), _harms(data, who), _treatment(data), _decision(data)])
+
+
+def _linked_from(page: Path, text: str) -> str:
+    """The links start two folders below the root; here they start from the folder of the page."""
+    return text.replace("](../../", f"]({os.path.relpath(ROOT, page.absolute().parent)}/")
+
+
+def build(argv: list[str] | None, file: Path, page: Path, check: Callable[[Any], list[str]], built: Callable[[Any], str]) -> int:
+    """The command that checks some data and writes its page, or checks that the page is up to date."""
+    parser = argparse.ArgumentParser(description="Check the data and build its page.")
+    parser.add_argument("--file", type=Path, default=file, help=f"the data; by default, {file.name}")
+    parser.add_argument("--page", type=Path, help="its page; by default, the one beside the file with the same name")
+    parser.add_argument("--write", action="store_true", help="write the page")
+    args = parser.parse_args(argv)
+    data = load(args.file)
+    path = args.page or (page if args.file.absolute() == file else args.file.with_suffix(".md"))
+    found = check(data) or update_page(path, _linked_from(path, built(data)), args.write)
+    print("\n".join(found) or f"{path.name} is up to date")
+    return 1 if found else 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build the page of LegacyBridge's impact assessment.")
-    parser.add_argument("--week", type=Path, default=HERE.parent, help="the folder with assessments/ and results/")
-    parser.add_argument("--write", action="store_true", help="write the page")
-    args = parser.parse_args(argv)
-    data = load(args.week / "assessments" / "legacybridge.json")
-    found = check_assessment.defects(data)
-    path = args.week / "results" / PAGE
-    if not found:
-        page = path.read_text(encoding="utf-8")
-        built = fill(page, content(data))
-        if args.write:
-            path.write_text(built, encoding="utf-8")
-        elif built != page:
-            found = [f"{PAGE} is out of date: run again with --write"]
-    print("\n".join(found) or "page up to date")
-    return 1 if found else 0
+    return build(argv, check_assessment.LEGACYBRIDGE, PAGE, check_assessment.defects, content)
 
 
 if __name__ == "__main__":
