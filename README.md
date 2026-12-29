@@ -161,6 +161,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | 22 | [`semana-22/`](semana-22/README.md) | The AWS ↔ Azure ↔ GCP matrix and LegacyBridge on a second cloud |
 | 23 | [`semana-23/`](semana-23/README.md) | AIP-C01 exam preparation: the coverage map, and domains 1 and 2 |
 | 25 | [`semana-25/`](semana-25/README.md) | The regulatory map: EU AI Act, NIST AI RMF and U.S. state laws |
+| 26 | [`semana-26/`](semana-26/README.md) | The impact assessment of LegacyBridge: ISO/IEC 42001, 42005 and 23894 (in progress) |
 
 ### Folder and file names
 
@@ -212,7 +213,7 @@ Run each week's test suite separately: each suite has its own `conftest.py`. Eva
 | 3. RAG and data | 8–12 | Complete, with all 11 exit criteria verified |
 | 4. Agents, MCP and orchestration | 13–18 | In progress: weeks 13 to 17 complete (exit criteria 13 to 17 verified). Week 18: the LegacyBridge v1 scope, bring-up script and command are merged |
 | 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 22 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is complete: criterion 22 is met, with notes. Week 23 is in progress: the AIP-C01 coverage map and domains 1 and 2. Week 24 pending |
-| 6. AI governance | 25–28 | In progress: week 25 is complete and criterion 25 is met, with notes. Weeks 26 to 28 pending. It runs in parallel with weeks 23 and 24 |
+| 6. AI governance | 25–28 | In progress: week 25 is complete and criterion 25 is met, with notes. Week 26 is in progress; weeks 27 and 28 are pending. It runs in parallel with weeks 23 and 24 |
 
 The exit criteria of every phase, each with the PR that verified it, are listed in [docs/exit-criteria.md](docs/exit-criteria.md).
 
