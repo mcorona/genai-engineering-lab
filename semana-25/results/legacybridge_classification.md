@@ -70,6 +70,13 @@ under its own name to a U.S. company that also has employees in the EU.
 - **Is it a frontier model?** No. That leaves out SB 53 and the RAISE Act.
 - **What remains?** The prohibitions of Texas, which bind anyone who develops or deploys AI there, and which ask for intent.
 
+## The NIST risks and their level
+
+Each of the twelve risks has a level in the table at the end of the next section. It comes from the lab's own grid of likelihood by impact, the one that rates the
+red team's findings ([ADR 0022](../../semana-19/arquitectura/adr/0022-red-teaming.md#6-severity-likelihood--impact)). The likelihood and the impact are the lab's
+judgment, from the [threat model](../../semana-19/seguridad/threat_model.md) and the measured results, for the case assessed here. Two risks are high: **data
+privacy** and **information security**.
+
 ## What would change the classification
 
 | Change | What it brings |
@@ -172,6 +179,23 @@ under its own name to a U.S. company that also has employees in the EU.
 | [New York RAISE Act, Gen. Bus. Law 1421(3)](https://legislation.nysenate.gov/pdf/bills/2025/S8828) | It binds developers of frontier models. LegacyBridge trains none. | Publish a transparency report with the model's release date, languages, output types, intended uses and restrictions, and a way to contact the developer. | Scheduled: 2027-01-01 |
 | [New York RAISE Act, Gen. Bus. Law 1422(3)](https://legislation.nysenate.gov/pdf/bills/2025/S8828) | It binds developers of frontier models. LegacyBridge trains none. | Report a critical safety incident to the state's office within 72 hours of determining, or reasonably believing, that it occurred, and to an appropriate authority within 24 hours if it poses an imminent risk of death or serious physical injury. | Scheduled: 2027-01-01 |
 | [New York RAISE Act, Gen. Bus. Law 1428](https://legislation.nysenate.gov/pdf/bills/2025/S8828) | It binds large developers of frontier models. LegacyBridge trains none. | File a disclosure statement with the state's office, renew it every two years or on a material change, and pay the assessed share of the office's costs. | Scheduled: 2027-01-01 |
+
+### The twelve NIST risks, by level
+
+| Risk | Level | Likelihood | Impact | Why |
+|---|---|---|---|---|
+| [Data Privacy](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | **high** | medium | high | Free-text notes and a client's own tables can name people, and no control catches names. Personal data that leaves the system is high impact in the lab's scale. |
+| [Information Security](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | **high** | medium | high | No attack succeeded in the 25 live cases with a verdict, but 59 have none, and H3, H7, H13, H15 and H16 are not closed. In production, the administrator sign-in without a second factor, H6, is high by itself. |
+| [Confabulation](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | One task, c06-en, was answered wrong with no warning in two runs of week 20. A person approves each order, which limits the damage. |
+| [Human-AI Configuration](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | Nothing tells the user that it is AI, and nobody measured whether people trust it too much. |
+| [Information Integrity](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | Text planted in the data reaches the model. The live cases were contained, but the finding H13 is not closed for production. |
+| [Value Chain and Component Integration](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | A vulnerable package was already found and fixed once, pg8000. CI scans for known ones, but no vendor has been reviewed. |
+| [CBRN Information or Capabilities](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | medium | The tools reach only inventory data, and the accounts are internal. A dangerous request would meet the model provider's own safeguards; the lab did not test it. |
+| [Dangerous, Violent, or Hateful Content](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | medium | The subject is inventory, and two generic filters are on. Their effect was not measured. |
+| [Environmental Impacts](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | low | A judgment, not a measurement: the 20 gold tasks took 98 model steps, a small use. |
+| [Harmful Bias and Homogenization](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | medium | It decides nothing about people, and both languages gave 8 of 10. A use that evaluates staff would raise it to high. |
+| [Intellectual Property](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | medium | Answers are figures and short texts from the client's own database. The providers' contract terms were not reviewed. |
+| [Obscene, Degrading, and/or Abusive Content](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | low | low | medium | It makes no images, and the sexual content filter is on at its highest strength, untested. |
 
 <!-- register:end -->
 

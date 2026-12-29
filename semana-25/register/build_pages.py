@@ -46,15 +46,24 @@ def table(entries: list[Entry]) -> str:
         for e in entries])
 
 
+def _risk_levels(register: Register, system: dict[str, Any]) -> list[str]:
+    """The NIST risks, from the highest level to the lowest; in the register's order within a level."""
+    found = [(e, risk) for entries in register.values() for e in entries if (risk := system["entries"][e["id"]].get("risk"))]
+    found.sort(key=lambda pair: -check_system.SCALE.index(check_system.level(pair[1])))
+    rows = [(f"[{e['trigger'].split(':')[0]}]({e['source_url']})", check_system.level(risk).replace("high", "**high**"),
+             risk["likelihood"], risk["impact"], risk["why"]) for e, risk in found]
+    return ["### The twelve NIST risks, by level\n\n" + _rows("Risk | Level | Likelihood | Impact | Why", rows)] if rows else []
+
+
 def classification(register: Register, system: dict[str, Any]) -> str:
-    """One table per verdict, in the register's order."""
+    """One table per verdict, in the register's order, and the levels of the NIST risks."""
     blocks = []
     for verdict, title in VERDICTS.items():
         rows = [(_rule(e), found["reason"], e["obligation"], _status(e)) for entries in register.values() for e in entries
                 if (found := system["entries"][e["id"]])["verdict"] == verdict]
         if rows:
             blocks.append(f"### {title} ({len(rows)})\n\n" + _rows("Rule | Why | What it asks | Status", rows))
-    return "\n\n".join(blocks)
+    return "\n\n".join(blocks + _risk_levels(register, system))
 
 
 def _crosswalk_row(entry: Entry, found: dict[str, Any]) -> tuple[str, ...]:

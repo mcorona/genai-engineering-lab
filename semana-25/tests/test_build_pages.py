@@ -62,6 +62,19 @@ def test_the_classification_groups_the_entries_by_verdict(verdict, title):
         f"| {RULE} | It answers people. | Tell people. | Scheduled: 2027-02-01 |")
 
 
+def test_the_nist_risks_are_listed_from_the_highest_level_to_the_lowest():
+    risks = {"nist-genai-a": ("low", "low"), "nist-genai-b": ("medium", "high"), "nist-genai-c": ("medium", "medium")}
+    entries = [ENTRY | {"id": name, "trigger": f"Risk {name[-1]}: what it is"} for name in risks]
+    data = system() | {"entries": {name: APPLIES | {"risk": {"likelihood": likely, "impact": impact, "why": f"Why {name[-1]}."}}
+                                   for name, (likely, impact) in risks.items()}}
+    page = bp.classification({"nist": entries}, data)
+    assert page.endswith(
+        "### The twelve NIST risks, by level\n\n| Risk | Level | Likelihood | Impact | Why |\n|---|---|---|---|---|\n"
+        "| [Risk b](https://example.gov/act) | **high** | medium | high | Why b. |\n"
+        "| [Risk c](https://example.gov/act) | medium | medium | medium | Why c. |\n"
+        "| [Risk a](https://example.gov/act) | low | low | low | Why a. |")
+
+
 def test_the_crosswalk_links_each_proof_and_names_what_is_missing():
     assert bp.crosswalk({"eu": [], "us": [ENTRY]}, system()) == (
         "### U.S. laws: 0 covered, 1 partial, 0 gaps\n\n"

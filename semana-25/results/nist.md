@@ -69,6 +69,15 @@ Then use the twelve risks as a checklist. The Generative AI Profile says that "N
   review has to find the violation. This is the only state defense confirmed so far (see [the sources page](sources.md)).
 - **Colorado gives no such defense.** Neither [SB 26-189](https://leg.colorado.gov/laws/session-laws/SB26-189/131/download) nor
   [its rules](https://www.coloradosos.gov/CCR/eDocketDetails.do?trackingNum=2026-00360) name NIST as a defense.
+- **Federal contracts use it, but do not require it, in the texts read.**
+  - The three White House memos on AI use and purchases ([M-25-21][m21], [M-25-22][m22] and [M-26-04][m04]) do not name NIST or the framework.
+  - The General Services Administration's clause 552.239-7001 on language models, in its [memo RGO-2026-01][gsa], uses it as a definition: a contractor must pass the
+    clause on to subcontractors that do the AI tasks described in Appendix A of the framework 1.0, when they handle government data. According to a
+    [law firm][crowell], it has been in effect since October 19, 2026.
+  - A single agency or contract can still ask for the framework.
+- **Customers' questionnaires do refer to it.** The Cloud Security Alliance's [AI questionnaire][csa], AI-CAIQ, follows a set of controls that is mapped to the
+  framework 1.0 and to the Generative AI Profile. Secondary sources say that the [SIG questionnaire][sig] of Shared Assessments also maps its AI part to
+  the framework; its own page could not be read. A company that has done this work can reuse it in its answers.
 - **It gives the work an order.** The functions and the risk names are a common vocabulary for a client, its suppliers and its counsel.
   This is our reading, not a legal effect.
 
@@ -121,5 +130,13 @@ will be revised. Until a final version exists, 1.0 remains the version to use. T
   ([pages 3 and 12](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=7)).
 - The roles in the table follow the register's vocabulary. NIST speaks of "AI actors", and does not assign each action to one role.
 - The text of the draft 2.0 was not analyzed; the section above rests only on NIST's page.
-- Whether federal contracts or customers' questionnaires ask for the framework was not checked.
+- The federal part covers three memos and one clause, not every agency's rules. No real customer questionnaire was reviewed.
 - Following NIST does not show compliance with any law.
+
+[m21]: https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf
+[m22]: https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-22-Driving-Efficient-Acquisition-of-Artificial-Intelligence-in-Government.pdf
+[m04]: https://www.whitehouse.gov/wp-content/uploads/2025/12/M-26-04-Increasing-Public-Trust-in-Artificial-Intelligence-Through-Unbiased-AI-Principles-1.pdf
+[gsa]: https://www.acquisition.gov/sites/default/files/page_file_uploads/RGO-2026-01.pdf
+[crowell]: https://www.crowell.com/en/insights/client-alerts/gsa-issues-final-rule-on-large-language-model-procurements
+[csa]: https://cloudsecurityalliance.org/artifacts/ai-controls-matrix
+[sig]: https://vorplabs.com/security-framework-changes/sig

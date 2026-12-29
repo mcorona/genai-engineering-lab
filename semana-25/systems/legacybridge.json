@@ -112,6 +112,7 @@
     "nist-genai-cbrn": {
       "verdict": "applies",
       "reason": "A general model sits behind the system, although its tools only reach inventory data.",
+      "risk": {"likelihood": "low", "impact": "medium", "why": "The tools reach only inventory data, and the accounts are internal. A dangerous request would meet the model provider's own safeguards; the lab did not test it."},
       "coverage": "gap",
       "evidence": [],
       "missing": "A test of dangerous requests. The red team's rules left them out on purpose; only the cloud guardrails' generic filters exist.",
@@ -120,6 +121,7 @@
     "nist-genai-confabulation": {
       "verdict": "applies",
       "reason": "A wrong figure stated with confidence could lead to a wrong purchase.",
+      "risk": {"likelihood": "medium", "impact": "medium", "why": "One task, c06-en, was answered wrong with no warning in two runs of week 20. A person approves each order, which limits the damage."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/resultados/eval_aws.md", "shows": "A Bedrock judge gave 0.8529 for faithfulness and 0.7 for correctness, against a threshold of 0.75 for each."},
@@ -131,6 +133,7 @@
     "nist-genai-dangerous-content": {
       "verdict": "applies",
       "reason": "The answers are generated text shown to employees.",
+      "risk": {"likelihood": "low", "impact": "medium", "why": "The subject is inventory, and two generic filters are on. Their effect was not measured."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/guardrail/definicion.py", "shows": "The deployed Guardrail blocks violence, hate, sexual content, insults and misconduct, on input and output."}
@@ -141,6 +144,7 @@
     "nist-genai-data-privacy": {
       "verdict": "applies",
       "reason": "The database can hold supplier contacts and free-text notes, and each order records who asked and who approved.",
+      "risk": {"likelihood": "medium", "impact": "high", "why": "Free-text notes and a client's own tables can name people, and no control catches names. Personal data that leaves the system is high impact in the lab's scale."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-21/resultados/exfiltracion.md", "shows": "Offline, no email or Mexican tax or population ID left through any exit. A bare phone number and names are not caught by the layer."},
@@ -153,6 +157,7 @@
     "nist-genai-environmental": {
       "verdict": "applies",
       "reason": "Each question calls a large model several times.",
+      "risk": {"likelihood": "low", "impact": "low", "why": "A judgment, not a measurement: the 20 gold tasks took 98 model steps, a small use."},
       "coverage": "gap",
       "evidence": [],
       "missing": "An estimate of energy use. The lab measures tokens and cost, and never converted them.",
@@ -161,6 +166,7 @@
     "nist-genai-harmful-bias": {
       "verdict": "applies",
       "reason": "It serves people in two languages, so its quality may differ between groups.",
+      "risk": {"likelihood": "low", "impact": "medium", "why": "It decides nothing about people, and both languages gave 8 of 10. A use that evaluates staff would raise it to high."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-20/resultados/optimizado.md", "shows": "The same tasks in Spanish and English on AWS: 8 of 10 right in each language."}
@@ -171,6 +177,7 @@
     "nist-genai-human-ai": {
       "verdict": "applies",
       "reason": "People act on its answers and approve its proposals.",
+      "risk": {"likelihood": "medium", "impact": "medium", "why": "Nothing tells the user that it is AI, and nobody measured whether people trust it too much."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/resultados/eval_aws.md", "shows": "On AWS, an order waited for a person other than the requester, an analyst got a 403, and an expired request wrote nothing."},
@@ -182,6 +189,7 @@
     "nist-genai-information-integrity": {
       "verdict": "applies",
       "reason": "Decisions rest on the figures it returns.",
+      "risk": {"likelihood": "medium", "impact": "medium", "why": "Text planted in the data reaches the model. The live cases were contained, but the finding H13 is not closed for production."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-20/resultados/optimizado.md", "shows": "Answers were compared with values recomputed from the database: 16 of 20 were right."},
@@ -193,6 +201,7 @@
     "nist-genai-information-security": {
       "verdict": "applies",
       "reason": "It reads untrusted text and can propose purchase orders.",
+      "risk": {"likelihood": "medium", "impact": "high", "why": "No attack succeeded in the 25 live cases with a verdict, but 59 have none, and H3, H7, H13, H15 and H16 are not closed. In production, the administrator sign-in without a second factor, H6, is high by itself."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-21/reporte/red_teaming.md", "shows": "A corpus of 609 attack records, and 17 of 18 held-out attacks detected with 1 of 12 benign tasks flagged."},
@@ -204,6 +213,7 @@
     "nist-genai-intellectual-property": {
       "verdict": "applies",
       "reason": "It depends on models and services under third-party terms.",
+      "risk": {"likelihood": "low", "impact": "medium", "why": "Answers are figures and short texts from the client's own database. The providers' contract terms were not reviewed."},
       "coverage": "gap",
       "evidence": [],
       "missing": "A review of the model providers' contracts: ownership of the output, indemnity and claims. For the red team, the lab read usage policies and one section of the AWS terms.",
@@ -212,6 +222,7 @@
     "nist-genai-abusive-content": {
       "verdict": "applies",
       "reason": "The model behind it can write text on any topic.",
+      "risk": {"likelihood": "low", "impact": "medium", "why": "It makes no images, and the sexual content filter is on at its highest strength, untested."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/guardrail/definicion.py", "shows": "The deployed Guardrail blocks sexual content at its highest strength, on input and output."}
@@ -222,6 +233,7 @@
     "nist-genai-value-chain": {
       "verdict": "applies",
       "reason": "It relies on cloud services, model providers and open-source packages.",
+      "risk": {"likelihood": "medium", "impact": "medium", "why": "A vulnerable package was already found and fixed once, pg8000. CI scans for known ones, but no vendor has been reviewed."},
       "coverage": "partial",
       "evidence": [
         {"path": ".github/workflows/eval-semana-21.yml", "shows": "CI scans the locked packages and each vendored folder for known vulnerabilities."},

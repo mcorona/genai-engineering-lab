@@ -299,3 +299,6 @@ What must wait: the classification (after 2 to 4), the map (after 5 and 6), the 
   ([review.md](results/review.md)). The register has one more entry, New York's transparency report, so it holds 74.
 - 2026-12-28: activity 10. Criterion 25 is met, with notes. Manuel approved the case study, [regulatory-map.md](../case-studies/regulatory-map.md).
   The hand-off to week 26 is in the [README](README.md#hand-off-to-week-26).
+- 2026-12-28: two tasks that a count against this plan found only partly done. Activity 5: each NIST risk now has a level, computed from the grid of ADR 0022.
+  Activity 3: federal contracts and customers' questionnaires were checked. The plan assumed that federal procurement refers to NIST: three White House memos do
+  not name it, and one clause for language models uses it only to define which subcontractors are covered.
