@@ -31,24 +31,26 @@ that gave the first leads are in the [plan](../Fas6Sema25.md#what-is-already-kno
 | Texas | Confirmed, narrower | TRAIGA applies since 1 January 2026. The duty to disclose an AI system falls on government agencies and health care providers, not on every business. Following NIST's Generative AI Profile helps only as part of an internal review that finds the violation | [HB 149](https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm), sections 552.051 and 552.105(e) |
 | Illinois | Confirmed; rules not final | Since 1 January 2026, an employer that uses AI for the listed employment decisions must tell its employees. The implementing rules are only proposed | [Public Act 103-0804](https://www.ilga.gov/documents/legislation/publicacts/103/103-0804.htm) |
 | Utah | Corrected: new chapter | The disclosure duties are now in Chapter 13-77. A business discloses when the person asks; a regulated occupation discloses up front in a high-risk interaction | [Section 13-77-103](https://le.utah.gov/xcode/Title13/Chapter77/13-77-S103.html) |
-| New York City | Confirmed | Local Law 144, on automated hiring tools, is enforced since 5 July 2023. No amendment was found | [DCWP](https://www.nyc.gov/site/dca/about/automated-employment-decision-tools.page) |
+| New York City | Confirmed | Local Law 144, on automated hiring tools, is in force since 1 January 2023 and enforced since 5 July 2023. No amendment was found | [DCWP](https://www.nyc.gov/site/dca/about/automated-employment-decision-tools.page) |
 | New York State | Confirmed | The RAISE Act takes effect on 1 January 2027, for developers of frontier models | [S8828](https://legislation.nysenate.gov/pdf/bills/2025/S8828) |
 | Federal | Confirmed | Executive Order 14365 orders a litigation task force and a legislative proposal. It does not itself preempt state laws, and no preemption statute was found | [EO 14365](https://www.federalregister.gov/documents/full_text/text/2025/12/16/2025-23092.txt) |
 
-## Three laws start on 1 January 2027
+## Three laws in the register start on 1 January 2027
 
 Colorado's SB 26-189, New York's RAISE Act and California's rules on automated decisions. Until that day the register must hold them as
-scheduled, and the freshness check fails if they still say so afterward.
+scheduled, and the freshness check fails if they still say so afterward. Two smaller changes that day are outside the
+register ([U.S. laws](us_laws.md#what-starts-on-january-1-2027)).
 
 ## What is not settled
 
 - **Colorado's enforcement.** On 27 April 2026 a federal court barred the Attorney General from enforcing SB 24-205 or its replacement
-  until 14 days after a ruling on a preliminary injunction (case 1:26-cv-01515, document 24). The plaintiff dismissed its case on
+  for violations up to 14 days after a ruling on a preliminary injunction (case 1:26-cv-01515, document 24). The plaintiff dismissed its case on
   18 December 2026 (document 31), and the Justice Department
   [announced its own dismissal](https://www.justice.gov/opa/pr/justice-department-secures-relief-colorados-algorithmic-discrimination-law),
-  "without prejudice to future litigation". No official text found says whether the order still holds. The map will use 1 January 2027.
+  "without prejudice to future litigation". No official text found says whether the order still holds. The map uses 1 January 2027. Law firms
+  also report a three-month pause announced by the Attorney General ([U.S. laws](us_laws.md#laws-under-challenge)); the letter could not be read.
 - **California's AB 2013.** xAI is challenging it (X.AI LLC v. Bonta, 26-1591). The Ninth Circuit's
-  [list of hearings](https://www.ca9.uscourts.gov/media/video/) shows it on 18 November 2026. No decision was found, and the duty still
+  [list of hearings](https://www.ca9.uscourts.gov/media/video/) showed it on 18 November 2026; the page changes, so search for 26-1591. No decision was found, and the duty still
   applies. That the case is about AB 2013 comes from secondary sources.
 - **Illinois's rules.** The Illinois Register could not be downloaded, so the proposal's details come from a
   [state agency's summary](https://dceo.illinois.gov/content/dam/soi/en/web/dceo/smallbizassistance/regulatoryalert/documents/regulatoryalert.pdf).

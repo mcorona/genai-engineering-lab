@@ -28,7 +28,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 LETTER = (612, 792)
 REPOSITORY = "github.com/mcorona/genai-engineering-lab, folder semana-25"
 LEGAL = "Not legal advice. This map orients a client and their counsel, who should review it before acting on it."
-NOTE = "Challenged: a court or an agency is contesting the law, and it still applies."
+NOTE = "Challenged: a lawsuit or a court order has put the law or its enforcement in question; plan for the date shown."
 STYLE = """
 @page { size: letter landscape; margin: 0.35in }
 * { box-sizing: border-box }

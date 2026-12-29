@@ -128,7 +128,7 @@
     "roles": [
       "deployer"
     ],
-    "trigger": "An employer that puts into service or uses a high-risk AI system at the workplace",
+    "trigger": "An employer that puts into service or uses an Annex III high-risk AI system at the workplace",
     "obligation": "Before the system is used, inform workers' representatives and the affected workers that they will be subject to it.",
     "status": "scheduled",
     "challenged": false,
@@ -192,12 +192,12 @@
   {
     "id": "eu-art50-mark-generated-content",
     "regime": "EU AI Act",
-    "section": "Article 50(2)",
+    "section": "Article 50(2), with Article 111(4)",
     "roles": [
       "provider"
     ],
     "trigger": "An AI system that generates synthetic audio, image, video or text; one on the market before 2 August 2026 had until 2 December 2026",
-    "obligation": "Mark outputs in a machine-readable format so they are detectable as AI-generated or manipulated, as far as technically feasible; assistive standard editing and insubstantial changes to the input are exempt.",
+    "obligation": "Mark outputs in a machine-readable format and make them detectable as AI-generated or manipulated; the solution must be effective, interoperable, robust and reliable as far as technically feasible. Assistive standard editing, insubstantial changes to the input and uses authorized by law to fight crime are exempt.",
     "status": "in_force",
     "challenged": false,
     "effective_date": "2026-08-02",
@@ -418,8 +418,8 @@
       "provider",
       "deployer"
     ],
-    "trigger": "AI that is, or is a safety component of, a product covered by the EU laws of Annex I that must pass a third-party conformity assessment, such as lifts or medical devices",
-    "obligation": "Meet the high-risk duties of providers and deployers for that AI; the rules of each product can limit some of them.",
+    "trigger": "AI that is, or is a safety component of, a product under the laws in Annex I, Section A, that needs a third-party conformity assessment, such as lifts or medical devices",
+    "obligation": "Meet the high-risk duties of providers and deployers; Commission acts may limit some of them. Section B products, such as cars, aircraft and machinery, follow their own sector rules instead.",
     "status": "scheduled",
     "challenged": false,
     "effective_date": "2028-08-02",

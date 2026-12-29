@@ -9,8 +9,10 @@ LegacyBridge. The plan, with its decisions and log, is [Fas6Sema25.md](Fas6Sema2
 > **Not legal advice.** This material orients a client and their counsel. The classification of any system is for review by the
 > client's counsel.
 
-**Status: in progress.** The register has 73 entries: 27 for the EU, 16 for NIST and 30 for U.S. laws. LegacyBridge is
-classified against each one. The one-page map and the client questionnaire are done. The independent review comes next.
+**Status: complete.** The register has 74 entries: 27 for the EU, 16 for NIST and 31 for U.S. laws. LegacyBridge is classified against each one, and the
+one-page map and the client questionnaire come from the same data. Every entry was [reviewed](results/review.md) against its official text, except Illinois's proposed
+rules, which were read in a state agency's summary. A short version
+for clients is the [case study](../case-studies/regulatory-map.md).
 
 ## The map and the questionnaire
 
@@ -39,8 +41,8 @@ or corrected.
 
 ## LegacyBridge before those rules
 
-- [The classification](results/legacybridge_classification.md): **not high-risk in the EU as it is used today.** 22 of the 73 entries apply, 34 would
-  apply only if the use changed, and 17 do not apply.
+- [The classification](results/legacybridge_classification.md): **not high-risk in the EU as it is used today.** 22 of the 74 entries apply, 34 would
+  apply only if the use changed, and 18 do not apply.
 - [The crosswalk](results/evidence_crosswalk.md): what covers the 22 that apply. None is fully covered: 16 are partial and 6 are gaps. The first gap
   to close is the notice that tells users that they are dealing with AI.
 
@@ -60,7 +62,11 @@ the shape of [schema.json](register/schema.json). [check_register.py](register/c
 - a review more than 180 days after the source was read, or 90 for a law that is scheduled, proposed or challenged;
 - markup, links inside the text, characters outside plain English, and source links that are not plain `https`.
 
-An official address does not prove that the entry says what the law says. That is the job of the review in activity 9.
+An official address does not prove that the entry says what the law says. That is the job of [the review](results/review.md).
+
+**How to keep it fresh.** When the weekly check fails, read the entry's source again, correct the entry, and set `read_on` and `review_by`. Then run
+`build_pages.py --write` and `build_map.py --print`, and commit the pages and the PDF. On January 1, 2027, 13 entries change from `scheduled` to
+`in_force`.
 
 ## Run it
 
@@ -81,3 +87,21 @@ uv run --no-sync python -m pytest -q semana-25/tests
   when an entry is past its review date, or is still marked as scheduled after it starts to apply.
 
 `uv sync --only-group` replaces the packages of the active environment. Set `UV_PROJECT_ENVIRONMENT` to another folder to keep it.
+
+## Limitations
+
+- It is not legal advice, and no lawyer has reviewed it.
+- Sector rules, the national laws of EU member states, the AI laws of other U.S. states and general privacy law are out of scope.
+- [What is not settled](results/sources.md#what-is-not-settled): Colorado's enforcement, the challenge to California's AB 2013, and Illinois's rules.
+- LegacyBridge's assessment is the lab's own judgment, on synthetic data and with no client.
+
+## Hand-off to week 26
+
+Week 26 covers ISO/IEC 42001, ISO/IEC 23894, model cards and impact assessments. It receives:
+
+- **The register and its schema**, so the impact assessment and the ISO controls cite the same entries.
+- **LegacyBridge's open work for week 26:** an AI literacy plan, a list of forbidden uses, an AI policy with roles, an impact assessment and a model card, an
+  incident procedure with a way to switch the agent off, and an estimate of energy use.
+- **For week 27:** the notice that it is AI, the mark on generated text, the fairness test, the test of dangerous requests, privacy, and the contracts with model
+  providers.
+- **The crosswalk**, ready to be mapped to the controls of ISO/IEC 42001, Annex A.

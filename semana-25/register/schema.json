@@ -18,7 +18,7 @@
     "trigger": {"type": "string", "maxLength": 300, "description": "What brings a company under it: market, use or size"},
     "obligation": {"type": "string", "maxLength": 400, "description": "One plain sentence"},
     "status": {"enum": ["in_force", "scheduled", "proposed", "voluntary"]},
-    "challenged": {"type": "boolean", "description": "A court or an agency is contesting it. It still applies until one of them says otherwise"},
+    "challenged": {"type": "boolean", "description": "A lawsuit or a court order has put the law or its enforcement in question. Plan for its date until a court says otherwise"},
     "effective_date": {"type": ["string", "null"], "format": "date"},
     "source_url": {"type": "string", "maxLength": 300, "pattern": "^https://[a-z0-9.-]+(/[^\\s<>|()\\[\\]\\\\\"]*)?$"},
     "verified": {"type": "boolean", "description": "The official source was read and it confirms the entry. Only a verified entry reaches the map"},

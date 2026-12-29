@@ -137,6 +137,10 @@ def company(**answers):
     ({"market": ["eu"], "decision": ["health_care"]}, {"eu-art26-human-oversight"}),
     ({"market": ["eu"], "output": ["emotion"]}, {"eu-art26-human-oversight", "eu-art50-emotion-biometric-notice"}),
     ({"market": ["eu"], "decision": ["sensitive"]}, {"eu-art26-inform-workers"}),
+    # A company that built a public chatbot and runs it itself, and a reseller in Texas.
+    ({"market": ["california"], "role": ["own"], "people": ["consumers"], "output": ["text", "media"]},
+     {"us-ca-ab2013-training-data", "us-ca-sb942-detection-tool", "us-ca-sb942-latent-disclosure"}),
+    ({"market": ["texas"], "role": ["distribute"]}, {"us-tx-prohibited-intent"}),
     # A company that had its own tool built is its provider in the EU.
     ({"market": ["eu"], "role": ["own"]}, {"eu-art50-tell-people-it-is-ai", "eu-art4-ai-literacy"}),
 ])
