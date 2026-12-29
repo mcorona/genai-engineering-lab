@@ -1,0 +1,85 @@
+[
+  {
+    "id": "market", "text": "Where does the company do business, or where are the people that the AI affects?",
+    "options": {
+      "eu": "The European Union: customers, employees, an office, or the use of the AI's output there",
+      "california": "California", "colorado": "Colorado", "illinois": "Illinois", "new_york": "New York State",
+      "nyc": "New York City", "texas": "Texas", "utah": "Utah", "other": "Other U.S. states only"
+    }
+  },
+  {
+    "id": "role", "text": "What does the company do with the AI system?",
+    "options": {
+      "use": "Uses it in its work, or to serve its customers",
+      "offer": "Offers or licenses it to others under its own name",
+      "own": "Built it, or had it built, and uses it under its own name",
+      "import": "From the EU, brings in a system with the name of a company outside the EU",
+      "distribute": "Resells or passes on a system made by others"
+    }
+  },
+  {
+    "id": "people", "text": "Who deals with the AI directly?",
+    "options": {
+      "employees": "Employees or contractors",
+      "consumers": "Consumers or the general public",
+      "patients": "People who receive health care",
+      "agency": "People who deal with a government agency",
+      "professional": "Clients of a licensed profession, such as law, finance or health",
+      "nobody": "Nobody: it runs in the background"
+    }
+  },
+  {
+    "id": "decision", "text": "Does its output count in a decision about a person in one of these areas?",
+    "options": {
+      "employment": "Jobs: hiring, assigning work, evaluating, promoting or firing",
+      "finance": "Credit, lending or other financial services",
+      "insurance": "Insurance: risk, price or coverage",
+      "housing": "Housing",
+      "education": "Education: admission, grading or monitoring",
+      "health_care": "Health care: access, cost or emergency triage",
+      "public_services": "Public benefits or essential public services",
+      "sensitive": "Biometrics, safety of critical infrastructure, law enforcement, migration, justice or elections",
+      "none": "None of these"
+    }
+  },
+  {
+    "id": "weight", "text": "If it does, how much does the AI weigh in the decision?",
+    "options": {
+      "replaces": "It decides, or the person who signs does not really review it",
+      "influences": "A person decides, and the AI's score, ranking or advice counts",
+      "none": "There is no such decision"
+    }
+  },
+  {
+    "id": "output", "text": "What does the AI produce or process?",
+    "options": {
+      "text": "Text or answers",
+      "media": "Images, video or audio",
+      "deep_fake": "Images, video or audio that look like real people, places or events",
+      "public_text": "Text published to inform the public on matters of public interest",
+      "emotion": "Emotions, or categories of people from biometric data",
+      "scores": "Only scores, forecasts or classifications"
+    }
+  },
+  {
+    "id": "company", "text": "Which of these describe the company or the product?",
+    "options": {
+      "ccpa": "It is a business under California's privacy law (CCPA), by its revenue or the data it handles",
+      "public_service": "It is a public body, or provides public services",
+      "health_care": "It provides health care",
+      "public_access": "Anyone in the public can sign up for the AI or use it",
+      "annex_i": "The AI is part of a product that EU safety rules cover, such as a medical device, a lift or a toy",
+      "none": "None of these"
+    }
+  },
+  {
+    "id": "model", "text": "Does the company train its own large model?",
+    "options": {
+      "eu_model": "Yes, and it offers a general-purpose model in the EU",
+      "systemic": "Yes, and the EU classifies the model as having systemic risk",
+      "frontier": "Yes, with more than 10^26 operations",
+      "frontier_large": "Yes, with more than 10^26 operations, and its yearly revenue is over 500 million dollars",
+      "none": "No: it uses models from other companies"
+    }
+  }
+]

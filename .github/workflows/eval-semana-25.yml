@@ -35,6 +35,8 @@ jobs:
           python semana-25/register/check_register.py
           python semana-25/register/check_system.py
           python semana-25/register/build_pages.py
+          python semana-25/register/build_map.py
+          python semana-25/register/filter_register.py --check
       - name: Tests
         run: |
           set -o pipefail

@@ -1,0 +1,14 @@
+{
+  "name": "Fictional HR software company",
+  "about": "Invented for the tests. A U.S. company that sells hiring software with a feature that ranks applicants, to customers in the EU, Colorado and New York City. It does not know whether the CCPA covers it.",
+  "answers": {
+    "market": ["eu", "california", "colorado", "nyc"],
+    "role": ["offer", "use"],
+    "people": ["employees"],
+    "decision": ["employment"],
+    "weight": ["influences", "replaces"],
+    "output": ["text", "scores"],
+    "company": null,
+    "model": ["none"]
+  }
+}
