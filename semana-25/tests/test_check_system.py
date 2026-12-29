@@ -84,6 +84,47 @@ def test_the_combinations_each_coverage_accepts(tmp_path, changes):
     assert defects(tmp_path, with_one(**changes)) == []
 
 
+RISK = {"likelihood": "medium", "impact": "high", "why": "Seen once."}
+
+
+def with_risk(name, entry):
+    return cs.defects(system(**{name: entry}) | {"entries": {name: entry}}, [name], cs.ROOT)
+
+
+def test_each_nist_risk_that_applies_has_a_level_and_nothing_else_does():
+    entry = applies(evidence=[PROOF | {"path": "README.md"}])
+    assert with_risk("nist-genai-one", entry | {"risk": RISK}) == []
+    assert with_risk("nist-genai-one", entry) == ["nist-genai-one: a NIST risk needs its likelihood and impact"]
+    assert with_risk("nist-rmf-map", entry | {"risk": RISK}) == ["nist-rmf-map: only a NIST risk has a likelihood and an impact"]
+    assert with_risk("nist-genai-one", other()) == []
+
+
+@pytest.mark.parametrize("changes", [{"likelihood": "maybe"}, {"impact": ""}, {"why": ""}, {"level": "low"}])
+def test_a_risk_outside_the_schema_is_refused(changes):
+    assert with_risk("nist-genai-one", applies(risk=RISK | changes))
+
+
+def test_the_reason_of_a_risk_is_safe_text():
+    entry = applies(evidence=[PROOF | {"path": "README.md"}], risk=RISK | {"why": "<b>"})
+    assert with_risk("nist-genai-one", entry) == [f"nist-genai-one: {cs.UNSAFE}"]
+
+
+@pytest.mark.parametrize("likelihood,impact,level", [
+    ("high", "low", "medium"), ("high", "medium", "high"), ("high", "high", "high"),
+    ("medium", "low", "low"), ("medium", "medium", "medium"), ("medium", "high", "high"),
+    ("low", "low", "low"), ("low", "medium", "low"), ("low", "high", "medium"),
+])
+def test_the_level_is_the_cell_of_the_labs_grid(likelihood, impact, level):
+    assert cs.level({"likelihood": likelihood, "impact": impact}) == level
+
+
+def test_the_grid_is_the_one_of_adr_0022():
+    adr = (cs.ROOT / "semana-19/arquitectura/adr/0022-red-teaming.md").read_text(encoding="utf-8")
+    for likelihood in ("high", "medium", "low"):
+        cells = " | ".join(cs.level({"likelihood": likelihood, "impact": impact}) for impact in ("low", "medium", "high"))
+        assert f"| **{likelihood.capitalize()}** | {cells} |" in adr
+
+
 @pytest.mark.parametrize("path", ["missing.md", "folder", "../outside.md", "/etc/hosts"])
 def test_evidence_is_a_file_of_the_repository(tmp_path, path):
     root = tmp_path / "root"

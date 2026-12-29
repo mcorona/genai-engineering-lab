@@ -39,6 +39,17 @@
               "properties": {"path": {"type": "string", "maxLength": 200}, "shows": {"$ref": "#/$defs/reason"}}
             }
           },
+          "risk": {
+            "type": "object",
+            "description": "Only for the NIST risks. The level is not written here: it is the cell of the lab's grid (ADR 0022)",
+            "additionalProperties": false,
+            "required": ["likelihood", "impact", "why"],
+            "properties": {
+              "likelihood": {"enum": ["low", "medium", "high"]},
+              "impact": {"enum": ["low", "medium", "high"]},
+              "why": {"$ref": "#/$defs/reason"}
+            }
+          },
           "missing": {"type": "string", "maxLength": 400},
           "next": {"enum": ["week 26", "week 27", "client", "none"], "description": "Who closes the gap: a later week of the lab, or each client"}
         }

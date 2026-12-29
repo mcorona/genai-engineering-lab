@@ -17,13 +17,16 @@ from typing import Any
 from check_register import HERE, ROOT, UNSAFE, Entry, is_plain, is_prose, load, shape_defects
 from jsonschema import Draft202012Validator, FormatChecker
 
+RISKS = "nist-genai-"
+SCALE = ("low", "medium", "high")
+GRID = {"high": ("medium", "high", "high"), "medium": ("low", "medium", "high"), "low": ("low", "low", "medium")}
 LEGACYBRIDGE = HERE.parent / "systems" / "legacybridge.json"
 SCHEMA = Draft202012Validator(json.loads((HERE / "system_schema.json").read_text(encoding="utf-8")), format_checker=FormatChecker())
 
 
 def _text_defect(entry: Entry) -> str | None:
     evidence = entry.get("evidence", [])
-    prose = [entry["reason"], *(item["shows"] for item in evidence), *filter(None, [entry.get("missing")])]
+    prose = [entry["reason"], *(item["shows"] for item in evidence), *filter(None, [entry.get("missing"), entry.get("risk", {}).get("why")])]
     return None if all(map(is_prose, prose)) and all(is_plain(item["path"]) for item in evidence) else UNSAFE
 
 
@@ -40,6 +43,18 @@ def _coverage_defect(entry: Entry) -> str | None:
     return None if all(pending) else f"{coverage} needs what is missing and a next step"
 
 
+def level(risk: dict[str, str]) -> str:
+    """The cell of the lab's grid of likelihood by impact (ADR 0022)."""
+    return GRID[risk["likelihood"]][SCALE.index(risk["impact"])]
+
+
+def _risk_defect(name: str, entry: Entry) -> str | None:
+    expected = name.startswith(RISKS) and entry["verdict"] == "applies"
+    if expected == ("risk" in entry):
+        return None
+    return "a NIST risk needs its likelihood and impact" if expected else "only a NIST risk has a likelihood and an impact"
+
+
 def _evidence_defect(entry: Entry, root: Path) -> str | None:
     for path in (Path(item["path"]) for item in entry.get("evidence", [])):
         if path.is_absolute() or ".." in path.parts or not (root / path).is_file():
@@ -54,7 +69,7 @@ def defects(system: Any, ids: Collection[str], root: Path) -> list[str]:
     found = [f"{name}: no verdict" for name in ids if name not in entries]
     found += [f"{name}: not in the register" for name in entries if name not in ids]
     for name, entry in entries.items():
-        reasons = _text_defect(entry), _coverage_defect(entry), _evidence_defect(entry, root)
+        reasons = _text_defect(entry), _coverage_defect(entry), _risk_defect(name, entry), _evidence_defect(entry, root)
         found += [f"{name}: {reason}" for reason in reasons if reason]
     return found
 
