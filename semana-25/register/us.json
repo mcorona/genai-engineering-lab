@@ -6,7 +6,7 @@
     "roles": [
       "deployer"
     ],
-    "trigger": "Doing business in Colorado and using technology that materially influences a decision about a person in education, jobs, housing, finance, insurance, health care or essential government services; HIPAA covered entities are mostly exempt outside employment",
+    "trigger": "Doing business in Colorado and using technology that materially influences a decision about a person in education, jobs, housing, finance, insurance, health care or essential government services; HIPAA covered entities (except for jobs) and regulated insurers are mostly exempt",
     "obligation": "Before using the technology in such a decision, give the person a clear and conspicuous notice of its use, with instructions to get more information; a prominent public notice at the points of interaction is enough.",
     "status": "scheduled",
     "challenged": true,
@@ -41,7 +41,7 @@
       "deployer"
     ],
     "trigger": "The same Colorado uses, when the decision ends in an adverse outcome for the person",
-    "obligation": "On request, give instructions to obtain the personal data used in the decision and to correct data that is factually incorrect or materially inaccurate; opinions, predictions and scores need not be corrected.",
+    "obligation": "On request, give instructions to obtain the personal data used in the decision and to correct data that is factually incorrect or materially inaccurate. State rules, from 2027-01-14, require providing or correcting the data within 45 days, which can be extended once by 45. Opinions, predictions and scores need not be corrected.",
     "status": "scheduled",
     "challenged": true,
     "effective_date": "2027-01-01",
@@ -74,7 +74,7 @@
     "roles": [
       "deployer"
     ],
-    "trigger": "Doing business in Colorado and using technology that materially influences a decision about a person in education, jobs, housing, finance, insurance, health care or essential government services; HIPAA covered entities are mostly exempt outside employment",
+    "trigger": "Doing business in Colorado and using technology that materially influences a decision about a person in education, jobs, housing, finance, insurance, health care or essential government services; HIPAA covered entities (except for jobs) and regulated insurers are mostly exempt",
     "obligation": "Keep, for at least three years after each decision, the records reasonably necessary to show compliance.",
     "status": "scheduled",
     "challenged": true,
@@ -279,7 +279,7 @@
       "deployer"
     ],
     "trigger": "A business under the CCPA (by revenue or data volume) that uses technology to replace, or substantially replace, human decisions on finance, housing, education, jobs or health care; uses that began before 2026 have until 2027-12-31",
-    "obligation": "Conduct and document a risk assessment before using the technology for such a decision, and review it at least every three years.",
+    "obligation": "Conduct and document a risk assessment before using the technology for such a decision, review it at least every three years, and update it within 45 days of a material change.",
     "status": "in_force",
     "challenged": false,
     "effective_date": "2026-01-01",
@@ -451,7 +451,7 @@
       "deployer"
     ],
     "trigger": "Employers and employment agencies that use a tool to substantially assist or replace discretion when they screen candidates or employees for promotion in New York City; for people who live in the city",
-    "obligation": "At least 10 business days before using the tool, notify the candidate or employee of its use and of the job qualifications and characteristics it will assess.",
+    "obligation": "At least 10 business days before using the tool, notify the candidate or employee of its use and of the job qualifications and characteristics it will assess, and let candidates request an alternative process or accommodation.",
     "status": "in_force",
     "challenged": false,
     "effective_date": "2023-01-01",
@@ -469,6 +469,23 @@
     ],
     "trigger": "Developers of a model trained with more than 10^26 operations and, with affiliates, more than 500 million dollars of revenue in the prior year; models developed, deployed or operating in New York",
     "obligation": "Write, implement, comply with and publish a frontier AI framework that describes in detail how the company handles catastrophic risks.",
+    "status": "scheduled",
+    "challenged": false,
+    "effective_date": "2027-01-01",
+    "source_url": "https://legislation.nysenate.gov/pdf/bills/2025/S8828",
+    "verified": true,
+    "read_on": "2026-12-28",
+    "review_by": "2027-01-04"
+  },
+  {
+    "id": "us-ny-raise-transparency-report",
+    "regime": "New York RAISE Act",
+    "section": "Gen. Bus. Law 1421(3)",
+    "roles": [
+      "gpai_provider"
+    ],
+    "trigger": "Any developer of a model trained with more than 10^26 operations that is developed, deployed or operating in New York, before or when it deploys a new or substantially modified one; large developers must add risk summaries",
+    "obligation": "Publish a transparency report with the model's release date, languages, output types, intended uses and restrictions, and a way to contact the developer.",
     "status": "scheduled",
     "challenged": false,
     "effective_date": "2027-01-01",

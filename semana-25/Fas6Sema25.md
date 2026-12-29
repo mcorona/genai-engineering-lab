@@ -295,3 +295,7 @@ What must wait: the classification (after 2 to 4), the map (after 5 and 6), the 
   the register has 73. The case study for the portfolio waits for Manuel's approval.
 - 2026-12-28: an independent review of the map and the questionnaire found 18 inaccuracies, all fixed. The worst ones told a company that a rule did
   not reach it when it did, for example a frontier lab in New York City or a hospital in Texas. Each is now a test.
+- 2026-12-28: activity 9. Three independent reviewers compared every entry with its official text and found 31 inaccuracies, all fixed
+  ([review.md](results/review.md)). The register has one more entry, New York's transparency report, so it holds 74.
+- 2026-12-28: activity 10. Criterion 25 is met, with notes. Manuel approved the case study, [regulatory-map.md](../case-studies/regulatory-map.md).
+  The hand-off to week 26 is in the [README](README.md#hand-off-to-week-26).

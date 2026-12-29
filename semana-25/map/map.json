@@ -15,7 +15,7 @@
         [
           {"text": "The same prohibitions and AI literacy", "entries": ["eu-art5-prohibited-practices", "eu-art4-ai-literacy"]},
           {"text": "Tell people that it is AI, and mark generated content", "entries": ["eu-art50-tell-people-it-is-ai", "eu-art50-mark-generated-content"]},
-          {"text": "High-risk systems: conformity assessment, quality system and a representative in the EU; register the system, even one you judge not high-risk", "entries": ["eu-art16-conformity-before-market", "eu-art16-quality-system-records", "eu-art22-authorized-representative", "eu-art49-register-high-risk", "eu-art49-register-not-high-risk"]},
+          {"text": "High-risk systems: conformity assessment, quality system and a representative in the EU; register the system, even an Annex III one you judge not high-risk", "entries": ["eu-art16-conformity-before-market", "eu-art16-quality-system-records", "eu-art22-authorized-representative", "eu-art49-register-high-risk", "eu-art49-register-not-high-risk"]},
           {"text": "No tools that make sexual deepfakes or child abuse material", "entries": ["eu-art5-intimate-material"]},
           {"text": "Importers and resellers of high-risk systems: check the provider's papers", "entries": ["eu-art23-importer-checks", "eu-art24-distributor-checks"]},
           {"text": "High-risk duties for AI in regulated products", "entries": ["eu-art6-annex-i-products"]}
@@ -63,7 +63,7 @@
         [],
         [
           {"text": "California: transparency and incident reports; a safety framework if revenue is over $500 million", "entries": ["us-ca-sb53-framework", "us-ca-sb53-transparency-report", "us-ca-sb53-incidents"]},
-          {"text": "New York: incident reports; a safety framework and a disclosure statement if revenue is over $500 million", "entries": ["us-ny-raise-framework", "us-ny-raise-incidents", "us-ny-raise-disclosure-statement"]}
+          {"text": "New York: transparency and incident reports; a safety framework and a disclosure statement if revenue is over $500 million", "entries": ["us-ny-raise-framework", "us-ny-raise-transparency-report", "us-ny-raise-incidents", "us-ny-raise-disclosure-statement"]}
         ]
       ]
     },
