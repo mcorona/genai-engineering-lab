@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-28",
+  "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "cap_usd": 0.2,
+  "error": "KeyError: 'tokens_in'",
+  "streams": [
+    {
+      "first_text_s": 0.996,
+      "total_s": 4.398,
+      "tokens_in": 1369,
+      "tokens_out": 484
+    },
+    {
+      "first_text_s": 0.508,
+      "total_s": 3.369,
+      "tokens_in": 1365,
+      "tokens_out": 498
+    },
+    {
+      "first_text_s": 0.6,
+      "total_s": 3.798,
+      "tokens_in": 1365,
+      "tokens_out": 487
+    },
+    {
+      "first_text_s": 0.694,
+      "total_s": 3.647,
+      "tokens_in": 1365,
+      "tokens_out": 500
+    },
+    {
+      "first_text_s": 0.563,
+      "total_s": 3.994,
+      "tokens_in": 1365,
+      "tokens_out": 498
+    },
+    {
+      "first_text_s": 0.631,
+      "total_s": 3.512,
+      "tokens_in": 1365,
+      "tokens_out": 500
+    },
+    {
+      "first_text_s": 0.566,
+      "total_s": 4.32,
+      "tokens_in": 1365,
+      "tokens_out": 500
+    },
+    {
+      "first_text_s": 0.624,
+      "total_s": 3.316,
+      "tokens_in": 1365,
+      "tokens_out": 500
+    },
+    {
+      "first_text_s": 0.507,
+      "total_s": 3.562,
+      "tokens_in": 1365,
+      "tokens_out": 500
+    }
+  ],
+  "cut": {
+    "deltas_read": 5
+  },
+  "flow": [
+    {
+      "expected": "complaint",
+      "branch": "complaint",
+      "nodes_traced": 5
+    },
+    {
+      "expected": "order",
+      "branch": "order",
+      "nodes_traced": 5
+    },
+    {
+      "expected": "complaint",
+      "branch": "complaint",
+      "nodes_traced": 5
+    },
+    {
+      "expected": "order",
+      "branch": "order",
+      "nodes_traced": 5
+    },
+    {
+      "expected": "order",
+      "branch": "order",
+      "nodes_traced": 5
+    }
+  ],
+  "logging": {
+    "records": 21,
+    "expected": 20,
+    "search_hits": 1
+  },
+  "cleanup_errors": [],
+  "left": []
+}

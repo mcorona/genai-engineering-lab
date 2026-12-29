@@ -278,7 +278,7 @@ Criterion 22, part by part (the details and every figure's source are in [semana
 Criterion 23, part by part:
 
 - [x] **The map:** 98 skills, each with a status, its evidence or its gap ([coverage.md](semana-23/results/coverage.md)). A test rejects a row without them.
-- [x] **The gaps of domains 1 and 2:** two offline labs, [kb_sync.py](semana-23/labs/kb_sync.py) and [model_gateway.py](semana-23/labs/model_gateway.py), and two guides with AWS sources ([domain 1](semana-23/study/d1.md), [domain 2](semana-23/study/d2.md)). The labs show the pattern with a fake; they never ran on AWS.
+- [x] **The gaps of domains 1 and 2:** two offline labs, [kb_sync.py](semana-23/labs/kb_sync.py) and [model_gateway.py](semana-23/labs/model_gateway.py), and two guides with AWS sources ([domain 1](semana-23/study/d1.md), [domain 2](semana-23/study/d2.md)). The labs show the pattern with a fake; they never ran on AWS. Three small checks did run on Bedrock ([live_checks.md](semana-23/results/live_checks.md)).
 - [ ] **The first official practice set:** not taken yet.
 
 ### Phase 6: AI governance
