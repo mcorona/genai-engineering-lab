@@ -16,7 +16,7 @@ Nine whole answers of about 500 tokens, asked for from Mexico:
 
 - **What it means:** the user starts to read about six times sooner. The answer does not finish any sooner.
 - **The limit probably cut some answers:** five of the nine used all the 500 tokens allowed.
-- **The stream cut on purpose:** the client closed it after 5 pieces of text. CloudWatch recorded it with 4 output tokens or fewer
+- **The stream cut on purpose:** the client closed it after 5 pieces of text. CloudWatch recorded it with 5 output tokens or fewer
   (section 4). That is what the metric recorded; it does not prove what was billed.
 
 ## 2. Model invocation logging
@@ -49,7 +49,7 @@ The tokens come from the `AWS/Bedrock` metrics in CloudWatch, read with the read
 - **Calculated, not billed:** the prices are the ones in the [plan](../Fas5Sema23.md), and Cost Explorer was not queried. The log group's own cost,
   for a few minutes of small records, is not included.
 - **The metrics agree with the script:** for the first 8 streams, both give 10,924 input tokens and 3,967 output tokens.
-- **The cut stream, by elimination:** in the second minute, 6 of the 12 calls had 4 output tokens or fewer. Five are the classifier's one-word answers,
+- **The cut stream, by elimination:** in the second minute, 6 of the 12 calls had 5 output tokens or fewer. Five are the classifier's one-word answers,
   and the sixth can only be the cut stream.
 
 ## 5. What is left in the account
