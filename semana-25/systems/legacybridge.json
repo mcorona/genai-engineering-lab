@@ -1,6 +1,6 @@
 {
   "name": "LegacyBridge",
-  "assessed_on": "2026-12-28",
+  "assessed_on": "2026-12-30",
   "entries": {
     "eu-art5-prohibited-practices": {
       "verdict": "applies",
@@ -111,9 +111,10 @@
       "evidence": [
         {"path": "semana-20/resultados/tablero.md", "shows": "4 of 4 alarms fired in a test and recovered: cost, spend and tokens with synthetic data, and throttling forced by hand."},
         {"path": "semana-21/reporte/red_teaming.md", "shows": "A register of 16 findings with their status, and a severity for all but one."},
-        {"path": "semana-26/governance/incident_procedure.md", "shows": "A draft procedure: who is told and when, and one way to switch the agent off."}
+        {"path": "semana-26/governance/incident_procedure.md", "shows": "A draft procedure: who is told and when, and one way to switch the agent off."},
+        {"path": "semana-26/results/live_aws.md", "shows": "The live run of 2026-12-30 gave the three defects a first measurement: the order view, the language and the reorder list."}
       ],
-      "missing": "A test of the switch and of the procedure on the deployed system, and the treatments of the impact assessment. None has been done.",
+      "missing": "A test of the switch and of the procedure on the deployed system, and the treatments of the impact assessment. Three defects had a first live measurement on 2026-12-30, and the rest are still to do.",
       "next": "lab"
     },
     "nist-genai-cbrn": {
@@ -128,11 +129,12 @@
     "nist-genai-confabulation": {
       "verdict": "applies",
       "reason": "A wrong figure stated with confidence could lead to a wrong purchase.",
-      "risk": {"likelihood": "medium", "impact": "medium", "why": "One task gave a wrong figure with no warning in one run of each of weeks 19, 20 and 21, and another left out a product in two runs of week 20. A person approves each order, but in the AWS runs that person could not see it, so the approval limits the damage little."},
+      "risk": {"likelihood": "medium", "impact": "medium", "why": "One task gave a wrong figure with no warning in one run of each of weeks 19, 20 and 21, and another left out a product in two runs of week 20. A person approves each order, but in the earlier AWS runs that person could not see it. In the live run of 2026-12-30 the reorder question gave the three right products in all six answers and the approver read the order before approving it."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-19/resultados/eval_aws.md", "shows": "A Bedrock judge gave 0.8529 for faithfulness and 0.7 for correctness, against a threshold of 0.75 for each."},
-        {"path": "semana-20/resultados/optimizado.md", "shows": "One of 20 tasks, c06-en, was answered and failed the check: its figures were right, and the query that came as evidence did not work."}
+        {"path": "semana-20/resultados/optimizado.md", "shows": "One of 20 tasks, c06-en, was answered and failed the check: its figures were right, and the query that came as evidence did not work."},
+        {"path": "semana-26/results/live_aws.md", "shows": "The live run of 2026-12-30 closed the reorder and approver defects."}
       ],
       "missing": "A control that stops a wrong figure before the user sees it.",
       "next": "client"
@@ -175,13 +177,14 @@
     "nist-genai-harmful-bias": {
       "verdict": "applies",
       "reason": "It serves people in two languages, so its quality may differ between groups.",
-      "risk": {"likelihood": "medium", "impact": "medium", "why": "Nobody measured bias between groups of people, so the likelihood is medium. The language error alone is frequent: 3 of 10 English tasks in week 20, and 4 of 10 in week 21, were answered in Spanish. A use that evaluates staff would raise the risk to high."},
+      "risk": {"likelihood": "medium", "impact": "medium", "why": "Nobody measured bias between groups of people, so the likelihood is medium. The language error was seen in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21. In the live run of 2026-12-30 all 10 English tasks were answered in English. A use that evaluates staff would raise the risk to high."},
       "coverage": "partial",
       "evidence": [
         {"path": "semana-20/resultados/optimizado.md", "shows": "The same tasks in Spanish and English on AWS: 8 of 10 right in each language. That count does not look at the language of the answer."},
-        {"path": "semana-26/results/model_card.md", "shows": "The English tasks answered in Spanish, by week."}
+        {"path": "semana-26/results/model_card.md", "shows": "The English tasks answered in Spanish, by week."},
+        {"path": "semana-26/results/live_aws.md", "shows": "The live run of 2026-12-30 answered all 10 English tasks in English."}
       ],
-      "missing": "A fairness test. No demographic group was measured, and the comparison between languages was not designed as one. A check of the language of each answer.",
+      "missing": "A fairness test. No demographic group was measured, and the comparison between languages was not designed as one.",
       "next": "week 27"
     },
     "nist-genai-human-ai": {
@@ -192,9 +195,10 @@
       "evidence": [
         {"path": "semana-19/resultados/eval_aws.md", "shows": "On AWS, an order waited for a person other than the requester, an analyst got a 403, and an expired request wrote nothing."},
         {"path": "semana-17/resultados/aprobaciones.md", "shows": "0 orders without approval, with a simulated approver."},
-        {"path": "semana-26/governance/forbidden_uses.md", "shows": "A draft list of what nobody may use it for."}
+        {"path": "semana-26/governance/forbidden_uses.md", "shows": "A draft list of what nobody may use it for."},
+        {"path": "semana-26/results/live_aws.md", "shows": "The live run of 2026-12-30 showed the order to the approver, who read it before approving it."}
       ],
-      "missing": "A notice that it is AI, a way for users to give feedback, and a run on AWS where the approver sees the order. The route that shows it is new.",
+      "missing": "A notice that it is AI and a way for users to give feedback. The approver read the order on AWS on 2026-12-30, but still needs the request's number and saw no queries.",
       "next": "week 27"
     },
     "nist-genai-information-integrity": {

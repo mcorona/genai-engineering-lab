@@ -245,3 +245,13 @@
 {"fecha": "2026-12-21", "paso": "destruir-base-retenido", "segundos": 33, "modo": "destruir-si"}
 {"fecha": "2026-12-21", "paso": "destruir-bootstrap", "segundos": 32, "modo": "destruir-si"}
 {"fecha": "2026-12-22", "paso": "destruir-control", "segundos": 62, "modo": "destruir-si"}
+{"fecha": "2026-12-29", "paso": "control", "segundos": 69, "modo": "si"}
+{"fecha": "2026-12-29", "paso": "bootstrap", "segundos": 88, "modo": "si"}
+{"fecha": "2026-12-29", "paso": "base", "segundos": 107, "modo": "si"}
+{"fecha": "2026-12-29", "paso": "datos", "segundos": 750, "modo": "si"}
+{"fecha": "2026-12-29", "paso": "ia", "segundos": 76, "modo": "si"}
+{"fecha": "2026-12-29", "paso": "cargar-e-ingerir", "segundos": 8, "modo": "si"}
+{"fecha": "2026-12-30", "paso": "destruir-datos", "segundos": 1800, "modo": "destruir-si"}
+{"fecha": "2026-12-30", "paso": "destruir-base-retenido", "segundos": 33, "modo": "destruir-si"}
+{"fecha": "2026-12-30", "paso": "destruir-bootstrap", "segundos": 381, "modo": "destruir-si"}
+{"fecha": "2026-12-30", "paso": "destruir-control", "segundos": 63, "modo": "destruir-si"}

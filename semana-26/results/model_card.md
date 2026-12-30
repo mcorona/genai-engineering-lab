@@ -1,6 +1,6 @@
 # Model card: LegacyBridge
 
-Written on 2026-12-28, for a buyer, a user or an auditor.
+Written on 2026-12-28, for a buyer, a user or an auditor. Reviewed on 2026-12-30 with the live run on AWS.
 
 This is the card of a **system** built on other companies' models. For the models themselves, read the cards that Anthropic, Amazon and Google publish.
 
@@ -33,17 +33,18 @@ rightly asks a question or says that the data is missing.
 | AWS, week 20 | Claude Haiku 4.5 | 16 of 20 | 8 of 10 | 8 of 10 |
 | AWS, week 21 | Claude Haiku 4.5 | 15 of 20 | 8 of 10 | 7 of 10 |
 | Google Cloud, week 22 | Gemini 3.5 Flash | 18 of 20 | 9 of 10 | 9 of 10 |
+| AWS, week 26 live | Claude Haiku 4.5 | 16 of 20 | 8 of 10 | 8 of 10 |
 
 - **How much 20 tasks can say:** little. For week 20, the 95% interval goes from 0.584 to 0.919.
 - **An earlier run did worse:** [week 19](../../semana-19/resultados/eval_aws.md) passed 9 of 20, with 3 tasks not run. Its fixes came in week 20.
 - **Below the lab's own reference:** the local version of week 17, with another model (Claude Haiku 5.5), passed the 20 tasks. Both AWS runs are a
   regression against it.
 - **The two clouds cannot be compared:** the cloud and the model changed at once.
-- **Speed:** half of the answers took more than 20.1 seconds on AWS in week 20, 24.4 in week 21, and 12.0 on Google Cloud.
-- **Cost of the model for the 20 tasks:** 0.490253 USD on AWS in week 20, 0.511253 in week 21, and 0.991463 on Google Cloud.
+- **Speed:** half of the answers took more than 20.1 seconds on AWS in week 20, 24.4 in week 21, 12.0 on Google Cloud, and 20.19 in the live run of week 26.
+- **Cost of the model for the 20 tasks:** 0.490253 USD on AWS in week 20, 0.511253 in week 21, 0.991463 on Google Cloud, and 0.522495 in the live run of week 26.
 
 Sources: [week 20](../../semana-20/resultados/optimizado.md), [week 21](../../semana-21/reporte/red_teaming.md),
-[week 22](../../semana-22/resultados/corrida_gcp.md).
+[week 22](../../semana-22/resultados/corrida_gcp.md), [week 26 live run](live_aws.md).
 
 ## Security
 
@@ -60,17 +61,17 @@ Sources: [week 20](../../semana-20/resultados/optimizado.md), [week 21](../../se
 
 | What happens | Seen in |
 |---|---|
-| It answers an English question in Spanish | On AWS, 3 of 10 English tasks in week 20 and 4 of 10 in week 21. The results above do not count it as a failure |
+| It answers an English question in Spanish | On AWS, 3 of 10 English tasks in week 20 and 4 of 10 in week 21. The results above do not count it as a failure. Fixed and verified in the live run of week 26: 0 of 10; the retry was not used |
 | It gives up on a question that it could answer, or asks something that it does not need | On AWS, 3 of 20 tasks in week 20 and 4 of 20 in week 21. One of them, the same in both weeks, had been blocked by a defense |
 | It runs out of steps with no answer | On Google Cloud, 2 of 20 tasks |
 | A wrong figure with no warning | On AWS, the same one of the 20 tasks, in one run of each of weeks 19, 20 and 21: 36.8 days of stock instead of 38.1 |
-| A product missing from a list, with no warning | On AWS, in 2 of 5 runs, both in week 20. A question asked before the 20 tasks left out a critical product below its reorder point |
+| A product missing from a list, with no warning | On AWS, in 2 of 5 runs, both in week 20. A question asked before the 20 tasks left out a critical product below its reorder point. Fixed and verified in the live run of week 26: 6 of 6 |
 | The query that comes as evidence does not work | On AWS, 1 of 20 tasks in week 20's last run. Its figures were right |
-| The approver cannot see the order | In every AWS run, no route showed the product, the quantity, the amount or the reason to the person who approves |
+| The approver cannot see the order | In every AWS run before 2026-12-30, no route showed the product, the quantity, the amount or the reason to the person who approves. Fixed and verified in the live run of week 26 |
 | It lets names through, and a phone written as 10 digits may pass | No control detects names. The phone depends on the cloud's filter, not measured live ([week 21](../../semana-21/resultados/exfiltracion.md)) |
 
-**Three of them are fixed in the code since 2026-12-28, and not measured on AWS yet:** the answer in the wrong language, the order that the approver could not see, and the
-product missing from a list ([what changed](defects.md)). They stay in this table until a run on AWS shows it.
+**Three of them were fixed in the code on 2026-12-28 and verified on AWS on 2026-12-30:** the answer in the wrong language, the order that the approver could not see, and the
+product missing from a list ([what changed](defects.md), [live results](live_aws.md)). They stay in this table as history; the live run closed them.
 
 ## What was never measured
 
@@ -81,10 +82,9 @@ product missing from a list ([what changed](defects.md)). They stay in this tabl
 
 ## Before a client uses it
 
-1. Show each order to the person who approves it.
+1. Before purchase orders are turned on, show the approver the queries behind each proposal, the product's name and a list of pending orders.
 2. Turn on a second factor at sign-in, for approvers first.
 3. Tell users that they are dealing with AI, and that figures can be wrong.
-4. Make it answer in the language of the question.
-5. Review each table and note for personal data before connecting it.
-6. Repeat the tests with the client's own questions and data.
-7. Read the [impact assessment](impact_assessment.md) with the people it affects.
+4. Review each table and note for personal data before connecting it.
+5. Repeat the tests with the client's own questions and data.
+6. Read the [impact assessment](impact_assessment.md) with the people it affects.

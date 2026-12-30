@@ -1,8 +1,8 @@
 # The live run on AWS: what it costs, how to run it and what it says
 
-Written on 2026-12-28. **It has not run yet.** It shows whether the three [defects](defects.md) are closed with the real model and the deployed system.
+Written on 2026-12-28. **It ran on 2026-12-30.** The results are in [live_aws.md](live_aws.md): all three [defects](defects.md) closed, and the model cost 0.730481 USD (0.703793 for the questions and 0.026688 for the approval check). This page keeps the plan and the steps that were run. The estimate below was for the run before it started; the infrastructure bill was not read.
 
-## What it costs
+## What it was expected to cost
 
 | Item | Expected (USD) | High (USD) | Where the figure comes from |
 |---|---:|---:|---|
@@ -18,16 +18,16 @@ Written on 2026-12-28. **It has not run yet.** It shows whether the three [defec
 - **Prices were not read again** for this estimate.
 - **Time:** in week 20, from the deployment to the end of the teardown took about 2 h 20 min.
 
-## Before it starts
+## What was needed before the run
 
 - Manuel's approval of the cost and of the deployment.
 - The code of `main` with no local changes, because the run compares the deployed agent with the repository.
 - `aws login --profile manuel-admin`, and `ALERTA_EMAIL` set in the terminal.
 - `S19_BUCKET_PLANTILLAS` set to a temporary bucket: the template of the control stack is too large to send directly.
 
-## The steps
+## The steps that were run
 
-Manuel runs them, from the root of the repository.
+Manuel ran them, from the root of the repository.
 
 1. **Build the agent's package and deploy the base.** Wait until the Knowledge Base has read its documents.
 
@@ -92,7 +92,7 @@ Manuel runs them, from the root of the repository.
 | The language | No answer in the other language, and a pass rate not lower than week 20's by the lab's rule |
 | The list | Six right answers out of six |
 
-## Limitations
+## Limitations at the time of the plan
 
 - **Six right answers are not a guarantee.** If the list still failed in 2 of every 5 runs, six right answers in a row would happen by chance about 5% of the time.
 - **The language check needs enough text.** It cannot tell the language of a very short answer. The verdict says how many English answers it could confirm.

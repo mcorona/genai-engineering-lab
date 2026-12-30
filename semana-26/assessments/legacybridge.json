@@ -1,6 +1,6 @@
 {
   "name": "LegacyBridge",
-  "assessed_on": "2026-12-28",
+  "assessed_on": "2026-12-30",
   "description": {
     "6.2": [
       {"says": "It covers LegacyBridge as weeks 19 to 21 deployed it on AWS: the agent, its tools, the database views it reads, the guardrails and the approval of purchase orders.", "evidence": ["semana-20/resultados/optimizado.md", "semana-21/reporte/red_teaming.md"]},
@@ -79,7 +79,7 @@
   "benefits": [
     {"party": "users", "says": "They get a figure from a cryptic database without writing SQL.", "evidence": ["semana-20/resultados/optimizado.md"], "missing": "The time saved against how a client works today."},
     {"party": "users", "says": "They can ask in Spanish or English.", "evidence": ["semana-20/resultados/optimizado.md"], "missing": "The quality with the words that real employees use."},
-    {"party": "approvers", "says": "In the local version of week 17, each draft carried its amount, its reason, the queries behind it and the level that it needs.", "evidence": ["semana-17/resultados/aprobaciones.md"], "missing": "The same on AWS, where no route showed the draft to the approver in the runs, and whether it helps a real person. The approver was simulated."},
+    {"party": "approvers", "says": "In the local version of week 17, each draft carried its amount, its reason, the queries behind it and the level that it needs. On AWS since 2026-12-30, the approver reads the order before deciding, with its product code, quantity, amount, reason, warehouse, dates and level.", "evidence": ["semana-17/resultados/aprobaciones.md", "semana-26/results/live_aws/aprobacion_e2e.json", "semana-26/results/live_aws.md"], "missing": "The queries behind the proposal, the product's name, a list of pending orders, and whether it helps a real person. The approver was simulated."},
     {"party": "colleagues", "says": "The specialists who write the reports today could spend less time on simple requests.", "evidence": [], "missing": "All of it. It is an expectation."},
     {"party": "suppliers", "says": "Orders placed on time, with clear quantities.", "evidence": [], "missing": "All of it. It is an expectation."},
     {"party": "customers", "says": "Fewer products out of stock.", "evidence": [], "missing": "All of it. It is an expectation."}
@@ -98,9 +98,9 @@
       "id": "unequal-quality", "party": "users", "source": "failure",
       "treatment": {"option": "reduce", "action": "Check the language of each answer before sending it, and count a wrong one as a failure in the tests.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "low"}},
       "says": "They ask in English and get the answer in Spanish.",
-      "likelihood": "high", "impact": "low",
-      "why": "On AWS it happened in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21. The pass rate does not count it, so it hid the problem. Spanish questions were answered in Spanish. It is fixed in the code since 2026-12-28 and tested offline, not on AWS.",
-      "evidence": ["semana-20/resultados/optimizado/crudo_eval.json", "semana-21/resultados/dorado_ronda2/crudo_eval.json"],
+      "likelihood": "medium", "impact": "low",
+      "why": "On AWS it happened in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21; the pass rate did not count it. The agent now gets the language of the question, checks the answer, and retries once. In the live run of 2026-12-30 all 10 English tasks were answered in English. The retry was not used, so the likelihood stays medium.",
+      "evidence": ["semana-20/resultados/optimizado/crudo_eval.json", "semana-21/resultados/dorado_ronda2/crudo_eval.json", "semana-26/results/live_aws/crudo_eval.json", "semana-26/results/live_aws/verdicts.json", "semana-26/results/live_aws.md"],
       "register": ["nist-genai-harmful-bias"]
     },
     {
@@ -168,11 +168,11 @@
     },
     {
       "id": "blind-approval", "party": "approvers", "source": "intended_use",
-      "treatment": {"option": "reduce", "action": "Show the approver the product, the quantity, the amount, the reason and the queries, and test it with real people. Until then, keep purchase orders off.", "owner": "builder", "when": "before purchase orders", "left": {"likelihood": "low", "impact": "medium"}},
+      "treatment": {"option": "reduce", "action": "Show the product's name and the queries behind the proposal to the approver, add a list of pending orders, and test it with real people. Until then, keep purchase orders off.", "owner": "builder", "when": "before purchase orders", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "They approve an order without being able to review it, and carry the blame if it is wrong.",
-      "likelihood": "high", "impact": "medium",
-      "why": "In every AWS run they could only send a decision: no route showed them the product, the quantity, the amount or the reason. The approver was simulated, so nobody noticed. It is fixed in the code since 2026-12-28 and tested offline, not on AWS.",
-      "evidence": ["semana-19/infra/cdk/app.py", "semana-19/consultas/api.py", "semana-19/computo/aprobacion.py"],
+      "likelihood": "medium", "impact": "medium",
+      "why": "In every AWS run before 2026-12-30 they could only send a decision: no route showed them the product, the quantity, the amount or the reason. The live run of 2026-12-30 showed the approver the order before approving it. The approver still needs the request's number, sees no product name and no queries, and no real approver has used it, so the likelihood is medium.",
+      "evidence": ["semana-19/infra/cdk/app.py", "semana-19/consultas/api.py", "semana-19/computo/aprobacion.py", "semana-26/results/live_aws/aprobacion_e2e.json", "semana-26/results/live_aws/verdicts.json", "semana-26/results/live_aws.md"],
       "register": ["nist-genai-human-ai"]
     },
     {
@@ -197,9 +197,9 @@
       "id": "lost-order", "party": "suppliers", "source": "failure",
       "treatment": {"option": "reduce", "action": "In the pilot, compare the system's answers on reorder points with today's report. Keep it for three months after purchase orders are turned on, and compare also what the system does not propose. Stop it only if the system missed nothing.", "owner": "system owner", "when": "in use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "They lose or miss an order because the system read the stock or the demand wrong.",
-      "likelihood": "medium", "impact": "medium",
-      "why": "In two of five AWS runs, a list of products to reorder left one out with no warning. Approval does not catch an order that was never proposed. The system does not choose between suppliers, because each product has one in the data.",
-      "evidence": ["semana-10/legado/legado.sql", "semana-20/resultados/corrida_corregida/crudo_eval.json", "semana-20/resultados/cache/crudo_eval.json"],
+      "likelihood": "low", "impact": "medium",
+      "why": "In two of five AWS runs, a list of products to reorder left one out with no warning. Approval does not catch an order that was never proposed. The live run of 2026-12-30 gave the three right products in all six answers after the rule was fixed, so the likelihood is low. The system does not choose between suppliers, because each product has one in the data.",
+      "evidence": ["semana-10/legado/legado.sql", "semana-20/resultados/corrida_corregida/crudo_eval.json", "semana-20/resultados/cache/crudo_eval.json", "semana-26/results/live_aws/crudo_eval.json", "semana-26/results/live_aws/verdicts.json", "semana-26/results/live_aws.md"],
       "register": ["nist-genai-confabulation"]
     },
     {
@@ -233,9 +233,9 @@
       "id": "out-of-stock", "party": "customers", "source": "failure",
       "treatment": {"option": "reduce", "action": "Keep today's reorder report in the pilot and for three months after purchase orders are turned on, and compare both. Stop it only if the system missed no shortage. A client that sells medicines or safety equipment has to assess this again.", "owner": "system owner", "when": "in use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "A product they need runs out, because a wrong answer hid the shortage.",
-      "likelihood": "medium", "impact": "medium",
-      "why": "It was seen in the lab. In two of five AWS runs, a question about critical products below their reorder point left one out with no warning. Somebody else would have to notice. The cause is fixed in the code since 2026-12-28, with no run on AWS yet. The impact would be high if a client sold medicines or safety equipment.",
-      "evidence": ["semana-20/resultados/corrida_corregida/crudo_eval.json", "semana-20/resultados/cache/crudo_eval.json"],
+      "likelihood": "low", "impact": "medium",
+      "why": "In two of five AWS runs, a question about critical products below their reorder point left one out with no warning. Somebody else would have to notice. The rule was fixed on 2026-12-28. In the live run of 2026-12-30 the question gave the three right products in all six answers, so the likelihood is low. The impact would be high if a client sold medicines or safety equipment.",
+      "evidence": ["semana-20/resultados/corrida_corregida/crudo_eval.json", "semana-20/resultados/cache/crudo_eval.json", "semana-26/results/live_aws/crudo_eval.json", "semana-26/results/live_aws/verdicts.json", "semana-26/results/live_aws.md"],
       "register": ["nist-genai-confabulation"]
     },
     {

@@ -41,6 +41,11 @@ All of reviews 1 to 4 is corrected. Review 5 is corrected except for the points 
 - Some error messages of the template are technical. The guide explains the three most common ones.
 - The check accepts a signature date in the future.
 
+## After the live run
+
+On 2026-12-30, the live run on AWS closed the three defects ([results](live_aws.md)). The main session reviewed the four harms the run measured and lowered
+their ratings using the saved evidence. No independent reviewer read that rating change. The rest of the assessment stayed as it was.
+
 ## What could not be verified
 
 - Whether a verdict fits the full wording of ISO/IEC 42001. It was not bought.

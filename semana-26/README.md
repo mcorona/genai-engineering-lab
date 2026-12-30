@@ -11,13 +11,13 @@ with its decisions and log, is [Fas6Sema26.md](Fas6Sema26.md).
 
 ## The result
 
-- **18 harms to seven groups of people: 4 are high today.** On AWS, approvers cannot see the order that they approve. A private note can reach the wrong employee. A
-  client could cut jobs with the time saved, or use the system to judge its staff.
+- **18 harms to seven groups of people: 3 are high today.** A private note can reach the wrong employee. A client could cut jobs with the time saved, or use the
+  system to judge its staff.
 - **The proposed decision: do not go ahead with a real client yet.** First the treatments, with evidence. Then a pilot of three months, with questions only.
 - **None of the 38 controls of ISO/IEC 42001 is fully covered.** The technical side has something to show. What is missing is an organization: names, signatures, goals and
   audits.
 - **The assessment found three defects that the pass rates had hidden:** the approver's missing view, English questions answered in Spanish, and a list of products to
-  reorder that left one out, in two of five runs. The three are [fixed in the code](results/defects.md) and tested offline. No run on AWS has shown it yet, so no rating changed.
+  reorder that left one out, in two of five runs. The three are [fixed](results/defects.md) and [verified live on AWS on 2026-12-30](results/live_aws.md). That evidence lowered four ratings; the other fourteen stay as they were.
 
 ## What is here
 
@@ -29,8 +29,8 @@ with its decisions and log, is [Fas6Sema26.md](Fas6Sema26.md).
 | [Energy](results/energy.md) | How much a question may use, as a range with its assumptions |
 | [AI policy](governance/ai_policy.md), [forbidden uses](governance/forbidden_uses.md), [literacy plan](governance/literacy_plan.md), [incident procedure](governance/incident_procedure.md) | The governance documents, all drafts. The last one has the way to switch the agent off |
 | [Blank assessment for clients](template/README.md) | The same form, empty, with help for each field and an invented example |
-| [The three defects](results/defects.md) | Why each one happened, how it was fixed in the code, and what a run on AWS has to show |
-| [The live run on AWS](results/live_run.md) | What that run costs, its steps and what each verdict means. It has not run yet |
+| [The three defects](results/defects.md) | Why each one happened, how it was fixed, and what the live run showed |
+| [The live run on AWS](results/live_aws.md) | The results of 2026-12-30, its cost, and the ratings it changed. The plan and steps are in [live_run.md](results/live_run.md) |
 | [Sources](results/sources.md) and [review](results/review.md) | What confirms each clause, and what the independent reviews found |
 
 ## How it works
@@ -64,7 +64,7 @@ requests.
 
 ## Limitations
 
-- **Nobody has signed** the decision or the governance documents, and none of the 18 treatments has been done.
+- **Nobody has signed** the decision or the governance documents, and most of the 18 treatments have not been done. Three had a first live measurement on 2026-12-30.
 - **Nobody affected was consulted.** The ratings are the lab's own judgment, on synthetic data and with no client.
 - **The ISO texts were not bought.** The clause numbers and topics are confirmed, and the full wording was not read.
 - **The switch that turns the agent off was never tried** on the deployed system.
@@ -81,4 +81,4 @@ requests.
 **Week 28, the ISO/IEC 42001 Lead Implementer course,** receives the [38 controls and the clauses](results/statement_of_applicability.md), as a worked example to read
 again with the full text of the standard.
 
-**With no date yet:** a run on AWS of the three fixes, the second factor at sign-in, and a test of the switch.
+**With no date yet:** the second factor at sign-in, a test of the switch, and a live run of the language fix on Google Cloud.
