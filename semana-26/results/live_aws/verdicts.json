@@ -1,0 +1,39 @@
+{
+  "approver_view": {
+    "failed_steps": [],
+    "status": "closed"
+  },
+  "language": {
+    "english_answers_confirmed": 9,
+    "rule": {
+      "en": {
+        "base": 0.8,
+        "n": 10,
+        "regresion": false,
+        "umbral": 0.7,
+        "valor": 0.8
+      },
+      "es": {
+        "base": 0.8,
+        "n": 10,
+        "regresion": false,
+        "umbral": 0.7,
+        "valor": 0.8
+      },
+      "total": {
+        "base": 0.8,
+        "n": 20,
+        "regresion": false,
+        "umbral": 0.75,
+        "valor": 0.8
+      }
+    },
+    "status": "closed",
+    "wrong_language": []
+  },
+  "list": {
+    "measured": 6,
+    "right": 6,
+    "status": "closed"
+  }
+}

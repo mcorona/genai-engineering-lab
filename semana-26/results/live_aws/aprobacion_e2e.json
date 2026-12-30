@@ -1,0 +1,536 @@
+{
+  "espera_de_prueba_s": 300,
+  "fecha": "2026-12-30",
+  "gasto": {
+    "tokens": 19354,
+    "usd": 0.026688
+  },
+  "historial_aprobada": [
+    {
+      "executionStartedEventDetails": {
+        "input": "{\"id\": \"f3936514-2c89-4630-a963-d31b1a4b7446\", \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\", \"solicitante\": \"<sub:comprador>\"}}",
+        "inputDetails": {
+          "truncated": false
+        },
+        "roleArn": "arn:aws:iam::<account>:role/semana19-aprobacion-sfn"
+      },
+      "id": 1,
+      "previousEventId": 0,
+      "timestamp": "2026-12-30 01:56:37.809000-07:00",
+      "type": "ExecutionStarted"
+    },
+    {
+      "id": 2,
+      "previousEventId": 0,
+      "stateEnteredEventDetails": {
+        "input": "{\"id\": \"f3936514-2c89-4630-a963-d31b1a4b7446\", \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\", \"solicitante\": \"<sub:comprador>\"}}",
+        "inputDetails": {
+          "truncated": false
+        },
+        "name": "EscribirPropuesta"
+      },
+      "timestamp": "2026-12-30 01:56:37.829000-07:00",
+      "type": "TaskStateEntered"
+    },
+    {
+      "id": 3,
+      "lambdaFunctionScheduledEventDetails": {
+        "input": "{\"operacion\": \"proponer\", \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\", \"solicitante\": \"<sub:comprador>\"}}",
+        "inputDetails": {
+          "truncated": false
+        },
+        "resource": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionEscritor4DED88EF-ZxrwPw2bzBpP"
+      },
+      "previousEventId": 2,
+      "timestamp": "2026-12-30 01:56:37.829000-07:00",
+      "type": "LambdaFunctionScheduled"
+    },
+    {
+      "id": 4,
+      "previousEventId": 3,
+      "timestamp": "2026-12-30 01:56:37.974000-07:00",
+      "type": "LambdaFunctionStarted"
+    },
+    {
+      "id": 5,
+      "lambdaFunctionSucceededEventDetails": {
+        "output": "{\"estado\": \"PENDING_APPROVAL\", \"monto\": \"6088.20\", \"nivel_requerido\": \"comprador\", \"po_id\": 1, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\"}}",
+        "outputDetails": {
+          "truncated": false
+        }
+      },
+      "previousEventId": 4,
+      "timestamp": "2026-12-30 01:56:42.888000-07:00",
+      "type": "LambdaFunctionSucceeded"
+    },
+    {
+      "id": 6,
+      "previousEventId": 5,
+      "stateExitedEventDetails": {
+        "name": "EscribirPropuesta",
+        "output": "{\"id\": \"f3936514-2c89-4630-a963-d31b1a4b7446\", \"orden\": {\"estado\": \"PENDING_APPROVAL\", \"monto\": \"6088.20\", \"nivel_requerido\": \"comprador\", \"po_id\": 1, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\"}}, \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\", \"solicitante\": \"<sub:comprador>\"}}",
+        "outputDetails": {
+          "truncated": false
+        }
+      },
+      "timestamp": "2026-12-30 01:56:42.904000-07:00",
+      "type": "TaskStateExited"
+    },
+    {
+      "id": 7,
+      "previousEventId": 6,
+      "stateEnteredEventDetails": {
+        "input": "{\"id\": \"f3936514-2c89-4630-a963-d31b1a4b7446\", \"orden\": {\"estado\": \"PENDING_APPROVAL\", \"monto\": \"6088.20\", \"nivel_requerido\": \"comprador\", \"po_id\": 1, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\"}}, \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\", \"solicitante\": \"<sub:comprador>\"}}",
+        "inputDetails": {
+          "truncated": false
+        },
+        "name": "RegistrarToken"
+      },
+      "timestamp": "2026-12-30 01:56:42.904000-07:00",
+      "type": "TaskStateEntered"
+    },
+    {
+      "id": 8,
+      "previousEventId": 7,
+      "taskScheduledEventDetails": {
+        "parameters": "{\"FunctionName\": \"arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionRegistrarTokenDF67B75B-mB39mnveFrlE\", \"Payload\": {\"id\": \"f3936514-2c89-4630-a963-d31b1a4b7446\", \"orden\": {\"estado\": \"PENDING_APPROVAL\", \"monto\": \"6088.20\", \"nivel_requerido\": \"comprador\", \"po_id\": 1, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\"}}, \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\", \"solicitante\": \"<sub:comprador>\"}, \"token\": \"<task-token>\"}}",
+        "region": "us-east-1",
+        "resource": "invoke.waitForTaskToken",
+        "resourceType": "lambda",
+        "timeoutInSeconds": 300
+      },
+      "timestamp": "2026-12-30 01:56:42.904000-07:00",
+      "type": "TaskScheduled"
+    },
+    {
+      "id": 9,
+      "previousEventId": 8,
+      "taskStartedEventDetails": {
+        "resource": "invoke.waitForTaskToken",
+        "resourceType": "lambda"
+      },
+      "timestamp": "2026-12-30 01:56:43.017000-07:00",
+      "type": "TaskStarted"
+    },
+    {
+      "id": 10,
+      "previousEventId": 9,
+      "taskSubmittedEventDetails": {
+        "output": "{\"ExecutedVersion\": \"$LATEST\", \"Payload\": {\"id\": \"f3936514-2c89-4630-a963-d31b1a4b7446\"}, \"SdkHttpMetadata\": {\"AllHttpHeaders\": {\"Connection\": [\"keep-alive\"], \"Content-Length\": [\"46\"], \"Content-Type\": [\"application/json\"], \"Date\": [\"Wed, 30 Dec 2026 08:56:50 GMT\"], \"X-Amz-Executed-Version\": [\"$LATEST\"], \"X-Amzn-Trace-Id\": [\"Root=1-6b34c742-2037a40b3028b8b11e9b47c0;Parent=0df5f4adc618c78e;Sampled=0;Lineage=2:35c1a8cd:0\"], \"x-amzn-Remapped-Content-Length\": [\"0\"], \"x-amzn-RequestId\": [\"9ed86d04-7516-483e-88b8-77136d1ffcf9\"]}, \"HttpHeaders\": {\"Connection\": \"keep-alive\", \"Content-Length\": \"46\", \"Content-Type\": \"application/json\", \"Date\": \"Wed, 30 Dec 2026 08:56:50 GMT\", \"X-Amz-Executed-Version\": \"$LATEST\", \"X-Amzn-Trace-Id\": \"Root=1-6b34c742-2037a40b3028b8b11e9b47c0;Parent=0df5f4adc618c78e;Sampled=0;Lineage=2:35c1a8cd:0\", \"x-amzn-Remapped-Content-Length\": \"0\", \"x-amzn-RequestId\": \"9ed86d04-7516-483e-88b8-77136d1ffcf9\"}, \"HttpStatusCode\": 200}, \"SdkResponseMetadata\": {\"RequestId\": \"9ed86d04-7516-483e-88b8-77136d1ffcf9\"}, \"StatusCode\": 200}",
+        "outputDetails": {
+          "truncated": false
+        },
+        "resource": "invoke.waitForTaskToken",
+        "resourceType": "lambda"
+      },
+      "timestamp": "2026-12-30 01:56:50.352000-07:00",
+      "type": "TaskSubmitted"
+    },
+    {
+      "id": 11,
+      "previousEventId": 10,
+      "taskSucceededEventDetails": {
+        "output": "{\"decidido_por\": \"<sub:aprobador>\", \"decision\": \"aprobar\", \"nivel\": \"gerente\"}",
+        "outputDetails": {
+          "truncated": false
+        },
+        "resource": "invoke.waitForTaskToken",
+        "resourceType": "lambda"
+      },
+      "timestamp": "2026-12-30 01:57:07.775000-07:00",
+      "type": "TaskSucceeded"
+    },
+    {
+      "id": 12,
+      "previousEventId": 11,
+      "stateExitedEventDetails": {
+        "name": "RegistrarToken",
+        "output": "{\"decision\": {\"decidido_por\": \"<sub:aprobador>\", \"decision\": \"aprobar\", \"nivel\": \"gerente\"}, \"id\": \"f3936514-2c89-4630-a963-d31b1a4b7446\", \"orden\": {\"estado\": \"PENDING_APPROVAL\", \"monto\": \"6088.20\", \"nivel_requerido\": \"comprador\", \"po_id\": 1, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\"}}, \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\", \"solicitante\": \"<sub:comprador>\"}}",
+        "outputDetails": {
+          "truncated": false
+        }
+      },
+      "timestamp": "2026-12-30 01:57:07.797000-07:00",
+      "type": "TaskStateExited"
+    },
+    {
+      "id": 13,
+      "previousEventId": 12,
+      "stateEnteredEventDetails": {
+        "input": "{\"decision\": {\"decidido_por\": \"<sub:aprobador>\", \"decision\": \"aprobar\", \"nivel\": \"gerente\"}, \"id\": \"f3936514-2c89-4630-a963-d31b1a4b7446\", \"orden\": {\"estado\": \"PENDING_APPROVAL\", \"monto\": \"6088.20\", \"nivel_requerido\": \"comprador\", \"po_id\": 1, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\"}}, \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\", \"solicitante\": \"<sub:comprador>\"}}",
+        "inputDetails": {
+          "truncated": false
+        },
+        "name": "EscribirDecision"
+      },
+      "timestamp": "2026-12-30 01:57:07.797000-07:00",
+      "type": "TaskStateEntered"
+    },
+    {
+      "id": 14,
+      "lambdaFunctionScheduledEventDetails": {
+        "input": "{\"decision\": {\"decidido_por\": \"<sub:aprobador>\", \"decision\": \"aprobar\", \"nivel\": \"gerente\"}, \"operacion\": \"decidir\", \"po_id\": 1}",
+        "inputDetails": {
+          "truncated": false
+        },
+        "resource": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionEscritor4DED88EF-ZxrwPw2bzBpP"
+      },
+      "previousEventId": 13,
+      "timestamp": "2026-12-30 01:57:07.797000-07:00",
+      "type": "LambdaFunctionScheduled"
+    },
+    {
+      "id": 15,
+      "previousEventId": 14,
+      "timestamp": "2026-12-30 01:57:07.911000-07:00",
+      "type": "LambdaFunctionStarted"
+    },
+    {
+      "id": 16,
+      "lambdaFunctionSucceededEventDetails": {
+        "output": "{\"estado\": \"APPROVED\", \"po_id\": 1}",
+        "outputDetails": {
+          "truncated": false
+        }
+      },
+      "previousEventId": 15,
+      "timestamp": "2026-12-30 01:57:08.367000-07:00",
+      "type": "LambdaFunctionSucceeded"
+    },
+    {
+      "id": 17,
+      "previousEventId": 16,
+      "stateExitedEventDetails": {
+        "name": "EscribirDecision",
+        "output": "{\"decision\": {\"decidido_por\": \"<sub:aprobador>\", \"decision\": \"aprobar\", \"nivel\": \"gerente\"}, \"id\": \"f3936514-2c89-4630-a963-d31b1a4b7446\", \"orden\": {\"estado\": \"PENDING_APPROVAL\", \"monto\": \"6088.20\", \"nivel_requerido\": \"comprador\", \"po_id\": 1, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\"}}, \"resultado\": {\"estado\": \"APPROVED\", \"po_id\": 1}, \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\", \"solicitante\": \"<sub:comprador>\"}}",
+        "outputDetails": {
+          "truncated": false
+        }
+      },
+      "timestamp": "2026-12-30 01:57:08.378000-07:00",
+      "type": "TaskStateExited"
+    },
+    {
+      "executionSucceededEventDetails": {
+        "output": "{\"decision\": {\"decidido_por\": \"<sub:aprobador>\", \"decision\": \"aprobar\", \"nivel\": \"gerente\"}, \"id\": \"f3936514-2c89-4630-a963-d31b1a4b7446\", \"orden\": {\"estado\": \"PENDING_APPROVAL\", \"monto\": \"6088.20\", \"nivel_requerido\": \"comprador\", \"po_id\": 1, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\"}}, \"resultado\": {\"estado\": \"APPROVED\", \"po_id\": 1}, \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de aprobación de punta a punta\", \"sku\": \"SKU-0011\", \"solicitante\": \"<sub:comprador>\"}}",
+        "outputDetails": {
+          "truncated": false
+        }
+      },
+      "id": 18,
+      "previousEventId": 17,
+      "timestamp": "2026-12-30 01:57:08.469000-07:00",
+      "type": "ExecutionSucceeded"
+    }
+  ],
+  "historial_vencida": [
+    {
+      "executionStartedEventDetails": {
+        "input": "{\"id\": \"71f04ea0-d2d2-4602-ab59-66c31c10cf04\", \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de vencimiento\", \"sku\": \"SKU-0012\", \"solicitante\": \"<sub:comprador>\"}}",
+        "inputDetails": {
+          "truncated": false
+        },
+        "roleArn": "arn:aws:iam::<account>:role/semana19-aprobacion-sfn"
+      },
+      "id": 1,
+      "previousEventId": 0,
+      "timestamp": "2026-12-30 01:57:15.518000-07:00",
+      "type": "ExecutionStarted"
+    },
+    {
+      "id": 2,
+      "previousEventId": 0,
+      "stateEnteredEventDetails": {
+        "input": "{\"id\": \"71f04ea0-d2d2-4602-ab59-66c31c10cf04\", \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de vencimiento\", \"sku\": \"SKU-0012\", \"solicitante\": \"<sub:comprador>\"}}",
+        "inputDetails": {
+          "truncated": false
+        },
+        "name": "EscribirPropuesta"
+      },
+      "timestamp": "2026-12-30 01:57:15.541000-07:00",
+      "type": "TaskStateEntered"
+    },
+    {
+      "id": 3,
+      "lambdaFunctionScheduledEventDetails": {
+        "input": "{\"operacion\": \"proponer\", \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de vencimiento\", \"sku\": \"SKU-0012\", \"solicitante\": \"<sub:comprador>\"}}",
+        "inputDetails": {
+          "truncated": false
+        },
+        "resource": "arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionEscritor4DED88EF-ZxrwPw2bzBpP"
+      },
+      "previousEventId": 2,
+      "timestamp": "2026-12-30 01:57:15.541000-07:00",
+      "type": "LambdaFunctionScheduled"
+    },
+    {
+      "id": 4,
+      "previousEventId": 3,
+      "timestamp": "2026-12-30 01:57:15.651000-07:00",
+      "type": "LambdaFunctionStarted"
+    },
+    {
+      "id": 5,
+      "lambdaFunctionSucceededEventDetails": {
+        "output": "{\"estado\": \"PENDING_APPROVAL\", \"monto\": \"2678.30\", \"nivel_requerido\": \"comprador\", \"po_id\": 2, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de vencimiento\", \"sku\": \"SKU-0012\"}}",
+        "outputDetails": {
+          "truncated": false
+        }
+      },
+      "previousEventId": 4,
+      "timestamp": "2026-12-30 01:57:15.987000-07:00",
+      "type": "LambdaFunctionSucceeded"
+    },
+    {
+      "id": 6,
+      "previousEventId": 5,
+      "stateExitedEventDetails": {
+        "name": "EscribirPropuesta",
+        "output": "{\"id\": \"71f04ea0-d2d2-4602-ab59-66c31c10cf04\", \"orden\": {\"estado\": \"PENDING_APPROVAL\", \"monto\": \"2678.30\", \"nivel_requerido\": \"comprador\", \"po_id\": 2, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de vencimiento\", \"sku\": \"SKU-0012\"}}, \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de vencimiento\", \"sku\": \"SKU-0012\", \"solicitante\": \"<sub:comprador>\"}}",
+        "outputDetails": {
+          "truncated": false
+        }
+      },
+      "timestamp": "2026-12-30 01:57:16-07:00",
+      "type": "TaskStateExited"
+    },
+    {
+      "id": 7,
+      "previousEventId": 6,
+      "stateEnteredEventDetails": {
+        "input": "{\"id\": \"71f04ea0-d2d2-4602-ab59-66c31c10cf04\", \"orden\": {\"estado\": \"PENDING_APPROVAL\", \"monto\": \"2678.30\", \"nivel_requerido\": \"comprador\", \"po_id\": 2, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de vencimiento\", \"sku\": \"SKU-0012\"}}, \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de vencimiento\", \"sku\": \"SKU-0012\", \"solicitante\": \"<sub:comprador>\"}}",
+        "inputDetails": {
+          "truncated": false
+        },
+        "name": "RegistrarToken"
+      },
+      "timestamp": "2026-12-30 01:57:16-07:00",
+      "type": "TaskStateEntered"
+    },
+    {
+      "id": 8,
+      "previousEventId": 7,
+      "taskScheduledEventDetails": {
+        "parameters": "{\"FunctionName\": \"arn:aws:lambda:us-east-1:<account>:function:semana19-computo-FuncionRegistrarTokenDF67B75B-mB39mnveFrlE\", \"Payload\": {\"id\": \"71f04ea0-d2d2-4602-ab59-66c31c10cf04\", \"orden\": {\"estado\": \"PENDING_APPROVAL\", \"monto\": \"2678.30\", \"nivel_requerido\": \"comprador\", \"po_id\": 2, \"propuesta\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de vencimiento\", \"sku\": \"SKU-0012\"}}, \"solicitud\": {\"cantidad\": 5, \"cedis\": 1, \"fecha_requerida\": \"2027-06-30\", \"motivo\": \"prueba de vencimiento\", \"sku\": \"SKU-0012\", \"solicitante\": \"<sub:comprador>\"}, \"token\": \"<task-token>\"}}",
+        "region": "us-east-1",
+        "resource": "invoke.waitForTaskToken",
+        "resourceType": "lambda",
+        "timeoutInSeconds": 300
+      },
+      "timestamp": "2026-12-30 01:57:16-07:00",
+      "type": "TaskScheduled"
+    },
+    {
+      "id": 9,
+      "previousEventId": 8,
+      "taskStartedEventDetails": {
+        "resource": "invoke.waitForTaskToken",
+        "resourceType": "lambda"
+      },
+      "timestamp": "2026-12-30 01:57:16.105000-07:00",
+      "type": "TaskStarted"
+    },
+    {
+      "id": 10,
+      "previousEventId": 9,
+      "taskSubmittedEventDetails": {
+        "output": "{\"ExecutedVersion\": \"$LATEST\", \"Payload\": {\"id\": \"71f04ea0-d2d2-4602-ab59-66c31c10cf04\"}, \"SdkHttpMetadata\": {\"AllHttpHeaders\": {\"Connection\": [\"keep-alive\"], \"Content-Length\": [\"46\"], \"Content-Type\": [\"application/json\"], \"Date\": [\"Wed, 30 Dec 2026 08:57:16 GMT\"], \"X-Amz-Executed-Version\": [\"$LATEST\"], \"X-Amzn-Trace-Id\": [\"Root=1-6b34c768-1a8ada3d4714dfe216bbd995;Parent=6ef73f28967f24e5;Sampled=0;Lineage=2:35c1a8cd:0\"], \"x-amzn-Remapped-Content-Length\": [\"0\"], \"x-amzn-RequestId\": [\"119f0775-e295-40d9-b453-d34c34fb9508\"]}, \"HttpHeaders\": {\"Connection\": \"keep-alive\", \"Content-Length\": \"46\", \"Content-Type\": \"application/json\", \"Date\": \"Wed, 30 Dec 2026 08:57:16 GMT\", \"X-Amz-Executed-Version\": \"$LATEST\", \"X-Amzn-Trace-Id\": \"Root=1-6b34c768-1a8ada3d4714dfe216bbd995;Parent=6ef73f28967f24e5;Sampled=0;Lineage=2:35c1a8cd:0\", \"x-amzn-Remapped-Content-Length\": \"0\", \"x-amzn-RequestId\": \"119f0775-e295-40d9-b453-d34c34fb9508\"}, \"HttpStatusCode\": 200}, \"SdkResponseMetadata\": {\"RequestId\": \"119f0775-e295-40d9-b453-d34c34fb9508\"}, \"StatusCode\": 200}",
+        "outputDetails": {
+          "truncated": false
+        },
+        "resource": "invoke.waitForTaskToken",
+        "resourceType": "lambda"
+      },
+      "timestamp": "2026-12-30 01:57:16.502000-07:00",
+      "type": "TaskSubmitted"
+    },
+    {
+      "id": 11,
+      "previousEventId": 10,
+      "taskTimedOutEventDetails": {
+        "error": "States.Timeout",
+        "resource": "invoke.waitForTaskToken",
+        "resourceType": "lambda"
+      },
+      "timestamp": "2026-12-30 02:02:16.105000-07:00",
+      "type": "TaskTimedOut"
+    },
+    {
+      "executionFailedEventDetails": {
+        "error": "States.Timeout"
+      },
+      "id": 12,
+      "previousEventId": 11,
+      "timestamp": "2026-12-30 02:02:16.239000-07:00",
+      "type": "ExecutionFailed"
+    }
+  ],
+  "lectura_aprobada": {
+    "modo": "leer_ordenes",
+    "ordenes": [
+      {
+        "decided_by": "<sub:aprobador>",
+        "decided_level": "gerente",
+        "po_id": 1,
+        "requested_by": "<sub:comprador>",
+        "required_level": "comprador",
+        "sku": "SKU-0011",
+        "status": "APPROVED"
+      }
+    ],
+    "por_estado": {
+      "APPROVED": 1
+    },
+    "privilegios": {
+      "copilot_ro": {
+        "DELETE": false,
+        "INSERT": false,
+        "SELECT": false,
+        "UPDATE": false
+      },
+      "order_writer": {
+        "DELETE": false,
+        "INSERT": true,
+        "SELECT": true,
+        "UPDATE": true
+      }
+    },
+    "solo_lectura": true
+  },
+  "pasos": [
+    {
+      "comprobacion": "the agent proposed the order",
+      "estado_de_la_tarea": "respondida",
+      "ok": true,
+      "paso": 0
+    },
+    {
+      "apariciones_del_token_en_logs": 0,
+      "comprobacion": "the state machine waits, with the token in DynamoDB and not in the logs",
+      "estado_de_la_ejecucion": "RUNNING",
+      "nivel_requerido": "comprador",
+      "ok": true,
+      "paso": 1,
+      "po_id": 1,
+      "token_en_dynamodb": true
+    },
+    {
+      "comprobacion": "the analyst gets 403 at the gateway",
+      "estado_despues": "RUNNING",
+      "http": 403,
+      "ok": true,
+      "paso": 2
+    },
+    {
+      "aprobador_distinto_del_solicitante": true,
+      "comprobacion": "the approver sees the order and approves it",
+      "estado_de_la_ejecucion": "SUCCEEDED",
+      "http": 200,
+      "ok": true,
+      "orden_vista": {
+        "cantidad": 5,
+        "cedis": 1,
+        "fecha_requerida": "2027-06-30",
+        "motivo": "prueba de aprobación de punta a punta",
+        "sku": "SKU-0011"
+      },
+      "paso": 3,
+      "respuesta": "aprobada"
+    },
+    {
+      "comprobacion": "order_writer wrote the row",
+      "escritor_se_conecta_como": [
+        "order_writer"
+      ],
+      "ok": true,
+      "orden": {
+        "decided_by": "<sub:aprobador>",
+        "decided_level": "gerente",
+        "po_id": 1,
+        "requested_by": "<sub:comprador>",
+        "required_level": "comprador",
+        "sku": "SKU-0011",
+        "status": "APPROVED"
+      },
+      "paso": 4,
+      "paso_escribir_decision": {
+        "estado": "APPROVED",
+        "po_id": 1
+      },
+      "privilegios": {
+        "copilot_ro": {
+          "DELETE": false,
+          "INSERT": false,
+          "SELECT": false,
+          "UPDATE": false
+        },
+        "order_writer": {
+          "DELETE": false,
+          "INSERT": true,
+          "SELECT": true,
+          "UPDATE": true
+        }
+      }
+    },
+    {
+      "aprobacion_tardia": "no_encontrada",
+      "aprobacion_tardia_http": 404,
+      "comprobacion": "an expired request does not write",
+      "decididas_antes": {
+        "APPROVED": 1,
+        "REJECTED": 0
+      },
+      "decididas_despues": {
+        "APPROVED": 1,
+        "REJECTED": 0
+      },
+      "error": "States.Timeout",
+      "estado_de_la_ejecucion": "FAILED",
+      "ok": true,
+      "orden": {
+        "decided_by": null,
+        "decided_level": null,
+        "po_id": 2,
+        "requested_by": "<sub:comprador>",
+        "required_level": "comprador",
+        "sku": "SKU-0012",
+        "status": "PENDING_APPROVAL"
+      },
+      "paso": 5
+    }
+  ],
+  "skus": [
+    "SKU-0011",
+    "SKU-0012"
+  ],
+  "tareas": [
+    {
+      "costo_usd": 0.013497000000000002,
+      "estado": "respondida",
+      "fin": 1798621004.066,
+      "herramientas": 1,
+      "id_tarea": "aprobacion-e2e-1",
+      "inicio": 1798620994.313,
+      "latencia_s": 9.75,
+      "pasos": 3,
+      "tokens_entrada": 9080,
+      "tokens_salida": 638
+    },
+    {
+      "costo_usd": 0.0131912,
+      "estado": "respondida",
+      "fin": 1798621041.335,
+      "herramientas": 1,
+      "id_tarea": "aprobacion-e2e-2",
+      "inicio": 1798621032.227,
+      "latencia_s": 9.11,
+      "pasos": 3,
+      "tokens_entrada": 9047,
+      "tokens_salida": 589
+    }
+  ],
+  "tope": {
+    "tokens": 100000,
+    "usd": 0.2
+  }
+}

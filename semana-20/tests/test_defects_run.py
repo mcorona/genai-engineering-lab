@@ -5,6 +5,7 @@ import importlib.util
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -136,7 +137,7 @@ def test_nothing_is_sent_with_another_configuration(live):
 # ---------------------------------------------------------------- the verdicts
 
 def verdicts(data, approval=APPROVAL, base=BASE):
-    return RUN.verdicts(data, approval, base)
+    return RUN.verdicts(data, approval, base, RUN.OPT.linea_base()._eval_aws().regla_semana10)
 
 
 def test_everything_right_closes_the_three_defects():
@@ -230,6 +231,21 @@ def test_the_report_writes_the_verdicts_from_the_saved_run(folder, capsys):
     assert RUN.main(["--report"]) == 0
 
 
+def test_the_verdicts_do_not_load_week_19_again_after_the_run(folder, monkeypatch):
+    """Live, on 2026-12-30: the run had loaded week 13's `agente`, and loading week 19's eval again failed."""
+    E = RUN.OPT.linea_base()._eval_aws()
+    (folder / "crudo_eval.json").write_text(json.dumps(raw([row(t["id"]) for t in E.tareas_ci()])), encoding="utf-8")
+
+    def after_the_run(argv, corrida):
+        monkeypatch.setattr(RUN.OPT, "linea_base", lambda: pytest.fail("week 19 is loaded again after the run"))
+        return 0
+    LB = RUN.OPT.linea_base()
+    monkeypatch.setattr(LB, "main", after_the_run)
+    monkeypatch.setattr(RUN.OPT, "linea_base", lambda: LB)
+    assert RUN.main(["--yes"]) == 1                                            # the approval check is missing
+    assert json.loads((folder / "verdicts.json").read_text(encoding="utf-8"))["language"]["status"] == "closed"
+
+
 def test_the_baseline_is_the_optimized_run_of_week_20():
     base = RUN.baseline()
     assert len(base) == 20 and sum(base.values()) == 16
@@ -239,7 +255,7 @@ def test_after_the_live_run_the_verdicts_are_written_and_a_failed_run_keeps_its_
     calls = []
 
     class Fake:
-        Corrida = staticmethod(lambda **k: calls.append(k) or "settings")
+        _eval_aws = staticmethod(lambda: SimpleNamespace(regla_semana10="rule"))
 
         @staticmethod
         def main(argv, corrida):
@@ -247,7 +263,7 @@ def test_after_the_live_run_the_verdicts_are_written_and_a_failed_run_keeps_its_
             return 0
     monkeypatch.setattr(RUN.OPT, "linea_base", lambda: Fake)
     monkeypatch.setattr(RUN, "run_settings", lambda LB: "settings")
-    monkeypatch.setattr(RUN, "report", lambda: 5)
+    monkeypatch.setattr(RUN, "report", lambda rule: 5 if rule == "rule" else pytest.fail("another rule"))
     assert RUN.main(["--yes"]) == 5 and calls == [(["--si"], "settings")]
     monkeypatch.setattr(Fake, "main", staticmethod(lambda argv, corrida: 7))
     assert RUN.main(["--yes"]) == 7

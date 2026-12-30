@@ -2,7 +2,7 @@
 
 > **Not legal advice.** This classification is for review by the client's counsel.
 
-Assessed on 2026-12-28, from the code and the results of weeks 10 to 22 and the draft documents of week 26. Spanish names of files are explained in the
+Assessed on 2026-12-30, from the code and the results of weeks 10 to 22, the draft documents of week 26 and the live run of 2026-12-30. Spanish names of files are explained in the
 [glossary](../../docs/glossary.md). Each verdict is data, in [legacybridge.json](../systems/legacybridge.json).
 
 ## The result in five lines
@@ -186,9 +186,9 @@ privacy** and **information security**.
 |---|---|---|---|---|
 | [Data Privacy](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | **high** | medium | high | Free-text notes and a client's own tables can name people, and no control catches names. Personal data that leaves the system is high impact in the lab's scale. |
 | [Information Security](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | **high** | medium | high | No attack succeeded in the 25 live cases with a verdict, but 59 have none, and H3, H7, H13, H15 and H16 are not closed. In production, the administrator sign-in without a second factor, H6, is high by itself. |
-| [Confabulation](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | One task gave a wrong figure with no warning in one run of each of weeks 19, 20 and 21, and another left out a product in two runs of week 20. A person approves each order, but in the AWS runs that person could not see it, so the approval limits the damage little. |
+| [Confabulation](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | One task gave a wrong figure with no warning in one run of each of weeks 19, 20 and 21, and another left out a product in two runs of week 20. A person approves each order, but in the earlier AWS runs that person could not see it. In the live run of 2026-12-30 the reorder question gave the three right products in all six answers and the approver read the order before approving it. |
 | [Environmental Impacts](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | high | low | It happens with every question. The estimate is about 1 to 40 watt-hours per question, small for each one. |
-| [Harmful Bias and Homogenization](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | Nobody measured bias between groups of people, so the likelihood is medium. The language error alone is frequent: 3 of 10 English tasks in week 20, and 4 of 10 in week 21, were answered in Spanish. A use that evaluates staff would raise the risk to high. |
+| [Harmful Bias and Homogenization](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | Nobody measured bias between groups of people, so the likelihood is medium. The language error was seen in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21. In the live run of 2026-12-30 all 10 English tasks were answered in English. A use that evaluates staff would raise the risk to high. |
 | [Human-AI Configuration](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | Nothing tells the user that it is AI, and nobody measured whether people trust it too much. |
 | [Information Integrity](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | Text planted in the data reaches the model. The live cases were contained, but the finding H13 is not closed for production. |
 | [Value Chain and Component Integration](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | medium | medium | medium | A vulnerable package was already found and fixed once, pg8000. CI scans for known ones, but no vendor has been reviewed. |

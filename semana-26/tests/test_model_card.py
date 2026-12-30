@@ -11,6 +11,8 @@ RUNS = {
     "AWS, week 20": ("Claude Haiku 4.5", "semana-20/resultados/optimizado_detalle.jsonl"),
     "AWS, week 21": ("Claude Haiku 4.5", "semana-21/resultados/dorado_ronda2_detalle.jsonl"),
     "Google Cloud, week 22": ("Gemini 3.5 Flash", "semana-22/resultados/corrida_gcp_detalle.jsonl"),
+    "AWS, week 26 live": ("Claude Haiku 4.5", "semana-26/results/live_aws/detail.jsonl"),
+
 }
 
 

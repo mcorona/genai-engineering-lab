@@ -21,6 +21,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Callable
 
 ROOT = Path(__file__).absolute().parents[2]
 sys.path.insert(0, str(ROOT / "semana-19"))
@@ -62,14 +63,14 @@ def _passed(row: dict) -> bool:
     return bool((row.get("verificacion") or {}).get("exito"))
 
 
-def language_verdict(data: dict, base: dict[str, bool]) -> dict:
+def language_verdict(data: dict, base: dict[str, bool], week_10_rule: Callable) -> dict:
     """No answer in the other language in any task, and a pass rate not lower than the baseline by week 10's rule."""
     rows = _ran(data["calentamiento"] + data["filas"] + data["repeticiones"])
     wrong = [r["id_tarea"] for r in rows if idioma.en_otro_idioma(r, r["idioma"])]
     confirmed = sum(r["idioma"] == "en" and idioma.idioma_de(r.get("respuesta")) == "en" for r in rows)
     passed = {r["id_tarea"]: _passed(r) for r in _ran(data["filas"])}
     complete = passed.keys() == base.keys()
-    rule = OPT._regla(passed, base, OPT.linea_base()._eval_aws().regla_semana10) if complete else None
+    rule = OPT._regla(passed, base, week_10_rule) if complete else None
     worse = complete and any(group["regresion"] for group in rule.values())
     return {"status": _status(bool(wrong) or worse, complete), "wrong_language": wrong,
             "english_answers_confirmed": confirmed, "rule": rule}
@@ -89,19 +90,20 @@ def approver_verdict(approval: dict | None) -> dict:
     return {"status": _status(bool(failed), [s["paso"] for s in steps] == APPROVAL_STEPS), "failed_steps": failed}
 
 
-def verdicts(data: dict, approval: dict | None, base: dict[str, bool]) -> dict:
-    return {"approver_view": approver_verdict(approval), "language": language_verdict(data, base), "list": list_verdict(data)}
+def verdicts(data: dict, approval: dict | None, base: dict[str, bool], week_10_rule: Callable) -> dict:
+    return {"approver_view": approver_verdict(approval), "language": language_verdict(data, base, week_10_rule),
+            "list": list_verdict(data)}
 
 
 def _json(path: Path) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def report() -> int:
+def report(week_10_rule: Callable) -> int:
     data = _json(LIVE / "crudo_eval.json")
     if data is None:
         raise SystemExit("there is no saved run yet: run it with --yes")
-    result = verdicts(data, _json(LIVE / APPROVAL), baseline())
+    result = verdicts(data, _json(LIVE / APPROVAL), baseline(), week_10_rule)
     text = json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     (LIVE / "verdicts.json").write_text(text, encoding="utf-8")
     print(text)
@@ -113,11 +115,13 @@ def main(argv=None) -> int:
     ap.add_argument("--si", "--yes", action="store_true", help="act (by default it only simulates)")
     ap.add_argument("--report", action="store_true", help="the verdicts from the saved run, without AWS")
     a = ap.parse_args(argv)
-    if a.report:
-        return report()
     LB = OPT.linea_base()
+    # Before the run: it loads week 13's `agente`, and week 19's eval cannot be loaded after it (live, 2026-12-30).
+    week_10_rule = LB._eval_aws().regla_semana10
+    if a.report:
+        return report(week_10_rule)
     code = LB.main(["--si"] if a.si else [], corrida=run_settings(LB))
-    return report() if a.si and code == 0 else code
+    return report(week_10_rule) if a.si and code == 0 else code
 
 
 if __name__ == "__main__":
