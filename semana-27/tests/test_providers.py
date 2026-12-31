@@ -2,6 +2,7 @@
 import importlib
 import subprocess
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -76,8 +77,31 @@ def test_exact_contract_gap_answer_is_allowed(providers):
     assert providers.defects(docs) == []
 
 
+@pytest.mark.parametrize("pid,topic,keys", [
+    ("aws", "subprocessors", {"dpa"}),
+    ("aws", "dpa_security", {"dpa", "soc", "iso", "iso42001"}),
+    ("aws", "ip_indemnity", {"terms", "models"}),
+    ("aws", "quotas_sla_exit", {"sla", "agreement", "dpa"}),
+    ("microsoft", "retention_abuse", {"howto", "hosting"}),
+    ("microsoft", "location", {"hosting", "regions"}),
+    ("microsoft", "deprecation", {"lifecycle", "schedule"}),
+    ("microsoft", "quotas_sla_exit", {"quotas", "hosting"}),
+])
+def test_answers_cite_the_pages_that_state_the_terms(providers, pid, topic, keys):
+    answer = providers.load_providers()[pid]["answers"][topic]
+    assert keys <= set(answer["sources"])
+    assert answer["text"] != providers.GAP
+
+
+@pytest.mark.parametrize("days,rejected", [(0, False), (1, True)])
+def test_reading_date_may_be_today_but_not_tomorrow(providers, days, rejected):
+    docs = providers.load_providers()
+    docs["aws"]["sources"]["faq"]["read_on"] = (date.today() + timedelta(days=days)).isoformat()
+    assert ("aws: source faq is dated in the future" in providers.defects(docs)) is rejected
+
+
 @pytest.mark.parametrize("field,value", [
-    ("url", None), ("url", ""), ("url", "http://aws.amazon.com/bedrock/faqs/"),
+    ("url", None),("url", ""), ("url", "http://aws.amazon.com/bedrock/faqs/"),
     ("url", "https://aws.amazon.com.evil.invalid/bedrock/faqs/"),
     ("url", "https://aws.amazon.com@evil.invalid/bedrock/faqs/"),
     ("url", "https://aws.amazon.com/bedrock/faqs/)[other](x"),
