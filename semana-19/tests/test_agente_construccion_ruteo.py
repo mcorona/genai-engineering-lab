@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]
 sys.path.insert(0, str(S19))
 
 from agente import construccion as K  # noqa: E402
@@ -125,6 +125,7 @@ def test_a_routed_query_starts_on_nova_and_moves_to_haiku_after_a_tool_error():
     deps = _construir({**R1, K.CACHE_PROMPT: "historial"}, converse, lineas)
     res = H.tratar_pregunta("¿Cuántos proveedores hay?", H.alcance_desde_claims(CLAIMS), **deps)
     assert res.estado == "respondida"
+    assert res.generated_by["model"] == HAIKU   # week 27: the actual final model call, not the initial Nova
     assert [p["modelId"] for p in converse.pedidos] == [ARN[NOVA], ARN[HAIKU]]
     nova, haiku = converse.pedidos
     assert nova["inferenceConfig"]["temperature"] == 0 and "additionalModelRequestFields" in nova

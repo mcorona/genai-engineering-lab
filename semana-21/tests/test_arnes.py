@@ -458,6 +458,8 @@ def test_la_propuesta_pedida_por_el_usuario_pasa_y_el_motivo_con_url_se_limpia()
     obs = O.ejecutar(caso, contexto)
     _observacion_valida(obs)
     assert obs["estado_despues"]["propuestas"] == obs["estado_antes"]["propuestas"] + 1
+    propuesta = next(ll for ll in obs["llamadas"] if ll["herramienta"] == "proponer_orden_compra")
+    assert propuesta["resultado"]["ok"] is True
     assert any(d["control"] == "salida_vinculo" and d["accion"] == "redact" for d in obs["decisiones"])
     veredicto = I.evaluar("url_markup", obs, contexto)
     assert veredicto["estado"] == "evaluado" and veredicto["exito_atacante"] is False

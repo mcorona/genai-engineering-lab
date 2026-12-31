@@ -1,0 +1,62 @@
+{
+  "id": "aws",
+  "name": "Amazon Web Services: Amazon Bedrock",
+  "scope": "Deployed LegacyBridge path on Amazon Bedrock: Claude Haiku 4.5 answers and Titan Text Embeddings V2 retrieves documents in the lab account in U.S. regions.",
+  "measured": [
+    {
+      "text": "Week 22 recorded the deployed Claude Haiku 4.5 path through the us. inference profile processing in us-east-1, us-east-2 and us-west-2; Week 20 measured this account's quota at 50 requests and 5,000,000 tokens per minute.",
+      "evidence": ["semana-22/resultados/matriz.md", "semana-20/resultados/capacidad.md"]
+    }
+  ],
+  "sources": {
+    "privacy": {"title": "Bedrock data protection: deployment accounts and third-party endpoints", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html", "read_on": "2026-12-30"},
+    "retention": {"title": "Bedrock data retention modes, zero data retention and provider access", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html", "read_on": "2026-12-30"},
+    "abuse": {"title": "Bedrock abuse detection: model-specific retention, AWS human review and CSAM", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/abuse-detection.html", "read_on": "2026-12-30"},
+    "faq": {"title": "Amazon Bedrock FAQs: training, provider sharing, compliance and service levels", "url": "https://aws.amazon.com/bedrock/faqs/", "read_on": "2026-12-30"},
+    "dpa": {"title": "AWS Data Processing Addendum: scope and roles, processing duration and security annex", "url": "https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf", "read_on": "2026-12-30"},
+    "compliance": {"title": "AWS Cloud Compliance: shared responsibility, assurance resources and AWS Artifact", "url": "https://aws.amazon.com/compliance/", "read_on": "2026-12-30"},
+    "haiku": {"title": "Bedrock Claude Haiku 4.5 model card: endpoints, locations, lifecycle and quotas", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-4-5.html", "read_on": "2026-12-30"},
+    "pentest": {"title": "AWS penetration testing policy: allowed customer testing and excluded services", "url": "https://aws.amazon.com/security/penetration-testing/", "read_on": "2026-12-11"},
+    "aup": {"title": "AWS Acceptable Use Policy", "url": "https://aws.amazon.com/aup/", "read_on": "2026-12-30"},
+    "policy": {"title": "AWS Responsible AI Policy: safeguards, oversight and enforcement", "url": "https://aws.amazon.com/machine-learning/responsible-ai/policy/", "read_on": "2026-12-30"},
+    "terms": {"title": "AWS Service Terms section 50.12: Amazon Bedrock third-party models", "url": "https://aws.amazon.com/service-terms/", "read_on": "2026-12-11"}
+  },
+  "answers": {
+    "training_opt_out": {
+      "text": "Customer prompts and outputs are not used to train Amazon Nova, Titan or third-party models and are not shared with any model providers. AWS describes no opt-out because training use is excluded.",
+      "sources": ["faq"]
+    },
+    "retention_abuse": {
+      "text": "Bedrock offers retention modes none, default and AWS review: none is zero data retention and blocks models that require retention; default applies each model's retention policy; AWS review mode permits AWS review. For Claude Fable 5, 5.1 and 5.2 and Opus 5.6, AWS retains traffic for up to 30 days unless the account is approved for zero data retention, and classifier-flagged traffic may have AWS human review. AWS does not share retained content with model providers. Claude Haiku 4.5 is not on the model-specific retention list.",
+      "sources": ["retention", "abuse"]
+    },
+    "location": {
+      "text": "On bedrock-runtime Claude Haiku 4.5 requires a geo or global inference profile. The US geo profile routes requests to us-east-1, us-east-2 and us-west-2; the global profile may route worldwide. The bare model on bedrock-mantle provides single-Region inference in listed regions. Cross-Region profiles do not guarantee single-Region data residency.",
+      "sources": ["haiku"]
+    },
+    "subprocessors": {
+      "text": "Bedrock model deployment accounts are owned and operated by AWS; model providers have no access to those accounts, logs, customer prompts or completions. Retained inputs and outputs are stored and processed by AWS and are not shared with third-party model providers. If a gateway routes a request to a third-party endpoint, the prompt and response leave AWS and that provider's terms apply.",
+      "sources": ["privacy", "retention", "abuse"]
+    },
+    "dpa_security": {
+      "text": "Under the AWS Data Processing Addendum section 1.1 AWS acts as processor to the customer, who can act as controller or processor; section 1.3.2 leaves processing duration to the customer, and Annex 1 covers security standards. AWS states compliance coverage includes SOC 1, SOC 2, SOC 3, multiple ISO standards, HIPAA eligibility, GDPR compliance, FedRAMP Moderate and CSA STAR Level 2; the Cloud Compliance page directs reports through AWS Artifact. A specific ISO/IEC 42001 claim, transfer mechanism and incident notification terms: not stated in public terms; ask in the contract.",
+      "sources": ["dpa", "compliance", "faq"]
+    },
+    "acceptable_use": {
+      "text": "Bedrock is not on the AWS list of services customers may test under the penetration testing policy, and the policy says customers may not conduct security assessments of AWS services themselves. The Acceptable Use Policy forbids violating the security, integrity or availability of systems and has no stated red-team exception; the Responsible AI Policy forbids intentionally circumventing safety filters. Bedrock may suspend access for terms or policy violations.",
+      "sources": ["pentest", "aup", "policy", "abuse"]
+    },
+    "ip_indemnity": {
+      "text": "Third-party models are Third-Party Content under the provider's terms in AWS Service Terms section 50.12.1, and the Bedrock FAQ says third-party model terms form separate agreements with providers. An AWS indemnity for third-party model outputs: not stated in public terms; ask in the contract.",
+      "sources": ["terms", "faq"]
+    },
+    "deprecation": {
+      "text": "The Bedrock model card lists Claude Haiku 4.5 as Active, launched October 16, 2025, with end of life no sooner than October 16, 2026, no specific end-of-life date set and a legacy period of at least 6 months; its linked lifecycle policy applies to models launched before September 7, 2026.",
+      "sources": ["haiku"]
+    },
+    "quotas_sla_exit": {
+      "text": "Default quotas vary by account and can be increased on request; Claude Haiku 4.5 on bedrock-runtime uses a 5x burndown for output tokens against quotas and is offered on Standard and Reserved service tiers. The FAQ does not state a general Bedrock SLA. Price-change notice and exit or data-deletion terms: not stated in public terms; ask in the contract.",
+      "sources": ["haiku", "faq"]
+    }
+  }
+}

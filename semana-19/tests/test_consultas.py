@@ -11,7 +11,7 @@ import pytest
 import sys
 from pathlib import Path
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]
 sys.path.insert(0, str(S19))
 
 from consultas import api, worker  # noqa: E402

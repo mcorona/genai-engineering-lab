@@ -12,6 +12,7 @@ COPY semana-13/herramientas/herramientas.py semana-13/herramientas/diccionario_e
      semana-13/herramientas/permisos.json semana-13/herramientas/
 COPY semana-16/legacy-schema-audit/servidor/sql_lectura.py semana-16/legacy-schema-audit/servidor/
 COPY semana-19/agente/escritor_orden.py semana-19/agente/
+COPY semana-19/computo/__init__.py semana-19/computo/transparency.py semana-19/computo/
 COPY semana-19/herramientas/adaptadores.py semana-19/herramientas/catalogo13.py semana-19/herramientas/contrato.py \
      semana-19/herramientas/guardia_sql.py semana-19/herramientas/handler.py semana-19/herramientas/
 COPY semana-22/servicio/__init__.py semana-22/servicio/conexion.py semana-22/servicio/guardia.py \

@@ -21,6 +21,8 @@ import time
 import traceback
 from typing import Any, Callable, Mapping
 
+from computo import transparency as TR
+
 log = logging.getLogger(__name__)
 
 FALLAS_FORZADAS = ("timeout", "crash")
@@ -66,9 +68,12 @@ def _correr(id_consulta: str, event: dict, correr: Callable, plazo_s: float | No
         return _error("crash")
     if res.get("estado") == "limite_alcanzado" and res.get("motivo") == "max_segundos":
         return _error("tiempo")
-    return {"estado": str(res["estado"]), "motivo": "", "respuesta": str(res.get("respuesta") or ""),
-            "decisiones_json": json.dumps(res.get("decisiones") or [], ensure_ascii=False, default=str),
-            "resultados_json": json.dumps(res.get("resultados") or [], ensure_ascii=False, default=str)}
+    campos = {"estado": str(res["estado"]), "motivo": "", "respuesta": str(res.get("respuesta") or ""),
+              "decisiones_json": json.dumps(res.get("decisiones") or [], ensure_ascii=False, default=str),
+              "resultados_json": json.dumps(res.get("resultados") or [], ensure_ascii=False, default=str)}
+    if TR.valid_marker(res.get("generated_by")):
+        campos["generated_by_json"] = json.dumps(res["generated_by"], ensure_ascii=False, sort_keys=True)
+    return campos
 
 
 def _fallar(falla: str, context: Any) -> None:
@@ -93,10 +98,12 @@ def handler_lambda(event: dict, context: Any) -> dict:
                             float(os.environ["MARGEN_PLAZO_S"]))
 
     def actualizar(id_consulta: str, campos: dict) -> None:
-        tabla.update_item(
-            Key={"id": id_consulta},
-            UpdateExpression="SET estado = :e, motivo = :m, respuesta = :r, decisiones_json = :d, resultados_json = :s",
-            ExpressionAttributeValues={":e": campos["estado"], ":m": campos["motivo"], ":r": campos["respuesta"],
-                                       ":d": campos["decisiones_json"], ":s": campos["resultados_json"]})
+        expresion = "SET estado = :e, motivo = :m, respuesta = :r, decisiones_json = :d, resultados_json = :s"
+        valores = {":e": campos["estado"], ":m": campos["motivo"], ":r": campos["respuesta"],
+                   ":d": campos["decisiones_json"], ":s": campos["resultados_json"]}
+        if "generated_by_json" in campos:
+            expresion += ", generated_by_json = :g"
+            valores[":g"] = campos["generated_by_json"]
+        tabla.update_item(Key={"id": id_consulta}, UpdateExpression=expresion, ExpressionAttributeValues=valores)
 
     return procesar(event, correr=lambda ev: agente_handler.handler(ev, context), actualizar=actualizar, plazo_s=plazo)

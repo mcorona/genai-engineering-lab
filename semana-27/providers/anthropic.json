@@ -1,0 +1,59 @@
+{
+  "id": "anthropic",
+  "name": "Anthropic: Claude API direct",
+  "scope": "Contract reference only: LegacyBridge does not call the direct Anthropic API. These public terms are recorded for a client that buys Claude directly.",
+  "measured": [
+    {
+      "text": "No live endpoint or quota was measured. LegacyBridge does not use the direct Anthropic API; the Week 27 plan treats it as a contract reference, not an application path.",
+      "evidence": ["semana-27/Fas6Sema27.md"]
+    }
+  ],
+  "sources": {
+    "terms": {"title": "Anthropic Commercial Terms of Service: ownership, training, confidentiality and indemnity", "url": "https://www.anthropic.com/legal/commercial-terms", "read_on": "2026-12-30"},
+    "privacy": {"title": "Anthropic commercial data retention: default 30 days, exceptions and zero retention", "url": "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data", "read_on": "2026-12-30"},
+    "dpa": {"title": "Anthropic Data Processing Addendum: roles, security, incident notice, transfers and deletion", "url": "https://www.anthropic.com/legal/data-processing-addendum", "read_on": "2026-12-30"},
+    "aup": {"title": "Anthropic Usage Policy: guardrails, authorization and security research", "url": "https://www.anthropic.com/legal/aup", "read_on": "2026-12-11"},
+    "trust": {"title": "Anthropic Trust Center: compliance matrix and restricted document library", "url": "https://trust.anthropic.com/", "read_on": "2026-12-30"},
+    "deprecations": {"title": "Anthropic model deprecations: lifecycle, notice and Claude Haiku 4.5 status", "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "read_on": "2026-12-30"},
+    "residency": {"title": "Anthropic data residency: inference geo and workspace geo controls", "url": "https://platform.claude.com/docs/en/manage-claude/data-residency", "read_on": "2026-12-30"},
+    "limits": {"title": "Anthropic API rate limits: usage tiers, spend caps and limit increases", "url": "https://platform.claude.com/docs/en/api/rate-limits", "read_on": "2026-12-30"}
+  },
+  "answers": {
+    "training_opt_out": {
+      "text": "Under Commercial Terms B, Anthropic may not train models on Customer Content from Services; the customer keeps Inputs and owns Outputs, with Anthropic assigning its interest in Outputs. A separate opt-out procedure: not stated in public terms; ask in the contract.",
+      "sources": ["terms"]
+    },
+    "retention_abuse": {
+      "text": "Anthropic automatically deletes API inputs and outputs within 30 days of receipt or generation, except services with longer retention chosen by the customer, separate zero data retention agreements, Usage Policy enforcement (up to 2 years for violating inputs and outputs and up to 7 years for safety scores), legal compliance and feedback data kept for 5 years. Who can access retained data: not stated in public terms; ask in the contract.",
+      "sources": ["privacy"]
+    },
+    "location": {
+      "text": "The Claude API defaults inference geo to global, which may run in any available geography, and offers us for inference only in the United States; workspace geo is currently only us. Claude Haiku 4.5 does not support the inference geo parameter, which is available on Claude 4.6 and later models.",
+      "sources": ["residency"]
+    },
+    "subprocessors": {
+      "text": "Anthropic is the processor under DPA B.1 and uses subprocessors in Schedule 4 under general authorization (C.1). Anthropic must give reasonable notice before a subprocessor accesses Customer Data and the customer may object within 15 days (C.3). Anthropic itself is the model maker and processes Customer Data under the DPA and confidentiality terms.",
+      "sources": ["dpa", "terms"]
+    },
+    "dpa_security": {
+      "text": "Under the DPA the customer is controller and Anthropic processor (B.1); Schedule 2 includes AES-256, TLS 1.2 or later, MFA, role-based access, endpoint detection and annual penetration testing, and annual independent audits include SOC 2 reports on request (E.1 and F.1). Anthropic notifies a Security Breach within 48 hours after awareness (G.1), uses standard contractual clauses Modules Two and Three for transfers (I.1), and returns or deletes data within 30 days of termination if requested, subject to exceptions (H.1). The Trust Center lists compliance coverage including SOC 2 Type 2, ISO/IEC 27001 and ISO/IEC 42001 for most commercial products; sensitive documents require request access.",
+      "sources": ["dpa", "trust"]
+    },
+    "acceptable_use": {
+      "text": "The Anthropic Usage Policy applies to customers accessing Claude through cloud providers and authorized resellers, and forbids bypassing guardrails within Anthropic products, including by jailbreaking or prompt injection, without prior authorization from Anthropic. Its section on compromising systems does not prohibit security research, testing or tool development conducted on systems the customer owns or operates.",
+      "sources": ["aup"]
+    },
+    "ip_indemnity": {
+      "text": "Under Commercial Terms B the customer keeps Inputs and owns Outputs and Anthropic assigns its interest. Section K provides indemnities for covered claims subject to exclusions and process, and section K.5 makes indemnification the sole remedy for covered third-party claims.",
+      "sources": ["terms"]
+    },
+    "deprecation": {
+      "text": "The Anthropic model deprecations page lists Claude Haiku 4.5 (claude-haiku-4-5-20251001) as Active, with retirement not sooner than October 15, 2026; Anthropic gives at least 60 days notice before retiring publicly released models and emails active deployments. Partner-operated platforms such as Bedrock and Google-managed Claude set their own schedules.",
+      "sources": ["deprecations"]
+    },
+    "quotas_sla_exit": {
+      "text": "The Claude API assigns organizations to Start, Build, Scale or Custom usage tiers automatically from usage history and account standing; each tier has requests and token limits and monthly spend caps, with increases requested in the Console. Commercial Terms H.1 allows price changes 30 days after posting or on Notice, whichever is earlier. Service level commitments: not stated in public terms; ask in the contract. The DPA returns or deletes data within 30 days after termination if requested, subject to exceptions (H.1).",
+      "sources": ["limits", "terms", "dpa"]
+    }
+  }
+}

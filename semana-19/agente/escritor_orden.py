@@ -16,6 +16,8 @@ from __future__ import annotations
 import datetime as dt
 import re
 
+from computo import transparency as TR
+
 SKU_RE = re.compile(r"SKU-\d{4}")
 FECHA_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 NIVELES = ("comprador", "gerente", "director")      # po_level_rank: 1, 2, 3
@@ -120,6 +122,9 @@ def proponer_orden(solicitud: dict, conectar) -> dict:
     """INSERT of the pending order. Returns its id, amount and required level, as the database computed them, and the
     proposal as it was stored (week 26): what the approver sees is the order, not the text of the request."""
     p = validar_propuesta(solicitud)
+    marca = solicitud.get("generated_by")
+    if marca is not None and not TR.valid_marker(marca):
+        raise ValueError("generated_by inválido")
 
     def trabajo(con):
         return con.run(
@@ -130,9 +135,12 @@ def proponer_orden(solicitud: dict, conectar) -> dict:
     po_id, estado, monto, nivel = _en_transaccion(conectar, trabajo)[0]
     if estado != "PENDING_APPROVAL" or nivel not in NIVELES:
         raise RuntimeError("la base no dejó la orden pendiente con un nivel válido")
+    propuesta = {"sku": p["sku"], "cantidad": p["qty"], "motivo": p["reason"], "cedis": p["warehouse"],
+                 "fecha_requerida": p["required_date"]}
+    if marca is not None:
+        propuesta["generated_by"] = marca
     return {"po_id": int(po_id), "estado": estado, "monto": str(monto), "nivel_requerido": nivel,
-            "propuesta": {"sku": p["sku"], "cantidad": p["qty"], "motivo": p["reason"], "cedis": p["warehouse"],
-                          "fecha_requerida": p["required_date"]}}
+            "propuesta": propuesta}
 
 
 def decidir_orden(po_id, decision: dict, conectar) -> dict:

@@ -20,6 +20,11 @@ import json
 import os
 import time
 
+try:  # package import in the repository; top-level module in the approval Lambda's asset
+    from . import transparency as TR
+except ImportError:  # pragma: no cover - exercised only in the deployed layout
+    import transparency as TR
+
 TTL_SEGUNDOS = 24 * 3600      # the wait of the state machine is shorter than this (see the stack)
 RANGO = {"comprador": 1, "gerente": 2, "director": 3}   # computo/tokens.py and po_level_rank in the database
 CLAIM_NIVEL = "nivel_aprobacion"
@@ -34,7 +39,12 @@ def _propuesta(orden: dict) -> dict:
     propuesta = orden.get("propuesta")
     if not isinstance(propuesta, dict) or not isinstance(orden.get("monto"), str) or set(CAMPOS_PROPUESTA) - set(propuesta):
         raise ValueError("falta lo que el aprobador tiene que ver")
-    return {campo: propuesta[campo] for campo in CAMPOS_PROPUESTA}
+    vista = {campo: propuesta[campo] for campo in CAMPOS_PROPUESTA}
+    if "generated_by" in propuesta:
+        if not TR.valid_marker(propuesta["generated_by"]):
+            raise ValueError("generated_by inválido")
+        vista["generated_by"] = propuesta["generated_by"]
+    return vista
 
 
 def registrar(evento: dict, tabla, ahora=time.time) -> dict:
@@ -77,8 +87,12 @@ def ver(id_solicitud: str, tabla, *, aprobador: str, nivel: str | None, ahora=ti
         return {"estado": negado}
     if not _tiene_detalle(fila):
         return {"estado": "orden_sin_detalle"}
+    try:
+        propuesta = _propuesta({"monto": fila["monto"], "propuesta": json.loads(fila["propuesta_json"])})
+    except (TypeError, ValueError):
+        return {"estado": "orden_sin_detalle"}
     return {"id": id_solicitud, "po_id": int(fila["po_id"]), "monto": fila["monto"], "nivel_requerido": fila["nivel_requerido"],
-            "vence": int(fila["expira"]), "propuesta": json.loads(fila["propuesta_json"])}
+            "vence": int(fila["expira"]), "propuesta": propuesta}
 
 
 def _validar_decision(decision: str, motivo) -> None:

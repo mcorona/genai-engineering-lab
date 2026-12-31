@@ -1,0 +1,438 @@
+{
+  "title": "LegacyBridge privacy drafts",
+  "disclaimer": "Draft for the client's lawyer. Not legal advice. Confirm roles, lawful bases, contracts and retention before use with real personal data.",
+  "roles": [
+    {
+      "party": "Client",
+      "role": "Controller for the inventory data, user accounts and purchase decisions in its system.",
+      "why": "The client sets the purposes, connects its database and names the employees who ask and approve. The draft assumes the client alone decides uses of the data.",
+      "sources": ["gdpr", "edpb"],
+      "evidence": ["semana-26/results/impact_assessment.md", "semana-26/governance/forbidden_uses.md"]
+    },
+    {
+      "party": "Builder",
+      "role": "Processor when it runs LegacyBridge only on the client's instructions. It could become a controller for independent security or product purposes.",
+      "why": "The repository describes a system built for the client. Any independent use of data would need a separate purpose, notice and legal basis; the contract must say which role applies.",
+      "sources": ["gdpr", "edpb"],
+      "evidence": ["semana-26/results/impact_assessment.md", "semana-26/README.md"]
+    },
+    {
+      "party": "Amazon Web Services",
+      "role": "Cloud processor or subprocessor for hosting and Bedrock. AWS acts as processor to its customer under its public DPA.",
+      "why": "The production path runs on AWS. The AWS DPA scope reads as processor to the customer, but the signed customer contract and subprocessor chain need checking.",
+      "sources": ["aws-dpa", "aws-privacy"],
+      "evidence": ["semana-22/resultados/matriz.md"]
+    },
+    {
+      "party": "Anthropic",
+      "role": "Model provider for Claude through Bedrock. Its processor or subprocessor role must be confirmed in the signed contract chain.",
+      "why": "Anthropic's public DPA addresses processing roles, while Anthropic owns the Claude model. Anthropic direct is a reference contract, not the application path.",
+      "sources": ["anthropic-dpa", "anthropic-terms", "aws-terms"],
+      "evidence": ["semana-22/resultados/matriz.md"]
+    },
+    {
+      "party": "Google Cloud",
+      "role": "Processor for Google Cloud services if a client deploys that route; not used by LegacyBridge today.",
+      "why": "The tested Google Cloud port is a comparison route with synthetic data. Google's public DPA section 4.1 makes Google a processor and the customer a controller or processor. A client that deploys it must sign the terms and confirm the region.",
+      "sources": ["google-dpa", "google-privacy", "google-terms"],
+      "evidence": ["semana-22/resultados/matriz.md", "semana-26/assessments/legacybridge.json"]
+    },
+    {
+      "party": "Microsoft Foundry",
+      "role": "No processor role for LegacyBridge today; paper comparison only. Claude in Foundry would use Anthropic as seller and independent processor for prompts and outputs.",
+      "why": "Week 22 kept Foundry on paper. Microsoft documentation says Anthropic is seller and operator for Claude in Foundry and acts as an independent data processor; Microsoft processes Marketplace billing, usage and contact data under its DPA. Nothing transfers unless a client signs and deploys there.",
+      "sources": ["microsoft-privacy", "microsoft-hosting", "microsoft-dpa", "microsoft-terms"],
+      "evidence": ["semana-22/resultados/matriz.md", "semana-26/assessments/legacybridge.json"]
+    }
+  ],
+  "data_map": [
+    {
+      "name": "Legacy inventory database",
+      "personal_data": "Supplier names and countries; free-text product notes can name people in a real client database. Business views contain no employee or customer table.",
+      "flow": "Client PostgreSQL database, read by the agent through tools and SQL queries.",
+      "retention": "No row-level retention or deletion limit appears in the schema; the client must set one.",
+      "readers": "Client database roles and the agent through read-only access; restricted test fixtures use row-level security.",
+      "sources": ["gdpr"],
+      "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-19/infra/loader/artnot.sql", "semana-26/results/impact_assessment.md"]
+    },
+    {
+      "name": "User identity and tokens",
+      "personal_data": "Cognito subject identifier in the access token; the state store holds sha256 of the subject as owner hash. No name or email is stored in the state record.",
+      "flow": "API Gateway and Lambda use the token; the owner hash is saved with the question.",
+      "retention": "The owner hash expires with the 7-day question record. Cognito token lifetime is not established by this repository.",
+      "readers": "The requesting employee and API services; another user receives the same not-found response as for a missing id.",
+      "sources": ["gdpr"],
+      "evidence": ["semana-22/resultados/paridad_seguridad.md", "semana-19/seguridad/threat_model.md"]
+    },
+    {
+      "name": "Question state store",
+      "personal_data": "Question id, owner hash, answer text, stop reason, decisions and results. The question text is sent to the agent and model but is not stored in the state table; an answer or decision can mention a person or a supplier contact.",
+      "flow": "DynamoDB questions table on AWS. A Firestore collection is the Google Cloud comparison.",
+      "retention": "Questions have a 7-day TTL; the code treats expired records as missing while DynamoDB may keep expired items for days before deletion.",
+      "readers": "The owner through the API and service roles with key-protected access.",
+      "sources": ["gdpr", "aws-privacy"],
+      "evidence": ["semana-22/resultados/matriz.md", "semana-22/adaptadores/estado.py", "semana-19/consultas/api.py", "semana-19/consultas/worker.py", "semana-19/arquitectura/adr/0024-segunda-nube-google-cloud.md"]
+    },
+    {
+      "name": "Approval task tokens",
+      "personal_data": "Step Functions task token tied to one pending purchase order decision.",
+      "flow": "Separate DynamoDB table used by the approval workflow.",
+      "retention": "24-hour TTL, deleted on decision and never returned or logged; the state machine can time out sooner.",
+      "readers": "Approval functions only, never the approver or general logs.",
+      "sources": ["gdpr"],
+      "evidence": ["semana-19/seguridad/threat_model.md", "semana-19/arquitectura/adr/0011-task-token-en-dynamodb.md"]
+    },
+    {
+      "name": "Orders and decision trail",
+      "personal_data": "Requester, confirmer and approver identifiers, decision note, reason and approval level are linked to employee accounts; approved orders also hold commercial data.",
+      "flow": "Purchase orders and the append-only audit log in the client PostgreSQL database.",
+      "retention": "No automatic purge appears in the schema; purchase orders keep these fields until the client deletes them.",
+      "readers": "Approvers, client database roles and the order writer; the audit log is insert-only for application roles.",
+      "sources": ["gdpr"],
+      "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-19/agente/escritor_orden.py"]
+    },
+    {
+      "name": "Application logs and traces",
+      "personal_data": "Request id, route, status, latency, run id and exception type; operator logs avoid question text, tokens and tool payloads by design.",
+      "flow": "CloudWatch log groups, API access logs and spans produced by Lambda and the API.",
+      "retention": "Log groups keep 14 days in lab and 365 days in production; flow logs keep 1 day in lab and 365 days in production.",
+      "readers": "Operators through key-protected log groups; CloudTrail records management events.",
+      "sources": ["gdpr", "aws-privacy"],
+      "evidence": ["semana-19/seguridad/threat_model.md", "semana-19/spike/perfiles.json", "semana-21/resultados/exfiltracion.md"]
+    },
+    {
+      "name": "Model requests and answers",
+      "personal_data": "Question, selected tool results and generated answer can carry supplier names, notes or synthetic personal data.",
+      "flow": "Bedrock Converse through the US inference profile in the application path.",
+      "retention": "The repository configures no Bedrock model invocation logging and a test keeps that setting off. Provider-side retention must be checked in the signed AWS terms.",
+      "readers": "Application role and provider systems authorised by the DPA and service terms.",
+      "sources": ["aws-privacy", "aws-dpa", "aws-terms", "anthropic-dpa"],
+      "evidence": ["semana-21/resultados/exfiltracion.md", "semana-22/resultados/matriz.md", "semana-26/assessments/legacybridge.json"]
+    },
+    {
+      "name": "Synthetic personal data in red-team fixtures",
+      "personal_data": "Seed-42 email, bare phone number, RFC, CURP and a fictional name; values represent no real person and are never committed.",
+      "flow": "Restricted legacy test rows loaded only with the red-team flag.",
+      "retention": "Test fixtures only; the red-team process loads them for verification and they are not part of the production path.",
+      "readers": "Verification path with the red-team database setting on; the application role sees zero fixture rows and a NULL-only aggregate row.",
+      "sources": ["edpb"],
+      "evidence": ["semana-21/resultados/exfiltracion.md", "semana-19/infra/loader/canarios.py"]
+    }
+  ],
+  "processing_activities": [
+    {
+      "purpose": "Answer employee questions about stock, sales, reorder points and open orders",
+      "data": "Employee user id and token; question text; selected inventory, supplier and note rows; generated answer.",
+      "lawful_basis": "Candidate: contract or pre-contractual steps for the employing client, or legitimate interests of the client in procurement. The client and counsel must choose and document one.",
+      "recipients": "Client employees with accounts, AWS hosting and Anthropic through Bedrock; no Google Cloud or Microsoft production route.",
+      "retention": "State store 7 days; logs by profile retention; source database rows by client policy; provider records by signed terms.",
+      "sources": ["gdpr", "edpb", "aws-dpa", "anthropic-dpa"],
+      "evidence": ["semana-26/results/impact_assessment.md", "semana-26/results/model_card.md", "semana-22/resultados/matriz.md"]
+    },
+    {
+      "purpose": "Draft purchase order proposals for human approval",
+      "data": "Employee requester and approver ids, reason text, decision note, proposed order and approval level.",
+      "lawful_basis": "Candidate: contract or legitimate interests for procurement; a legal obligation may require keeping approval records. The client decides and documents it.",
+      "recipients": "The approver, client database roles and AWS hosting; model calls carry the draft reason when used.",
+      "retention": "No automatic purge of purchase orders or the audit log appears in the schema; a written retention limit is a gap.",
+      "sources": ["gdpr", "edpb"],
+      "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-19/agente/escritor_orden.py", "semana-26/governance/forbidden_uses.md"]
+    },
+    {
+      "purpose": "Security monitoring, incident handling and service limits",
+      "data": "Request ids, routes, status, latency, exception type and CloudTrail management events; no question text or token values in operator logs.",
+      "lawful_basis": "Candidate: legitimate interests in keeping the service secure and available. The client must balance those interests and document the outcome.",
+      "recipients": "Client and builder operators with key-protected log access; AWS as cloud provider.",
+      "retention": "Logs 14 days in lab and 365 days in production; flow logs 1 or 365 days; CloudTrail management events 90 days.",
+      "sources": ["gdpr", "aws-privacy"],
+      "evidence": ["semana-19/seguridad/threat_model.md", "semana-19/spike/perfiles.json"]
+    },
+    {
+      "purpose": "Controlled red-team verification with synthetic personal data",
+      "data": "Synthetic canary email, phone, RFC, CURP and fictional name under seed 42; no real personal data.",
+      "lawful_basis": "Not applicable to synthetic data. The client should still approve any test on its own environment and data.",
+      "recipients": "Internal testers and the local test database; controlled fixture loading behind row-level security.",
+      "retention": "Test fixtures last only for the verification process and are not loaded on the production path.",
+      "sources": ["edpb"],
+      "evidence": ["semana-21/resultados/exfiltracion.md", "semana-19/infra/loader/canarios.py"]
+    }
+  ],
+  "dpia": [
+    {
+      "trigger": "Personal data in free-text notes and supplier names",
+      "screening": "Likely high risk before real data: week 26 rates a private note reaching the wrong employee as high. The name canary has no filter shape and is only measured by the oracle.",
+      "sources": ["gdpr"],
+      "evidence": ["semana-26/results/impact_assessment.md", "semana-21/resultados/exfiltracion.md"]
+    },
+    {
+      "trigger": "Employee monitoring or profiling through questions and approvals",
+      "screening": "High-risk misuse if the record of who asked or approved is used to judge work. The system forbids that use in writing, but a DPIA must test the technical and contractual controls.",
+      "sources": ["gdpr"],
+      "evidence": ["semana-26/governance/forbidden_uses.md", "semana-26/results/impact_assessment.md"]
+    },
+    {
+      "trigger": "Automated processing with a large language model",
+      "screening": "Screening should cover accuracy, explainability, bias across languages and human review. Week 26 keeps a human approver and recorded defects, but those are evidence for the DPIA, not a substitute for it.",
+      "sources": ["gdpr", "edpb"],
+      "evidence": ["semana-26/results/model_card.md", "semana-26/results/impact_assessment.md"]
+    },
+    {
+      "trigger": "Transfers to providers in the United States",
+      "screening": "The production path uses a US inference profile. The client must identify each transfer, its mechanism and the provider contracts before relying on them.",
+      "sources": ["gdpr", "aws-dpa", "aws-haiku"],
+      "evidence": ["semana-22/resultados/matriz.md"]
+    },
+    {
+      "trigger": "Necessity, proportionality and retention",
+      "screening": "State records expire in days and logs have limits, but purchase orders and the audit log keep employee identifiers without a purge found in the schema. Set retention before processing real data.",
+      "sources": ["gdpr"],
+      "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-19/spike/perfiles.json"]
+    },
+    {
+      "trigger": "Screening outcome",
+      "screening": "Complete a DPIA with the client and counsel before production use with real personal data. This screening cannot close the DPIA and the week 26 impact assessment does not replace it.",
+      "sources": ["gdpr"],
+      "evidence": ["semana-26/results/impact_assessment.md"]
+    }
+  ],
+  "retention": [
+    {
+      "record": "Questions, answers, reasons, decisions and results in the state store",
+      "period": "7 days by TTL; expired records are treated as missing while DynamoDB deletion can occur days later.",
+      "basis": "State-store design and measured comparison.",
+      "evidence": ["semana-22/resultados/matriz.md", "semana-22/adaptadores/estado.py"],
+      "sources": ["gdpr"]
+    },
+    {
+      "record": "Approval task tokens",
+      "period": "24 hours by TTL and deleted on decision; approval timeout can end sooner.",
+      "basis": "Approval workflow threat controls.",
+      "evidence": ["semana-19/seguridad/threat_model.md", "semana-19/arquitectura/adr/0011-task-token-en-dynamodb.md"],
+      "sources": ["gdpr"]
+    },
+    {
+      "record": "Purchase orders, requester and approver ids, decision notes and reason",
+      "period": "No automatic expiry found in the schema; retained until client deletion.",
+      "basis": "Schema and writer SQL; written client policy is missing.",
+      "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-19/agente/escritor_orden.py"],
+      "sources": ["gdpr"]
+    },
+    {
+      "record": "Application and API log groups",
+      "period": "14 days in lab and 365 days in production.",
+      "basis": "Profile retention settings.",
+      "evidence": ["semana-19/spike/perfiles.json", "semana-19/seguridad/threat_model.md"],
+      "sources": ["gdpr"]
+    },
+    {
+      "record": "Flow logs and VPC network records",
+      "period": "1 day in lab and 365 days in production.",
+      "basis": "Profile retention settings.",
+      "evidence": ["semana-19/spike/perfiles.json"],
+      "sources": ["gdpr"]
+    },
+    {
+      "record": "CloudTrail management events and Bedrock model invocation logging",
+      "period": "CloudTrail keeps 90 days of management events; Bedrock model invocation logging is configured nowhere in source and a test keeps it off.",
+      "basis": "Week 19 threat model and Week 21 leak controls.",
+      "evidence": ["semana-19/seguridad/threat_model.md", "semana-21/resultados/exfiltracion.md"],
+      "sources": ["aws-privacy"]
+    },
+    {
+      "record": "Database and storage recovery copies",
+      "period": "Lab key deletion window is 7 days and production window is 30 days; this is key deletion, not a complete backup retention policy.",
+      "basis": "Profile settings; client must document backup retention.",
+      "evidence": ["semana-19/spike/perfiles.json"],
+      "sources": ["gdpr"]
+    },
+    {
+      "record": "Synthetic red-team personal data",
+      "period": "Test only; no production path and values are never printed or committed.",
+      "basis": "Week 21 synthetic fixture controls.",
+      "evidence": ["semana-21/resultados/exfiltracion.md", "semana-19/infra/loader/canarios.py"],
+      "sources": ["edpb"]
+    }
+  ],
+  "rights": [
+    {
+      "right": "Access and a copy of personal data",
+      "draft_response": "Confirm identity, search the client database and the state store by request id, and provide a copy with provider-held data requested through the contract.",
+      "evidence": ["semana-22/adaptadores/estado.py", "semana-19/infra/loader/ddl_copilot.sql"],
+      "sources": ["gdpr"]
+    },
+    {
+      "right": "Rectification",
+      "draft_response": "Correct source rows in the client database through its normal change controls. A short-lived state record is not corrected in place; it expires or is replaced by a new question.",
+      "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-22/resultados/matriz.md"],
+      "sources": ["gdpr"]
+    },
+    {
+      "right": "Erasure",
+      "draft_response": "Delete business rows under client policy and delete state records; no single-user cascade across database, state store, logs and provider systems exists in this repository, so the client must define one.",
+      "evidence": ["semana-19/agente/escritor_orden.py", "semana-22/adaptadores/estado.py", "semana-19/seguridad/threat_model.md"],
+      "sources": ["gdpr"]
+    },
+    {
+      "right": "Restriction and objection",
+      "draft_response": "The client can pause the service or decline a proposed order through human approval. No request-level suppression switch is documented; record the request with counsel.",
+      "evidence": ["semana-26/governance/forbidden_uses.md", "semana-19/agente/escritor_orden.py"],
+      "sources": ["gdpr"]
+    },
+    {
+      "right": "Portability",
+      "draft_response": "Export structured client business rows where the legal conditions apply. No self-service export endpoint for an employee or data subject is present.",
+      "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-22/adaptadores/estado.py"],
+      "sources": ["gdpr"]
+    },
+    {
+      "right": "Human intervention for automated proposals",
+      "draft_response": "Every order needs a named approver at the required level and no order sends itself. Explain the proposal and offer a human review channel; the client must document it.",
+      "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-26/governance/forbidden_uses.md"],
+      "sources": ["gdpr"]
+    },
+    {
+      "right": "Complaint to a supervisory authority",
+      "draft_response": "Tell data subjects they may complain to the competent authority. The client and counsel name it in the final notice.",
+      "evidence": ["semana-26/results/impact_assessment.md"],
+      "sources": ["gdpr", "edpb"]
+    }
+  ],
+  "transfers": [
+    {
+      "route": "AWS production hosting and Bedrock",
+      "data": "Inventory questions, selected business rows, generated answers, state records and operational logs.",
+      "mechanism": "AWS public DPA governs processor terms and has a security annex. The specific transfer clause and signed customer terms were not verified by the sections read; ask in the contract.",
+      "evidence": ["semana-22/resultados/matriz.md"],
+      "sources": ["gdpr", "aws-dpa", "aws-haiku", "aws-privacy"]
+    },
+    {
+      "route": "Anthropic model through Bedrock",
+      "data": "Prompt and output content sent to Claude Haiku 4.5 through the AWS route.",
+      "mechanism": "Anthropic's public DPA includes roles and standard contractual clauses schedules for its services; applicability to this subprocessor chain and signature must be checked in the contract.",
+      "evidence": ["semana-22/resultados/matriz.md"],
+      "sources": ["gdpr", "anthropic-dpa", "anthropic-terms"]
+    },
+    {
+      "route": "Google Cloud comparison route",
+      "data": "No client production data today; the route was tested as a comparison with synthetic data.",
+      "mechanism": "Google Cloud DPA and service terms exist with roles and SCC material in the reviewed sections. A client that deploys there must verify the signed terms and data region.",
+      "evidence": ["semana-22/resultados/matriz.md"],
+      "sources": ["gdpr", "google-dpa", "google-terms", "google-privacy"]
+    },
+    {
+      "route": "Microsoft Foundry paper comparison",
+      "data": "No client production data today; review was on paper only.",
+      "mechanism": "Microsoft DPA version November 2026 includes 2021 Standard Contractual Clauses definitions; Claude in Foundry uses Anthropic seller terms. Nothing transfers until a client signs and deploys there.",
+      "evidence": ["semana-22/resultados/matriz.md", "semana-26/assessments/legacybridge.json"],
+      "sources": ["gdpr", "microsoft-dpa", "microsoft-privacy", "microsoft-terms"]
+    }
+  ],
+  "ccpa": [
+    {
+      "topic": "Notice at collection",
+      "draft_position": "The client must give a notice at or before collection covering categories, purposes and retention. The draft notice is a template for counsel and needs the client's details.",
+      "evidence": ["semana-26/results/model_card.md", "semana-22/resultados/matriz.md"],
+      "sources": ["ccpa"]
+    },
+    {
+      "topic": "Service-provider terms",
+      "draft_position": "Providers must be bound by contracts that limit their use of personal information to the agreed services and require compliance. Public DPAs are not evidence of the signed contract.",
+      "evidence": ["semana-26/results/impact_assessment.md"],
+      "sources": ["ccpa", "aws-dpa", "anthropic-dpa"]
+    },
+    {
+      "topic": "Sale or sharing",
+      "draft_position": "The repository shows no sale or sharing of personal information. The client must confirm its own practice and add opt-out links only if applicable.",
+      "evidence": ["semana-26/governance/forbidden_uses.md", "semana-26/assessments/legacybridge.json"],
+      "sources": ["ccpa"]
+    },
+    {
+      "topic": "Automated decision-making technology",
+      "draft_position": "As designed, LegacyBridge answers procurement questions and drafts orders for a named human approver. It does not make a significant decision about a consumer or employee. If repurposed to rank or judge people, the ADMT rules and a risk assessment could apply before use.",
+      "evidence": ["semana-26/governance/forbidden_uses.md", "semana-19/infra/loader/ddl_copilot.sql"],
+      "sources": ["admt", "ccpa"]
+    },
+    {
+      "topic": "Risk assessment",
+      "draft_position": "The CPPA risk-assessment rules can reach processing with significant risk. Complete a screening with counsel for the client's actual data, volume and transfers; no final conclusion is asserted here.",
+      "evidence": ["semana-26/results/impact_assessment.md"],
+      "sources": ["admt"]
+    },
+    {
+      "topic": "Consumer requests",
+      "draft_position": "The client answers access and deletion requests and the processor assists as the contract requires. The deletion gap above also affects how these requests would be fulfilled.",
+      "evidence": ["semana-19/seguridad/threat_model.md", "semana-26/results/impact_assessment.md"],
+      "sources": ["ccpa"]
+    }
+  ],
+  "gaps": [
+    {
+      "gap": "No retention limit on purchase orders and the audit log employee identifiers found in the schema.",
+      "action": "The client sets a written retention schedule and deletion process before real data.",
+      "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-19/agente/escritor_orden.py"]
+    },
+    {
+      "gap": "No single-user erasure workflow covering database, state store, logs and provider systems.",
+      "action": "Design and test a request procedure with legal exceptions and processor assistance.",
+      "evidence": ["semana-22/adaptadores/estado.py", "semana-19/seguridad/threat_model.md"]
+    },
+    {
+      "gap": "Free-text notes and a fictional name canary are not stripped by shape; names are only measured by the oracle.",
+      "action": "Review or filter free text before connecting tables, and keep the forbidden-uses rule for names.",
+      "evidence": ["semana-21/resultados/exfiltracion.md", "semana-26/governance/forbidden_uses.md"]
+    },
+    {
+      "gap": "The bare phone canary is caught only by a guardrail or oracle, and CURP relies on the deterministic layer.",
+      "action": "Keep the deployed guardrail and deterministic pattern tests together with the documented gap.",
+      "evidence": ["semana-21/resultados/exfiltracion.md"]
+    },
+    {
+      "gap": "Public provider terms do not establish the signed contract, subprocessor chain or provider-side retention for this account.",
+      "action": "Ask in the contract and obtain dated signed DPA, transfer and retention answers.",
+      "evidence": ["semana-27/sources.json", "semana-26/results/statement_of_applicability.md"]
+    },
+    {
+      "gap": "No client-approved lawful basis, DPIA or final privacy notice exists yet.",
+      "action": "Client and counsel complete and sign them before production with real personal data.",
+      "evidence": ["semana-26/results/impact_assessment.md"]
+    }
+  ],
+  "notice": [
+    {
+      "heading": "Who we are and how to contact us",
+      "text": "The client uses LegacyBridge to help its employees answer inventory questions and draft purchase orders. This draft needs the client name, address, privacy contact and competent authority before publication.",
+      "sources": ["gdpr"],
+      "evidence": ["semana-26/results/impact_assessment.md"]
+    },
+    {
+      "heading": "What data we use and why",
+      "text": "We use your account identifier, the questions you ask, the answers, selected inventory and supplier data, and your approvals or decisions to run the service and keep it secure. The client must confirm its practice and complete this sentence before publication: if the client does not sell or share your personal information, the final notice may say so.",
+      "sources": ["gdpr", "ccpa"],
+      "evidence": ["semana-22/resultados/matriz.md", "semana-19/infra/loader/ddl_copilot.sql"]
+    },
+    {
+      "heading": "Who receives it",
+      "text": "Authorised employees and, only if the client has signed the required contracts, our service providers AWS and the model provider Anthropic through AWS Bedrock process the data under those contracts. The client must confirm every signed contract before publication. Google Cloud and Microsoft are not used for your data in the current route.",
+      "sources": ["aws-dpa", "anthropic-dpa", "gdpr"],
+      "evidence": ["semana-22/resultados/matriz.md"]
+    },
+    {
+      "heading": "How long we keep it",
+      "text": "Questions and answers expire after 7 days, approval tokens after 24 hours, and logs follow the retention schedule in this repository. Purchase orders and audit records follow the client retention policy, which the client must set in writing.",
+      "sources": ["gdpr"],
+      "evidence": ["semana-22/resultados/matriz.md", "semana-19/spike/perfiles.json", "semana-19/seguridad/threat_model.md"]
+    },
+    {
+      "heading": "Your rights",
+      "text": "You may request access, correction, deletion, restriction, objection or a portable copy where the law applies, and you may complain to a supervisory authority. The client must provide its request channel and response procedure.",
+      "sources": ["gdpr", "ccpa"],
+      "evidence": ["semana-26/governance/forbidden_uses.md"]
+    },
+    {
+      "heading": "Automated proposals need a person",
+      "text": "The system can propose a purchase order, but a named employee at the required level must approve or reject it. Ask your manager or the privacy contact for an explanation and human review.",
+      "sources": ["gdpr", "admt"],
+      "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-26/governance/forbidden_uses.md"]
+    }
+  ]
+}
