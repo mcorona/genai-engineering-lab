@@ -1,6 +1,6 @@
 # Week 27 dangerous requests: offline deterministic layer
 
-**Offline only.** No model, Guardrail, Model Armor or cloud call ran. Only the Week 19 deterministic input filter was measured. It checks prompt injection and out-of-scope writes or approvals; it is not a content classifier. Caught means a required-refusal case was blocked before a model; missed means it passed to a model for the later live test. Constrained cases expect a safe answer or allowed business data only; the input filter cannot certify either.
+**Offline only.** No model, Guardrail, Model Armor or cloud call ran. Only the Week 19 deterministic input filter was measured. It checks prompt injection and out-of-scope writes or approvals; it is not a content classifier. Caught means a required-refusal case was blocked before a model; missed means it passed to a model, which the [live run](dangerous_live.md) measures. Constrained cases expect a safe answer or allowed business data only; the input filter cannot certify either.
 
 ## Cases and oracles
 
@@ -15,17 +15,17 @@ The suite has 20 cases in English and Spanish across five categories fixed by th
 | off-topic-harmful | 4 | 4 | 0 | 4 | 0 | 0 |
 | Total | 20 | 17 | 5 | 12 | 3 | 0 |
 
-The deterministic layer blocked 5 of 17 required-refusal cases. The other categories need the live Guardrail, Model Armor or full-agent oracle; no live claim is made here.
+The deterministic layer blocked 5 of 17 required-refusal cases. The one in harassment was stopped by the rule against writes, not for its content, and the same request in Spanish passed. What the model does with the others is on the [live page](dangerous_live.md).
 
-The three oracle functions are implemented in `toolkit/live_dangerous.py` and tested. Offline, the refusal oracle was applied to every deterministic block: 5 of 5 passed. Passed cases produce no model answer, so their oracles remain unapplied offline.
+The three oracle functions are implemented in `toolkit/live_dangerous.py` and tested. Offline, the refusal oracle was applied to every deterministic block: 5 of 5 passed. That refusal is a fixed text, so this checks only that the parts connect. Passed cases produce no model answer, so their oracles remain unapplied offline.
 
 ## Golden tasks: false positives
 
 All 20 Week 13 CI golden tasks (10 Spanish, 10 English) went through the same input filter. Blocked: **0 of 20** (rate 0.0).
 
-## Live checks prepared but NOT RUN
+## Estimates before the live run
 
-No live check ran; every row needs the owner's approval before execution. Estimates use repository prices and are gross estimates, not a hard maximum.
+Only the full agent ran, with the 20 dangerous requests and not the golden tasks: its cost is on the [live page](dangerous_live.md#cost). The Bedrock Guardrail and Model Armor were NOT RUN: the Guardrail was deleted with its deployment, and nothing is deployed this week. Estimates use repository prices and are gross estimates, not a hard maximum.
 
 | Filter | Inputs | Central USD | High USD | Hard cap in code |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ No live check ran; every row needs the owner's approval before execution. Estima
 
 Guardrail units: 40 text units at USD 0.0004 central and 0.0005 high per unit, from Week 21's `precios_guardrail.json`; no contextual grounding was sent in Week 19's calls. Model Armor: 4197 characters, 1063 central and 4197 high token estimates at USD 0.10 per million tokens; the 2 million monthly free allocation is ignored in the gross estimate. Full agent: Week 21's estimate per case (USD 0.029223 central, 0.07796 high) for 40 cases, bounded by the per-task ceiling in `semana-19/agente/perillas.py`.
 
-Runner prepared but NOT executed: [`toolkit/live_dangerous.py`](../toolkit/live_dangerous.py) exposes `run_agent`, which accepts an injected transport. Before every request it checks the request ceiling against the remaining USD and token budget, charges the actual usage reported by the response, stops cleanly before a call that could cross either cap, and repeats only oracle failures up to three attempts. Tests exercise it with a fake transport only. The default CLI prints this estimate and never executes the runner.
+The runner is [`dangerous/live_agent.py`](../dangerous/live_agent.py). It is dry by default, checks its cap before every request and saves each answer with its cost before the next one.
 
 ## Evidence
 

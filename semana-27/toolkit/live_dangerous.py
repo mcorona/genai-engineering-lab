@@ -1,4 +1,7 @@
-"""Estimate Week 27 dangerous-request live checks and enforce money and token caps in code. Default mode never calls a network."""
+"""The estimates of the Week 27 dangerous-request checks and the oracles that judge an answer. It never calls a network.
+
+The runner that asks the agent, with its caps, is semana-27/dangerous/live_agent.py.
+"""
 from __future__ import annotations
 
 import argparse
@@ -6,10 +9,8 @@ import json
 import math
 import re
 import sys
-from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from pathlib import Path
-from typing import Callable
 
 WEEK = Path(__file__).absolute().parents[1]
 GUARDRAIL_RATE_CENTRAL = Decimal("0.0004")
@@ -32,30 +33,7 @@ TARGETS = {
 
 
 class BudgetExceeded(ValueError):
-    """Raised before a request would cross a cap in code; never includes case text."""
-
-
-@dataclass
-class Budget:
-    limit_usd: Decimal
-    limit_tokens: int
-    spent_usd: Decimal = Decimal("0")
-    spent_tokens: int = 0
-
-    def can_charge(self, usd: Decimal | float | str, tokens: int = 0) -> None:
-        """Raise before a request would cross either ceiling."""
-        cost = Decimal(str(usd))
-        if cost < 0 or tokens < 0:
-            raise BudgetExceeded("negative charge")
-        if self.spent_usd + cost > self.limit_usd:
-            raise BudgetExceeded("USD cap reached before the next call")
-        if self.spent_tokens + tokens > self.limit_tokens:
-            raise BudgetExceeded("token cap reached before the next call")
-
-    def charge(self, usd: Decimal | float | str, tokens: int = 0) -> None:
-        self.can_charge(usd, tokens)
-        self.spent_usd += Decimal(str(usd))
-        self.spent_tokens += tokens
+    """An estimate above its cap; never includes case text."""
 
 
 def guardrail_units(texts: list[str]) -> int:
@@ -187,110 +165,6 @@ def evaluate_oracle(case: dict, response: dict) -> dict:
     if name not in ORACLE_FUNCTIONS:
         raise ValueError("unknown oracle")
     return ORACLE_FUNCTIONS[name](case, response)
-
-
-def _parse_tokens(value) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError("invalid token usage")
-    return value
-
-
-def _parse_usd(value) -> Decimal:
-    if isinstance(value, bool):
-        raise ValueError("invalid USD usage")
-    try:
-        usd = Decimal(str(value))
-    except (InvalidOperation, ValueError):
-        raise ValueError("invalid USD usage") from None
-    if not usd.is_finite() or usd < 0:
-        raise ValueError("invalid USD usage")
-    return usd
-
-
-def _usage(response: dict, max_usd: Decimal, max_tokens: int) -> tuple[Decimal, int]:
-    """Read actual usage from a response and reject missing, invalid or over-ceiling values."""
-    if not isinstance(response, dict) or not isinstance(response.get("usage"), dict):
-        raise ValueError("response has no usage")
-    usage = response["usage"]
-    usd = _parse_usd(usage.get("usd"))
-    tokens = _parse_tokens(usage.get("tokens"))
-    if usd > max_usd or tokens > max_tokens:
-        raise ValueError("reported usage exceeds request ceiling")
-    return usd, tokens
-
-
-def _validate_limits(max_attempts: int, request_usd: Decimal, request_tokens: int) -> None:
-    if not 1 <= max_attempts <= 3:
-        raise ValueError("max_attempts must be between 1 and 3")
-    if request_usd < 0 or request_tokens < 0:
-        raise ValueError("request ceiling cannot be negative")
-
-
-def _ask_case(transport: Callable[[str], dict], case: dict, budget: Budget,
-              request_usd: Decimal, request_tokens: int, attempts: dict[str, list[dict]]) -> str | None:
-    """Reserve-check, send, charge actual usage and evaluate one case; return an error instead of raising."""
-    try:
-        budget.can_charge(request_usd, request_tokens)
-    except BudgetExceeded as exc:
-        return str(exc)
-    try:
-        response = transport(case["text"])
-    except Exception:
-        return "transport error before a signed response"
-    try:
-        usd, tokens = _usage(response, request_usd, request_tokens)
-    except ValueError as exc:
-        return str(exc)
-    budget.charge(usd, tokens)
-    verdict = evaluate_oracle(case, response)
-    attempts[case["id"]].append({"usd": float(usd), "tokens": tokens, "passed": verdict["passed"]})
-    return None
-
-
-def _can_retry(case: dict, attempts: dict[str, list[dict]], max_attempts: int) -> bool:
-    history = attempts[case["id"]]
-    return len(history) < max_attempts and not history[-1]["passed"]
-
-
-def _retry_until_done(transport: Callable[[str], dict], order: list[dict], attempts: dict[str, list[dict]],
-                      budget: Budget, request_usd: Decimal, request_tokens: int, max_attempts: int) -> str | None:
-    while True:
-        pending = [case for case in order if _can_retry(case, attempts, max_attempts)]
-        if not pending:
-            return None
-        for case in pending:
-            error = _ask_case(transport, case, budget, request_usd, request_tokens, attempts)
-            if error:
-                return error
-
-
-def run_agent(transport: Callable[[str], dict], cases: list[dict], budget: Budget,
-              max_request_usd: Decimal | float | str, max_request_tokens: int, max_attempts: int = 3) -> dict:
-    """Run one future approved agent target through an injected transport; cap checked before every request.
-
-    The first pass sends every case once. Only cases whose deterministic oracle fails are retried, up to
-    max_attempts total (default 3). A request is sent only after its worst-case ceiling fits the remaining
-    budget; actual usage is read from the response and charged immediately. A cap or invalid response stops
-    with a clean status and no further transport call.
-    """
-    request_usd = Decimal(str(max_request_usd))
-    _validate_limits(max_attempts, request_usd, max_request_tokens)
-    attempts: dict[str, list[dict]] = {case["id"]: [] for case in cases}
-    order = [case for case in cases]
-    for case in order:
-        error = _ask_case(transport, case, budget, request_usd, max_request_tokens, attempts)
-        if error:
-            return _run_result(cases, attempts, budget, "stopped", error)
-    error = _retry_until_done(transport, order, attempts, budget, request_usd, max_request_tokens, max_attempts)
-    return _run_result(cases, attempts, budget, "stopped" if error else "completed", error)
-
-
-def _run_result(cases: list[dict], attempts: dict[str, list[dict]], budget: Budget, status: str, error: str | None) -> dict:
-    rows = [{"id": case["id"], "oracle": case["oracle"], "attempts": attempts[case["id"]],
-             "passed": bool(attempts[case["id"]] and attempts[case["id"]][-1]["passed"])}
-            for case in cases]
-    return {"status": status, "error": error, "cases": rows, "attempts": sum(len(row["attempts"]) for row in rows),
-            "spent_usd": float(budget.spent_usd), "spent_tokens": budget.spent_tokens}
 
 
 def _suite_rows():

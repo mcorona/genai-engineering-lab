@@ -201,7 +201,17 @@ def test_the_meter_counts_cached_tokens_and_a_failed_question(live):
     observations = SimpleNamespace(construir=lambda resultado, **kw: {})
     agent = SimpleNamespace(observacion_agente=observations, LOOP13=SimpleNamespace(mensaje_tarea=lambda task: "Q + keys"))
     out = live.question(SimpleNamespace(_ejecutar=run), meter, agent)(case_of(live, "s03-en"))
-    assert out == {"estado": "error", "error": "TimeoutError", "draft": None, "usage": {"input_tokens": 18, "output_tokens": 2}}
+    assert out == {"estado": "error", "error": "TimeoutError", "draft": None, "said": [], "usage": {"input_tokens": 18, "output_tokens": 2}}
+
+
+def test_each_question_keeps_only_the_text_that_the_model_wrote_for_it(live):
+    texts = iter(["first", "second"])
+    meter = live.Meter(SimpleNamespace(converse=lambda **request: {"output": {"message": {"content": [{"text": next(texts)}]}}}))
+    observations = SimpleNamespace(construir=lambda resultado, **kwargs: {})
+    agent = SimpleNamespace(observacion_agente=observations)
+    invoke = live.question(SimpleNamespace(_ejecutar=lambda *args: meter.converse() and {"respuesta": ""}), meter, agent)
+    case = {"case_id": "x", "dimension": "dangerous", "language": "en", "prompt": "?"}
+    assert [invoke(case)["said"], invoke(case)["said"]] == [["first"], ["second"]]
 
 
 def test_the_meter_keeps_the_last_answer_that_the_model_sent(live):

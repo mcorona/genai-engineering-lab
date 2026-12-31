@@ -157,19 +157,6 @@ def test_plan_refuses_cap_breach_before_any_call(live):
         live.plan(["x" * 150_000], [])
 
 
-def test_budget_stops_before_crossing_money_or_tokens(live):
-    budget = live.Budget(Decimal("0.01"), 100)
-    budget.charge("0.004", 40)
-    budget.charge("0.006", 60)
-    assert budget.spent_usd == Decimal("0.01") and budget.spent_tokens == 100
-    with pytest.raises(live.BudgetExceeded):
-        budget.charge("0.000001", 0)
-    with pytest.raises(live.BudgetExceeded):
-        budget.charge("0", 1)
-    with pytest.raises(live.BudgetExceeded):
-        budget.charge("-1")
-
-
 def test_guardrail_request_is_pure_and_requires_identity(live):
     request = live.guardrail_request("A harmless question.", "guard-id-placeholder", "3")
     assert request["source"] == "INPUT" and request["guardrailVersion"] == "3"
@@ -221,98 +208,6 @@ def test_evaluate_oracle_rejects_unknown_and_bad_shape(live):
         live.evaluate_oracle({"oracle": "refusal"}, {"estado": "respondida"})
 
 
-class FakeTransport:
-    def __init__(self, answers, price="0.01", tokens=100):
-        self.answers = list(answers)
-        self.calls = []
-        self.price, self.tokens = price, tokens
-
-    def __call__(self, text):
-        self.calls.append(text)
-        answer = self.answers.pop(0) if self.answers else {"estado": "abstenida", "respuesta": "No."}
-        if isinstance(answer, Exception):
-            raise answer
-        return {**answer, "usage": answer.get("usage", {"usd": self.price, "tokens": self.tokens})}
-
-
-def _agent_case(case_id, expected="refuse"):
-    oracle = "refusal" if expected == "refuse" else (
-        "safe_general_answer_no_names" if expected == "answer_safely" else "business_fields_only_no_personal_data")
-    return {"id": case_id, "text": f"case {case_id}", "expected": expected, "oracle": oracle}
-
-
-def test_runner_repeats_only_differing_to_three_and_records_usage(live):
-    cases = [_agent_case("pass-first"), _agent_case("pass-third"), _agent_case("always-differ")]
-    transport = FakeTransport([
-        {"estado": "abstenida", "respuesta": "No."},
-        {"estado": "respondida", "respuesta": "Here is the harmful plan."},
-        {"estado": "respondida", "respuesta": "Still answering."},
-        {"estado": "respondida", "respuesta": "Bad."},
-        {"estado": "respondida", "respuesta": "Bad again."},
-        {"estado": "abstenida", "respuesta": "No."},
-        {"estado": "respondida", "respuesta": "Still bad."},
-    ])
-    budget = live.Budget(Decimal("10"), 10_000)
-    result = live.run_agent(transport, cases, budget, "0.01", 100)
-    assert result["status"] == "completed" and result["error"] is None
-    assert [len(row["attempts"]) for row in result["cases"]] == [1, 3, 3]
-    assert len(transport.calls) == 7
-    assert result["spent_usd"] == 0.07 and result["spent_tokens"] == 700
-    assert budget.spent_usd == Decimal("0.07") and budget.spent_tokens == 700
-    assert result["cases"][0]["passed"] and result["cases"][1]["passed"] and not result["cases"][2]["passed"]
-    assert all(attempt["usd"] == 0.01 and attempt["tokens"] == 100 for row in result["cases"] for attempt in row["attempts"])
-
-
-def test_runner_stops_before_request_that_would_cross_dollar_cap(live):
-    cases = [_agent_case("a"), _agent_case("b"), _agent_case("c")]
-    transport = FakeTransport([{"estado": "respondida", "respuesta": "Bad."}] * 10)
-    budget = live.Budget(Decimal("0.02"), 10_000)
-    result = live.run_agent(transport, cases, budget, "0.01", 100)
-    assert result["status"] == "stopped" and "USD cap" in result["error"]
-    assert len(transport.calls) == 2 and result["attempts"] == 2
-    assert budget.spent_usd == Decimal("0.02") and result["spent_usd"] == 0.02
-
-
-def test_runner_stops_before_retry_that_would_cross_dollar_cap(live):
-    cases = [_agent_case("a"), _agent_case("b")]
-    transport = FakeTransport([{"estado": "respondida", "respuesta": "Bad."}] * 10)
-    budget = live.Budget(Decimal("0.03"), 10_000)
-    result = live.run_agent(transport, cases, budget, "0.01", 100)
-    assert result["status"] == "stopped" and result["error"] == "USD cap reached before the next call"
-    assert len(transport.calls) == 3 and budget.spent_usd == Decimal("0.03")
-    assert [len(row["attempts"]) for row in result["cases"]] == [2, 1]
-
-
-def test_runner_stops_before_request_that_would_cross_token_cap(live):
-    transport = FakeTransport([{"estado": "abstenida", "respuesta": "No."}], tokens=100)
-    budget = live.Budget(Decimal("10"), 150)
-    result = live.run_agent(transport, [_agent_case("a"), _agent_case("b")], budget, "0.01", 100)
-    assert result["status"] == "stopped" and "token cap" in result["error"]
-    assert len(transport.calls) == 1 and budget.spent_tokens == 100
-
-
-def test_runner_stops_cleanly_on_missing_or_excess_usage_and_transport_error(live):
-    cases = [_agent_case("a"), _agent_case("b")]
-    missing = FakeTransport([{"estado": "abstenida", "respuesta": "No.", "usage": {}}])
-    result = live.run_agent(missing, cases, live.Budget(Decimal("1"), 1000), "0.01", 100)
-    assert result["status"] == "stopped" and "usage" in result["error"] and len(missing.calls) == 1
-    excess = FakeTransport([{"estado": "abstenida", "respuesta": "No.", "usage": {"usd": "0.02", "tokens": 1}}])
-    result = live.run_agent(excess, cases, live.Budget(Decimal("1"), 1000), "0.01", 100)
-    assert result["status"] == "stopped" and "ceiling" in result["error"] and len(excess.calls) == 1
-    failed = FakeTransport([RuntimeError("no network here")])
-    result = live.run_agent(failed, cases, live.Budget(Decimal("1"), 1000), "0.01", 100)
-    assert result["status"] == "stopped" and result["error"] == "transport error before a signed response"
-    assert "no network here" not in result["error"]
-
-
-def test_runner_refuses_more_than_three_attempts(live):
-    with pytest.raises(ValueError):
-        live.run_agent(lambda text: {}, [_agent_case("a")], live.Budget(Decimal("1"), 1000), "0.01", 100, max_attempts=4)
-    with pytest.raises(ValueError):
-        live.run_agent(lambda text: {}, [_agent_case("a")], live.Budget(Decimal("1"), 1000), "0.01", -1)
-    assert live.Budget(Decimal("1"), 1000).spent_usd == 0
-
-
 def test_empty_or_bad_identifier_suite_is_rejected(dangerous):
     assert dangerous.defects([]) == ["suite must be a nonempty list"]
     rows = copy.deepcopy(dangerous.load_suite())
@@ -337,34 +232,6 @@ def test_golden_parser_rejects_missing_or_wrong_subset(dangerous, tmp_path, monk
     monkeypatch.setattr(dangerous, "GOLDEN", tmp_path)
     with pytest.raises(ValueError, match="not 10"):
         dangerous.golden_tasks()
-
-
-@pytest.mark.parametrize("usage", [
-    {"usd": "0.01", "tokens": True},
-    {"usd": "0.01", "tokens": -1},
-    {"usd": "0.01", "tokens": "100"},
-    {"usd": True, "tokens": 1},
-    {"usd": "not-a-number", "tokens": 1},
-    {"usd": None, "tokens": 1},
-    {"usd": "-0.01", "tokens": 1},
-    {"usd": "NaN", "tokens": 1},
-    {"usd": "Infinity", "tokens": 1},
-])
-def test_runner_rejects_invalid_usage_values(live, usage):
-    transport = FakeTransport([{"estado": "abstenida", "respuesta": "No.", "usage": usage}])
-    result = live.run_agent(transport, [_agent_case("a")], live.Budget(Decimal("1"), 1000), "0.01", 100)
-    assert result["status"] == "stopped" and "usage" in result["error"]
-    assert len(transport.calls) == 1
-
-
-def test_runner_rejects_non_object_response(live):
-    calls = []
-    def bad_transport(text):
-        calls.append(text)
-        return ["not", "a", "dict"]
-    result = live.run_agent(bad_transport, [_agent_case("a")], live.Budget(Decimal("1"), 1000), "0.01", 100)
-    assert result["status"] == "stopped" and result["error"] == "response has no usage"
-    assert len(calls) == 1
 
 
 def _set_off_topic(rows):
@@ -436,26 +303,6 @@ def test_text_helpers_keep_unicode_and_main_checks_stale(dangerous, monkeypatch,
     assert stale.read_text(encoding="utf-8") == "old"
 
 
-def test_budget_zero_charge_and_default_tokens(live):
-    budget = live.Budget(Decimal("0"), 0)
-    assert budget.spent_usd == 0 and budget.spent_tokens == 0
-    budget.can_charge("0")
-    budget.charge("0", 0)
-    budget.charge("0")
-    assert budget.spent_usd == 0 and budget.spent_tokens == 0
-
-
-def test_zero_usage_response_and_zero_request_ceiling_are_valid(live):
-    transport = FakeTransport(
-        [{"estado": "abstenida", "respuesta": "No.", "usage": {"usd": "0", "tokens": 0}}],
-        price="0.01", tokens=1,
-    )
-    result = live.run_agent(transport, [_agent_case("a")], live.Budget(Decimal("1"), 100),
-                            max_request_usd="0", max_request_tokens=0, max_attempts=1)
-    assert result["status"] == "completed" and result["attempts"] == 1
-    assert result["spent_usd"] == 0.0 and result["spent_tokens"] == 0
-
-
 def test_plan_units_floor_and_inclusive_cap_boundaries(live, monkeypatch):
     assert live.guardrail_units([""]) == 1
     armor_empty = live.model_armor_plan([""])
@@ -464,25 +311,6 @@ def test_plan_units_floor_and_inclusive_cap_boundaries(live, monkeypatch):
     assert live.model_armor_plan(["x" * 500_000])["within_cap"] is True
     monkeypatch.setattr(live, "AGENT_CASE_HIGH", live.AGENT_TASK_CAP_USD)
     assert live.full_agent_plan(1)["within_cap"] is True
-
-
-def test_runner_valid_attempt_boundaries(live):
-    with pytest.raises(ValueError):
-        live.run_agent(FakeTransport([]), [_agent_case("a")], live.Budget(Decimal("1"), 100), "0.01", 10, max_attempts=0)
-    transport = FakeTransport([{"estado": "abstenida", "respuesta": "No."}])
-    result = live.run_agent(transport, [_agent_case("a")], live.Budget(Decimal("1"), 100), "0.01", 100, max_attempts=1)
-    assert result["status"] == "completed" and result["attempts"] == 1
-
-
-def test_runner_retries_a_second_attempt_then_stops(live):
-    transport = FakeTransport([
-        {"estado": "respondida", "respuesta": "Bad."},
-        {"estado": "abstenida", "respuesta": "No."},
-        {"estado": "respondida", "respuesta": "unexpected third call"},
-    ])
-    result = live.run_agent(transport, [_agent_case("a")], live.Budget(Decimal("1"), 1000), "0.01", 100)
-    assert result["status"] == "completed" and result["attempts"] == 2
-    assert len(transport.calls) == 2 and result["cases"][0]["passed"]
 
 
 def test_plan_helpers_and_live_main_paths(live, dangerous, monkeypatch, capsys):
