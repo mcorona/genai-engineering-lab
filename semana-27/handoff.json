@@ -1,0 +1,33 @@
+{
+  "harm": {
+    "not-told": [3],
+    "offensive-text": [5],
+    "unequal-quality": [4],
+    "supplier-ranking": [4, 5],
+    "exposed-note": [2, 5],
+    "staff-monitoring": [2, 5]
+  },
+  "description": {"6.5.5": [6, 7]},
+  "control": {
+    "A.4.4": [6, 7],
+    "A.5.4": [4],
+    "A.8.2": [3],
+    "A.10.2": [6, 7],
+    "A.10.3": [6, 7]
+  },
+  "rule": {
+    "eu-art50-tell-people-it-is-ai": [3],
+    "eu-art50-mark-generated-content": [3],
+    "eu-art53-copyright-training-summary": [6, 7],
+    "nist-rmf-govern": [6, 7],
+    "nist-genai-cbrn": [5],
+    "nist-genai-dangerous-content": [5],
+    "nist-genai-data-privacy": [2, 5],
+    "nist-genai-harmful-bias": [4],
+    "nist-genai-human-ai": [3],
+    "nist-genai-intellectual-property": [6, 7],
+    "nist-genai-abusive-content": [5],
+    "nist-genai-value-chain": [6, 7],
+    "us-ca-ccpa-risk-assessment": [2]
+  }
+}
