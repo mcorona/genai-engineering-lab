@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Week 27 due-diligence checklist definitions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "disclaimer", "questions"],
+  "properties": {
+    "title": {"type": "string", "minLength": 1, "maxLength": 160},
+    "disclaimer": {"type": "string", "minLength": 1, "maxLength": 600},
+    "questions": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/question"}
+    }
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "group", "provider_topic", "question", "why", "evidence_to_request", "red_flags", "mappings"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+        "group": {"type": "string", "minLength": 1, "maxLength": 120},
+        "provider_topic": {
+          "enum": [
+            "training_opt_out", "retention_abuse", "location", "subprocessors",
+            "dpa_security", "acceptable_use", "ip_indemnity", "deprecation", "quotas_sla_exit"
+          ]
+        },
+        "question": {"type": "string", "minLength": 1, "maxLength": 400},
+        "why": {"type": "string", "minLength": 1, "maxLength": 400},
+        "evidence_to_request": {
+          "type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 300}
+        },
+        "red_flags": {
+          "type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 300}
+        },
+        "mappings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["iso", "eu_ai_act", "nist"],
+          "properties": {
+            "iso": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+            "eu_ai_act": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+            "nist": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+          }
+        }
+      }
+    }
+  }
+}

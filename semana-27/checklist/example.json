@@ -1,0 +1,15 @@
+{
+  "provider_name": "Invented Hosting Co",
+  "assessed_on": "2026-12-30",
+  "answers": {
+    "training-opt-out": {"answer": "The invented provider states in its fictional terms that customer prompts are not used to train models.", "source_url": "https://example.com/invented-terms", "read_on": "2026-12-30"},
+    "retention-abuse": {"answer": "The invented provider states that fictional logs are deleted after seven days unless the customer enables a longer retention option.", "source_url": "https://example.com/invented-terms", "read_on": "2026-12-30"},
+    "location-transfers": {"answer": "The invented provider states that processing stays in the fictional region chosen by the customer.", "source_url": "https://example.com/invented-terms", "read_on": "2026-12-30"},
+    "subprocessors-access": {"answer": "The invented provider publishes a fictional subprocessor list and promises thirty days notice of changes.", "source_url": "https://example.com/invented-terms", "read_on": "2026-12-30"},
+    "dpa-security": {"answer": "The invented contract includes processor terms, security measures and a two day incident notice.", "source_url": "https://example.com/invented-terms", "read_on": "2026-12-30"},
+    "acceptable-use": {"answer": "The invented terms permit security testing on the customer's own account with prior written notice.", "source_url": "https://example.com/invented-terms", "read_on": "2026-12-30"},
+    "ip-indemnity": {"answer": "The invented terms leave output ownership with the customer and exclude indemnity for modified output.", "source_url": "https://example.com/invented-terms", "read_on": "2026-12-30"},
+    "model-lifecycle": {"answer": "The invented model card names version 1.0 and promises one year of retirement notice.", "source_url": "https://example.com/invented-terms", "read_on": "2026-12-30"},
+    "quotas-sla-exit": {"answer": "The invented service level promises ninety nine percent availability and deletion within thirty days after termination.", "source_url": "https://example.com/invented-terms", "read_on": "2026-12-30"}
+  }
+}
