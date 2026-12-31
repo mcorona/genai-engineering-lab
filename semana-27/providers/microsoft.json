@@ -1,0 +1,56 @@
+{
+  "id": "microsoft",
+  "name": "Microsoft Foundry: Claude on paper",
+  "scope": "Paper comparison only: Claude models in Microsoft Foundry are third-party Marketplace offerings from Anthropic. The lab did not deploy LegacyBridge in Foundry, which is a comparison in the Week 22 matrix.",
+  "measured": [
+    {
+      "text": "Week 22 measured only standalone Prompt Shields and PII checks on Azure; LegacyBridge was never deployed there, and Foundry is a documented comparison in the matrix.",
+      "evidence": ["semana-22/resultados/matriz.md"]
+    }
+  ],
+  "sources": {
+    "privacy": {"title": "Microsoft Foundry: data, privacy and security for Claude models", "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/claude-models/data-privacy", "read_on": "2026-12-30"},
+    "terms": {"title": "Microsoft Azure product terms: Microsoft Foundry Models, third-party products and output limits", "url": "https://www.microsoft.com/licensing/terms/productoffering/MicrosoftAzure/MCA", "read_on": "2026-12-30"},
+    "dpa": {"title": "Microsoft Products and Services Data Protection Addendum, November 2026", "url": "https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA", "read_on": "2026-12-30"},
+    "hosting": {"title": "Claude models hosting comparison: Azure hosting versus Anthropic infrastructure", "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models-hosting-comparison", "read_on": "2026-12-30"},
+    "trust": {"title": "Microsoft Trust Center: security, privacy, compliance and safety topics", "url": "https://www.microsoft.com/en-us/trust-center", "read_on": "2026-12-30"}
+  },
+  "answers": {
+    "training_opt_out": {
+      "text": "Microsoft states that Claude models in Foundry are third-party Marketplace offerings from Anthropic, that Anthropic is the seller and operator, and that Anthropic's terms govern use of Claude models. A Microsoft-specific statement on training or an opt-out: not stated in public terms; ask in the contract.",
+      "sources": ["privacy"]
+    },
+    "retention_abuse": {
+      "text": "Under the Azure hosting option, prompts and outputs are processed on Azure and never leave Azure; under Anthropic infrastructure hosting they are processed on Anthropic infrastructure and may be processed outside Azure or the selected Azure geography. Retention periods, abuse monitoring and zero data retention for Claude on Foundry: not stated in public terms; ask in the contract.",
+      "sources": ["privacy", "hosting"]
+    },
+    "location": {
+      "text": "The Microsoft page states that with Azure hosting prompts and outputs stay on Azure, while with Anthropic infrastructure hosting they may be processed outside Azure or the selected Azure geography. Specific global, regional, US or EU endpoint and residency options for Claude on Foundry: not stated in public terms; ask in the contract.",
+      "sources": ["privacy", "hosting"]
+    },
+    "subprocessors": {
+      "text": "Anthropic is the seller and operator and acts as an independent data processor for Claude prompts and outputs under both hosting options; Anthropic's Data Processing Addendum and Commercial Terms govern that processing. Microsoft processes billing, usage, customer contact and transaction data for Marketplace under the Microsoft Products and Services DPA and Marketplace terms, and may share contact, transaction and usage data with Anthropic. A public list of Anthropic subprocessors for Foundry: not stated in public terms; ask in the contract.",
+      "sources": ["privacy"]
+    },
+    "dpa_security": {
+      "text": "Microsoft's privacy page assigns Claude prompts and outputs to Anthropic's DPA and Commercial Terms, and Microsoft Marketplace data to the Microsoft Products and Services DPA. The Microsoft DPA published November 1, 2026 includes processor confidentiality, data security, security incident notification and subprocessor controls; the Azure product terms link to the Azure SLA. Specific SOC 2, ISO/IEC 27001 or ISO/IEC 42001 certifications, transfer mechanism and incident notice period for Claude in Foundry: not stated in public terms; ask in the contract.",
+      "sources": ["privacy", "dpa", "terms", "trust"]
+    },
+    "acceptable_use": {
+      "text": "The Azure product terms make third-party models Non-Microsoft Products subject to their own terms, while treating Foundry Models sold by Azure under Azure terms with abuse monitoring rules; they also bar using outputs to create, train or improve a similar or competing product. A clause specific to Claude on Foundry or a red-team permission: not stated in public terms; ask in the contract.",
+      "sources": ["terms"]
+    },
+    "ip_indemnity": {
+      "text": "Microsoft's Claude privacy page says Anthropic's Commercial Terms govern use of Claude models, and Microsoft's Azure product terms state third-party models are Non-Microsoft Products under their own license terms. Ownership and indemnity for Claude outputs under those Anthropic terms are not restated on Microsoft's page: not stated in public terms; ask in the contract.",
+      "sources": ["privacy", "terms"]
+    },
+    "deprecation": {
+      "text": "not stated in public terms; ask in the contract",
+      "sources": []
+    },
+    "quotas_sla_exit": {
+      "text": "not stated in public terms; ask in the contract",
+      "sources": []
+    }
+  }
+}
