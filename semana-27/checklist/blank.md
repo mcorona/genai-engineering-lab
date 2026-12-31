@@ -4,6 +4,12 @@
 
 Copy `blank.json` to a private repository and complete every answer with a public source and the date it was read. If the terms do not answer a question, write exactly "not stated in public terms; ask in the contract" and leave source and date empty. A finished form is not a supplier approval.
 
+To check a completed form, from the root of this repository:
+
+```text
+python semana-27/toolkit/build_checklist.py --file path/to/your-form.json
+```
+
 ## Questions and help
 
 | Group | Question | Why it matters | Evidence to request | Red flags | Mappings |

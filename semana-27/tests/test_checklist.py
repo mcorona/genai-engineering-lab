@@ -107,6 +107,22 @@ def test_blank_form_is_refused_until_filled(checklist):
     assert checklist.example_defects(filled, data) == []
 
 
+def test_a_client_can_check_a_completed_form(checklist, capsys):
+    assert checklist.main(["--file", str(WEEK / "checklist/example.json")]) == 0
+    assert "complete" in capsys.readouterr().out
+    assert checklist.main(["--file", str(WEEK / "checklist/blank.json")]) == 1
+    assert "provider_name" in capsys.readouterr().err
+    assert "--file" in (WEEK / "checklist/blank.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("text", ["[]", "{", '{"provider_name": 5, "assessed_on": 5, "answers": {}}'])
+def test_a_malformed_client_form_fails_without_a_traceback(checklist, tmp_path, capsys, text):
+    form = tmp_path / "form.json"
+    form.write_text(text, encoding="utf-8")
+    assert checklist.main(["--file", str(form)]) == 1
+    assert capsys.readouterr().out == ""
+
+
 def test_gap_phrase_requires_no_fake_source(checklist):
     data = checklist.load(checklist.FILE)
     example = checklist.load(checklist.EXAMPLE)

@@ -79,7 +79,7 @@ def question_defects(question):
 
 def _header_defects(example):
     found = []
-    if not is_prose(example["provider_name"]):
+    if not isinstance(example["provider_name"], str) or not is_prose(example["provider_name"]):
         found.append("provider_name is not plain prose")
     try:
         if date.fromisoformat(example["assessed_on"]) > date.today():
@@ -218,6 +218,8 @@ def render_blank_guide(data):
         "# Due-diligence checklist for clients", "",
         f"> {data['disclaimer']}", "",
         "Copy `blank.json` to a private repository and complete every answer with a public source and the date it was read. If the terms do not answer a question, write exactly \"not stated in public terms; ask in the contract\" and leave source and date empty. A finished form is not a supplier approval.", "",
+        "To check a completed form, from the root of this repository:", "",
+        "```text", "python semana-27/toolkit/build_checklist.py --file path/to/your-form.json", "```", "",
         "## Questions and help", "",
         markdown_table("Group | Question | Why it matters | Evidence to request | Red flags | Mappings", question_rows(data)), "",
         "## Invented example", "",
@@ -252,12 +254,26 @@ def generated(data, providers, example):
     return pages
 
 
+def check_form(path, data):
+    """Check a form that a client completed. It names the questions, never the answers."""
+    problems = example_defects(load(path), data)
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+        return 1
+    print("The form is complete. This is not a supplier approval.")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--print", dest="show", metavar="PAGE", help="print one generated page")
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--print", dest="show", metavar="PAGE", help="print one generated page")
+    choice.add_argument("--file", type=Path, metavar="FORM", help="check a form that a client completed")
     args = parser.parse_args(argv)
     try:
         data = load(FILE)
+        if args.file:
+            return check_form(args.file, data)
         example = load(EXAMPLE)
         providers = build_providers.load_providers()
         problems = defects(data, providers, example)
