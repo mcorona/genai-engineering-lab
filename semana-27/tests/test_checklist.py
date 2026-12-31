@@ -56,23 +56,17 @@ def test_invalid_control_mapping_fails(checklist, family, bad):
     assert checklist.defects(data, checklist.build_providers.load_providers(), checklist.load(checklist.EXAMPLE))
 
 
-def test_duplicate_question_and_unknown_provider_topic_fail(checklist):
-    data = checklist.load(checklist.FILE)
-    data["questions"][1]["id"] = data["questions"][0]["id"]
-    assert checklist.defects(data, checklist.build_providers.load_providers(), checklist.load(checklist.EXAMPLE))
-    data = checklist.load(checklist.FILE)
-    data["questions"][0]["provider_topic"] = "not-a-topic"
-    assert checklist.defects(data, checklist.build_providers.load_providers(), checklist.load(checklist.EXAMPLE))
-
-
 @pytest.mark.parametrize("field,bad", [
+    ("id", "retention-abuse"),
+    ("provider_topic", "retention_abuse"),
+    ("provider_topic", "not-a-topic"),
     ("question", "[bad](file:///private)"),
     ("why", "x | y"),
     ("group", "<script>x</script>"),
     ("evidence_to_request", ["ok", "two\nlines"]),
     ("red_flags", [""]),
 ])
-def test_unsafe_or_empty_text_is_rejected(checklist, field, bad):
+def test_unsafe_empty_repeated_or_unknown_values_are_rejected(checklist, field, bad):
     data = checklist.load(checklist.FILE)
     data["questions"][0][field] = bad
     assert checklist.defects(data, checklist.build_providers.load_providers(), checklist.load(checklist.EXAMPLE))
@@ -97,6 +91,13 @@ def test_bad_client_answer_fails(checklist, field, bad):
     example = checklist.load(checklist.EXAMPLE)
     example["answers"][checklist.load(checklist.FILE)["questions"][0]["id"]][field] = bad
     assert checklist.example_defects(example, checklist.load(checklist.FILE))
+
+
+def test_a_form_completed_today_passes(checklist):
+    data, form = checklist.load(checklist.FILE), checklist.load(checklist.EXAMPLE)
+    today = checklist.date.today().isoformat()
+    form["assessed_on"] = form["answers"]["training-opt-out"]["read_on"] = today
+    assert checklist.example_defects(form, data) == []
 
 
 def test_blank_form_is_refused_until_filled(checklist):
@@ -168,12 +169,9 @@ def test_malformed_client_response_fails(checklist):
     assert checklist.example_defects(bad, data)
 
 
-def test_header_and_topic_defects(checklist):
+def test_markup_in_the_header_fails(checklist):
     data = checklist.load(checklist.FILE)
     data["disclaimer"] = "<script>x</script>"
-    assert checklist.defects(data, checklist.build_providers.load_providers(), checklist.load(checklist.EXAMPLE))
-    data = checklist.load(checklist.FILE)
-    data["questions"][1]["provider_topic"] = data["questions"][0]["provider_topic"]
     assert checklist.defects(data, checklist.build_providers.load_providers(), checklist.load(checklist.EXAMPLE))
 
 
