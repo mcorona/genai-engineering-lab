@@ -164,6 +164,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | 23 | [`semana-23/`](semana-23/README.md) | AIP-C01 exam preparation: the coverage map, and domains 1 and 2 |
 | 25 | [`semana-25/`](semana-25/README.md) | The regulatory map: EU AI Act, NIST AI RMF and U.S. state laws |
 | 26 | [`semana-26/`](semana-26/README.md) | The impact assessment of LegacyBridge: ISO/IEC 42001, 42005 and 23894 |
+| 27 | [`semana-27/`](semana-27/Fas6Sema27.md) | Responsible AI: fairness, transparency, privacy and model provider contracts (plan) |
 
 ### Folder and file names
 
