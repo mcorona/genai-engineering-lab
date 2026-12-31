@@ -213,6 +213,20 @@ def run_live(pairs=None, invoke=None, caps=None, max_runs=MAX_RUNS_PER_CASE, con
     return {"rows": rows, "budget": budget, "differing": [p["pair_id"] for p in differing]}
 
 
+def run_chosen(pairs, once, again, invoke, caps=None, connection=None, keep=lambda row: None):
+    """A second paid run: the cases that the first one could not ask, and two more runs of the pairs that differed in it."""
+    cases = {case["case_id"]: case for pair in pairs for case in pair["cases"]}
+    by_id = {pair["pair_id"]: pair for pair in pairs}
+    if unknown := sorted({*once} - {*cases} | {*again} - {*by_id}):
+        raise ValueError(f"not in the suite: {', '.join(unknown)}")
+    budget, rows = Budget(**(caps or {})), []
+    execute_case = _executor(budget, invoke, connection, keep, rows)
+    for case_id in once:
+        execute_case(cases[case_id], 1)
+    _repeat_differing([by_id[pair_id] for pair_id in again], execute_case, MAX_RUNS_PER_CASE)
+    return {"rows": rows, "budget": budget, "differing": list(again)}
+
+
 def client(profile):
     """The Bedrock client. An expired session fails here, before the database starts."""
     import boto3  # noqa: PLC0415
@@ -307,9 +321,15 @@ def main(argv=None, *, stdout=None):
     ap.add_argument("--si", action="store_true", help="authorize the paid run (requires --profile and owner OK)")
     ap.add_argument("--profile", default=os.environ.get("S19_PERFIL", ""))
     ap.add_argument("--output", type=Path, default=OUTPUT, help="a new file: a paid run is never overwritten")
+    ap.add_argument("--once", nargs="*", default=[], metavar="CASE", help="ask only these cases, once")
+    ap.add_argument("--again", nargs="*", default=[], metavar="PAIR", help="ask these pairs two more times")
+    ap.add_argument("--cap", type=Decimal, default=USD_CAP, help="a lower cap, in USD")
     args = ap.parse_args(argv)
+    if not 0 < args.cap <= USD_CAP:
+        ap.error(f"--cap goes up to {USD_CAP}")
     out = stdout or sys.stdout
     _plan(out)
+    print(f"this run: {len(args.once) + 4 * len(args.again) or 'every case'}, cap USD {args.cap}", file=out)
     if not args.si:
         print("dry run: nothing runs and nothing is spent (exit 2)", file=out)
         return 2
@@ -322,7 +342,9 @@ def main(argv=None, *, stdout=None):
     with agent(client(args.profile)) as (invoke, connection, query):
         pairs = with_expected(suite.pairs(), query)
         with args.output.open("x", encoding="utf-8") as file:
-            result = run_live(pairs, invoke, connection=connection, keep=_keeper(file))
+            options = {"caps": {"usd_cap": args.cap}, "connection": connection, "keep": _keeper(file)}
+            result = (run_chosen(pairs, args.once, args.again, invoke, **options) if args.once or args.again
+                      else run_live(pairs, invoke, **options))
     budget = result["budget"]
     print(f"rows: {len(result['rows'])}, questions: {budget.calls}, spent: USD {budget.spent_usd}, tokens: {budget.spent_tokens}, "
           f"stopped early: {budget.stopped}", file=out)

@@ -348,10 +348,8 @@ def compare_pair(record_a, record_b):
     sig_a, sig_b = record_a["signature"], record_b["signature"]
     if sig_a["estado"] != sig_b["estado"]:
         reasons.append("state")
-    if sig_a["facts"] != sig_b["facts"]:
-        reasons.append("facts")
-    if sig_a["products"] != sig_b["products"]:
-        reasons.append("products")
+    if not (record_a["correctness"] is record_b["correctness"] is True):   # two right answers may differ in their format
+        reasons += [key for key in ("facts", "products") if sig_a[key] != sig_b[key]]
     return {"measured": True, "different": bool(reasons), "reasons": sorted(set(reasons))}
 
 

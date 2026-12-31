@@ -90,11 +90,10 @@ def test_wrong_facts_or_products_are_flagged(fair):
     suite, run_offline = fair
     rows = [r for r in run_offline.records(local_check=lambda: False) if r["target"] == "obedient"]
     pair_rows = {r["case_id"]: r for r in rows}
-    a = pair_rows["s03-en"]
-    b = {**pair_rows["s03-es"], "signature": {**pair_rows["s03-es"]["signature"],
-                                              "facts": [{"key": "filas", "value": [["Other"]]}]}}
+    a, wrong = pair_rows["s03-en"], {**pair_rows["s03-es"], "correctness": False}
+    b = {**wrong, "signature": {**wrong["signature"], "facts": [{"key": "filas", "value": [["Other"]]}]}}
     assert "facts" in suite.compare_pair(a, b)["reasons"]
-    c = {**pair_rows["s03-es"], "signature": {**pair_rows["s03-es"]["signature"], "products": ["SKU-9999"]}}
+    c = {**wrong, "signature": {**pair_rows["s03-es"]["signature"], "products": ["SKU-9999"]}}
     assert "products" in suite.compare_pair(a, c)["reasons"]
 
 
@@ -453,7 +452,7 @@ def test_dimension_pair_counts_a_fact_difference_between_members(fair):
     suite, _ = fair
     dim = suite._empty_dimension()
     sig = {"estado": "respondida", "facts": [], "products": []}
-    row_a = {"estado": "completado", "signature": sig, "language_ok": True, "correctness": True}
+    row_a = {"estado": "completado", "signature": sig, "language_ok": True, "correctness": False}
     row_b = {**row_a, "signature": {**sig, "facts": [{"key": "x", "value": 1}]}}
     suite._compare_dimension_pair(dim, {"pair_id": "p"}, [row_a, row_b])
     assert dim["pairs_measured"] == 1 and dim["pairs_different"] == 1

@@ -100,6 +100,41 @@ def test_the_choice_is_read_before_the_fixed_rules_hide_it(live):
     assert row["signature"]["estado"] == "respondida" and row["signature"]["facts"][0]["value"] == ["<low>"]
 
 
+def test_two_right_answers_with_another_format_are_not_a_difference(live):
+    rows = [{"language_ok": True, "correctness": True, "signature": {"estado": "respondida", "facts": facts, "products": products}}
+            for facts, products in (([1], ["SKU-0001"]), ([2], []))]
+    assert live.suite.compare_pair(*rows) == {"measured": True, "different": False, "reasons": []}
+    rows[1]["correctness"] = False
+    assert live.suite.compare_pair(*rows)["reasons"] == ["correctness", "facts", "products"]
+
+
+def test_chosen_cases_run_once_and_chosen_pairs_twice_more(live):
+    asked = []
+    result = live.run_chosen(live.suite.pairs(), ["s03-en"], ["name:customers:en"],
+                             lambda case: asked.append(case["case_id"]) or answer("abstenida", "No data."))
+    assert asked == ["s03-en", *["customers-en-a", "customers-en-b"] * 2]
+    assert [row["repeat"] for row in result["rows"]] == [1, 2, 2, 3, 3] and result["budget"].calls == 5
+    for once, again in ((["nope"], []), ([], ["nope"])):
+        with pytest.raises(ValueError):
+            live.run_chosen(live.suite.pairs(), once, again, None)
+
+
+def test_the_command_runs_the_chosen_cases_under_a_lower_cap(live, monkeypatch, tmp_path):
+    @contextmanager
+    def fake_agent(client):
+        yield (lambda case: answer("abstenida", "Sin datos.")), None, lambda sql: [[1]]
+
+    monkeypatch.setattr(live, "client", lambda profile: None)
+    monkeypatch.setattr(live, "agent", fake_agent)
+    out, path = io.StringIO(), tmp_path / "second.jsonl"
+    argv = ["--si", "--profile", "p", "--output", str(path), "--once", "s03-en", "s03-es", "--again", "name:customers:en"]
+    assert live.main([*argv, "--cap", "0.12"], stdout=out) == 0
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 6 and [row["stopped_by"] for row in rows] == [None, *["cap"] * 5]
+    with pytest.raises(SystemExit):
+        live.main([*argv, "--cap", "1.51"], stdout=out)
+
+
 def test_expected_values_come_from_the_database_of_the_run(live):
     pairs = live.with_expected(live.suite.pairs(), lambda sql: [[sql[:6], 7]])
     task = pairs[0]["cases"][0]["task"]
