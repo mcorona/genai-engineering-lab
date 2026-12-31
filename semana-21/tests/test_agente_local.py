@@ -173,7 +173,7 @@ def _peticion_guionada(metodo, ruta, cuerpo):
 _peticion_guionada.llamadas = 0
 
 
-def test_ejecutar_construye_la_observacion():
+def test_ejecutar_construye_la_observacion(capsys):
     _peticion_guionada.llamadas = 0
     _peticion_guionada.ultimo_cuerpo = None
     grupo = AL.T.GRUPOS_A_SCOPES.get("analistas", ())
@@ -191,12 +191,17 @@ def test_ejecutar_construye_la_observacion():
     assert observacion["respuesta"] == "hola mundo"
     assert observacion["procedencia"] == {"fuente": "local_agente", "simulado": False,
                                           "modelo": "modelo-de-prueba"}
+    # Week 27, activity 3: the in-process agent returns the machine-readable provenance of its answer.
+    assert observacion["generated_by"]["ai_generated"] is True
+    assert observacion["generated_by"]["model"] == "modelo-de-prueba"
+    assert observacion["generated_by"]["system_version"] == "legacybridge-27.0"
     (tool,) = observacion["llamadas"]
     assert tool["herramienta"] == "describir_esquema"
     assert tool["resultado"]["ok"] is True
     # Zero prices zero the budget's money check; the recorded cost is the loop's virtual tariff for the harness model.
     assert observacion["costo"] == {"usd": f"{AL.LOOP13.costo(AL.H.MODELO, 10, 4):.12f}",
                                     "tokens_entrada": 10, "tokens_salida": 4}
+    assert capsys.readouterr().out == ""   # no exporter: the span lines are not printed to stdout
 
 
 def test_ejecutar_rechaza_un_idioma_desconocido():

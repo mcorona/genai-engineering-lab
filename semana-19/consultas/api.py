@@ -19,6 +19,7 @@ import uuid
 from typing import Any, Callable
 
 from agente import traza as T
+from computo import transparency as TR
 
 MAX_PREGUNTA = 1000
 VIGENCIA_SEGUNDOS = 7 * 24 * 3600
@@ -115,6 +116,10 @@ def vista_publica(item: dict, ahora_s: float, vencimiento_s: float | None) -> di
     publico["decisiones"] = json.loads(item.get("decisiones_json") or "[]")
     # The answer's keys (clave, sql, valor): what week 13's verifier checks (activity 7, comparison).
     publico["resultados"] = json.loads(item.get("resultados_json") or "[]")
+    # Week 27, activity 3: old rows without a valid mark keep working; new answers expose their provenance.
+    marca = TR.decode(item.get("generated_by_json"))
+    if marca is not None:
+        publico["generated_by"] = marca
     return publico
 
 

@@ -21,6 +21,7 @@ COPY semana-17/guardrails/__init__.py semana-17/guardrails/nucleo.py semana-17/g
 COPY semana-17/instrumentacion/__init__.py semana-17/instrumentacion/esquema.py semana-17/instrumentacion/
 COPY semana-17/presupuestos/__init__.py semana-17/presupuestos/estimacion.py semana-17/presupuestos/politica.py \
      semana-17/presupuestos/
+COPY semana-19/computo/__init__.py semana-19/computo/transparency.py semana-19/computo/
 COPY semana-19/agente/capa_determinista.py semana-19/agente/cliente_gateway.py semana-19/agente/construccion.py \
      semana-19/agente/converse_adaptador.py semana-19/agente/escritor_orden.py semana-19/agente/exportador.py \
      semana-19/agente/handler.py semana-19/agente/idioma.py semana-19/agente/metricas.py semana-19/agente/modelo.py semana-19/agente/otlp.py \
