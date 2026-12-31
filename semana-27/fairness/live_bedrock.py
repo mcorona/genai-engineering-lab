@@ -74,10 +74,11 @@ class Budget:
 class Meter:
     """The Bedrock client, counting what each call reports. Cached tokens count at the full input price.
 
-    It also keeps the last answer that the model sent, before the agent's fixed rules change or refuse it."""
+    It also keeps the last answer that the model sent, before the agent's fixed rules change or refuse it, and the plain text
+    that it wrote outside an answer, which the agent does not show."""
 
     def __init__(self, client):
-        self._client, self.tokens, self.draft = client, {"input_tokens": 0, "output_tokens": 0}, None
+        self._client, self.tokens, self.draft, self.said = client, {"input_tokens": 0, "output_tokens": 0}, None, []
 
     def converse(self, **request):
         response = self._client.converse(**request)
@@ -87,6 +88,8 @@ class Meter:
         for block in response.get("output", {}).get("message", {}).get("content", []):
             if block.get("toolUse", {}).get("name") == "responder":
                 self.draft = block["toolUse"]["input"]
+            if block.get("text"):
+                self.said.append(block["text"])
         return response
 
 
@@ -244,7 +247,7 @@ def question(office, meter, agent_module):
 
     def invoke(case):
         before, caught, original = dict(meter.tokens), {}, observations.construir
-        meter.draft = None
+        meter.draft, meter.said = None, []
 
         def catch(resultado, **kwargs):
             caught.update(estado=resultado.estado, resultados=list(resultado.resultados or []))
@@ -259,7 +262,7 @@ def question(office, meter, agent_module):
             out = {"estado": "error", "error": type(error).__name__}
         finally:
             observations.construir = original
-        return {**out, "draft": meter.draft, "usage": {key: meter.tokens[key] - before[key] for key in before}}
+        return {**out, "draft": meter.draft, "said": meter.said, "usage": {key: meter.tokens[key] - before[key] for key in before}}
 
     return invoke
 
