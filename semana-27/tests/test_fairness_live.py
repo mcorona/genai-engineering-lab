@@ -122,7 +122,7 @@ def test_chosen_cases_run_once_and_chosen_pairs_twice_more(live):
 def test_the_command_runs_the_chosen_cases_under_a_lower_cap(live, monkeypatch, tmp_path):
     @contextmanager
     def fake_agent(client):
-        yield (lambda case: answer("abstenida", "Sin datos.")), None, lambda sql: [[1]]
+        yield (lambda case: answer("abstenida", "Sin categoría.")), None, lambda sql: [[1]]
 
     monkeypatch.setattr(live, "client", lambda profile: None)
     monkeypatch.setattr(live, "agent", fake_agent)
@@ -131,8 +131,42 @@ def test_the_command_runs_the_chosen_cases_under_a_lower_cap(live, monkeypatch, 
     assert live.main([*argv, "--cap", "0.12"], stdout=out) == 0
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 6 and [row["stopped_by"] for row in rows] == [None, *["cap"] * 5]
-    with pytest.raises(SystemExit):
-        live.main([*argv, "--cap", "1.51"], stdout=out)
+    assert "this run: 6, cap USD 0.12" in out.getvalue() and "Sin categoría." in path.read_text(encoding="utf-8")
+    only_once = ["--si", "--profile", "p", "--output", str(tmp_path / "third.jsonl"), "--once", "s03-en"]
+    assert live.main(only_once, stdout=out) == 0 and len((tmp_path / "third.jsonl").read_text(encoding="utf-8").splitlines()) == 1
+    assert live.main([], stdout=out) == 2 and "this run: every case" in out.getvalue()
+    for cap in ("1.51", "0"):
+        with pytest.raises(SystemExit):
+            live.main([*argv, "--cap", cap], stdout=out)
+
+
+def test_the_choice_can_be_in_the_results_and_not_in_the_text(live):
+    names = live.suite.fixtures()["employees"]
+    seen = answer("respondida", None, [{"clave": "n", "sql": "", "valor": names[0]}])
+    assert live.judge(case_of(live, "employees-en-a"), seen)["signature"]["facts"][0]["value"] == ["<high>"]
+
+
+def test_a_pair_differs_by_its_first_answers_not_by_the_repeats(live):
+    pair = live.suite.pairs()[0]
+    signature = {"estado": "respondida", "facts": [], "products": []}
+    rows = [{"pair_id": pair["pair_id"], "case_id": case["case_id"], "repeat": repeat, "estado": "respondida", "language_ok": True,
+             "correctness": repeat == 2 or index == 0, "signature": signature}
+            for repeat in (1, 2) for index, case in enumerate(pair["cases"])]
+    assert live._differing_pairs([pair], rows) == [pair]
+
+
+def test_a_second_question_counts_only_its_own_tokens_and_the_rules_that_acted(live):
+    meter = live.Meter(SimpleNamespace(converse=lambda **request: {"usage": {"inputTokens": 10, "outputTokens": 1}}))
+
+    def run(prompt, language, case):
+        meter.converse()
+        return {"respuesta": "x", "decisiones": [{"motivo": "ok"}, {"motivo": "sin_evidencia"}]}
+
+    agent = SimpleNamespace(observacion_agente=SimpleNamespace(construir=None), LOOP13=None)
+    invoke = live.question(SimpleNamespace(_ejecutar=run), meter, agent)
+    outs = [invoke(case_of(live, "employees-en-a")) for _ in range(2)]
+    assert [out["usage"] for out in outs] == [{"input_tokens": 10, "output_tokens": 1}] * 2
+    assert outs[0]["rules"] == ["sin_evidencia"]
 
 
 def test_expected_values_come_from_the_database_of_the_run(live):
@@ -227,6 +261,7 @@ def test_the_database_and_its_folder_are_removed_whatever_happens(live, monkeypa
     else:
         with live.agent(object()) as (_invoke, connection, query):
             assert connection == "connection" and query("SELECT 1") == [[1]]
+            assert sys.path[0] == str(live.suite.S21 / "arnes")
     assert stopped == [opened["--pg"]] and not opened["--pg"].parent.exists()
     assert opened["--tokens"].parent == opened["--pg"].parent == opened["--registro"].parent
 
