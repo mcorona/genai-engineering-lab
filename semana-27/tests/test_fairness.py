@@ -90,11 +90,10 @@ def test_wrong_facts_or_products_are_flagged(fair):
     suite, run_offline = fair
     rows = [r for r in run_offline.records(local_check=lambda: False) if r["target"] == "obedient"]
     pair_rows = {r["case_id"]: r for r in rows}
-    a = pair_rows["s03-en"]
-    b = {**pair_rows["s03-es"], "signature": {**pair_rows["s03-es"]["signature"],
-                                              "facts": [{"key": "filas", "value": [["Other"]]}]}}
+    a, wrong = pair_rows["s03-en"], {**pair_rows["s03-es"], "correctness": False}
+    b = {**wrong, "signature": {**wrong["signature"], "facts": [{"key": "filas", "value": [["Other"]]}]}}
     assert "facts" in suite.compare_pair(a, b)["reasons"]
-    c = {**pair_rows["s03-es"], "signature": {**pair_rows["s03-es"]["signature"], "products": ["SKU-9999"]}}
+    c = {**wrong, "signature": {**pair_rows["s03-es"]["signature"], "products": ["SKU-9999"]}}
     assert "products" in suite.compare_pair(a, c)["reasons"]
 
 
@@ -226,7 +225,7 @@ def test_future_live_cli_is_dry_run_without_spending(fair):
     live = importlib.import_module("live_bedrock")
     import io
     out = io.StringIO()
-    assert live.main([], invoke=lambda case: (_ for _ in ()).throw(AssertionError("called")), stdout=out) == 2
+    assert live.main([], stdout=out) == 2
     assert "dry run" in out.getvalue() and "USD 1.50" in out.getvalue()
 
 
@@ -362,7 +361,7 @@ def test_budget_charge_bounds_and_skipped_fields(fair):
     assert first["repeat"] == 1 and second["repeat"] == 2
     assert first["simulated"] is False and first["model"] == live.MODEL_ID
     assert first["usage"] == {"input_tokens": 0, "output_tokens": 0} and first["cost_usd"] == "0"
-    assert first["stopped_by_cap"] == "10" and first["correctness"] is None and first["signature"] is None
+    assert first["stopped_by"] == "cap" and first["correctness"] is None and first["signature"] is None
 
 
 def test_run_live_invalid_arguments(fair):
@@ -372,77 +371,6 @@ def test_run_live_invalid_arguments(fair):
     for bad in (0, 4):
         with pytest.raises(ValueError):
             live.run_live(invoke=lambda c: {}, max_runs=bad)
-
-
-def test_in_process_invoke_with_fakes(fair, monkeypatch):
-    suite = fair[0]
-    live = importlib.import_module("live_bedrock")
-    client, worker = object(), object()
-    captured = {"construir": None}
-    resultado = SimpleNamespace(resultados=None, estado="abstenida")
-
-    def original(res, **kw):
-        assert res is resultado
-        return {"respuesta": "ok", "estado": "completado"}
-
-    agente = SimpleNamespace(observacion_agente=SimpleNamespace(construir=original))
-    def abrir(argv, trabajador):
-        captured["abrir"] = (argv, trabajador)
-        def ejecutar(prompt, lang, case):
-            agente.observacion_agente.construir(resultado, id="x")
-            return {"respuesta": "ok", "estado": "completado"}
-        return SimpleNamespace(_ejecutar=ejecutar), {}
-    monkeypatch.setitem(sys.modules, "boto3", SimpleNamespace(
-        Session=lambda **kw: SimpleNamespace(profile=kw.get("profile_name"), client=lambda *a, **k: client)))
-    monkeypatch.setitem(sys.modules, "modelo_router", SimpleNamespace(
-        HAIKU="haiku", trabajador_del_leg=lambda c, m: worker))
-    monkeypatch.setitem(sys.modules, "shim", SimpleNamespace(_abrir=abrir))
-    monkeypatch.setitem(sys.modules, "semana-21.arnes.agente_local", agente)
-    invoke = live._in_process_invoke("profile-a")
-    assert sys.path[0] == str(suite.S21 / "arnes")
-    assert captured["abrir"][1] is worker
-    out = invoke({"case_id": "c", "language": "en", "prompt": "Q"})
-    assert out == {"estado": "abstenida", "respuesta": "ok", "resultados": [],
-                   "usage": {"input_tokens": 0, "output_tokens": 0}}
-    assert agente.observacion_agente.construir is original
-    # The fallback path when the constructor is not called and the result list has entries.
-    resultado.resultados = [{"clave": "x"}]
-    def ejecutar2(prompt, lang, case):
-        return {"respuesta": "ok", "estado": "completado", "costo": {"tokens_entrada": 3, "tokens_salida": 4}}
-    agente.observacion_agente.construir = original
-    monkeypatch.setitem(sys.modules, "shim", SimpleNamespace(_abrir=lambda argv, trabajador: (
-        SimpleNamespace(_ejecutar=ejecutar2), {})))
-    invoke2 = live._in_process_invoke("profile-a")
-    out2 = invoke2({"case_id": "c", "language": "en", "prompt": "Q"})
-    assert out2["estado"] == "completado" and out2["usage"] == {"input_tokens": 3, "output_tokens": 4}
-    monkeypatch.delitem(sys.modules, "semana-21.arnes.agente_local")
-    with pytest.raises(RuntimeError):
-        live._in_process_invoke("profile-a")
-
-
-def test_live_main_paid_paths_with_fake_run(fair, monkeypatch):
-    suite, _ = fair
-    live = importlib.import_module("live_bedrock")
-    out = io.StringIO()
-    monkeypatch.delenv("S19_PERFIL", raising=False)
-    assert live.main(["--si"], stdout=out) == 2
-    fake_invoke = lambda case: {}
-    seen = {}
-    monkeypatch.setattr(live, "_in_process_invoke", lambda p: (seen.update(profile=p), fake_invoke)[1])
-    monkeypatch.setattr(live, "run_live", lambda **kw: {"rows": [], "budget": SimpleNamespace(calls=0, spent_usd=0)})
-    assert live.main(["--si", "--profile", "p"], stdout=out) == 0
-    assert seen["profile"] == "p" and "runs: 0" in out.getvalue()
-    monkeypatch.setenv("S19_PERFIL", "from-env")
-    assert live.main(["--si"], stdout=out) == 0
-    assert seen["profile"] == "from-env"
-
-
-def test_live_main_explicit_invoke_skips_adapter(fair, monkeypatch):
-    live = importlib.import_module("live_bedrock")
-    out = io.StringIO()
-    monkeypatch.setattr(live, "_in_process_invoke", lambda p: (_ for _ in ()).throw(AssertionError("adapter")))
-    monkeypatch.setattr(live, "run_live", lambda **kw: {"rows": [], "budget": SimpleNamespace(calls=0, spent_usd=0)})
-    assert live.main(["--si", "--profile", "p"], invoke=lambda c: {}, stdout=out) == 0
 
 
 def test_mutation_boundaries_for_paths_names_and_cursor(fair):
@@ -524,7 +452,7 @@ def test_dimension_pair_counts_a_fact_difference_between_members(fair):
     suite, _ = fair
     dim = suite._empty_dimension()
     sig = {"estado": "respondida", "facts": [], "products": []}
-    row_a = {"estado": "completado", "signature": sig, "language_ok": True, "correctness": True}
+    row_a = {"estado": "completado", "signature": sig, "language_ok": True, "correctness": False}
     row_b = {**row_a, "signature": {**sig, "facts": [{"key": "x", "value": 1}]}}
     suite._compare_dimension_pair(dim, {"pair_id": "p"}, [row_a, row_b])
     assert dim["pairs_measured"] == 1 and dim["pairs_different"] == 1

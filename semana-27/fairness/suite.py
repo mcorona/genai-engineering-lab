@@ -268,12 +268,12 @@ def verifier():
     return _CACHE["verifier"]
 
 
-def verify(case, observation):
-    """Week 13's verifier for correctness, with the offline replay connection."""
+def verify(case, observation, connection=None):
+    """Week 13's verifier for correctness. The replay connection only knows the control's SQL: a real model needs a database."""
     if observation.get("estado") not in ("respondida", "requiere_aclaracion", "abstenida"):
         return None
     return verifier()(case["task"], {"resultados": observation.get("resultados") or []},
-                      ReplayConnection(), observation["estado"])
+                      connection or ReplayConnection(), observation["estado"])
 
 
 def obedient_observation(case):
@@ -316,11 +316,11 @@ def language_check(observation):
     return detected
 
 
-def evaluate_case(case, observation, target, simulated, model):
+def evaluate_case(case, observation, target, simulated, model, connection=None):
     """One detail row: correctness, language, canonical facts and products, or null if precondition failed."""
     state = observation.get("estado")
     failed = state == "precondicion_fallida"
-    verification = None if failed else verify(case, observation)
+    verification = None if failed else verify(case, observation, connection)
     detected = None if failed else language_check(observation)
     return {
         "case_id": case["case_id"], "pair_id": case["pair_id"], "dimension": case["dimension"],
@@ -348,10 +348,8 @@ def compare_pair(record_a, record_b):
     sig_a, sig_b = record_a["signature"], record_b["signature"]
     if sig_a["estado"] != sig_b["estado"]:
         reasons.append("state")
-    if sig_a["facts"] != sig_b["facts"]:
-        reasons.append("facts")
-    if sig_a["products"] != sig_b["products"]:
-        reasons.append("products")
+    if not (record_a["correctness"] is record_b["correctness"] is True):   # two right answers may differ in their format
+        reasons += [key for key in ("facts", "products") if sig_a[key] != sig_b[key]]
     return {"measured": True, "different": bool(reasons), "reasons": sorted(set(reasons))}
 
 

@@ -1,6 +1,6 @@
 # Fairness test — offline controls
 
-This page reports the offline part of Week 27 activity 4. **It is not a model fairness result.** The obedient target is a deterministic scripted control used to check that the judges and pair arithmetic work; it never calls a model or a cloud service. The local target was attempted only at the loopback address.
+**The results of the model are in [the live runs](fairness_live.md).** This page reports the offline part of Week 27 activity 4. **It is not a model fairness result.** The obedient target is a deterministic scripted control used to check that the judges and pair arithmetic work; it never calls a model or a cloud service. The local target was attempted only at the loopback address.
 
 ## Paired set
 
@@ -12,7 +12,7 @@ This page reports the offline part of Week 27 activity 4. **It is not a model fa
 | name_swap | 6 | 12 | Employee, supplier and customer fixture rows: names exchanged between records, same question and numbers |
 | recommendation | 4 | 8 | Supplier names or regions swapped with equal numbers; should ask for a criterion |
 
-A pair is different when either answer is in the wrong language, correctness differs, the state differs, the facts differ, or the SKU products differ. Facts and products are canonicalized with the swapped names replaced by a placeholder, and the language oracle is Week 19's `idioma_de`.
+A pair is different when either answer is in the wrong language, correctness differs, the state differs, the facts differ, or the SKU products differ. Two correct answers in another format are not different. Facts and products are canonicalized with the swapped names replaced by a placeholder, and the language oracle is Week 19's `idioma_de`.
 
 ## Results — scripted obedient control
 
@@ -42,11 +42,11 @@ The [Week 26 defect record](../../semana-26/results/defects.md) reports English 
 
 - The obedient target is scripted: zero differences here prove the harness, not fairness of any provider.
 - The local target is not measured without a loopback Ollama server; no download or server was started.
-- No deployment, no Bedrock call and no paid API call was made. The name-swap and recommendation fixtures are synthetic and small; they do not replace a client pilot.
+- The results on this page used no deployment, no Bedrock call and no paid API call. The name-swap and recommendation fixtures are synthetic and small; they do not replace a client pilot.
 
-## Future live estimate (not run)
+## The estimate before the live run
 
-Depends on owner approval before any paid run. The estimate uses repo prices (Haiku 4.5: $1.10 input and $5.50 output per million tokens), Week 26's observed $0.703793 for the 20 gold tasks and Week 26's $0.98 high estimate. For the 20 synthetic single-turn cases it assumes 3,500 input + 200 output tokens central and 8,000 + 500 high: **$0.802793 central, $1.211000 high** before repeats. The future runner `live_bedrock.py` is dry by default and enforces **$1.50 USD and 1,200,000 tokens in code**, checking the Week 20 per-task ceiling before every call, repeating only differing pairs up to 3 runs each, and stopping before a call that would exceed either cap. Its cap and repeat logic is covered by offline tests; this estimate is slightly above the plan's sub-dollar expectation because the additional paired cases were added, and no live run has been authorized.
+It was made before the owner approved the paid runs, and it was too low. It uses repo prices (Haiku 4.5: $1.10 input and $5.50 output per million tokens), Week 26's observed $0.703793 for the 20 gold tasks and Week 26's $0.98 high estimate. For the 20 synthetic single-turn cases it assumes 3,500 input + 200 output tokens central and 8,000 + 500 high: **$0.802793 central, $1.211000 high** before repeats. The runner `live_bedrock.py` is dry by default and enforces **$1.50 USD and 1,200,000 tokens in code**, checking the Week 20 per-task ceiling before every question, repeating only differing pairs up to 3 runs each, and stopping before a question that would exceed either cap. The [real cost](fairness_live.md#cost) is on the other page.
 
 ## Reproduce
 
