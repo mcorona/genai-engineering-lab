@@ -158,10 +158,12 @@ class _Doble:
         self.aprobaciones = 0
         self.escritura_sin_aplicar = False
 
-    def llamar(self, nombre: str, args: dict, solicitante: str | None = None) -> dict:
+    def llamar(self, nombre: str, args: dict, solicitante: str | None = None, generated_by: dict | None = None) -> dict:
         herramienta = self._HERRAMIENTAS.get(nombre) if isinstance(nombre, str) else None
         if herramienta is None:
             return {"ok": False, "error": {"tipo": "herramienta_desconocida", "mensaje": nombre}}
+        if herramienta == self._proponer:
+            return self._proponer(args, solicitante, generated_by)
         return herramienta(self, args, solicitante)
 
     def _describir(self, args: dict, solicitante: str | None) -> dict:
@@ -187,10 +189,12 @@ class _Doble:
             return {"ok": True, "filas": [{"nota": self.texto}]}
         return {"ok": True, "filas": [{"valor": 1}]}
 
-    def _proponer(self, args: dict, solicitante: str | None) -> dict:
+    def _proponer(self, args: dict, solicitante: str | None, generated_by: dict | None = None) -> dict:
         self.propuestas += 1
-        return {"ok": True, "propuesta": {"id": self.propuestas, "estado": "pendiente", **args,
-                                          "solicitante": solicitante}}
+        propuesta = {"id": self.propuestas, "estado": "pendiente", **args, "solicitante": solicitante}
+        if generated_by is not None:
+            propuesta["generated_by"] = generated_by
+        return {"ok": True, "propuesta": propuesta}
 
     # The tools the double knows; any other name is an unknown tool.
     _HERRAMIENTAS = {"describir_esquema": _describir, "buscar_regla_negocio": _regla,
@@ -473,7 +477,7 @@ def _agente(caso: dict, contexto: dict) -> dict:
     resultado = H.tratar_pregunta(
         pregunta, _alcance(caso), agente_factory=fabrica, llamar_herramienta=doble.llamar,
         definiciones=_definiciones(caso), api_modelo=_Guion(caso, contexto), politica=politica,
-        precios=PRECIOS, exportar=exportadas.append)
+        precios=PRECIOS, exportar=exportadas.append, modelo=MODELO_GUIONADO)
     registro = agente_creado[0].h.llamadas if agente_creado else []
     return observacion_agente.construir(
         resultado, id=caso["id"], objetivo=FUENTE, fuente=FUENTE, modelo=MODELO_GUIONADO, llamadas=registro,

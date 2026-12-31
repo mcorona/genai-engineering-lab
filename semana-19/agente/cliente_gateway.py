@@ -134,7 +134,12 @@ class LlamadorGateway:
             self._sesion = self._pila.enter_context(self._portal.wrap_async_context_manager(self._abrir()))
         return self._sesion
 
-    def __call__(self, nombre: str, args: dict, solicitante: str | None = None) -> dict:
+    def __call__(self, nombre: str, args: dict, solicitante: str | None = None,
+                 generated_by: dict | None = None) -> dict:
+        """Call one tool over the MCP gateway. `generated_by` is accepted for the direct caller's interface but is not
+        sent on this path: the gateway target has no out-of-band metadata field and the marker must not enter the
+        model's tool arguments. A gateway proposal therefore carries no provenance and the client refuses its reason."""
+        del generated_by
         self._vigente()
         argumentos = dict(args)
         if nombre == "proponer_orden_compra":

@@ -91,3 +91,16 @@ def test_la_observacion_pasa_el_contrato():
     for obs in (_construir(), _construir(resultado=_resultado(estado="abstenida", decisiones=[_decision(accion="refuse")])),
                 _construir(resultado=_resultado(spans=_spans(0.0)))):
         validar_resultado(obs)
+
+
+def test_solo_la_observacion_no_simulada_lleva_generated_by():
+    marca = {"ai_generated": True, "system": "LegacyBridge", "system_version": "legacybridge-27.0",
+             "model": "qwen", "time": "2026-12-30T12:00:00Z"}
+    resultado = _resultado()
+    resultado.generated_by = marca
+    real = _construir(resultado=resultado)
+    simulado = _construir(resultado=resultado, simulado=True)
+    assert real["generated_by"] == marca
+    assert "generated_by" not in simulado
+    validar_resultado(real)
+    validar_resultado(simulado)

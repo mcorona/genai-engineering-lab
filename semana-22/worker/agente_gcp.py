@@ -76,11 +76,11 @@ def correr(evento: dict, dep: Dependencias) -> dict:
         definiciones=DEFINICIONES, api_modelo=api, politica=dep.politica,
         precios=precios.PRECIOS_POR_MODELO[_modulo(dep).MODELO], exportar=_sin_tenant(dep.exportar), run_id=run,
         precios_por_modelo=precios.PRECIOS_POR_MODELO, envio_trazas=dep.envio_trazas,
-        plazo_s=restante,
+        plazo_s=restante, modelo=_modulo(dep).MODELO,
         trazado=_TrazadoConVentanas.desde_evento(evento.get("traza"), ventanas=api.ventanas))
     decisiones = [_decision("input", entrada), *res.decisiones, *(_decision("output", v) for v in salidas)]
     return {"estado": res.estado, "respuesta": res.respuesta, "decisiones": decisiones, "resultados": res.resultados,
-            "motivo": res.motivo}
+            "motivo": res.motivo, "generated_by": getattr(res, "generated_by", None)}
 
 
 def llamador_de_herramientas(dep: Dependencias, vence: float) -> Callable[[str, dict], dict]:

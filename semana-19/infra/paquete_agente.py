@@ -26,6 +26,7 @@ CODIGO = {
     "app/herramientas": S19 / "herramientas",
     "app/consultas": S19 / "consultas",
     "app/ia": S19 / "ia",   # week 21, activity 2: the system prompts the red-team templates render (agente/red_team.py)
+    "app/computo": S19 / "computo",   # week 27, activity 3: the shared generated_by marker contract
 }
 # Single files (week 21, activity 2): the canary generator and the fixture's objects, scope and flag. Only this file of
 # the loader: the agent and tools functions import it as infra.loader.canarios; the loader itself stays out.
@@ -95,7 +96,7 @@ SHIM_APP = (
 
 def disposicion_presente() -> bool:
     """True when a package (with or without dependencies) is already in place: tests must never replace a full build."""
-    return (DESTINO / "app" / "agente").is_dir()
+    return (DESTINO / "app" / "agente").is_dir() and (DESTINO / "app" / "computo" / "transparency.py").is_file()
 
 
 def construir(sin_dependencias: bool = False) -> Path:

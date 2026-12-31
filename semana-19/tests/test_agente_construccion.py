@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]
 sys.path.insert(0, str(S19))
 
 from agente import construccion as K  # noqa: E402

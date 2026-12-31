@@ -194,7 +194,11 @@ def test_la_propuesta_lleva_el_sujeto_del_token_como_solicitante_y_las_lecturas_
     capa.llamar("proponer_orden_compra", {"sku": "SKU-0009", "cantidad": 3, "motivo": "stock bajo", "cedis": 2,
                                           "fecha_requerida": "2026-12-05"})
     capa.llamar("ejecutar_sql", {"sql": "SELECT prv_nm FROM legado.prvmst"})
-    assert llamadas[0][2] == {"solicitante": ALCANCE.usuario} and "solicitante" not in llamadas[0][1]
+    extra = llamadas[0][2]
+    assert extra["solicitante"] == ALCANCE.usuario and "solicitante" not in llamadas[0][1]
+    # Week 27, activity 3: the proposal's reason carries generated_by outside the model's arguments.
+    assert extra["generated_by"]["system"] == "LegacyBridge" and extra["generated_by"]["model"] == H.MODELO
+    assert "generated_by" not in llamadas[0][1]
     assert llamadas[1][2] == {}
 
 

@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from agente.escritor_orden import validar_propuesta  # the writer's own checks: one contract on both sides
+from computo import transparency as TR
 from herramientas import adaptadores as A
 from herramientas import catalogo13
 from herramientas.guardia_sql import ToolError, guard
@@ -108,26 +109,46 @@ def _revisar_contra_la_base(sku: str, cedis: int, conectar: Callable[[], Any]) -
         raise ToolError("orden_pendiente_existente", f"{sku} ya tiene una orden en espera de aprobación.")
 
 
-def proponer_orden_compra(entrada: dict, iniciar: Callable[[str], str], *, solicitante: str,
-                          conectar: Callable[[], Any] | None = None) -> dict:
-    """Starts the approval workflow and returns its id. It does not write the order (the workflow's writer does).
-    The contract is week 19's (agente/capa_determinista.DEFINICION_PROPONER): sku SKU-dddd, cantidad 1..100000,
-    motivo 1..200 characters, cedis (legado.almmst.alm_id) and fecha_requerida AAAA-MM-DD, the data the policy requires.
-    Any other field is refused. `solicitante` is the token's subject, set by the agent Lambda, never by the model."""
+def _propuesta_para_el_flujo(entrada: dict, solicitante: str, generated_by: dict | None) -> dict:
     if not isinstance(entrada, dict) or set(entrada) - CAMPOS_PROPUESTA:
         raise ToolError("entrada_invalida", "solo se admiten " + ", ".join(sorted(CAMPOS_PROPUESTA)))
     if not isinstance(solicitante, str) or not 1 <= len(solicitante) <= 128:
         raise ToolError("sin_solicitante", "la propuesta no trae quien la pide")
+    if generated_by is not None and not TR.valid_marker(generated_by):
+        raise ToolError("entrada_invalida", "la marca de procedencia no es válida")
     propuesta = {**entrada, "solicitante": solicitante}
+    if generated_by is not None:
+        propuesta["generated_by"] = generated_by
+    return propuesta
+
+
+def _validar_para_herramienta(propuesta: dict) -> None:
     try:
         validar_propuesta(propuesta)
     except ValueError as error:
         raise ToolError("entrada_invalida", str(error)) from None
+
+
+def _respuesta_de_inicio(solicitud_id: str, generated_by: dict | None) -> dict:
+    respuesta = {"solicitud_id": solicitud_id, "estado": "PENDING_APPROVAL",
+                 "nota": "Solo se registró la propuesta; una persona con el nivel de autorización del monto debe aprobarla."}
+    if generated_by is not None:
+        respuesta["generated_by"] = generated_by
+    return respuesta
+
+
+def proponer_orden_compra(entrada: dict, iniciar: Callable[[str], str], *, solicitante: str,
+                          conectar: Callable[[], Any] | None = None, generated_by: dict | None = None) -> dict:
+    """Starts the approval workflow and returns its id. It does not write the order (the workflow's writer does).
+    The contract is week 19's (agente/capa_determinista.DEFINICION_PROPONER): sku SKU-dddd, cantidad 1..100000,
+    motivo 1..200 characters, cedis (legado.almmst.alm_id) and fecha_requerida AAAA-MM-DD, the data the policy requires.
+    Any other field is refused. `solicitante` is the token's subject, set by the agent Lambda, never by the model."""
+    propuesta = _propuesta_para_el_flujo(entrada, solicitante, generated_by)
+    _validar_para_herramienta(propuesta)
     if conectar is not None:
         _revisar_contra_la_base(propuesta["sku"], propuesta["cedis"], conectar)
-    return {"solicitud_id": iniciar(json.dumps(propuesta, sort_keys=True, ensure_ascii=False)),
-            "estado": "PENDING_APPROVAL",
-            "nota": "Solo se registró la propuesta; una persona con el nivel de autorización del monto debe aprobarla."}
+    solicitud_id = iniciar(json.dumps(propuesta, sort_keys=True, ensure_ascii=False))
+    return _respuesta_de_inicio(solicitud_id, generated_by)
 
 
 def token_iam(host: str, generar: Callable[..., str], region: str) -> str:
@@ -167,7 +188,7 @@ def _ejecutar(event: dict, conectar: Callable[[], Any] | None, iniciar: Callable
             return catalogo13.muestrear_valores(event.get("argumentos"), lambda sql: ejecutar_sql(sql, conectar))
         if herramienta == "proponer_orden_compra":
             return proponer_orden_compra(event["entrada"], iniciar, solicitante=event.get("solicitante"),
-                                         conectar=conectar)
+                                         conectar=conectar, generated_by=event.get("generated_by"))
         return {"error": "herramienta_desconocida"}
     except ToolError as error:
         return {"error": error.kind, "mensaje": error.message}

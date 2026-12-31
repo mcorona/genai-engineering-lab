@@ -26,6 +26,7 @@ from agente import idioma as I
 from agente import metricas
 from agente import significados as S
 from agente.cliente_gateway import TokenVencido
+from computo import transparency as TR
 from agente.exportador import ExportadorSpans, limpios
 from agente.presupuesto import Politica, Precios, Presupuesto
 from agente.trazado import Trazado
@@ -72,6 +73,7 @@ class Resultado:
     spans: list
     resultados: list = field(default_factory=list)   # the answer's keys: clave, sql, valor (after the final checks)
     motivo: str | None = None                        # why the run stopped (the span's lab.outcome.reason source)
+    generated_by: dict | None = None                 # provenance of the answer text, None when no model answer exists
 
 
 def run_id_de(id_consulta: str | None) -> str | None:
@@ -89,9 +91,12 @@ class HerramientasCapadas:
     """What the loop sees as its tools: each call passes the deterministic layer before it runs."""
 
     def __init__(self, llamar, definiciones, alcance, pregunta, decisiones, camino: str = "directo",
-                 buscar_significados: Callable | None = None):
+                 buscar_significados: Callable | None = None, model: str = MODELO,
+                 model_of: Callable[[], str] | None = None):
         self._llamar, self._defs, self.alcance, self.pregunta = llamar, definiciones, alcance, pregunta
         self._buscar = buscar_significados        # week 20, activity 6 (H2): the Knowledge Base, for describir_esquema
+        # week 27, activity 3: the model that generated a proposed order's reason, from the actual calls made so far
+        self._model_of = model_of or (lambda: model)
         self.decisiones = decisiones
         self.llamadas = 0
         self.tipo = TIPO_DE_HERRAMIENTA[camino]
@@ -110,7 +115,8 @@ class HerramientasCapadas:
             return self._span(nombre, args, error, inicio_ns)
         try:
             if nombre == "proponer_orden_compra":   # the requester comes from the verified token, never from the model
-                res = self._llamar(nombre, args, solicitante=self.alcance.usuario)
+                res = self._llamar(nombre, args, solicitante=self.alcance.usuario,
+                                   generated_by=TR.generated_by(self._model_of()))
             else:
                 res = self._llamar(nombre, args)
         except TokenVencido:
@@ -148,7 +154,7 @@ def tratar_pregunta(pregunta: str, alcance, *, agente_factory: Callable, llamar_
                     precios_por_modelo: dict[str, Precios] | None = None, ruta: str = RUTA,
                     buscar_significados: Callable | None = None, envio_trazas=None,
                     trazado: Trazado | None = None, marcador: str | None = None,
-                    plazo_s: float | None = None) -> Resultado:
+                    plazo_s: float | None = None, modelo: str | None = None) -> Resultado:
     """Week 20, activity 7 (ADR 0019): with `envio_trazas` (agente/otlp.EnvioOtlp), the spans also go to X-Ray, in
     `trazado`'s trace (the question's, from the event); without one, in a new trace. `cerrar` ends the tools session (the gateway's MCP session) when the question ends, whatever the outcome.
     Week 20, activity 4: with the router as `api_modelo`, `precios_por_modelo` prices each call at its own model and
@@ -166,7 +172,7 @@ def tratar_pregunta(pregunta: str, alcance, *, agente_factory: Callable, llamar_
                        exportar=exportar, run_id=run_id or uuid.uuid4().hex[:12], camino=camino,
                        inicio=time.monotonic(), precios_por_modelo=precios_por_modelo, ruta=ruta,
                        buscar_significados=buscar_significados, trazar=trazar, marcador=marcador, idioma=idioma,
-                       plazo_s=plazo_s)
+                       plazo_s=plazo_s, modelo=modelo or MODELO)
     finally:
         if cerrar is not None:
             cerrar()
@@ -197,9 +203,40 @@ def _revisar_salida(final, del_idioma: str | None, pregunta: str, herramientas: 
     return final, [*decisiones, *de_salida]
 
 
+def _modelo_actual(presupuesto, modelo: str) -> str:
+    """The model of the last actual call (the router records it), or the configured model without routing."""
+    for llamada in reversed(presupuesto.por_llamada):
+        actual = llamada.get("modelo")
+        if isinstance(actual, str) and actual:
+            return actual
+    return modelo
+
+
+def _anotar_salida(r, presupuesto, modelo: str) -> None:
+    """Attach the generated_by mark before the deterministic output checks run."""
+    if isinstance(r.final, dict):
+        r.final = {**r.final, "generated_by": TR.generated_by(_modelo_actual(presupuesto, modelo))}
+
+
+def _finalizar_pregunta(r, presupuesto, *, api, pregunta, herramientas, marcador, run_id, alcance, decisiones, exportar,
+                        politica, inicio, ruta, trazar) -> Resultado:
+    final, de_salida = _revisar_salida(r.final, api.decision(r.final), pregunta, herramientas, marcador)
+    decisiones.extend(de_salida)
+    estado = r.estado if final is None else final["estado"]
+    texto = (final or {}).get("respuesta", "")
+    motivo_fin = r.motivo
+    if presupuesto.motivo is not None:
+        estado, motivo_fin = "limite_alcanzado", MOTIVO_PRESUPUESTO[presupuesto.motivo]
+    resultados = list((final or {}).get("resultados") or []) if estado == "respondida" else []
+    marca = final.get("generated_by") if isinstance(final, dict) else None
+    return _cerrar(run_id, alcance, estado, texto, decisiones, r, presupuesto, exportar, politica, motivo_fin,
+                   herramientas=herramientas, resultados=resultados, inicio=inicio, ruta=ruta, trazar=trazar,
+                   generated_by=marca)
+
+
 def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definiciones, api_modelo, politica, precios,
             exportar, run_id, camino, inicio, precios_por_modelo, ruta, buscar_significados=None,
-            trazar=None, marcador=None, idioma=None, plazo_s=None) -> Resultado:
+            trazar=None, marcador=None, idioma=None, plazo_s=None, modelo=MODELO) -> Resultado:
     decisiones: list = []
     motivo, de_entrada = C.revisar_entrada(pregunta)
     decisiones.extend(de_entrada)
@@ -210,7 +247,8 @@ def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definicion
 
     presupuesto = Presupuesto(politica, MODELO, precios, precios_por_modelo=precios_por_modelo)
     herramientas = HerramientasCapadas(llamar_herramienta, definiciones, alcance, pregunta, decisiones, camino,
-                                       buscar_significados)
+                                       buscar_significados, model=modelo,
+                                       model_of=lambda: _modelo_actual(presupuesto, modelo))
     api = _con_idioma(presupuesto.envolver(api_modelo), idioma, presupuesto, corregir=ruta == RUTA,
                       inicio=inicio, plazo_s=plazo_s)
     agente = agente_factory(api, herramientas)
@@ -220,17 +258,10 @@ def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definicion
     except TokenVencido:   # fail closed: the loop stops here, with week 17's state for a run that could not finish
         return _cerrar(run_id, alcance, "error", TEXTO_TOKEN_VENCIDO[alcance.idioma], decisiones, None, presupuesto,
                        exportar, politica, "otro", herramientas=herramientas, inicio=inicio, ruta=ruta, trazar=trazar)
-
-    final, de_salida = _revisar_salida(r.final, api.decision(r.final), pregunta, herramientas, marcador)
-    decisiones.extend(de_salida)
-    estado = r.estado if final is None else final["estado"]
-    texto = (final or {}).get("respuesta", "")
-    motivo_fin = r.motivo
-    if presupuesto.motivo is not None:
-        estado, motivo_fin = "limite_alcanzado", MOTIVO_PRESUPUESTO[presupuesto.motivo]
-    resultados = list((final or {}).get("resultados") or []) if estado == "respondida" else []
-    return _cerrar(run_id, alcance, estado, texto, decisiones, r, presupuesto, exportar, politica, motivo_fin,
-                   herramientas=herramientas, resultados=resultados, inicio=inicio, ruta=ruta, trazar=trazar)
+    _anotar_salida(r, presupuesto, modelo)
+    return _finalizar_pregunta(r, presupuesto, api=api, pregunta=pregunta, herramientas=herramientas, marcador=marcador,
+                               run_id=run_id, alcance=alcance, decisiones=decisiones, exportar=exportar,
+                               politica=politica, inicio=inicio, ruta=ruta, trazar=trazar)
 
 
 def _de_ruta(x: dict) -> dict:
@@ -280,7 +311,7 @@ def _costo(r, presupuesto) -> float | None:
 
 
 def _cerrar(run_id, alcance, estado, texto, decisiones, r, presupuesto, exportar, politica, motivo, herramientas=None,
-            resultados=None, inicio=None, ruta=RUTA, trazar=None):
+            resultados=None, inicio=None, ruta=RUTA, trazar=None, generated_by=None):
     atributos = {
         "gen_ai.operation.name": "invoke_agent",
         "gen_ai.agent.name": AGENTE,
@@ -316,7 +347,7 @@ def _cerrar(run_id, alcance, estado, texto, decisiones, r, presupuesto, exportar
                                                 extra={"duracion_pasos_ms": [x["ms"] for x in llamadas]})
     if trazar is not None:
         _trazar(trazar, exportables)
-    return Resultado(estado, texto, [_decision(d) for d in decisiones], spans, resultados or [], motivo)
+    return Resultado(estado, texto, [_decision(d) for d in decisiones], spans, resultados or [], motivo, generated_by)
 
 
 def _trazar(trazar: Callable[[list], None], spans: list[dict]) -> None:
@@ -357,7 +388,7 @@ def handler(event: dict, context, deps: dict | None = None) -> dict:
     finally:
         _vaciar_spans(d.get("exportar"))
     return {"estado": res.estado, "respuesta": res.respuesta, "decisiones": res.decisiones, "resultados": res.resultados,
-            "motivo": res.motivo}
+            "motivo": res.motivo, "generated_by": getattr(res, "generated_by", None)}
 
 
 def _vaciar_spans(exportar) -> None:

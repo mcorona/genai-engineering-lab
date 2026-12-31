@@ -8,6 +8,8 @@
 !semana-13/herramientas/permisos.json
 !semana-16/legacy-schema-audit/servidor/sql_lectura.py
 !semana-19/agente/escritor_orden.py
+!semana-19/computo/__init__.py
+!semana-19/computo/transparency.py
 !semana-19/herramientas/adaptadores.py
 !semana-19/herramientas/catalogo13.py
 !semana-19/herramientas/contrato.py

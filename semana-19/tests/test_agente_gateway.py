@@ -14,9 +14,9 @@ from types import SimpleNamespace
 
 import pytest
 
-S19 = Path(__file__).resolve().parents[1]
+S19 = Path(__file__).absolute().parents[1]
 sys.path.insert(0, str(S19))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).absolute().parent))
 
 from agente import cliente_gateway as G  # noqa: E402
 from agente import construccion as K  # noqa: E402
@@ -222,6 +222,37 @@ def test_el_bucle_no_cambia_y_las_herramientas_van_por_el_gateway():
     assert lam.cargas == [] and s.cerradas == 1   # nothing by lambda.invoke; the session ends with the question
     herramienta, agente = [x for x in res.spans if x["tipo"] != "chat"]   # week 20: chat spans per model call
     assert herramienta["attrs"]["gen_ai.tool.type"] == "extension" and agente["tipo"] == "invoke_agent"
+
+
+def test_una_propuesta_por_gateway_no_falla_por_la_marca_y_no_la_mete_en_los_argumentos():
+    class ConversePropuesta(Converse):
+        def converse(self, **req):
+            self.pedidos.append(req)
+            self.turno += 1
+            if self.turno == 1:
+                bloque = {"toolUse": {"toolUseId": "t1", "name": "proponer_orden_compra", "input": {
+                    "sku": "SKU-0009", "cantidad": 3, "motivo": "reorden automático", "cedis": 2,
+                    "fecha_requerida": "2026-12-05"}}}
+            else:
+                bloque = {"toolUse": {"toolUseId": "t2", "name": "responder", "input": {
+                    "estado": "respondida", "respuesta": "Propuesta registrada", "resultados": [], "evidencia": [],
+                    "supuestos": [], "pregunta_aclaracion": None}}}
+            return {"output": {"message": {"role": "assistant", "content": [bloque]}}, "stopReason": "tool_use",
+                    "usage": {"inputTokens": 100, "outputTokens": 20}}
+
+    s = SesionSimulada(respuesta={"solicitud_id": "sol-1", "estado": "PENDING_APPROVAL"})
+    deps = K.construir(cliente_converse=ConversePropuesta(), cliente_lambda=Lambda(), entorno=ENTORNO_GW,
+                       exportar=lambda _: None, token=jwt(), abrir_mcp=s.abrir)
+    deps["llamar_herramienta"]._reloj = lambda: AHORA
+    pedido = "Propón una orden de compra del SKU-0009, 3 piezas, al CEDIS 2 para el 2026-12-05 por reorden automático"
+    res = H.tratar_pregunta(pedido, H.alcance_desde_claims(CLAIMS), **deps)
+    assert res.estado == "respondida" and res.generated_by["model"] == H.MODELO
+    assert len(s.llamadas) == 1 and s.cerradas == 1
+    nombre, argumentos = s.llamadas[0]
+    assert nombre == "herramientas___proponer_orden_compra"
+    assert argumentos == {"sku": "SKU-0009", "cantidad": 3, "motivo": "reorden automático", "cedis": 2,
+                          "fecha_requerida": "2026-12-05", "solicitante": CLAIMS["sub"]}
+    assert "generated_by" not in argumentos
 
 
 def test_el_camino_directo_registra_function_en_el_span():
