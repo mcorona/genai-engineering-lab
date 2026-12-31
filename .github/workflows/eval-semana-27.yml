@@ -1,0 +1,41 @@
+name: eval-semana-27
+
+on:
+  pull_request:
+    paths:
+      - "semana-*/**"
+      - ".github/workflows/**"
+      - "pyproject.toml"
+      - "uv.lock"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-semana-27-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      AWS_EC2_METADATA_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: Install the locked register and harness dependencies
+        run: |
+          python -m pip install --only-binary=:all: uv==0.13.14
+          uv sync --locked --only-group semana25 --only-group semana21 --python 3.13
+      - name: Validate the register, assessment and scripted target
+        run: .venv/bin/python -I -B semana-27/setup/check_environment.py
+      - name: Run every Week 27 test offline
+        run: |
+          set -o pipefail
+          .venv/bin/python -B -m pytest -q semana-27/tests -p no:cacheprovider -rs --cov=semana-27/setup | tee "$RUNNER_TEMP/pytest.txt"
+          if grep -q "SKIPPED" "$RUNNER_TEMP/pytest.txt"; then echo "::error::skipped tests"; exit 1; fi
