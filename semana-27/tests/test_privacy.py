@@ -196,6 +196,13 @@ def test_every_legal_source_has_link_and_reading_date(privacy, records):
         assert ref["url"].startswith("https://")
 
 
+def test_aws_transfer_row_names_the_mechanism_and_keeps_the_signed_terms_open(privacy, records):
+    page = privacy.render(*records)["privacy"]
+    row = next(line for line in page.splitlines() if line.startswith("| AWS production hosting and Bedrock |"))
+    assert "Standard Contractual Clauses" in row and "12.2" in row
+    assert "ask in the contract" in row
+
+
 def test_notice_keeps_unconfirmed_sale_and_contracts_conditional(privacy, records):
     data, refs = records
     page = privacy.render(data, refs)["privacy_notice"]

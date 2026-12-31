@@ -14,6 +14,8 @@
     "dpa": {"title": "Microsoft Products and Services Data Protection Addendum, November 2026", "url": "https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA", "read_on": "2026-12-30"},
     "hosting": {"title": "Claude models hosting comparison: Azure hosting versus Anthropic infrastructure", "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models-hosting-comparison", "read_on": "2026-12-31"},
     "models": {"title": "Claude models in Microsoft Foundry: availability, content filtering and usage policy", "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models", "read_on": "2026-12-31"},
+    "glossary": {"title": "Microsoft product terms glossary: Covered Product and Non-Microsoft Product", "url": "https://www.microsoft.com/licensing/terms/product/Glossary/all", "read_on": "2026-12-31"},
+    "conduct": {"title": "Code of Conduct for Microsoft AI Services: disclosure, content and limited exception", "url": "https://learn.microsoft.com/en-us/legal/ai-code-of-conduct", "read_on": "2026-12-31"},
     "howto": {"title": "Deploy and use Claude models in Microsoft Foundry: data retention settings", "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-claude", "read_on": "2026-12-31"},
     "regions": {"title": "Foundry Models from partners and community: terms and region availability", "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners", "read_on": "2026-12-31"},
     "lifecycle": {"title": "Foundry Models lifecycle and support policy: availability and retirement notice", "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements", "read_on": "2026-12-31"},
@@ -26,11 +28,11 @@
       "sources": ["privacy"]
     },
     "retention_abuse": {
-      "text": "Anthropic, not Microsoft, manages data retention for Claude in Foundry, under its Data Processing Addendum and Commercial Terms. Retention is on by default for new subscriptions; zero data retention is a setting per subscription that is arranged with Anthropic. Anthropic safety systems apply under both hosting options, and Foundry adds no built-in content filter for Claude at deployment. The Anthropic record of this lab gives the retention periods of the direct API. Whether the same periods apply in Foundry: not stated in public terms; ask in the contract.",
+      "text": "Anthropic, not Microsoft, manages data retention for Claude in Foundry, under its Data Processing Addendum and Commercial Terms. Retention is on by default for new subscriptions; zero data retention is a setting per subscription that is arranged with Anthropic. Anthropic safety systems apply under both hosting options, and Foundry adds no built-in content filter for Claude at deployment. The Anthropic record of this lab gives the retention periods, who can view the content and how the setting works in Foundry. The setting of a given subscription: not stated in public terms; ask in the contract.",
       "sources": ["howto", "hosting", "privacy", "models"]
     },
     "location": {
-      "text": "Hosted on Azure: prompts and outputs never leave Azure, data at rest stays in the selected geography, and processing is Global or Data Zone according to the deployment type. Hosted on Anthropic infrastructure: Global only, and data may be processed outside Azure and the selected geography. For Claude Haiku 4.5, the region tables and the quota page list only Global Standard, from eight U.S. regions and Sweden Central, while the Claude models page also lists US Data Zone Standard: confirm it before promising U.S.-only processing. The region tables list no Data Zone option for Claude in Europe.",
+      "text": "Hosted on Azure: Microsoft's page says that prompts and outputs never leave Azure, but Anthropic can review the content that its safety systems flag. Data at rest stays in the selected geography, and processing is Global or Data Zone according to the deployment type. Hosted on Anthropic infrastructure: Global only, and data may be processed outside Azure and the selected geography. For Claude Haiku 4.5, the region tables and the quota page list only Global Standard, from eight U.S. regions and Sweden Central, while the Claude models page also lists US Data Zone Standard: confirm it before promising U.S.-only processing. The region tables list no Data Zone option for Claude in Europe.",
       "sources": ["privacy", "hosting", "regions", "quotas", "models"]
     },
     "subprocessors": {
@@ -38,19 +40,19 @@
       "sources": ["privacy"]
     },
     "dpa_security": {
-      "text": "Anthropic's DPA governs Claude prompts and outputs; the Anthropic record of this lab gives its 48-hour breach notice and its standard contractual clauses. The Microsoft DPA of November 1, 2026 governs Marketplace data and includes processor confidentiality, data security, security incident notification and subprocessor controls. For compliance, Microsoft sends the reader to the Anthropic Trust Center. Whether Anthropic's SOC 2, ISO/IEC 27001 and ISO/IEC 42001 coverage includes Claude in Foundry: not stated in public terms; ask in the contract.",
+      "text": "Anthropic's DPA governs Claude prompts and outputs; the Anthropic record of this lab gives its 48-hour breach notice and its standard contractual clauses. The Microsoft DPA of November 1, 2026 governs Marketplace data and includes processor confidentiality, data security, security incident notification and subprocessor controls. For compliance, Microsoft sends the reader to the Anthropic Trust Center, which the Anthropic record of this lab cites: SOC 2 Type 2, ISO/IEC 27001 and ISO/IEC 42001 cover Claude in Foundry under both hosting options.",
       "sources": ["privacy", "dpa", "hosting"]
     },
     "acceptable_use": {
-      "text": "Use of Claude in Foundry must comply with Anthropic's usage policy, which the Anthropic record of this lab covers: bypassing guardrails needs prior authorization from Anthropic. The Azure product terms make third-party models Non-Microsoft Products subject to their own terms; they also bar using outputs to create, train or improve a similar or competing product. A red-team permission from Microsoft for Claude in Foundry: not stated in public terms; ask in the contract.",
-      "sources": ["models", "terms"]
+      "text": "Use of Claude in Foundry must comply with Anthropic's usage policy, which the Anthropic record of this lab covers: bypassing guardrails needs prior authorization from Anthropic. The Azure product terms make third-party models Non-Microsoft Products subject to their own terms. Microsoft's Code of Conduct for its AI services asks to disclose AI output, and has a limited exception for tests and red teaming, with prior approval for high-risk content. Whether that exception covers Claude in Foundry: not stated in public terms; ask in the contract.",
+      "sources": ["models", "terms", "conduct"]
     },
     "ip_indemnity": {
-      "text": "Anthropic's Commercial Terms govern the use of Claude models; the Anthropic record of this lab covers their output ownership (section B) and indemnity (section K). Microsoft's product terms and partner models page make models not sold by Azure Non-Microsoft Products. A Microsoft indemnity for Claude outputs: not stated in public terms; ask in the contract.",
-      "sources": ["privacy", "terms", "regions"]
+      "text": "Anthropic's Commercial Terms govern the use of Claude models; the Anthropic record of this lab covers their output ownership (section B) and indemnity (section K). Microsoft's product terms and partner models page make models not sold by Azure Non-Microsoft Products. Microsoft's glossary defines a Covered Product as an Azure OpenAI model in Foundry or a Copilot, so Claude is not one: do not count on a Microsoft indemnity for its outputs.",
+      "sources": ["privacy", "terms", "regions", "glossary"]
     },
     "deprecation": {
-      "text": "The retirement schedule lists Claude Haiku 4.5 as generally available under both hosting options, with no retirement date and no replacement. The lifecycle policy gives generally available models at least 6 or 12 months from launch and at least 60 days notice before retirement, by email to subscription owners and in Azure Service Health. It generally applies to partner models, though timelines can vary by provider, and a security or compliance problem can shorten the notice. After retirement, every request returns an error.",
+      "text": "The retirement schedule lists Claude Haiku 4.5 as generally available under both hosting options, with no retirement date and no replacement. The lifecycle policy gives generally available models at least 6 or 12 months from launch and at least 60 days notice before retirement, by email to subscription owners and in Azure Service Health. It generally applies to partner models, though timelines can vary by provider, and a security or compliance problem can shorten the notice. After retirement, every request returns an error. Anthropic says that Foundry follows its own schedule, which the Anthropic record of this lab covers.",
       "sources": ["schedule", "lifecycle"]
     },
     "quotas_sla_exit": {

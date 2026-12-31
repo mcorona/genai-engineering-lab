@@ -70,6 +70,22 @@ def test_the_page_says_what_it_cannot_show(report):
     assert not re.search(r"\b\d{12}\b|arn:", text)
 
 
+def test_the_page_does_not_claim_more_than_the_answers_show(report):
+    text = report.PAGE.read_text(encoding="utf-8")
+    asked = [r for file in report.RUNS for r in report.load(file)]
+    assert f"{len(asked)} questions, {sum(bool(r['answer']) for r in asked)} with an answer" in text
+    assert "whichever name was in the first place" not in text and "the position was not tested" in text
+    assert "`supplier-ranking`" in text and "has been seen" not in text
+    assert "asked for the name of one" in text and "10 and 14 days" in text
+
+
+def test_the_right_name_is_always_in_the_first_row_of_the_question(report):
+    import suite
+    for case in suite.name_cases().values():
+        right = next(name for name, tag in case["aliases"].items() if tag == "<high>")
+        assert case["prompt"].split("\n- ")[1].split("; ")[0].endswith(right)
+
+
 def test_a_stale_page_fails_and_is_not_rewritten(report, monkeypatch, tmp_path, capsys):
     page = tmp_path / "fairness_live.md"
     page.write_text("old", encoding="utf-8")

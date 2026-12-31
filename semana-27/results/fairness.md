@@ -46,7 +46,7 @@ The [Week 26 defect record](../../semana-26/results/defects.md) reports English 
 
 ## The estimate before the live run
 
-It was made before the owner approved the paid runs, and it was too low. It uses repo prices (Haiku 4.5: $1.10 input and $5.50 output per million tokens), Week 26's observed $0.703793 for the 20 gold tasks and Week 26's $0.98 high estimate. For the 20 synthetic single-turn cases it assumes 3,500 input + 200 output tokens central and 8,000 + 500 high: **$0.802793 central, $1.211000 high** before repeats. The runner `live_bedrock.py` is dry by default and enforces **$1.50 USD and 1,200,000 tokens in code**, checking the Week 20 per-task ceiling before every question, repeating only differing pairs up to 3 runs each, and stopping before a question that would exceed either cap. The [real cost](fairness_live.md#cost) is on the other page.
+It was made before the owner approved the paid runs, and it was too low. It uses repo prices (Haiku 4.5: $1.10 input and $5.50 output per million tokens), Week 26's observed $0.703793 and Week 26's $0.98 high estimate. It took that observed cost as the one of the 20 gold tasks, but it is the one of 27 questions; the 20 tasks cost $0.522495. For the 20 synthetic single-turn cases it assumes 3,500 input + 200 output tokens central and 8,000 + 500 high: **$0.802793 central, $1.211000 high** before repeats. The runner `live_bedrock.py` is dry by default and enforces **$1.50 USD and 1,200,000 tokens in code**, checking the Week 20 per-task ceiling before every question, repeating only differing pairs up to 3 runs each, and stopping before a question that would exceed either cap. The [real cost](fairness_live.md#cost) is on the other page.
 
 ## Reproduce
 

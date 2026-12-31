@@ -11,7 +11,7 @@
   "aws-terms": {"title": "AWS Service Terms: section 50.12, Amazon Bedrock", "url": "https://aws.amazon.com/service-terms/", "read_on": "2026-12-11"},
   "aws-aup": {"title": "AWS Acceptable Use Policy", "url": "https://aws.amazon.com/aup/", "read_on": "2026-12-11"},
   "aws-policy": {"title": "AWS Responsible AI Policy", "url": "https://aws.amazon.com/machine-learning/responsible-ai/policy/", "read_on": "2026-12-11"},
-  "aws-dpa": {"title": "AWS Data Processing Addendum: scope and roles, processing duration and security annex", "url": "https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf", "read_on": "2026-12-30"},
+  "aws-dpa": {"title": "AWS Data Processing Addendum: roles, subprocessors, incidents, transfers and deletion", "url": "https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf", "read_on": "2026-12-31"},
   "aws-trust": {"title": "AWS Cloud Compliance: shared responsibility, covered services and assurance resources", "url": "https://aws.amazon.com/compliance/", "read_on": "2026-12-30"},
   "aws-privacy": {"title": "Bedrock data protection: deployment accounts and third-party endpoints", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html", "read_on": "2026-12-30"},
   "aws-titan": {"title": "Titan Text Embeddings V2 model reference: input limits and cross-language retrieval", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html", "read_on": "2026-12-30"},

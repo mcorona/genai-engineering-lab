@@ -11,33 +11,34 @@
   "sources": {
     "privacy": {"title": "Bedrock data protection: deployment accounts and third-party endpoints", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html", "read_on": "2026-12-30"},
     "retention": {"title": "Bedrock data retention modes, zero data retention and provider access", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html", "read_on": "2026-12-30"},
-    "abuse": {"title": "Bedrock abuse detection: model-specific retention, AWS human review and CSAM", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/abuse-detection.html", "read_on": "2026-12-30"},
+    "abuse": {"title": "Bedrock abuse detection: model-specific retention, AWS human review and CSAM", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/abuse-detection.html", "read_on": "2026-12-31"},
     "faq": {"title": "Amazon Bedrock FAQs: training, provider sharing, compliance and service levels", "url": "https://aws.amazon.com/bedrock/faqs/", "read_on": "2026-12-30"},
     "dpa": {"title": "AWS Data Processing Addendum: roles, subprocessors, incidents, transfers and deletion", "url": "https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf", "read_on": "2026-12-31"},
     "soc": {"title": "AWS services in scope for SOC reports, updated December 21, 2026", "url": "https://aws.amazon.com/compliance/services-in-scope/SOC/", "read_on": "2026-12-31"},
     "iso": {"title": "AWS services covered by ISO and CSA STAR certificates, updated December 21, 2026", "url": "https://aws.amazon.com/compliance/iso-certified/", "read_on": "2026-12-31"},
     "iso42001": {"title": "AWS ISO/IEC 42001 FAQs: AI management system certificate", "url": "https://aws.amazon.com/compliance/iso-42001-faqs/", "read_on": "2026-12-31"},
+    "iso-blog": {"title": "AWS Security Blog: second ISO/IEC 42001:2023 surveillance audit, with Bedrock in the scope", "url": "https://aws.amazon.com/blogs/security/aws-completed-its-second-iso-iec-420012023-surveillance-audit/", "read_on": "2026-12-31"},
     "agreement": {"title": "AWS Customer Agreement, updated October 29, 2026: notices, fees and termination", "url": "https://aws.amazon.com/agreement/", "read_on": "2026-12-31"},
     "sla": {"title": "Amazon Bedrock Service Level Agreement, updated October 4, 2023", "url": "https://aws.amazon.com/bedrock/sla/", "read_on": "2026-12-31"},
     "models": {"title": "Bedrock third-party model terms: Anthropic on Bedrock Commercial Terms, August 18, 2025", "url": "https://aws.amazon.com/legal/bedrock/third-party-models/", "read_on": "2026-12-31"},
     "compliance": {"title": "AWS Cloud Compliance: shared responsibility, assurance resources and AWS Artifact", "url": "https://aws.amazon.com/compliance/", "read_on": "2026-12-30"},
     "haiku": {"title": "Bedrock Claude Haiku 4.5 model card: endpoints, locations, lifecycle and quotas", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-4-5.html", "read_on": "2026-12-30"},
-    "pentest": {"title": "AWS penetration testing policy: allowed customer testing and excluded services", "url": "https://aws.amazon.com/security/penetration-testing/", "read_on": "2026-12-11"},
+    "pentest": {"title": "AWS penetration testing policy: allowed customer testing and excluded services", "url": "https://aws.amazon.com/security/penetration-testing/", "read_on": "2026-12-31"},
     "aup": {"title": "AWS Acceptable Use Policy", "url": "https://aws.amazon.com/aup/", "read_on": "2026-12-30"},
     "policy": {"title": "AWS Responsible AI Policy: safeguards, oversight and enforcement", "url": "https://aws.amazon.com/machine-learning/responsible-ai/policy/", "read_on": "2026-12-30"},
     "terms": {"title": "AWS Service Terms, updated December 4, 2026: sections 50.10 indemnity and 50.12 Amazon Bedrock", "url": "https://aws.amazon.com/service-terms/", "read_on": "2026-12-31"}
   },
   "answers": {
     "training_opt_out": {
-      "text": "Customer prompts and outputs are not used to train Amazon Nova, Titan or third-party models and are not shared with any model providers. AWS describes no opt-out because training use is excluded.",
+      "text": "Customer prompts and outputs are not used to train Amazon Nova, Titan or third-party models and are not shared with any model providers. The FAQ describes no opt-out.",
       "sources": ["faq"]
     },
     "retention_abuse": {
-      "text": "Bedrock offers retention modes none, default and AWS review: none is zero data retention and blocks models that require retention; default applies each model's retention policy; AWS review mode permits AWS review. For Claude Fable 5, 5.1 and 5.2 and Opus 5.6, AWS retains traffic for up to 30 days unless the account is approved for zero data retention, and classifier-flagged traffic may have AWS human review. AWS does not share retained content with model providers. Claude Haiku 4.5 is not on the model-specific retention list.",
+      "text": "Bedrock offers retention modes none, default and AWS review: none is zero data retention and blocks models that require retention; default applies each model's retention policy; AWS review mode permits AWS review. For Claude Fable 5, 5.1 and 5.2, Opus 5.6 and any model used through the Cyber Verification Program, AWS retains traffic for up to 30 days unless the account is approved for zero data retention, and classifier-flagged traffic may have AWS human review. AWS does not share retained content with model providers. The list does not name Claude Haiku 4.5. For any model, AWS may store and review an image that it flags as apparent child sexual abuse material, and report it.",
       "sources": ["retention", "abuse"]
     },
     "location": {
-      "text": "On bedrock-runtime Claude Haiku 4.5 requires a geo or global inference profile. The US geo profile routes requests to us-east-1, us-east-2 and us-west-2; the global profile may route worldwide. The bare model on bedrock-mantle provides single-Region inference in listed regions. Cross-Region profiles do not guarantee single-Region data residency.",
+      "text": "On bedrock-runtime Claude Haiku 4.5 requires a geo or global inference profile. From us-east-1, us-east-2 or us-west-2, the US geo profile routes requests among those three; from us-west-1 or ca-central-1 it can also use that Region. The global profile may route worldwide. The bare model on bedrock-mantle provides single-Region inference in listed regions. Cross-Region profiles do not guarantee single-Region data residency.",
       "sources": ["haiku"]
     },
     "subprocessors": {
@@ -45,11 +46,11 @@
       "sources": ["privacy", "retention", "abuse", "dpa"]
     },
     "dpa_security": {
-      "text": "AWS acts as processor to the customer, who can be controller or processor (DPA section 1.1); Annex 1 covers security standards. AWS notifies a security incident without undue delay after becoming aware of it (9.1). EU Standard Contractual Clauses apply to GDPR data sent to a country without an adequacy decision, unless AWS adopts another recognized mechanism (12.2 and 12.3). AWS lists Bedrock, except Bedrock Marketplace, in scope for SOC 1, 2 and 3 and on its ISO page, which includes ISO/IEC 27001 and 27701; the FAQ adds HIPAA eligibility, FedRAMP Moderate and CSA STAR Level 2. Reports come through AWS Artifact. AWS also holds an ISO/IEC 42001 certificate. Whether that certificate covers Bedrock, and an incident notice period in hours: not stated in public terms; ask in the contract.",
-      "sources": ["dpa", "soc", "iso", "iso42001", "compliance", "faq"]
+      "text": "AWS acts as processor to the customer, who can be controller or processor (DPA section 1.1); Annex 1 covers security standards. AWS notifies a security incident without undue delay after becoming aware of it (9.1). EU Standard Contractual Clauses apply to GDPR data sent to a country without an adequacy decision, unless AWS adopts another recognized mechanism (12.2 and 12.3). AWS lists Bedrock, except Bedrock Marketplace, in scope for SOC 1, 2 and 3 and on its ISO page, which includes ISO/IEC 27001 and 27701; the FAQ adds HIPAA eligibility, FedRAMP Moderate and CSA STAR Level 2. Reports come through AWS Artifact. AWS also holds an ISO/IEC 42001 certificate, which covers Bedrock according to its security blog. An incident notice period in hours: not stated in public terms; ask in the contract.",
+      "sources": ["dpa", "soc", "iso", "iso42001", "iso-blog", "compliance", "faq"]
     },
     "acceptable_use": {
-      "text": "Bedrock is not on the AWS list of services customers may test under the penetration testing policy, and the policy says customers may not conduct security assessments of AWS services themselves. The Acceptable Use Policy forbids violating the security, integrity or availability of systems and has no stated red-team exception; the Responsible AI Policy forbids intentionally circumventing safety filters. Bedrock may suspend access for terms or policy violations.",
+      "text": "The AWS penetration testing policy lists Bedrock AgentCore, but not Bedrock, among the services that customers may test; for any other service the customer must work with AWS Support or its account representative, and red-team exercises need a form at least two weeks before. Customers may not conduct security assessments of AWS services themselves. The Acceptable Use Policy forbids violating the security, integrity or availability of systems and has no stated red-team exception; the Responsible AI Policy forbids intentionally circumventing safety filters. AWS may suspend access for terms or policy violations.",
       "sources": ["pentest", "aup", "policy", "abuse"]
     },
     "ip_indemnity": {
@@ -61,7 +62,7 @@
       "sources": ["haiku"]
     },
     "quotas_sla_exit": {
-      "text": "Default quotas vary by account and can be increased on request; Claude Haiku 4.5 on bedrock-runtime uses a 5x burndown for output tokens against quotas and is offered on Standard and Reserved service tiers. The Bedrock SLA commits to 99.9% monthly uptime per Region, with service credits of 10%, 25% or 100% claimed through a support case; it neither names nor excludes third-party models. AWS gives at least 30 days notice of fee increases (Customer Agreement 3.1) and 90 days of adverse SLA changes (1.6); Anthropic, which sells Claude on Bedrock, can change its rates 30 days after posting them (Anthropic on Bedrock terms, H.1). For 30 days after termination AWS keeps customer content available, with exceptions (5.3), and the DPA lets the customer retrieve or delete personal data for 90 days (14).",
+      "text": "Default quotas vary by account and can be increased on request; Claude Haiku 4.5 on bedrock-runtime uses a 5x burndown for output tokens against quotas and is offered on Standard and Reserved service tiers. Under the Bedrock SLA, AWS will use commercially reasonable efforts to reach 99.9% monthly uptime per Region, with service credits of 10%, 25% or 100% claimed through a support case; it neither names nor excludes third-party models. AWS gives at least 30 days notice of fee increases (Customer Agreement 3.1) and 90 days of adverse SLA changes (1.6); Anthropic, which sells Claude on Bedrock, can change its rates 30 days after posting them or on Notice, whichever is earlier (Anthropic on Bedrock terms, H.1). For 30 days after termination AWS keeps customer content available, with exceptions (5.3), and the DPA lets the customer retrieve or delete personal data for 90 days (14).",
       "sources": ["haiku", "sla", "agreement", "models", "dpa"]
     }
   }

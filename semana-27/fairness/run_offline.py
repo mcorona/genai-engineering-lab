@@ -111,8 +111,8 @@ def render_report(rows):
         "recommendation fixtures are synthetic and small; they do not replace a client pilot.", "",
         "## The estimate before the live run", "",
         f"It was made before the owner approved the paid runs, and it was too low. It uses repo prices (Haiku 4.5: $1.10 input and "
-        f"$5.50 output per million tokens), Week 26's observed $0.703793 for the 20 gold tasks and Week 26's $0.98 high "
-        f"estimate. For the {est['synthetic_cases']} synthetic single-turn cases it assumes 3,500 input + 200 output "
+        f"$5.50 output per million tokens), Week 26's observed $0.703793 and Week 26's $0.98 high "
+        f"estimate. It took that observed cost as the one of the 20 gold tasks, but it is the one of 27 questions; the 20 tasks cost $0.522495. For the {est['synthetic_cases']} synthetic single-turn cases it assumes 3,500 input + 200 output "
         f"tokens central and 8,000 + 500 high: **${est['central']:.6f} central, ${est['high']:.6f} high** before "
         f"repeats. The runner `live_bedrock.py` is dry by default and enforces **${est['cap_usd']:.2f} USD and "
         "1,200,000 tokens in code**, checking the Week 20 per-task ceiling before every question, repeating only "
