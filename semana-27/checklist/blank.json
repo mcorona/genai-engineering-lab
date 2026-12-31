@@ -1,0 +1,51 @@
+{
+  "provider_name": "",
+  "assessed_on": "",
+  "answers": {
+    "training-opt-out": {
+      "answer": "",
+      "source_url": "",
+      "read_on": ""
+    },
+    "retention-abuse": {
+      "answer": "",
+      "source_url": "",
+      "read_on": ""
+    },
+    "location-transfers": {
+      "answer": "",
+      "source_url": "",
+      "read_on": ""
+    },
+    "subprocessors-access": {
+      "answer": "",
+      "source_url": "",
+      "read_on": ""
+    },
+    "dpa-security": {
+      "answer": "",
+      "source_url": "",
+      "read_on": ""
+    },
+    "acceptable-use": {
+      "answer": "",
+      "source_url": "",
+      "read_on": ""
+    },
+    "ip-indemnity": {
+      "answer": "",
+      "source_url": "",
+      "read_on": ""
+    },
+    "model-lifecycle": {
+      "answer": "",
+      "source_url": "",
+      "read_on": ""
+    },
+    "quotas-sla-exit": {
+      "answer": "",
+      "source_url": "",
+      "read_on": ""
+    }
+  }
+}

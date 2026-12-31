@@ -1,0 +1,132 @@
+{
+  "title": "Week 27 AI provider due-diligence checklist",
+  "disclaimer": "Draft for the client's counsel. Not legal advice and not a supplier approval. Confirm every answer in a signed contract before production.",
+  "questions": [
+    {
+      "id": "training-opt-out",
+      "group": "Data use and training",
+      "provider_topic": "training_opt_out",
+      "question": "Are customer prompts and outputs excluded from model training, and how can the client opt out?",
+      "why": "Training use can create a new purpose and disclosure risk for client data.",
+      "evidence_to_request": ["Signed DPA and training clause", "Current provider FAQ and model page"],
+      "red_flags": ["Training allowed by default", "No written opt-out for the selected service", "Partner model terms differ from the platform claim"],
+      "mappings": {
+        "iso": ["ISO/IEC 42001:2023 A.10.2", "ISO/IEC 42001:2023 A.4.4"],
+        "eu_ai_act": ["EU AI Act Article 53(1)(c) and (d)"],
+        "nist": ["nist-genai-data-privacy", "nist-genai-intellectual-property"]
+      }
+    },
+    {
+      "id": "retention-abuse",
+      "group": "Data lifecycle",
+      "provider_topic": "retention_abuse",
+      "question": "How long are prompts and outputs kept, can the provider review them for abuse, and is zero data retention available?",
+      "why": "Client personal data needs a defined retention limit and access rule.",
+      "evidence_to_request": ["Signed DPA and retention schedule", "Provider abuse-monitoring page and account settings"],
+      "red_flags": ["Unlimited retention for abuse review", "Human review without notice", "No zero-retention route for the selected service"],
+      "mappings": {
+        "iso": ["ISO/IEC 42001:2023 A.10.2", "ISO/IEC 42001:2023 A.10.3"],
+        "eu_ai_act": ["EU AI Act Article 25"],
+        "nist": ["nist-genai-data-privacy", "nist-genai-value-chain"]
+      }
+    },
+    {
+      "id": "location-transfers",
+      "group": "Geography and transfers",
+      "provider_topic": "location",
+      "question": "Where are prompts and outputs processed, and which regional or global endpoints and transfer terms apply?",
+      "why": "Transfer mechanism and residency depend on the actual endpoint and provider role.",
+      "evidence_to_request": ["Signed DPA and transfer annex", "Endpoint and data residency documentation"],
+      "red_flags": ["Contract silent on data region", "Global endpoint without transfer review", "Subprocessor location unknown"],
+      "mappings": {
+        "iso": ["ISO/IEC 42001:2023 A.10.2", "ISO/IEC 42001:2023 A.10.3"],
+        "eu_ai_act": ["EU AI Act Article 25"],
+        "nist": ["nist-genai-data-privacy", "nist-genai-value-chain"]
+      }
+    },
+    {
+      "id": "subprocessors-access",
+      "group": "Supply chain and access",
+      "provider_topic": "subprocessors",
+      "question": "Which subprocessors and model makers can access client data, and how is the client notified of changes?",
+      "why": "The provider chain and model-maker access decide whether data leaves the intended processors.",
+      "evidence_to_request": ["Subprocessor list and change notice clause", "Provider explanation of model-maker access"],
+      "red_flags": ["Open-ended subprocessors with no objection right", "Model maker can read prompts without a contract term", "No notice of subprocessor changes"],
+      "mappings": {
+        "iso": ["ISO/IEC 42001:2023 A.10.3", "ISO/IEC 42001:2023 A.10.2"],
+        "eu_ai_act": ["EU AI Act Article 25", "EU AI Act Article 53(1)(a) and (b)"],
+        "nist": ["nist-genai-value-chain", "nist-genai-data-privacy"]
+      }
+    },
+    {
+      "id": "dpa-security",
+      "group": "Contracts, security and incidents",
+      "provider_topic": "dpa_security",
+      "question": "Is there a signed DPA with defined roles, security measures, certifications and incident notification?",
+      "why": "The contract is the enforceable evidence behind public security and processing claims.",
+      "evidence_to_request": ["Signed DPA with schedules and transfer mechanism", "Audit reports or certification scope from trust center", "Incident notification clause"],
+      "red_flags": ["Public trust page cited as a signed contract", "No incident notice time", "Certification scope excludes the selected model"],
+      "mappings": {
+        "iso": ["ISO/IEC 42001:2023 A.10.2", "ISO/IEC 42001:2023 A.10.3"],
+        "eu_ai_act": ["EU AI Act Article 25"],
+        "nist": ["nist-genai-value-chain", "nist-genai-data-privacy"]
+      }
+    },
+    {
+      "id": "acceptable-use",
+      "group": "Acceptable use",
+      "provider_topic": "acceptable_use",
+      "question": "Do the acceptable use terms permit the intended use and red-team testing, and what suspension risk exists?",
+      "why": "Provider enforcement can stop the service or invalidate security tests.",
+      "evidence_to_request": ["Signed terms and acceptable use policy", "Written red-team authorization from provider if needed"],
+      "red_flags": ["Testing prohibited without written approval", "Terms allow suspension without notice", "Safety filters may not be bypassed for tests"],
+      "mappings": {
+        "iso": ["ISO/IEC 42001:2023 A.10.3"],
+        "eu_ai_act": ["EU AI Act Article 25"],
+        "nist": ["nist-genai-value-chain"]
+      }
+    },
+    {
+      "id": "ip-indemnity",
+      "group": "Intellectual property",
+      "provider_topic": "ip_indemnity",
+      "question": "Who owns model outputs, what indemnity covers them, and which exclusions or copyright duties apply?",
+      "why": "Output ownership and indemnity decide who bears an intellectual property claim.",
+      "evidence_to_request": ["Signed intellectual property and indemnity clause", "Copyright and training-summary policy for the model"],
+      "red_flags": ["No output ownership clause", "Indemnity excludes the selected service", "No training-content summary or copyright policy"],
+      "mappings": {
+        "iso": ["ISO/IEC 42001:2023 A.10.3"],
+        "eu_ai_act": ["EU AI Act Article 53(1)(c) and (d)"],
+        "nist": ["nist-genai-intellectual-property", "nist-genai-value-chain"]
+      }
+    },
+    {
+      "id": "model-lifecycle",
+      "group": "Model lifecycle",
+      "provider_topic": "deprecation",
+      "question": "Which exact model and version are in scope, what are their documented limits, and when are they retired?",
+      "why": "The client needs a current component inventory, documented behavior and time to migrate before retirement.",
+      "evidence_to_request": ["Model card or model reference with version and limits", "Deprecation policy and service retirement date"],
+      "red_flags": ["No fixed retirement date or migration notice", "Undocumented model update changes behavior", "Model card missing from the inventory"],
+      "mappings": {
+        "iso": ["ISO/IEC 42001:2023 A.4.4", "ISO/IEC 42001:2023 A.10.3"],
+        "eu_ai_act": ["EU AI Act Article 53(1)(a) and (b)", "EU AI Act Article 25"],
+        "nist": ["nist-genai-value-chain"]
+      }
+    },
+    {
+      "id": "quotas-sla-exit",
+      "group": "Commercial terms and exit",
+      "provider_topic": "quotas_sla_exit",
+      "question": "How are quotas granted, what service levels and price-change notice apply, and how are data deleted on exit?",
+      "why": "Capacity, service continuity and exit deletion must be enforceable before production.",
+      "evidence_to_request": ["Signed service level and price-change terms", "Quota limits and increase process", "Termination deletion and export terms"],
+      "red_flags": ["No SLA or remedy", "Price can change without notice", "No deletion timeline or export route"],
+      "mappings": {
+        "iso": ["ISO/IEC 42001:2023 A.10.3", "ISO/IEC 42001:2023 A.4.4"],
+        "eu_ai_act": ["EU AI Act Article 25"],
+        "nist": ["nist-genai-value-chain", "nist-genai-data-privacy"]
+      }
+    }
+  ]
+}
