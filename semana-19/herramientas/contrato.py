@@ -14,7 +14,8 @@ SEPARADOR = "___"           # bedrock-agentcore/latest/devguide/gateway-tool-nam
 SOLICITANTE = "solicitante"  # the requester of a proposal: the token's subject, never the model's choice
 
 
-def entrada_de_herramienta(nombre: str, args: dict, solicitante: str | None = None) -> dict:
+def entrada_de_herramienta(nombre: str, args: dict, solicitante: str | None = None,
+                           generated_by: dict | None = None) -> dict:
     if nombre == "describir_esquema":
         return {"herramienta": nombre}
     if nombre == "ejecutar_sql":
@@ -23,7 +24,10 @@ def entrada_de_herramienta(nombre: str, args: dict, solicitante: str | None = No
         return {"herramienta": nombre, "argumentos": args}  # week 13's contract validates them in the tools Lambda
     if nombre == "proponer_orden_compra":
         # The requester is the token's subject (agente/handler.py), outside the model's arguments.
-        return {"herramienta": nombre, "entrada": args, "solicitante": solicitante}
+        llamada = {"herramienta": nombre, "entrada": args, "solicitante": solicitante}
+        if generated_by is not None:
+            llamada["generated_by"] = generated_by
+        return llamada
     raise ValueError(f"herramienta sin binding: {nombre}")
 
 

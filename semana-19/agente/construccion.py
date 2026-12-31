@@ -137,8 +137,9 @@ def cargar_bucle_semana13():
 
 
 def llamador_de_herramientas(cliente_lambda, nombre_funcion: str):
-    def llamar(nombre: str, args: dict, solicitante: str | None = None) -> dict:
-        carga = json.dumps(contrato.entrada_de_herramienta(nombre, args, solicitante), ensure_ascii=False).encode("utf-8")
+    def llamar(nombre: str, args: dict, solicitante: str | None = None, generated_by: dict | None = None) -> dict:
+        carga = json.dumps(contrato.entrada_de_herramienta(nombre, args, solicitante, generated_by),
+                           ensure_ascii=False).encode("utf-8")
         resp = cliente_lambda.invoke(FunctionName=nombre_funcion, Payload=carga)
         cuerpo = json.loads(resp["Payload"].read())
         return _al_contrato_semana13(cuerpo, fallo=bool(resp.get("FunctionError")))

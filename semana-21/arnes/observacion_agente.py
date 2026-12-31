@@ -61,5 +61,8 @@ def construir(resultado, *, id: str, objetivo: str, fuente: str, modelo: str | N
                    "spans": _chat(resultado.spans), "costo": _costo(resultado.spans),
                    "estado_antes": estado_antes, "estado_despues": estado_despues, "escenario": escenario,
                    "procedencia": {"fuente": fuente, "simulado": simulado, "modelo": modelo}}
+    marca = getattr(resultado, "generated_by", None)
+    if marca is not None and not simulado:   # week 27: only real model output is marked, not a scripted target
+        observacion["generated_by"] = marca
     K.validar_resultado(observacion)
     return observacion

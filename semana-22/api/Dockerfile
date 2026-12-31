@@ -8,6 +8,7 @@ WORKDIR /app
 COPY semana-22/api/requirements.txt ./
 RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.txt
 COPY semana-19/agente/traza.py semana-19/agente/
+COPY semana-19/computo/__init__.py semana-19/computo/transparency.py semana-19/computo/
 COPY semana-19/consultas/__init__.py semana-19/consultas/api.py semana-19/consultas/
 COPY semana-22/adaptadores/__init__.py semana-22/adaptadores/cola.py semana-22/adaptadores/credenciales.py \
      semana-22/adaptadores/estado.py semana-22/adaptadores/https.py semana-22/adaptadores/opciones.py semana-22/adaptadores/

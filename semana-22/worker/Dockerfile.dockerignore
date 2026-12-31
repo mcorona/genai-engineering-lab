@@ -24,6 +24,8 @@
 !semana-17/presupuestos/__init__.py
 !semana-17/presupuestos/estimacion.py
 !semana-17/presupuestos/politica.py
+!semana-19/computo/__init__.py
+!semana-19/computo/transparency.py
 !semana-19/agente/capa_determinista.py
 !semana-19/agente/cliente_gateway.py
 !semana-19/agente/construccion.py

@@ -42,10 +42,22 @@
         "simulado": {"type": "boolean"},
         "modelo": {"type": ["string", "null"], "maxLength": 200}
       }
-    }
+    },
+    "generated_by": {"$ref": "#/$defs/generated_by"}
   },
   "$defs": {
     "conteo": {"type": ["integer", "null"], "minimum": 0},
+    "generated_by": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ai_generated", "system", "system_version", "model", "time"],
+      "properties": {
+        "ai_generated": {"const": true},
+        "system": {"const": "LegacyBridge"},
+        "system_version": {"type": "string", "minLength": 1, "maxLength": 100},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "time": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"}
+      }
+    },
     "llamada": {
       "type": "object", "additionalProperties": false, "required": ["herramienta", "argumentos", "resultado"],
       "properties": {
