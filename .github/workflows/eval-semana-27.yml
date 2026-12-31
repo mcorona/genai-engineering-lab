@@ -32,6 +32,7 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: uv==0.13.14
           uv sync --locked --only-group semana25 --only-group semana21 --python 3.13
+          uv pip install --python .venv/bin/python --only-binary=:all: 'psycopg[binary]==3.3.6'
       - name: Validate the register, assessment and scripted target
         run: .venv/bin/python -I -B semana-27/setup/check_environment.py
       - name: Run every Week 27 test offline

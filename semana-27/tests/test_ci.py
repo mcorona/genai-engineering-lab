@@ -20,5 +20,6 @@ def test_offline_job_contract():
     assert all(not {"if", "continue-on-error"}.intersection(step) for step in steps)
     scripts = [step["run"] for step in steps if "run" in step]
     assert any("setup/check_environment.py" in command for command in scripts)
+    assert any("uv pip install" in command and "psycopg[binary]==3.3.6" in command for command in scripts)
     suite, = (command for command in scripts if "pytest" in command)
     assert all(part in suite for part in ("semana-27/tests", "pipefail", "-rs", "SKIPPED", "exit 1"))
