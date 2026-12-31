@@ -301,7 +301,7 @@
     {
       "route": "AWS production hosting and Bedrock",
       "data": "Inventory questions, selected business rows, generated answers, state records and operational logs.",
-      "mechanism": "AWS public DPA governs processor terms and has a security annex. The specific transfer clause and signed customer terms were not verified by the sections read; ask in the contract.",
+      "mechanism": "AWS public DPA governs processor terms and has a security annex. For GDPR data sent to a country without an adequacy decision, sections 12.2 and 12.3 apply the EU Standard Contractual Clauses unless AWS adopts another recognized mechanism. The signed customer terms were not seen; ask in the contract.",
       "evidence": ["semana-22/resultados/matriz.md"],
       "sources": ["gdpr", "aws-dpa", "aws-haiku", "aws-privacy"]
     },

@@ -18,7 +18,7 @@ The [assessment](../../semana-26/assessments/legacybridge.json) covers Claude Ha
 | aws-terms | [AWS Service Terms: section 50.12, Amazon Bedrock](https://aws.amazon.com/service-terms/) | 2026-12-11 | [Prior review](../../semana-21/resultados/reglas.md) |
 | aws-aup | [AWS Acceptable Use Policy](https://aws.amazon.com/aup/) | 2026-12-11 | [Prior review](../../semana-21/resultados/reglas.md) |
 | aws-policy | [AWS Responsible AI Policy](https://aws.amazon.com/machine-learning/responsible-ai/policy/) | 2026-12-11 | [Prior review](../../semana-21/resultados/reglas.md) |
-| aws-dpa | [AWS Data Processing Addendum: scope and roles, processing duration and security annex](https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf) | 2026-12-30 | Week 27 |
+| aws-dpa | [AWS Data Processing Addendum: roles, subprocessors, incidents, transfers and deletion](https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf) | 2026-12-31 | Week 27 |
 | aws-trust | [AWS Cloud Compliance: shared responsibility, covered services and assurance resources](https://aws.amazon.com/compliance/) | 2026-12-30 | Week 27 |
 | aws-privacy | [Bedrock data protection: deployment accounts and third-party endpoints](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html) | 2026-12-30 | Week 27 |
 | aws-titan | [Titan Text Embeddings V2 model reference: input limits and cross-language retrieval](https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html) | 2026-12-30 | Week 27 |

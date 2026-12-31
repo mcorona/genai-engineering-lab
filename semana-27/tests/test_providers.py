@@ -86,11 +86,27 @@ def test_exact_contract_gap_answer_is_allowed(providers):
     ("microsoft", "location", {"hosting", "regions"}),
     ("microsoft", "deprecation", {"lifecycle", "schedule"}),
     ("microsoft", "quotas_sla_exit", {"quotas", "hosting"}),
+    ("google", "dpa_security", {"dpa", "iso42001"}),
+    ("google", "acceptable_use", {"terms", "aup"}),
+    ("google", "deprecation", {"haiku", "versions"}),
+    ("google", "quotas_sla_exit", {"sla", "agreement", "dpa"}),
+    ("anthropic", "retention_abuse", {"privacy", "covered"}),
+    ("anthropic", "subprocessors", {"dpa", "specific"}),
+    ("anthropic", "quotas_sla_exit", {"limits", "terms", "tiers"}),
 ])
 def test_answers_cite_the_pages_that_state_the_terms(providers, pid, topic, keys):
     answer = providers.load_providers()[pid]["answers"][topic]
     assert keys <= set(answer["sources"])
     assert answer["text"] != providers.GAP
+
+
+@pytest.mark.parametrize("pid,topic", [
+    ("aws", "ip_indemnity"), ("aws", "quotas_sla_exit"),
+    ("google", "subprocessors"), ("google", "dpa_security"), ("google", "deprecation"),
+    ("microsoft", "dpa_security"), ("microsoft", "deprecation"),
+])
+def test_terms_found_in_public_pages_are_not_reported_as_missing(providers, pid, topic):
+    assert providers.GAP not in providers.load_providers()[pid]["answers"][topic]["text"]
 
 
 @pytest.mark.parametrize("days,rejected", [(0, False), (1, True)])

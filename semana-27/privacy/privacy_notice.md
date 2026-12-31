@@ -72,7 +72,7 @@ See the [retention schedule](retention.md) and the [record of processing](record
 |---|---|
 | [1] | [CPPA approved regulations: risk assessments and automated decision-making](https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf) (read 2026-12-28) |
 | [4] | [Anthropic Data Processing Addendum: B.1, processing roles](https://www.anthropic.com/legal/data-processing-addendum) (read 2026-12-30) |
-| [9] | [AWS Data Processing Addendum: scope and roles, processing duration and security annex](https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf) (read 2026-12-30) |
+| [9] | [AWS Data Processing Addendum: roles, subprocessors, incidents, transfers and deletion](https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf) (read 2026-12-31) |
 | [17] | [California Consumer Privacy Act statute, effective January 1, 2026: section 1798.100 notice and retention](https://cppa.ca.gov/pdf/20260101_ccpa_statute.pdf) (read 2026-12-30) |
 | [18] | [EDPB Opinion 28/2024: AI models, anonymity and legal grounds](https://www.edpb.europa.eu/our-work-tools/our-documents/opinion-board-art-64/opinion-282024-certain-data-protection-aspects_en) (read 2026-12-30) |
 | [20] | [GDPR Regulation (EU) 2016/679 official text: Article 30 records and Article 35 impact assessment](https://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0006.01/DOC_1) (read 2026-12-30) |

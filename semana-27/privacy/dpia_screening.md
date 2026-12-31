@@ -21,7 +21,7 @@ See the [record of processing](record_of_processing.md) and the [Week 26 impact 
 
 | Ref | Source and reading date |
 |---|---|
-| [9] | [AWS Data Processing Addendum: scope and roles, processing duration and security annex](https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf) (read 2026-12-30) |
+| [9] | [AWS Data Processing Addendum: roles, subprocessors, incidents, transfers and deletion](https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf) (read 2026-12-31) |
 | [10] | [Bedrock Claude Haiku 4.5 model card: endpoint support and US profile destinations](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-4-5.html) (read 2026-12-30) |
 | [18] | [EDPB Opinion 28/2024: AI models, anonymity and legal grounds](https://www.edpb.europa.eu/our-work-tools/our-documents/opinion-board-art-64/opinion-282024-certain-data-protection-aspects_en) (read 2026-12-30) |
 | [20] | [GDPR Regulation (EU) 2016/679 official text: Article 30 records and Article 35 impact assessment](https://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0006.01/DOC_1) (read 2026-12-30) |

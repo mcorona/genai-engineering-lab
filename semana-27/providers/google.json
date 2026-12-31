@@ -15,6 +15,11 @@
     "gemini": {"title": "Gemini 3.5 Flash model reference: endpoints, processing locations, limits and retirement", "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-5-flash", "read_on": "2026-12-30"},
     "haiku": {"title": "Claude Haiku 4.5 on Google Cloud: locations, quota types and retirement date", "url": "https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/haiku-4-5", "read_on": "2026-12-30"},
     "partner": {"title": "Claude on Google Cloud: separate offerings and optional request-response logging", "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/claude", "read_on": "2026-12-30"},
+    "iso42001": {"title": "Google Cloud ISO/IEC 42001 compliance: certified products", "url": "https://cloud.google.com/security/compliance/iso-42001", "read_on": "2026-12-31"},
+    "aup": {"title": "Google Cloud Acceptable Use Policy, October 12, 2026: testing and filter evasion", "url": "https://cloud.google.com/terms/aup", "read_on": "2026-12-31"},
+    "versions": {"title": "Google Cloud model versions and lifecycle: Gemini retirement dates", "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "read_on": "2026-12-31"},
+    "sla": {"title": "Generative AI service level agreement on Google Cloud, December 7, 2026", "url": "https://cloud.google.com/vertex-ai/generative-ai/sla", "read_on": "2026-12-31"},
+    "agreement": {"title": "Google Cloud Terms of Service, March 24, 2026: fees, discontinuation and termination", "url": "https://cloud.google.com/terms", "read_on": "2026-12-31"},
     "trust": {"title": "Google Cloud Trust Center: compliance offerings and reports", "url": "https://cloud.google.com/trust-center", "read_on": "2026-12-30"}
   },
   "answers": {
@@ -31,28 +36,28 @@
       "sources": ["gemini", "haiku"]
     },
     "subprocessors": {
-      "text": "The Cloud DPA authorizes subprocessors listed in Appendix 4, requires at least 30 days notice before a new subprocessor processes data and lets the customer object within 90 days. Claude models are not Google products and are subject to separate Anthropic terms; Google describes Anthropic-managed Claude as managed by Anthropic, and Google does not define zero data retention for partner models. Specific Anthropic access to Google-managed prompts: not stated in public terms; ask in the contract.",
+      "text": "The Cloud DPA authorizes subprocessors listed in Appendix 4, requires at least 30 days notice before a new subprocessor processes data and lets the customer object within 90 days. Claude models are not Google products and are subject to separate Anthropic terms; Google describes Anthropic-managed Claude as managed by Anthropic, and Google does not define zero data retention for partner models. The Anthropic record of this lab cites Anthropic's own terms: its technology on Vertex AI does not give it access to the customer's instance, except under the terms for the models it designates as Covered Models.",
       "sources": ["dpa", "partner", "privacy"]
     },
     "dpa_security": {
-      "text": "Under the Cloud DPA Google is processor and the customer is controller or processor (4.1); it maintains ISO/IEC 27001 and annual SOC 2 and SOC 3 reports (7.4), notifies data incidents promptly and without undue delay (7.2.1), supports EU standard contractual clauses (Appendix 3) and deletes customer data within 180 days after instruction or after a recovery period of up to 30 days at term end (6.1 and 6.2). The Trust Center lists ISO/IEC 27001, 27017, 27018 and 27701. A specific ISO/IEC 42001 claim: not stated in public terms; ask in the contract.",
-      "sources": ["dpa", "trust"]
+      "text": "Under the Cloud DPA Google is processor and the customer is controller or processor (4.1); it maintains ISO/IEC 27001 and annual SOC 2 and SOC 3 reports (7.4), notifies data incidents promptly and without undue delay (7.2.1), supports EU standard contractual clauses (Appendix 3) and deletes customer data within 180 days after instruction or after a recovery period of up to 30 days at term end (6.1 and 6.2). The Trust Center lists ISO/IEC 27001, 27017, 27018 and 27701. Google Cloud is certified under ISO/IEC 42001, and the page lists generative AI on its agent platform, formerly Vertex AI, among the products covered. For Claude, the Anthropic record of this lab gives the certificates of the model itself.",
+      "sources": ["dpa", "trust", "iso42001"]
     },
     "acceptable_use": {
-      "text": "The Service Specific Terms incorporate the Google Cloud Prohibited Use Policy into the Acceptable Use Policy for Generative AI Services, prohibit using output to create or improve similar or competing models or reverse engineer, and make the customer responsible for use, non-use or modification of safety filters. A red-team exception or authorization process: not stated in public terms; ask in the contract.",
-      "sources": ["terms"]
+      "text": "The Service Specific Terms incorporate the Google Cloud Prohibited Use Policy into the Acceptable Use Policy for Generative AI Services, prohibit using output to create or improve similar or competing models or reverse engineer, and make the customer responsible for use, non-use or modification of safety filters. The Acceptable Use Policy forbids testing the services to find limitations or vulnerabilities, or evading filters, except as the agreement expressly permits. How to obtain that permission for a red-team test: not stated in public terms; ask in the contract.",
+      "sources": ["terms", "aup"]
     },
     "ip_indemnity": {
       "text": "Generated Output is Customer Data and Google asserts no ownership rights in new intellectual property in it, while Google owns intellectual property in Google Models. Google indemnifies for specified unmodified Generated Output and training-data intellectual-property claims, subject to exclusions such as known infringement, disabling filters or citations, trademark use or lack of rights.",
       "sources": ["terms"]
     },
     "deprecation": {
-      "text": "Claude Haiku 4.5 on Google Cloud has a listed retirement date of February 28, 2027. A fixed retirement date for Gemini 3.5 Flash: not stated in public terms; ask in the contract.",
-      "sources": ["haiku", "gemini"]
+      "text": "Claude Haiku 4.5 on Google Cloud has a listed retirement date of February 28, 2027. Gemini 3.5 Flash, released on May 19, 2026, retires on May 19, 2027 or later; Google may extend a listed date but does not move it earlier.",
+      "sources": ["haiku", "versions"]
     },
     "quotas_sla_exit": {
-      "text": "Gemini 3.5 Flash lists fixed quota as not supported and offers Standard, Flex and Priority PayGo, Batch, Deferred and Provisioned Throughput; Claude Haiku 4.5 supports fixed quota and Provisioned Throughput. Google may discontinue Provisioned Throughput with at least 6 months prior notice (Service Specific Terms 20(o)), and the DPA allows deletion within 180 days with a recovery period of up to 30 days at term end (6.1 and 6.2). SLA and price-change notice: not stated in public terms; ask in the contract.",
-      "sources": ["gemini", "haiku", "terms", "dpa"]
+      "text": "Gemini 3.5 Flash lists fixed quota as not supported and offers Standard, Flex and Priority PayGo, Batch, Deferred and Provisioned Throughput; Claude Haiku 4.5 supports fixed quota and Provisioned Throughput. Google may discontinue Provisioned Throughput with at least 6 months prior notice (Service Specific Terms 20(o)), and the DPA allows deletion within 180 days with a recovery period of up to 30 days at term end (6.1 and 6.2). The SLA commits to 99.5% monthly uptime for Gemini models, or 95% for models with short-term availability, with credits of 10%, 25% or 50%; it covers Gemini models only. Google gives at least 12 months notice before discontinuing a service, with exceptions (Terms of Service 1.4(e)), and may change fees at any time (2.6). An SLA for Claude and a notice period for fee changes: not stated in public terms; ask in the contract.",
+      "sources": ["gemini", "haiku", "terms", "dpa", "sla", "agreement"]
     }
   }
 }

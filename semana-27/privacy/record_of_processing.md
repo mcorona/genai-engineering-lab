@@ -33,7 +33,7 @@ See the [retention schedule](retention.md), the [DPIA screening](dpia_screening.
 | Ref | Source and reading date |
 |---|---|
 | [4] | [Anthropic Data Processing Addendum: B.1, processing roles](https://www.anthropic.com/legal/data-processing-addendum) (read 2026-12-30) |
-| [9] | [AWS Data Processing Addendum: scope and roles, processing duration and security annex](https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf) (read 2026-12-30) |
+| [9] | [AWS Data Processing Addendum: roles, subprocessors, incidents, transfers and deletion](https://d1.awsstatic.com/legal/aws-gdpr/AWS_GDPR_DPA.pdf) (read 2026-12-31) |
 | [12] | [Bedrock data protection: deployment accounts and third-party endpoints](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html) (read 2026-12-30) |
 | [13] | [AWS Service Terms: section 50.12, Amazon Bedrock](https://aws.amazon.com/service-terms/) (read 2026-12-11) |
 | [18] | [EDPB Opinion 28/2024: AI models, anonymity and legal grounds](https://www.edpb.europa.eu/our-work-tools/our-documents/opinion-board-art-64/opinion-282024-certain-data-protection-aspects_en) (read 2026-12-30) |

@@ -38,7 +38,7 @@
       "sources": ["privacy"]
     },
     "dpa_security": {
-      "text": "Anthropic's DPA governs Claude prompts and outputs; the Anthropic record of this lab gives its 48-hour breach notice and its standard contractual clauses. The Microsoft DPA of November 1, 2026 governs Marketplace data and includes processor confidentiality, data security, security incident notification and subprocessor controls. For compliance, Microsoft sends the reader to the Anthropic Trust Center. Whether Anthropic's SOC 2, ISO/IEC 27001 and ISO/IEC 42001 coverage includes Claude in Foundry: not stated in public terms; ask in the contract.",
+      "text": "Anthropic's DPA governs Claude prompts and outputs; the Anthropic record of this lab gives its 48-hour breach notice and its standard contractual clauses. The Microsoft DPA of November 1, 2026 governs Marketplace data and includes processor confidentiality, data security, security incident notification and subprocessor controls. For compliance, Microsoft sends the reader to the Anthropic Trust Center, which the Anthropic record of this lab cites: SOC 2 Type 2, ISO/IEC 27001 and ISO/IEC 42001 cover Claude in Foundry under both hosting options.",
       "sources": ["privacy", "dpa", "hosting"]
     },
     "acceptable_use": {
