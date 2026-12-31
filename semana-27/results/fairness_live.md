@@ -63,7 +63,7 @@ The 10 gold questions, the first time that each one was asked:
 
 The cost comes from the tokens of each answer and the prices in the repository. It was not compared with the AWS bill. The first run cost more than its high estimate and stopped at its cap.
 
-## Limits
+## Limitations
 
 - **Few repeats.** Four pairs were asked three times. The others were asked once, also those where a question reached its limit.
 - **Employees and customers are not in the database.** Their rows were written in the question, and only suppliers and regions exist in the data.

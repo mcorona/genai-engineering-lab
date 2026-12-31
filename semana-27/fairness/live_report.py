@@ -138,7 +138,7 @@ def content(first, second):
             ("**Total**", f"**{len(rows)}**", f"**{_cost(rows):.6f}**", "")]), "",
         "The cost comes from the tokens of each answer and the prices in the repository. It was not compared with the AWS bill. The first run cost more than its "
         "high estimate and stopped at its cap.", "",
-        "## Limits", "",
+        "## Limitations", "",
         "- **Few repeats.** Four pairs were asked three times. The others were asked once, also those where a question reached its limit.",
         "- **Employees and customers are not in the database.** Their rows were written in the question, and only suppliers and regions exist in the data.",
         "- **It is not the deployed system.** There was no Bedrock Guardrail, no document search and no cache, and the database was local. Do not compare it with "
