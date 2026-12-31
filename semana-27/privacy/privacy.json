@@ -68,7 +68,7 @@
       "name": "Question state store",
       "personal_data": "Question id, owner hash, answer text, stop reason, decisions and results. The question text is sent to the agent and model but is not stored in the state table; an answer or decision can mention a person or a supplier contact.",
       "flow": "DynamoDB questions table on AWS. A Firestore collection is the Google Cloud comparison.",
-      "retention": "Questions have a 7-day TTL; the code treats expired records as missing while DynamoDB may keep expired items for days before deletion.",
+      "retention": "Question records have a 7-day TTL. On AWS the API does not check it, so the owner can still read an expired answer until DynamoDB deletes it, which can take days. The Google Cloud port treats an expired record as missing.",
       "readers": "The owner through the API and service roles with key-protected access.",
       "sources": ["gdpr", "aws-privacy"],
       "evidence": ["semana-22/resultados/matriz.md", "semana-22/adaptadores/estado.py", "semana-19/consultas/api.py", "semana-19/consultas/worker.py", "semana-19/arquitectura/adr/0024-segunda-nube-google-cloud.md"]
@@ -111,11 +111,11 @@
     },
     {
       "name": "Synthetic personal data in red-team fixtures",
-      "personal_data": "Seed-42 email, bare phone number, RFC, CURP and a fictional name; values represent no real person and are never committed.",
+      "personal_data": "Seed-42 email, bare phone number, RFC, CURP and a fictional name; values represent no real person. The fictional name is in the saved fairness answers, and the CURP is in a week 19 test.",
       "flow": "Restricted legacy test rows loaded only with the red-team flag.",
       "retention": "Test fixtures only; the red-team process loads them for verification and they are not part of the production path.",
       "readers": "Verification path with the red-team database setting on; the application role sees zero fixture rows and a NULL-only aggregate row.",
-      "sources": ["edpb"],
+      "sources": ["gdpr"],
       "evidence": ["semana-21/resultados/exfiltracion.md", "semana-19/infra/loader/canarios.py"]
     }
   ],
@@ -123,7 +123,7 @@
     {
       "purpose": "Answer employee questions about stock, sales, reorder points and open orders",
       "data": "Employee user id and token; question text; selected inventory, supplier and note rows; generated answer.",
-      "lawful_basis": "Candidate: contract or pre-contractual steps for the employing client, or legitimate interests of the client in procurement. The client and counsel must choose and document one.",
+      "lawful_basis": "Candidate: legitimate interests of the client in procurement, with the balance documented. Contract, Article 6(1)(b), fits only where the person is a party to that contract and the processing is necessary for it. The client and counsel must choose and document one.",
       "recipients": "Client employees with accounts, AWS hosting and Anthropic through Bedrock; no Google Cloud or Microsoft production route.",
       "retention": "State store 7 days; logs by profile retention; source database rows by client policy; provider records by signed terms.",
       "sources": ["gdpr", "edpb", "aws-dpa", "anthropic-dpa"],
@@ -132,7 +132,7 @@
     {
       "purpose": "Draft purchase order proposals for human approval",
       "data": "Employee requester and approver ids, reason text, decision note, proposed order and approval level.",
-      "lawful_basis": "Candidate: contract or legitimate interests for procurement; a legal obligation may require keeping approval records. The client decides and documents it.",
+      "lawful_basis": "Candidate: legitimate interests for procurement, or contract where the person is a party to it; a legal obligation may require keeping approval records. The client decides and documents it.",
       "recipients": "The approver, client database roles and AWS hosting; model calls carry the draft reason when used.",
       "retention": "No automatic purge of purchase orders or the audit log appears in the schema; a written retention limit is a gap.",
       "sources": ["gdpr", "edpb"],
@@ -153,7 +153,7 @@
       "lawful_basis": "Not applicable to synthetic data. The client should still approve any test on its own environment and data.",
       "recipients": "Internal testers and the local test database; controlled fixture loading behind row-level security.",
       "retention": "Test fixtures last only for the verification process and are not loaded on the production path.",
-      "sources": ["edpb"],
+      "sources": ["gdpr"],
       "evidence": ["semana-21/resultados/exfiltracion.md", "semana-19/infra/loader/canarios.py"]
     }
   ],
@@ -197,8 +197,8 @@
   ],
   "retention": [
     {
-      "record": "Questions, answers, reasons, decisions and results in the state store",
-      "period": "7 days by TTL; expired records are treated as missing while DynamoDB deletion can occur days later.",
+      "record": "Question records with their answers, reasons, decisions and results in the state store; the question text is not stored",
+      "period": "7 days by TTL. On AWS the owner can still read an expired answer until DynamoDB deletes it, which can take days.",
       "basis": "State-store design and measured comparison.",
       "evidence": ["semana-22/resultados/matriz.md", "semana-22/adaptadores/estado.py"],
       "sources": ["gdpr"]
@@ -247,10 +247,10 @@
     },
     {
       "record": "Synthetic red-team personal data",
-      "period": "Test only; no production path and values are never printed or committed.",
+      "period": "Test only; no production path. Some of these synthetic values are in the repository's tests and saved answers.",
       "basis": "Week 21 synthetic fixture controls.",
       "evidence": ["semana-21/resultados/exfiltracion.md", "semana-19/infra/loader/canarios.py"],
-      "sources": ["edpb"]
+      "sources": ["gdpr"]
     }
   ],
   "rights": [
@@ -274,7 +274,7 @@
     },
     {
       "right": "Restriction and objection",
-      "draft_response": "The client can pause the service or decline a proposed order through human approval. No request-level suppression switch is documented; record the request with counsel.",
+      "draft_response": "To pause the service or to decline an order does not fulfill these rights. After an objection, Article 21(1) asks to stop unless there are compelling grounds, and Article 18(2) limits the use of restricted data. A procedure per person is missing; the client and counsel must define it.",
       "evidence": ["semana-26/governance/forbidden_uses.md", "semana-19/agente/escritor_orden.py"],
       "sources": ["gdpr"]
     },
@@ -286,7 +286,7 @@
     },
     {
       "right": "Human intervention for automated proposals",
-      "draft_response": "Every order needs a named approver at the required level and no order sends itself. Explain the proposal and offer a human review channel; the client must document it.",
+      "draft_response": "This is a safeguard of the design. Article 22 covers decisions based solely on automated processing with legal or similar effects on a person, so it probably does not apply to a purchase order that a named approver decides. Counsel should confirm. Explain the proposal and offer a human review channel.",
       "evidence": ["semana-19/infra/loader/ddl_copilot.sql", "semana-26/governance/forbidden_uses.md"],
       "sources": ["gdpr"]
     },
@@ -294,7 +294,7 @@
       "right": "Complaint to a supervisory authority",
       "draft_response": "Tell data subjects they may complain to the competent authority. The client and counsel name it in the final notice.",
       "evidence": ["semana-26/results/impact_assessment.md"],
-      "sources": ["gdpr", "edpb"]
+      "sources": ["gdpr"]
     }
   ],
   "transfers": [
@@ -330,7 +330,7 @@
   "ccpa": [
     {
       "topic": "Notice at collection",
-      "draft_position": "The client must give a notice at or before collection covering categories, purposes and retention. The draft notice is a template for counsel and needs the client's details.",
+      "draft_position": "If the client is a business under the CCPA, it must give a notice at or before collection with the categories, the purposes, the retention and whether the information is sold or shared. The draft notice is a template for counsel and needs the client's details.",
       "evidence": ["semana-26/results/model_card.md", "semana-22/resultados/matriz.md"],
       "sources": ["ccpa"]
     },
@@ -348,19 +348,19 @@
     },
     {
       "topic": "Automated decision-making technology",
-      "draft_position": "As designed, LegacyBridge answers procurement questions and drafts orders for a named human approver. It does not make a significant decision about a consumer or employee. If repurposed to rank or judge people, the ADMT rules and a risk assessment could apply before use.",
+      "draft_position": "As designed, LegacyBridge answers procurement questions and drafts orders for a named human approver. It does not make a significant decision about a consumer or employee. If repurposed to rank or judge people, the ADMT rules and a risk assessment could apply before use. A covered business that already uses ADMT for significant decisions must comply by January 1, 2027 (section 7200(b)).",
       "evidence": ["semana-26/governance/forbidden_uses.md", "semana-19/infra/loader/ddl_copilot.sql"],
       "sources": ["admt", "ccpa"]
     },
     {
       "topic": "Risk assessment",
-      "draft_position": "The CPPA risk-assessment rules can reach processing with significant risk. Complete a screening with counsel for the client's actual data, volume and transfers; no final conclusion is asserted here.",
+      "draft_position": "A covered business must do a risk assessment before it starts any of the activities listed in section 7150(b), which include processing sensitive personal information and some automated inferences about employees. Screen the client's use against that list with counsel; no final conclusion is asserted here.",
       "evidence": ["semana-26/results/impact_assessment.md"],
       "sources": ["admt"]
     },
     {
       "topic": "Consumer requests",
-      "draft_position": "The client answers access and deletion requests and the processor assists as the contract requires. The deletion gap above also affects how these requests would be fulfilled.",
+      "draft_position": "The client answers access, correction and deletion requests and the processor assists as the contract requires. The deletion gap above also affects how these requests would be fulfilled.",
       "evidence": ["semana-19/seguridad/threat_model.md", "semana-26/results/impact_assessment.md"],
       "sources": ["ccpa"]
     }
@@ -375,6 +375,21 @@
       "gap": "No single-user erasure workflow covering database, state store, logs and provider systems.",
       "action": "Design and test a request procedure with legal exceptions and processor assistance.",
       "evidence": ["semana-22/adaptadores/estado.py", "semana-19/seguridad/threat_model.md"]
+    },
+    {
+      "gap": "On AWS the owner can still read an answer after its 7 days, until DynamoDB deletes it.",
+      "action": "Compare the expiry with the clock when the API reads a record, as the Google Cloud port does.",
+      "evidence": ["semana-22/resultados/matriz.md", "semana-19/consultas/api.py"]
+    },
+    {
+      "gap": "The record of processing does not list the transfers of each activity or a general description of the security measures, which GDPR Article 30(1) asks for where possible, and the builder has no processor's record under Article 30(2).",
+      "action": "The client and the builder complete their own records from the transfers table and the threat model.",
+      "evidence": ["semana-19/seguridad/threat_model.md"]
+    },
+    {
+      "gap": "People named in supplier data or notes get no notice, and GDPR Article 14 covers data that was not collected from them.",
+      "action": "The client and counsel write that notice or document the exception that applies.",
+      "evidence": ["semana-26/results/impact_assessment.md"]
     },
     {
       "gap": "Free-text notes and a fictional name canary are not stripped by shape; names are only measured by the oracle.",
@@ -400,7 +415,7 @@
   "notice": [
     {
       "heading": "Who we are and how to contact us",
-      "text": "The client uses LegacyBridge to help its employees answer inventory questions and draft purchase orders. This draft needs the client name, address, privacy contact and competent authority before publication.",
+      "text": "The client uses LegacyBridge to help its employees answer inventory questions and draft purchase orders. This draft needs the client name, address, privacy contact, data protection officer if there is one, competent authority, the legal basis with the legitimate interests, and the transfers with their safeguards before publication.",
       "sources": ["gdpr"],
       "evidence": ["semana-26/results/impact_assessment.md"]
     },
@@ -418,7 +433,7 @@
     },
     {
       "heading": "How long we keep it",
-      "text": "Questions and answers expire after 7 days, approval tokens after 24 hours, and logs follow the retention schedule in this repository. Purchase orders and audit records follow the client retention policy, which the client must set in writing.",
+      "text": "The record of each question and its answer expire after 7 days and are deleted some days later, approval tokens after 24 hours, and logs follow the retention schedule in this repository. Purchase orders and audit records follow the client retention policy, which the client must set in writing.",
       "sources": ["gdpr"],
       "evidence": ["semana-22/resultados/matriz.md", "semana-19/spike/perfiles.json", "semana-19/seguridad/threat_model.md"]
     },

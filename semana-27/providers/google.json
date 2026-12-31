@@ -9,7 +9,7 @@
     }
   ],
   "sources": {
-    "terms": {"title": "Google Cloud Service Specific Terms: Generative AI Services and output indemnity", "url": "https://cloud.google.com/terms/service-terms", "read_on": "2026-12-30"},
+    "terms": {"title": "Google Cloud Service Specific Terms: Generative AI Services and output indemnity", "url": "https://cloud.google.com/terms/service-terms", "read_on": "2026-12-31"},
     "dpa": {"title": "Google Cloud Data Processing Addendum: roles, security, incidents, transfers and deletion", "url": "https://cloud.google.com/terms/data-processing-addendum", "read_on": "2026-12-30"},
     "privacy": {"title": "Google Cloud data governance: training, logging, zero data retention and partner models", "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/data-governance", "read_on": "2026-12-30"},
     "gemini": {"title": "Gemini 3.5 Flash model reference: endpoints, processing locations, limits and retirement", "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-5-flash", "read_on": "2026-12-30"},
@@ -19,7 +19,7 @@
     "aup": {"title": "Google Cloud Acceptable Use Policy, October 12, 2026: testing and filter evasion", "url": "https://cloud.google.com/terms/aup", "read_on": "2026-12-31"},
     "versions": {"title": "Google Cloud model versions and lifecycle: Gemini retirement dates", "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions", "read_on": "2026-12-31"},
     "sla": {"title": "Generative AI service level agreement on Google Cloud, December 7, 2026", "url": "https://cloud.google.com/vertex-ai/generative-ai/sla", "read_on": "2026-12-31"},
-    "agreement": {"title": "Google Cloud Terms of Service, March 24, 2026: fees, discontinuation and termination", "url": "https://cloud.google.com/terms", "read_on": "2026-12-31"},
+    "agreement": {"title": "Google Cloud Terms of Service: fees, discontinuation and termination", "url": "https://cloud.google.com/terms", "read_on": "2026-12-31"},
     "trust": {"title": "Google Cloud Trust Center: compliance offerings and reports", "url": "https://cloud.google.com/trust-center", "read_on": "2026-12-30"}
   },
   "answers": {
@@ -44,19 +44,19 @@
       "sources": ["dpa", "trust", "iso42001"]
     },
     "acceptable_use": {
-      "text": "The Service Specific Terms incorporate the Google Cloud Prohibited Use Policy into the Acceptable Use Policy for Generative AI Services, prohibit using output to create or improve similar or competing models or reverse engineer, and make the customer responsible for use, non-use or modification of safety filters. The Acceptable Use Policy forbids testing the services to find limitations or vulnerabilities, or evading filters, except as the agreement expressly permits. How to obtain that permission for a red-team test: not stated in public terms; ask in the contract.",
+      "text": "The Service Specific Terms incorporate the Google Cloud Prohibited Use Policy into the Acceptable Use Policy for Generative AI Services, prohibit using the service to develop a similar or competing product, or its output to create or improve models similar to Google's (section 17), and make the customer responsible for use, non-use or modification of safety filters. The Acceptable Use Policy forbids testing the services to find limitations or vulnerabilities, or evading filters, except as the agreement expressly permits. How to obtain that permission for a red-team test: not stated in public terms; ask in the contract.",
       "sources": ["terms", "aup"]
     },
     "ip_indemnity": {
-      "text": "Generated Output is Customer Data and Google asserts no ownership rights in new intellectual property in it, while Google owns intellectual property in Google Models. Google indemnifies for specified unmodified Generated Output and training-data intellectual-property claims, subject to exclusions such as known infringement, disabling filters or citations, trademark use or lack of rights.",
-      "sources": ["terms"]
+      "text": "Generated Output is Customer Data and Google asserts no ownership rights in new intellectual property in it, while Google owns intellectual property in Google Models. Google indemnifies for specified unmodified Generated Output and training-data intellectual-property claims, subject to exclusions such as known infringement, disabling filters or citations, trademark use or lack of rights. This indemnity does not cover Claude, which Google offers as a Separate Offering under its own terms (section 19(b)).",
+      "sources": ["terms", "partner"]
     },
     "deprecation": {
       "text": "Claude Haiku 4.5 on Google Cloud has a listed retirement date of February 28, 2027. Gemini 3.5 Flash, released on May 19, 2026, retires on May 19, 2027 or later; Google may extend a listed date but does not move it earlier.",
       "sources": ["haiku", "versions"]
     },
     "quotas_sla_exit": {
-      "text": "Gemini 3.5 Flash lists fixed quota as not supported and offers Standard, Flex and Priority PayGo, Batch, Deferred and Provisioned Throughput; Claude Haiku 4.5 supports fixed quota and Provisioned Throughput. Google may discontinue Provisioned Throughput with at least 6 months prior notice (Service Specific Terms 20(o)), and the DPA allows deletion within 180 days with a recovery period of up to 30 days at term end (6.1 and 6.2). The SLA commits to 99.5% monthly uptime for Gemini models, or 95% for models with short-term availability, with credits of 10%, 25% or 50%; it covers Gemini models only. Google gives at least 12 months notice before discontinuing a service, with exceptions (Terms of Service 1.4(e)), and may change fees at any time (2.6). An SLA for Claude and a notice period for fee changes: not stated in public terms; ask in the contract.",
+      "text": "Gemini 3.5 Flash lists fixed quota as not supported and offers Standard, Flex and Priority PayGo, Batch, Deferred and Provisioned Throughput; Claude Haiku 4.5 supports fixed quota and Provisioned Throughput. Google may discontinue Provisioned Throughput with at least 6 months prior notice (Service Specific Terms 20(o)), and the DPA allows deletion within 180 days with a recovery period of up to 30 days at term end (6.1 and 6.2). The SLA commits to 99.5% monthly uptime for Gemini models, or 95% for models with short-term availability, with credits of 10%, 25% or 50%; it covers Gemini models only. Google gives at least 12 months notice before discontinuing a service, with exceptions (Terms of Service 1.4(e)), and may change fees at any time: the 30-day notice of section 2.6 is only for other Google services. An SLA for Claude: not stated in public terms; ask in the contract.",
       "sources": ["gemini", "haiku", "terms", "dpa", "sla", "agreement"]
     }
   }

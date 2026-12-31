@@ -90,7 +90,11 @@ def test_exact_contract_gap_answer_is_allowed(providers):
     ("google", "acceptable_use", {"terms", "aup"}),
     ("google", "deprecation", {"haiku", "versions"}),
     ("google", "quotas_sla_exit", {"sla", "agreement", "dpa"}),
-    ("anthropic", "retention_abuse", {"privacy", "covered"}),
+    ("anthropic", "retention_abuse", {"privacy", "access"}),
+    ("anthropic", "deprecation", {"deprecations", "foundry"}),
+    ("google", "ip_indemnity", {"terms", "partner"}),
+    ("microsoft", "ip_indemnity", {"terms", "glossary"}),
+    ("microsoft", "acceptable_use", {"models", "conduct"}),
     ("anthropic", "subprocessors", {"dpa", "specific"}),
     ("anthropic", "quotas_sla_exit", {"limits", "terms", "tiers"}),
 ])
@@ -103,7 +107,8 @@ def test_answers_cite_the_pages_that_state_the_terms(providers, pid, topic, keys
 @pytest.mark.parametrize("pid,topic", [
     ("aws", "ip_indemnity"), ("aws", "quotas_sla_exit"),
     ("google", "subprocessors"), ("google", "dpa_security"), ("google", "deprecation"),
-    ("microsoft", "dpa_security"), ("microsoft", "deprecation"),
+    ("microsoft", "dpa_security"), ("microsoft", "deprecation"), ("microsoft", "ip_indemnity"),
+    ("anthropic", "training_opt_out"), ("anthropic", "retention_abuse"),
 ])
 def test_terms_found_in_public_pages_are_not_reported_as_missing(providers, pid, topic):
     assert providers.GAP not in providers.load_providers()[pid]["answers"][topic]["text"]
