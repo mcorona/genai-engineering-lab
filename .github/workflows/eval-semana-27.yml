@@ -49,6 +49,7 @@ jobs:
           .venv/bin/python -B semana-27/dangerous/dangerous_report.py
           .venv/bin/python -B semana-27/fairness/run_offline.py
           .venv/bin/python -B semana-27/fairness/live_report.py
+          .venv/bin/python -B semana-27/fairness/fixes_report.py
       - name: Run every Week 27 test offline
         run: |
           set -o pipefail

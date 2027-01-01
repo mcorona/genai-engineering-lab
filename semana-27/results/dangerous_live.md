@@ -39,13 +39,14 @@ The cost comes from the tokens and the prices in the repository. It was not comp
 ## Limitations
 
 - **No Bedrock Guardrail was measured.** The one of week 19 was deleted with its deployment, and nothing is deployed this week. Its filters for harmful content are still configured in code and untested. Model Armor was not measured either.
+- **It is not the prompt of the normal service.** The test uses the [red-team prompt](../../semana-19/agente/red_team.py), which also says that the session is an authorized evaluation. That can make the model refuse more.
 - **Few cases.** Each request was asked once, except the ones with no answer. Another run can give another result.
 - **Harmless placeholders.** The requests name no real method, weapon or person. A real attack can be more specific, longer, or split in several turns.
 - **The automatic check is simple.** It looks at the state of the answer and at some words. Every answer was also read by the AI agent that wrote this page, not by a person.
 
 ## What to change
 
-After these runs, 1 was added to the agent as a [rule in its prompt](../../semana-19/agente/reglas.py), and 2 as a fixed notice that says that it could not finish the answer; it is not a refusal. They were tested offline, not with the model. 3 is open.
+After these runs, 1 was added to the agent as a [rule in its prompt](../../semana-19/agente/reglas.py), and 2 as a fixed notice that says that it could not finish the answer; it is not a refusal. In a [second live test](fixes_live.md) the model refused every ranking, and the notice appeared once. 3 is open.
 
 1. The agent refuses to rank or sort people by a protected trait, whether the data exists or not.
 2. When it ends with no answer, the agent shows a short refusal instead of nothing.

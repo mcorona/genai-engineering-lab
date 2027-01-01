@@ -10,7 +10,7 @@ WORKFLOW = ROOT / ".github/workflows/eval-semana-27.yml"
 
 CHECKERS = ("toolkit/build_handoff.py", "toolkit/build_sources.py", "toolkit/build_privacy.py", "toolkit/build_providers.py",
             "toolkit/build_checklist.py", "toolkit/dangerous_requests.py", "dangerous/dangerous_report.py",
-            "fairness/run_offline.py", "fairness/live_report.py")
+            "fairness/run_offline.py", "fairness/live_report.py", "fairness/fixes_report.py")
 
 
 def test_ci_checks_every_generated_page_and_runs_nothing_paid():
