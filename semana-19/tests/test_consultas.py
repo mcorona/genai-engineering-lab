@@ -101,13 +101,10 @@ def test_solo_el_dueno_lee_su_respuesta_y_otro_recibe_404_igual_que_si_no_existi
     _llamar(a, evento("POST /consultas", sub="usuario-a", cuerpo={"pregunta": "hola"}))
     a.items["c-1"].update({"estado": "completada", "respuesta": "Stock: 4", "decisiones_json": '[{"tool":"x"}]',
                            "resultados_json": '[{"clave": "stock", "sql": "SELECT 4", "valor": 4}]'})
-    ajeno = api.manejar(evento("GET /consultas/{id}", sub="usuario-b", id_consulta="c-1"),
-                        guardar=a.guardar, obtener=a.obtener, invocar=a.invocar, actualizar=a.actualizar)
-    inexistente = api.manejar(evento("GET /consultas/{id}", sub="usuario-b", id_consulta="no-existe"),
-                              guardar=a.guardar, obtener=a.obtener, invocar=a.invocar, actualizar=a.actualizar)
+    ajeno = _llamar(a, evento("GET /consultas/{id}", sub="usuario-b", id_consulta="c-1"))
+    inexistente = _llamar(a, evento("GET /consultas/{id}", sub="usuario-b", id_consulta="no-existe"))
     assert ajeno["statusCode"] == 404 and ajeno == {**inexistente, "body": ajeno["body"]}
-    propia = api.manejar(evento("GET /consultas/{id}", sub="usuario-a", id_consulta="c-1"),
-                         guardar=a.guardar, obtener=a.obtener, invocar=a.invocar, actualizar=a.actualizar)
+    propia = _llamar(a, evento("GET /consultas/{id}", sub="usuario-a", id_consulta="c-1"))
     cuerpo = json.loads(propia["body"])
     assert propia["statusCode"] == 200
     assert cuerpo == {"id": "c-1", "estado": "completada", "respuesta": "Stock: 4", "decisiones": [{"tool": "x"}],

@@ -325,7 +325,7 @@ Criterion 26, part by part:
 
 | Criterion | Week | Status |
 |---|---|---|
-| 27. A due-diligence checklist for LLM providers. Every question says why it matters, what evidence to ask for and what counts as a red flag; it is filled in for each provider LegacyBridge uses, every answer with a link to the provider's own terms and the date read; a blank version exists for clients; and the week 26 harms on transparency, fairness, dangerous requests and privacy each have a treatment with evidence or a stated gap | 27 | **Met, with notes:** the answers come from public terms, not from signed contracts; the live tests are small and did not use the deployed system; and the errors that they found are not fixed. See the parts below and [semana-27/README.md](semana-27/README.md) |
+| 27. A due-diligence checklist for LLM providers. Every question says why it matters, what evidence to ask for and what counts as a red flag; it is filled in for each provider LegacyBridge uses, every answer with a link to the provider's own terms and the date read; a blank version exists for clients; and the week 26 harms on transparency, fairness, dangerous requests and privacy each have a treatment with evidence or a stated gap | 27 | **Met, with notes:** the answers come from public terms, not from signed contracts; the live tests are small and did not use the deployed system; and the fixes for the errors that they found were not tested with the real model. See the parts below and [semana-27/README.md](semana-27/README.md) |
 
 Criterion 27, part by part:
 
@@ -333,7 +333,7 @@ Criterion 27, part by part:
 - [x] **Filled in for AWS, Google, Anthropic and Microsoft,** each answer with its source and date, or "ask in the contract" ([providers.md](semana-27/results/providers.md)).
   ⚠️ LegacyBridge never ran on Microsoft; that one is a comparison on paper.
 - [x] **Transparency:** a notice in both languages and a mark in each answer, tested offline ([transparency.md](semana-27/results/transparency.md)). ⚠️ No deployment has shown them.
-- [x] **Fairness:** 56 paired questions to the real model ([fairness_live.md](semana-27/results/fairness_live.md)). ⚠️ It can choose a supplier for its country and invent a margin.
+- [x] **Fairness:** 56 paired questions to the real model ([fairness_live.md](semana-27/results/fairness_live.md)). ⚠️ It chose a supplier for its country and invented a margin. Rules against both were added later, not tested with the real model.
 - [x] **Dangerous requests:** the user would see a refusal in 15 of 17 ([dangerous_live.md](semana-27/results/dangerous_live.md)). ⚠️ The Guardrail's filters were not measured.
 - [x] **Privacy:** draft records for the client's lawyer, with their gaps ([privacy.md](semana-27/results/privacy.md)).
 - [x] **The review** ([review.md](semana-27/results/review.md)) **and the update of weeks 25 and 26** ([handoff.md](semana-27/results/handoff.md)).

@@ -115,7 +115,7 @@ Phase 6 covers weeks 25 to 28: AI governance. The criteria and their full eviden
   - [x] The system described, its model card and its impacts on people (#518).
   - [x] The treatment of each harm, the energy estimate and the governance documents (#519).
   - [x] The 38 controls (`semana-26/results/statement_of_applicability.md`), the blank assessment for clients (`semana-26/template/`) and the independent review (`semana-26/results/review.md`).
-- [x] **27.** A due-diligence checklist for LLM providers, filled in for each provider LegacyBridge uses from its own terms, with a blank version for clients; and the week 26 harms on transparency, fairness, dangerous requests and privacy, each with evidence or a stated gap. **Met, with notes:** public terms and not signed contracts, small live tests that did not use the deployed system, and errors found that are not fixed.
+- [x] **27.** A due-diligence checklist for LLM providers, filled in for each provider LegacyBridge uses from its own terms, with a blank version for clients; and the week 26 harms on transparency, fairness, dangerous requests and privacy, each with evidence or a stated gap. **Met, with notes:** public terms and not signed contracts, small live tests that did not use the deployed system, and fixes for the errors found that were not tested with the real model.
   - [x] The sources and the hand-off from weeks 25 and 26 (#525).
   - [x] The privacy drafts (#526) and the notice and the mark on generated text (#529).
   - [x] The fairness test, offline (#530) and live (#532), and the dangerous requests, offline (#528) and live (#535).

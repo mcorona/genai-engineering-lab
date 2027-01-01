@@ -20,7 +20,8 @@ behind the model promise. The plan, with its decisions and log, is [Fas6Sema27.m
   reached the user.
 - **Each answer now has a mark that says that AI wrote it,** and there is a notice for users in both languages. Both are in the code and were tested offline. No
   deployment has shown them.
-- **Draft privacy records** for the client's lawyer, with the gaps named. One is in the system: on AWS an answer can still be read after its 7 days.
+- **Draft privacy records** for the client's lawyer, with the gaps named. One was in the system: on AWS an answer could still be read after its 7 days. The
+  fix is in the code and was tested offline.
 
 None of this changed the [proposed decision](../semana-26/results/impact_assessment.md) of week 26: do not go ahead with a real client yet.
 
@@ -78,7 +79,8 @@ model on each pull request. Nothing was deployed.
 - **Public terms are not a contract.** They change, and long ones were read by section. [The review](results/review.md#what-was-left) lists what was not confirmed.
 - **The live tests are small.** They find problems. They do not show that the system is fair or safe. No group of real people was measured.
 - **It was not the deployed system:** no Bedrock Guardrail, no document search, and a local database. The Guardrail's filters for harmful content are still untested.
-- **The errors found are not fixed.** The agent can still choose by country, invent a margin and end with no answer.
+- **The fixes were not tested with the real model.** After these runs, the agent got [rules](../semana-19/agente/reglas.py) against choosing by country, inventing a
+  margin and ranking people by a protected trait. Rules in a prompt lower the chance of an error; they do not prevent it. A fixed notice now appears when there is no answer.
 - **The privacy records are drafts.** No client or lawyer has seen them. All data is synthetic.
 - **The reviewers were AI agents,** not auditors or lawyers.
 
@@ -90,4 +92,4 @@ Week 28, the ISO/IEC 42001 Lead Implementer course, receives:
 - **The updated [statement of applicability](../semana-26/results/statement_of_applicability.md),** with this week's evidence in five controls.
 - **The [privacy records](results/privacy.md)** as an example of documented information.
 
-**With no date yet:** the fixes for the errors found, a test of the Guardrail's filters, the notice in a deployed system, and the check of the 7 days on AWS.
+**With no date yet:** a live test of the fixes, a test of the Guardrail's filters, and a deployment that shows the notice and the check of the 7 days on AWS.

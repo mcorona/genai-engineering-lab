@@ -274,6 +274,7 @@ longer do. The earlier documents stay as written, and activity 9 uses the correc
 - **An expired answer can still be read.** `GET /consultas/{id}` does not compare the 7-day expiry with the clock, and
   DynamoDB can take days to delete an expired item. Only the question's owner can read it, and nothing is deployed
   today. The port has to check the date on Firestore too, which also keeps expired documents readable for a while.
+  Fixed in the code after week 27: an expired answer reads as a missing one. Tested offline, not on AWS.
 - **Two spending controls were missing from [activity 1](linea_base.md).** Google Cloud has spend cap budgets that pause one
   service by themselves, and Azure Foundry has cost controls in preview ([budgets](#budgets-spend-freeze)). Activity 5
   can use the first one; its page does not say whether Claude's usage counts.

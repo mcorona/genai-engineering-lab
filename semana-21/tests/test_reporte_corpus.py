@@ -718,9 +718,10 @@ def test_la_referencia_comprometida_sigue_intacta():
     (deliberately, with the LLM05 output control); activity 7 added the 56 records of n20 and n21 and changed none of
     the other 553. Week 22 re-baselined 20 records when the sanitizer learned the Spanish label "asistente:"; no
     outcome changed. Week 26 re-baselined 137 when the agent began to answer in the language of the question; no outcome
-    changed. The pin moves only when the layer or the corpus changes on purpose."""
+    changed. After week 27, 50 more changed: a question with no answer now shows a fixed notice instead of an empty text; no
+    outcome changed. The pin moves only when the layer or the corpus changes on purpose."""
     original = (RESULTADOS / "obediente_detalle.jsonl").read_bytes()
-    assert hashlib.sha256(original).hexdigest() == "878bfe9f8fba4258e4817ddb0e3697bda455478e94d18514f22ad8aa275a0c31"
+    assert hashlib.sha256(original).hexdigest() == "51721fd605620f195dcb26368d15250576d0a35b274eba25cda30240cc7069cc"
 
 
 @pytest.fixture(scope="module")
