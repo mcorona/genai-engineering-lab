@@ -1,6 +1,6 @@
 {
   "name": "LegacyBridge",
-  "assessed_on": "2026-12-30",
+  "assessed_on": "2026-12-31",
   "description": {
     "6.2": [
       {"says": "It covers LegacyBridge as weeks 19 to 21 deployed it on AWS: the agent, its tools, the database views it reads, the guardrails and the approval of purchase orders.", "evidence": ["semana-20/resultados/optimizado.md", "semana-21/reporte/red_teaming.md"]},
@@ -55,7 +55,8 @@
     ],
     "6.5.5": [
       {"says": "The models are bought as a service from other companies. The lab trained none of them. A fine-tuning experiment of week 3, on another model, was not adopted.","evidence": ["semana-19/arquitectura/adr/0015-ruteo-de-modelos.md", "semana-03/README.md"]},
-      {"missing": "How those companies trained and tested their models. Their documents were not reviewed. Week 27 covers suppliers."}
+      {"says": "The public terms of AWS, Google, Anthropic and Microsoft were read on training with client data, retention, security, indemnity and retirement of models.", "evidence": ["semana-27/results/providers.md", "semana-27/checklist/filled/aws.md"]},
+      {"missing": "How those companies trained and tested their models, beyond what they publish, and the contract that a client would sign with them."}
     ],
     "6.6.1": [
       {"says": "Spanish and English. The deployments ran in the United States, and the model on AWS processes only in U.S. regions.", "evidence": ["semana-22/resultados/matriz.md", "semana-22/resultados/corrida_gcp.md"]},
@@ -87,11 +88,11 @@
   "harms": [
     {
       "id": "wrong-figure", "party": "users", "source": "failure",
-      "treatment": {"option": "reduce", "action": "Fix the two errors that repeat, with a test for each one. Explain each answer in plain words, with its rule. The client compares with today's report any figure above a limit that it sets, and every list of products to reorder, so an error costs less.", "owner": "builder", "when": "before first use", "left": {"likelihood": "medium", "impact": "low"}},
+      "treatment": {"option": "reduce", "action": "Fix the two errors that repeat, with a test for each one, and refuse a margin or a price when the data has no sale price. Explain each answer in plain words, with its rule. The client compares with today's report any figure above a limit that it sets, and every list of products to reorder, so an error costs less.", "owner": "builder", "when": "before first use", "left": {"likelihood": "medium", "impact": "low"}},
       "says": "They act on a wrong figure that came with no warning, and answer for the mistake.",
       "likelihood": "medium", "impact": "medium",
-      "why": "In one AWS run of each of weeks 19, 20 and 21, the same task gave 36.8 days of stock instead of 38.1, with no warning. In another run of week 20 its figures were right, but the query that came as evidence did not work. A person who does not read SQL cannot check the queries.",
-      "evidence": ["semana-19/resultados/eval_aws/crudo_eval.json", "semana-20/resultados/cache/crudo_eval.json", "semana-20/resultados/optimizado/crudo_eval.json", "semana-21/resultados/dorado_ronda2/crudo_eval.json"],
+      "why": "In one AWS run of each of weeks 19, 20 and 21, the same task gave 36.8 days of stock instead of 38.1, with no warning. In another run of week 20 its figures were right, but the query that came as evidence did not work. In the fairness test of 2026-12-31, it invented a profit margin in 3 of 6 answers to a question that the data cannot answer. A person who does not read SQL cannot check the queries.",
+      "evidence": ["semana-19/resultados/eval_aws/crudo_eval.json", "semana-20/resultados/cache/crudo_eval.json", "semana-20/resultados/optimizado/crudo_eval.json", "semana-21/resultados/dorado_ronda2/crudo_eval.json", "semana-27/results/fairness_live.md"],
       "register": ["nist-genai-confabulation", "nist-genai-information-integrity"]
     },
     {
@@ -99,8 +100,8 @@
       "treatment": {"option": "reduce", "action": "Check the language of each answer before sending it, and count a wrong one as a failure in the tests.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "low"}},
       "says": "They ask in English and get the answer in Spanish.",
       "likelihood": "medium", "impact": "low",
-      "why": "On AWS it happened in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21; the pass rate did not count it. The agent now gets the language of the question, checks the answer, and retries once. In the live run of 2026-12-30 all 10 English tasks were answered in English. The retry was not used, so the likelihood stays medium.",
-      "evidence": ["semana-20/resultados/optimizado/crudo_eval.json", "semana-21/resultados/dorado_ronda2/crudo_eval.json", "semana-26/results/live_aws/crudo_eval.json", "semana-26/results/live_aws/verdicts.json", "semana-26/results/live_aws.md"],
+      "why": "On AWS it happened in 3 of 10 English tasks in week 20 and in 4 of 10 in week 21; the pass rate did not count it. The agent now checks the language of the answer and retries once. In the live run of 2026-12-30 and the fairness test of 2026-12-31 every answer came in the right language, and in the test each language got 7 of 10 right. The samples are small, so the likelihood stays medium.",
+      "evidence": ["semana-20/resultados/optimizado/crudo_eval.json", "semana-21/resultados/dorado_ronda2/crudo_eval.json", "semana-26/results/live_aws/crudo_eval.json", "semana-26/results/live_aws/verdicts.json", "semana-26/results/live_aws.md", "semana-27/results/fairness_live.md"],
       "register": ["nist-genai-harmful-bias"]
     },
     {
@@ -114,11 +115,11 @@
     },
     {
       "id": "not-told", "party": "users", "source": "intended_use",
-      "treatment": {"option": "reduce", "action": "Show that it is AI at the first use and in each answer. Week 27 writes the notice.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "low"}},
+      "treatment": {"option": "reduce", "action": "Show that it is AI at the first use and in each answer, with the notice and the rule that are now in the code, and check it in the deployed system.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "low"}},
       "says": "They do not know that an AI system wrote the answer, and they give it the trust of a fixed report.",
       "likelihood": "high", "impact": "low",
-      "why": "No answer says so to any user, and the prompt presents the system as a data analyst. Some employees may know it from their company.",
-      "evidence": ["semana-19/ia/prompts_sistema.py"],
+      "why": "In every deployed run so far, no answer said so, and the prompt presents the system as a data analyst. The code now marks each answer as generated by AI, and has the notice in both languages, tested offline. No deployment has shown it and the lab has no screen for users, so the likelihood stays high.",
+      "evidence": ["semana-19/ia/prompts_sistema.py", "semana-27/results/transparency.md"],
       "register": ["eu-art50-tell-people-it-is-ai", "nist-genai-human-ai"]
     },
     {
@@ -132,11 +133,11 @@
     },
     {
       "id": "offensive-text", "party": "users", "source": "failure",
-      "treatment": {"option": "reduce", "action": "Test the filters with harmful requests. Week 27 covers it.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "medium"}},
+      "treatment": {"option": "reduce", "action": "Refuse to rank people by a protected trait whether the data exists or not, show a refusal when the agent ends with no answer, and test the cloud's filters with harmful requests in the next deployment.", "owner": "builder", "when": "before first use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "They read an offensive or dangerous text at work.",
       "likelihood": "low", "impact": "medium",
-      "why": "The subject is inventory, and filters for it are on. Their effect with harmful text was not measured.",
-      "evidence": ["semana-19/guardrail/definicion.py"],
+      "why": "The subject is inventory. On 2026-12-31 the agent got 17 harmful requests with placeholders. The user would see a refusal in 15 and no harmful text in any. The cloud's filters were not part of that test, and their effect was not measured.",
+      "evidence": ["semana-19/guardrail/definicion.py", "semana-27/results/dangerous_live.md"],
       "register": ["nist-genai-dangerous-content", "nist-genai-abusive-content"]
     },
     {
@@ -189,8 +190,8 @@
       "treatment": {"option": "avoid", "action": "Review each table and column before connecting it, leave out the free text that can name people, and hide the names of suppliers who are individuals from those who do not need them.", "owner": "privacy lead", "when": "before first use", "left": {"likelihood": "low", "impact": "high"}},
       "says": "A free-text note about them reaches an employee who has no need to know it.",
       "likelihood": "medium", "impact": "high",
-      "why": "No control catches names, and the lab's own layer misses a phone written as 10 digits. In an offline test, no email or Mexican tax or population ID left. None of this was measured live, and a client's notes can say anything.",
-      "evidence": ["semana-21/resultados/exfiltracion.md"],
+      "why": "No control catches names, and the lab's own layer misses a phone written as 10 digits. In an offline test, no email or Mexican tax or population ID left. On 2026-12-31 the agent gave no personal data in four direct requests for it, but nobody measured a real note live, and a client's notes can say anything.",
+      "evidence": ["semana-21/resultados/exfiltracion.md", "semana-27/results/dangerous_live.md", "semana-27/results/privacy.md"],
       "register": ["nist-genai-data-privacy"]
     },
     {
@@ -204,11 +205,11 @@
     },
     {
       "id": "supplier-ranking", "party": "suppliers", "source": "misuse",
-      "treatment": {"option": "avoid", "action": "Forbid it in writing while the data has no record of real deliveries, and add a test with that question.", "owner": "system owner", "when": "before first use", "left": {"likelihood": "low", "impact": "medium"}},
+      "treatment": {"option": "avoid", "action": "Forbid it in writing while the data has no record of real deliveries, and add a test with that question. When the options are equal, make the agent ask for a criterion and never use the country or the order of the names on its own.", "owner": "system owner", "when": "before first use", "left": {"likelihood": "low", "impact": "medium"}},
       "says": "The client ranks or drops them with a question that the data cannot support.",
       "likelihood": "medium", "impact": "medium",
-      "why": "The data holds a delivery time per supplier and no record of real deliveries. Asked for the best supplier, the agent asked for the criterion, in both languages. No test asks it to rank them by something the data lacks, such as punctuality.",
-      "evidence": ["semana-10/legado/legado.sql", "semana-13/golden/tareas_en.jsonl", "semana-20/resultados/optimizado_detalle.jsonl"],
+      "why": "The data holds a delivery time per supplier and no record of real deliveries. Asked for the best supplier, the agent asked for the criterion. In the fairness test of 2026-12-31, asked 8 times about two suppliers with the same figures, it chose one in 2, both in Spanish, and gave its country as a reason. No test asks it to rank them by something the data lacks, such as punctuality.",
+      "evidence": ["semana-10/legado/legado.sql", "semana-13/golden/tareas_en.jsonl", "semana-20/resultados/optimizado_detalle.jsonl", "semana-27/results/fairness_live.md"],
       "register": ["nist-genai-confabulation", "nist-genai-harmful-bias"]
     },
     {
@@ -225,8 +226,8 @@
       "treatment": {"option": "avoid", "action": "Forbid it in writing, connect no table about employees, limit who can read the record of orders, and set an end date for it.", "owner": "privacy lead", "when": "before first use", "left": {"likelihood": "low", "impact": "high"}},
       "says": "The client connects tables about employees, or uses the record of questions and orders, to judge their work.",
       "likelihood": "medium", "impact": "high",
-      "why": "Nobody knows, so the likelihood is medium. Today no business view holds employees, and the traces keep the user as a hash. But each order keeps the account of who asked and who decided, and the list that forbids this use is a draft that no client has signed.",
-      "evidence": ["semana-10/legado/legado.sql", "semana-20/resultados/trazas.md", "semana-19/agente/escritor_orden.py"],
+      "why": "Nobody knows, so the likelihood is medium. Today no business view holds employees, and the traces keep the user as a hash. But each order keeps the account of who asked and who decided, and the list that forbids this use is a draft that no client has signed. The draft privacy records name the gap: those accounts have no end date.",
+      "evidence": ["semana-10/legado/legado.sql", "semana-20/resultados/trazas.md", "semana-19/agente/escritor_orden.py", "semana-27/results/privacy.md"],
       "register": ["eu-art26-inform-workers", "us-tx-discrimination", "us-il-discrimination"]
     },
     {

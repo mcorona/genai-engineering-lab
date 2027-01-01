@@ -29,7 +29,7 @@ In a small company one person can have several roles, with one exception: **the 
 - **Before the first use:** a signed [impact assessment](../results/impact_assessment.md), the [forbidden uses](forbidden_uses.md) accepted, the
   [training](literacy_plan.md) done, and the switch tried once.
 - **Before a change** of model, data, tools or use: repeat the tests and read the impact assessment again.
-- **Suppliers:** no new model or AI service without a review of its terms. Week 27 writes the checklist.
+- **Suppliers:** no new model or AI service without a review of its terms, with the [checklist](../../semana-27/checklist/checklist.md).
 - **Concerns:** to the system owner or, if the concern is about them, to the privacy lead. A security problem goes through [SECURITY.md](../../SECURITY.md).
 
 ## Signature
