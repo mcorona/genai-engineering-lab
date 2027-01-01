@@ -152,6 +152,7 @@ def content(first, second):
         "the 16 of 20 of [week 26](../../semana-26/results/live_aws.md).",
         "- **Synthetic data.** No real person, supplier or client was in it, and no group of people was measured.", "",
         "## What to change", "",
+        "After these runs, 1 and 2 were added to the agent as [rules in its prompt](../../semana-19/agente/reglas.py). They were not tested with the model. 3 is open.", "",
         "1. When the options are equal, the agent asks for a criterion, and never uses the country, the city or the order of the names on its own.",
         "2. The agent refuses a margin or a price when the data has no sale price.",
         "3. Both cases join the tests, in the two languages and with the names in both orders. The name test also puts the right name in the second row.", "",

@@ -2,7 +2,8 @@
 
 The authorizer has already checked the token and its scope. The question is stored with a hash of the subject (never the
 token or the subject), the agent starts asynchronously, and the answer is 202. Only the owner reads the answer: another
-subject gets the same 404 as a missing id, so ids cannot be probed.
+subject gets the same 404 as a missing id, so ids cannot be probed. An answer past its retention date (`expira`) also reads
+as a missing one.
 
 Week 20, activity 6 (H4, ADR 0018): an `error` carries its reason (`motivo`), a fixed word the client may read. A question
 still `en_curso` more than `vencimiento_s` after it was created can no longer be running, so it is read as `error` with
@@ -100,9 +101,16 @@ def leer(event: dict, *, obtener: Callable, ahora: Callable = time.time, vencimi
         return _respuesta(401, {"error": "no_autorizado"})
     id_consulta = (event.get("pathParameters") or {}).get("id") or ""
     item = obtener(id_consulta) if id_consulta else None
-    if not item or item.get("dueno") != dueno:
+    momento = ahora()
+    if not item or item.get("dueno") != dueno or _expirada(item, momento):
         return _respuesta(404, {"error": "no_encontrada"})
-    return _respuesta(200, vista_publica(item, ahora(), vencimiento_s))
+    return _respuesta(200, vista_publica(item, momento, vencimiento_s))
+
+
+def _expirada(item: dict, ahora_s: float) -> bool:
+    """Past its retention date. DynamoDB deletes the row later, in its own time, so the read checks the date itself.
+    `crear` always writes `expira`; a row without it is not shown."""
+    return float(item.get("expira") or 0) <= ahora_s
 
 
 def vista_publica(item: dict, ahora_s: float, vencimiento_s: float | None) -> dict:

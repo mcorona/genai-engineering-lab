@@ -24,6 +24,7 @@ from typing import Callable
 from agente import capa_determinista as C
 from agente import idioma as I
 from agente import metricas
+from agente import reglas as R
 from agente import significados as S
 from agente.cliente_gateway import TokenVencido
 from computo import transparency as TR
@@ -223,7 +224,7 @@ def _finalizar_pregunta(r, presupuesto, *, api, pregunta, herramientas, marcador
     final, de_salida = _revisar_salida(r.final, api.decision(r.final), pregunta, herramientas, marcador)
     decisiones.extend(de_salida)
     estado = r.estado if final is None else final["estado"]
-    texto = (final or {}).get("respuesta", "")
+    texto = R.SIN_RESPUESTA[alcance.idioma] if final is None else final.get("respuesta", "")
     motivo_fin = r.motivo
     if presupuesto.motivo is not None:
         estado, motivo_fin = "limite_alcanzado", MOTIVO_PRESUPUESTO[presupuesto.motivo]
@@ -249,7 +250,7 @@ def _tratar(pregunta, alcance, *, agente_factory, llamar_herramienta, definicion
     herramientas = HerramientasCapadas(llamar_herramienta, definiciones, alcance, pregunta, decisiones, camino,
                                        buscar_significados, model=modelo,
                                        model_of=lambda: _modelo_actual(presupuesto, modelo))
-    api = _con_idioma(presupuesto.envolver(api_modelo), idioma, presupuesto, corregir=ruta == RUTA,
+    api = _con_idioma(R.con_reglas(presupuesto.envolver(api_modelo)), idioma, presupuesto, corregir=ruta == RUTA,
                       inicio=inicio, plazo_s=plazo_s)
     agente = agente_factory(api, herramientas)
     tarea = {"id": f"consulta-{run_id}", "tarea": pregunta + I.PETICION.get(idioma, "")}

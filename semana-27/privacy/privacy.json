@@ -68,7 +68,7 @@
       "name": "Question state store",
       "personal_data": "Question id, owner hash, answer text, stop reason, decisions and results. The question text is sent to the agent and model but is not stored in the state table; an answer or decision can mention a person or a supplier contact.",
       "flow": "DynamoDB questions table on AWS. A Firestore collection is the Google Cloud comparison.",
-      "retention": "Question records have a 7-day TTL. On AWS the API does not check it, so the owner can still read an expired answer until DynamoDB deletes it, which can take days. The Google Cloud port treats an expired record as missing.",
+      "retention": "Question records have a 7-day TTL. The API treats an expired record as missing, on AWS and on Google Cloud. On AWS the record can stay in DynamoDB for days before it is deleted, and the check was tested offline only.",
       "readers": "The owner through the API and service roles with key-protected access.",
       "sources": ["gdpr", "aws-privacy"],
       "evidence": ["semana-22/resultados/matriz.md", "semana-22/adaptadores/estado.py", "semana-19/consultas/api.py", "semana-19/consultas/worker.py", "semana-19/arquitectura/adr/0024-segunda-nube-google-cloud.md"]
@@ -198,7 +198,7 @@
   "retention": [
     {
       "record": "Question records with their answers, reasons, decisions and results in the state store; the question text is not stored",
-      "period": "7 days by TTL. On AWS the owner can still read an expired answer until DynamoDB deletes it, which can take days.",
+      "period": "7 days by TTL. After that the API treats the record as missing, but on AWS DynamoDB can take days to delete it.",
       "basis": "State-store design and measured comparison.",
       "evidence": ["semana-22/resultados/matriz.md", "semana-22/adaptadores/estado.py"],
       "sources": ["gdpr"]
@@ -377,8 +377,8 @@
       "evidence": ["semana-22/adaptadores/estado.py", "semana-19/seguridad/threat_model.md"]
     },
     {
-      "gap": "On AWS the owner can still read an answer after its 7 days, until DynamoDB deletes it.",
-      "action": "Compare the expiry with the clock when the API reads a record, as the Google Cloud port does.",
+      "gap": "On AWS an answer stays stored after its 7 days until DynamoDB deletes it. The API no longer shows it, but that check was tested offline only.",
+      "action": "Confirm in the next deployment that an expired answer reads as missing.",
       "evidence": ["semana-22/resultados/matriz.md", "semana-19/consultas/api.py"]
     },
     {

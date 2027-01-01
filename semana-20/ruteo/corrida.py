@@ -51,7 +51,7 @@ TOPE_TOKENS = 2_200_000
 COSTO_ESPERADO_TAREA = round(json.loads(PREDICCION.read_text(encoding="utf-8"))["referencia_haiku"]["modelo_usd"] / 20, 4)
 # The agent files the router (#375) and the cache (#356) changed, relative to semana-19/, and week 17's span schema:
 # the exporter keeps only its keys, so a stale one would drop the route (lab.route.*) from every span.
-CODIGO_RUTEO = ("agente/ruteo.py", "agente/idioma.py", "agente/converse_adaptador.py", "agente/modelo.py",
+CODIGO_RUTEO = ("agente/ruteo.py", "agente/idioma.py", "agente/reglas.py", "agente/converse_adaptador.py", "agente/modelo.py",
                 "agente/presupuesto.py", "agente/handler.py", "agente/metricas.py", "agente/exportador.py", "agente/construccion.py",
                 "../semana-17/instrumentacion/esquema.py")
 

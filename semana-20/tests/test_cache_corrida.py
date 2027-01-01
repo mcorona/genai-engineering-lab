@@ -98,7 +98,7 @@ def test_solo_la_corrida_con_cache_revisa_el_codigo(LB):
     assert LB.CORREGIDA.codigo_al_dia == ()
     LB.exigir_codigo(b"", LB.CORREGIDA)   # no files to check: the zip is not even opened
     c = CORR.corrida(LB)
-    assert c.codigo_al_dia == CORR.CODIGO_CACHE and "agente/converse_adaptador.py" in c.codigo_al_dia
+    assert c.codigo_al_dia == CORR.CODIGO_CACHE and {"agente/converse_adaptador.py", "agente/reglas.py"} <= set(c.codigo_al_dia)
     assert all((LB.S19 / a).is_file() for a in c.codigo_al_dia)
 
 

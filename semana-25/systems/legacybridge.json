@@ -169,7 +169,7 @@
         {"path": "semana-20/resultados/trazas.md", "shows": "On AWS the traces hold no question or answer, and the user is a keyed hash."},
         {"path": "semana-27/results/privacy.md", "shows": "Draft privacy records for a client's lawyer: the data map, the record of processing, the retention and the gaps."}
       ],
-      "missing": "A live measurement on AWS of the personal data filters, a control for names, a stop to reading expired answers, and the client's own privacy assessment.",
+      "missing": "A live measurement on AWS of the personal data filters, a live check that expired answers cannot be read, a control for names, and the client's own privacy assessment.",
       "next": "client"
     },
     "nist-genai-environmental": {
@@ -194,7 +194,7 @@
         {"path": "semana-26/results/live_aws.md", "shows": "The live run of 2026-12-30 answered all 10 English tasks in English."},
         {"path": "semana-27/results/fairness_live.md", "shows": "A paired test: 7 of 10 right in each language, 11 of 11 choices between two names that follow the data, and two choices of a supplier with its country as a reason."}
       ],
-      "missing": "The fix for the choice by country, and a larger test. No demographic group was measured, and the name test always had the right name in the first row.",
+      "missing": "A live test of the rule against choosing by country, and a larger test. No demographic group was measured, and the name test always had the right name in the first row.",
       "next": "lab"
     },
     "nist-genai-human-ai": {

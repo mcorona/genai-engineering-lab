@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -148,14 +149,36 @@ def test_una_excepcion_capturada_es_error_por_crash():
 
 # (c) The read's safety net, and the reasons the client sees
 
-def leer(fila: dict, ahora: float) -> dict:
+EXPIRA = 1000 + api.VIGENCIA_SEGUNDOS
+
+
+def pedir(fila: dict, ahora: float, *, id_consulta: str = ID) -> dict:
     tabla = {ID: {"dueno": api.dueno_de({"sub": "u"}), **fila}}
-    e = {"routeKey": "GET /consultas/{id}", "pathParameters": {"id": ID},
+    e = {"routeKey": "GET /consultas/{id}", "pathParameters": {"id": id_consulta},
          "requestContext": {"authorizer": {"jwt": {"claims": {"sub": "u"}}}}}
-    r = api.manejar(e, guardar=None, obtener=tabla.get, invocar=None, actualizar=None, ahora=lambda: ahora,
-                    vencimiento_s=VENCIMIENTO)
+    return api.manejar(e, guardar=None, obtener=tabla.get, invocar=None, actualizar=None, ahora=lambda: ahora,
+                       vencimiento_s=VENCIMIENTO)
+
+
+def leer(fila: dict, ahora: float) -> dict:
+    r = pedir({"expira": EXPIRA, **fila}, ahora)
     assert r["statusCode"] == 200
     return json.loads(r["body"])
+
+
+@pytest.mark.parametrize("expira", [EXPIRA, Decimal(EXPIRA)])
+def test_an_expired_answer_reads_as_a_missing_one_even_before_dynamodb_deletes_it(expira):
+    fila = {"id": ID, "estado": "respondida", "respuesta": "Stock: 4", "creada": 1000, "expira": expira}
+    assert json.loads(pedir(fila, EXPIRA - 1)["body"])["respuesta"] == "Stock: 4"
+    inexistente = pedir(fila, EXPIRA - 1, id_consulta="no-existe")
+    assert inexistente["statusCode"] == 404
+    assert pedir(fila, EXPIRA) == pedir(fila, EXPIRA + 1) == inexistente
+
+
+@pytest.mark.parametrize("campos", [{}, {"expira": None}])
+def test_a_row_without_an_expiry_date_is_not_readable(campos):
+    fila = {"id": ID, "estado": "respondida", "respuesta": "Stock: 4", "creada": 1000, **campos}
+    assert pedir(fila, 1001)["statusCode"] == 404
 
 
 def test_una_consulta_en_curso_vencida_se_lee_como_error_vencida_sin_escribir():
@@ -167,7 +190,7 @@ def test_una_consulta_en_curso_vencida_se_lee_como_error_vencida_sin_escribir():
 
 
 def test_el_motivo_de_un_error_llega_al_cliente_y_nada_mas_interno():
-    cuerpo = leer({"id": ID, "estado": "error", "motivo": "timeout", "creada": 1000, "expira": 9}, 1001)
+    cuerpo = leer({"id": ID, "estado": "error", "motivo": "timeout", "creada": 1000}, 1001)
     assert cuerpo["motivo"] == "timeout" and "expira" not in cuerpo and "dueno" not in cuerpo
     assert "motivo" not in leer({"id": ID, "estado": "respondida", "motivo": "", "creada": 1000}, 1001)
 

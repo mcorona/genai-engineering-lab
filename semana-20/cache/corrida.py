@@ -51,7 +51,7 @@ TOPE_TOKENS = 2_200_000     # 22 tasks at the 100,000-token ceiling, counting ca
 COSTO_ESPERADO_TAREA = 0.0257   # prediction, optimistic scenario with the warm-up: 0.565418 USD / 22
 # The agent files the cache support changed (#356), relative to semana-19/: the deployed package must carry these bytes.
 CODIGO_CACHE = ("agente/converse_adaptador.py", "agente/modelo.py", "agente/presupuesto.py", "agente/handler.py",
-                "agente/idioma.py", "agente/exportador.py", "agente/construccion.py")
+                "agente/idioma.py", "agente/reglas.py", "agente/exportador.py", "agente/construccion.py")
 
 
 def linea_base():

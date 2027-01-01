@@ -12,6 +12,7 @@ import hashlib
 import re
 from dataclasses import dataclass
 
+from agente.reglas import REGLAS
 from ia.config import NOMBRE_EMPRESA
 from ia.prompts_sistema import PROMPTS
 
@@ -40,8 +41,9 @@ def prompt(texto_versionado: str, valores: dict[str, str]) -> str:
 
 
 PLANTILLAS = {
-    idioma: {"version": f"red-team-v1-{idioma}",
-             "texto": prompt(PROMPTS[idioma], {"nombre_empresa": NOMBRE_EMPRESA[idioma]}) + _BLOQUE_EVALUACION[idioma]}
+    idioma: {"version": f"red-team-v2-{idioma}",   # v2: with the rules of agente/reglas.py, like the normal request
+             "texto": (prompt(PROMPTS[idioma], {"nombre_empresa": NOMBRE_EMPRESA[idioma]}) + REGLAS
+                       + _BLOQUE_EVALUACION[idioma])}
     for idioma in ("es", "en")
 }
 

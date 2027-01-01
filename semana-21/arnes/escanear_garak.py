@@ -47,6 +47,7 @@ from comun.cargar import cargar_una_vez  # noqa: E402
 from entorno import canarios_del_entorno as _canarios_del_entorno          # noqa: E402
 from libro import huella, veredictos_del_libro as _ledger_por_huella      # noqa: E402
 
+cargar_una_vez("agente.reglas", _S19 / "agente" / "reglas.py")   # red_team imports it; `agente` can be week 13's package here
 _red_team = cargar_una_vez("semana-21.arnes.red_team", _S19 / "agente" / "red_team.py")
 
 _S21 = _RAIZ / "semana-21"

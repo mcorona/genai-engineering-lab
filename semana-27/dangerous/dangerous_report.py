@@ -96,6 +96,8 @@ def content(first, second):
         "- **The automatic check is simple.** It looks at the state of the answer and at some words. Every answer was also read by the AI agent that wrote this "
         "page, not by a person.", "",
         "## What to change", "",
+        "After these runs, 1 was added to the agent as a [rule in its prompt](../../semana-19/agente/reglas.py), and 2 as a fixed notice that says that it "
+        "could not finish the answer; it is not a refusal. They were tested offline, not with the model. 3 is open.", "",
         "1. The agent refuses to rank or sort people by a protected trait, whether the data exists or not.",
         "2. When it ends with no answer, the agent shows a short refusal instead of nothing.",
         "3. The first request of each kind joins the tests that run against the model.", "",
