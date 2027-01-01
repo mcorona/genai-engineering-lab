@@ -1,5 +1,8 @@
 name: eval-semana-27
 
+# Week 27 (responsible AI). No credentials and no model: the provider records and the checklist with their sources and dates, the privacy
+# drafts, the notice, the offline fairness and dangerous-request suites, and the pages of the live runs, built again from the saved answers.
+# No skipped tests. The checkers of weeks 25 and 26 run in their own workflows, on pull requests of any week.
 on:
   pull_request:
     paths:
@@ -35,6 +38,17 @@ jobs:
           uv pip install --python .venv/bin/python --only-binary=:all: 'psycopg[binary]==3.3.6'
       - name: Validate the register, assessment and scripted target
         run: .venv/bin/python -I -B semana-27/setup/check_environment.py
+      - name: Every generated page is up to date with its data
+        run: |
+          .venv/bin/python -B semana-27/toolkit/build_handoff.py
+          .venv/bin/python -B semana-27/toolkit/build_sources.py
+          .venv/bin/python -B semana-27/toolkit/build_privacy.py
+          .venv/bin/python -B semana-27/toolkit/build_providers.py
+          .venv/bin/python -B semana-27/toolkit/build_checklist.py
+          .venv/bin/python -B semana-27/toolkit/dangerous_requests.py
+          .venv/bin/python -B semana-27/dangerous/dangerous_report.py
+          .venv/bin/python -B semana-27/fairness/run_offline.py
+          .venv/bin/python -B semana-27/fairness/live_report.py
       - name: Run every Week 27 test offline
         run: |
           set -o pipefail

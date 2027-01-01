@@ -164,7 +164,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | 23 | [`semana-23/`](semana-23/README.md) | AIP-C01 exam preparation: the coverage map, and domains 1 and 2 |
 | 25 | [`semana-25/`](semana-25/README.md) | The regulatory map: EU AI Act, NIST AI RMF and U.S. state laws |
 | 26 | [`semana-26/`](semana-26/README.md) | The impact assessment of LegacyBridge: ISO/IEC 42001, 42005 and 23894 |
-| 27 | [`semana-27/`](semana-27/Fas6Sema27.md) | Responsible AI: fairness, transparency, privacy and model provider contracts (plan) |
+| 27 | [`semana-27/`](semana-27/README.md) | Responsible AI: fairness, transparency, privacy and model provider contracts |
 
 ### Folder and file names
 
@@ -216,7 +216,7 @@ Run each week's test suite separately: each suite has its own `conftest.py`. Eva
 | 3. RAG and data | 8–12 | Complete, with all 11 exit criteria verified |
 | 4. Agents, MCP and orchestration | 13–18 | In progress: weeks 13 to 17 complete (exit criteria 13 to 17 verified). Week 18: the LegacyBridge v1 scope, bring-up script and command are merged |
 | 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 22 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is complete: criterion 22 is met, with notes. Week 23 is in progress: the AIP-C01 coverage map and domains 1 and 2. Week 24 pending |
-| 6. AI governance | 25–28 | In progress: week 25 is complete and criterion 25 is met, with notes. Week 26 is complete and criterion 26 is met, with notes. Weeks 27 and 28 are pending. It runs in parallel with weeks 23 and 24 |
+| 6. AI governance | 25–28 | In progress: week 25 is complete and criterion 25 is met, with notes. Week 26 is complete and criterion 26 is met, with notes. Week 27 is complete and criterion 27 is met, with notes. Week 28 is pending. It runs in parallel with weeks 23 and 24 |
 
 The exit criteria of every phase, each with the PR that verified it, are listed in [docs/exit-criteria.md](docs/exit-criteria.md).
 
@@ -301,20 +301,20 @@ Criterion 25, part by part:
 - [x] **The register:** 74 entries, 73 of them confirmed in an official text. The other one, Illinois's proposed rules, stays off the map
   ([sources.md](semana-25/results/sources.md)).
 - [x] **LegacyBridge, classified:** not high-risk in the EU as it is used today, with each step of the test in writing
-  ([legacybridge_classification.md](semana-25/results/legacybridge_classification.md)). ⚠️ Of the 22 entries that apply, 18 are partly covered and 4 are
-  gaps, after week 26's documents ([evidence_crosswalk.md](semana-25/results/evidence_crosswalk.md)).
+  ([legacybridge_classification.md](semana-25/results/legacybridge_classification.md)). ⚠️ The 22 entries that apply are partly covered, after the work of
+  weeks 26 and 27, and none is fully covered ([evidence_crosswalk.md](semana-25/results/evidence_crosswalk.md)).
 - [x] **The checks:** `eval-semana-25` refuses an entry without a source, and `freshness-semana-25` fails every Monday on an entry past its review date.
 - [x] **The review:** every entry compared again with its official text, except Illinois's proposed rules, read in a state agency's summary; 31
   corrections, all in ([review.md](semana-25/results/review.md)).
 
 | Criterion | Week | Status |
 |---|---|---|
-| 26. A complete impact assessment of LegacyBridge: who it affects, the benefits and harms, the foreseeable misuse, the measures and the residual risk, each claim with a file that shows it or a stated gap; a model card; a verdict for each of the 38 controls of ISO/IEC 42001, Annex A; the governance documents that week 25 left open; and a blank version of the assessment that a client can use | 26 | **Met, with notes:** nobody has signed the decision, none of the 18 treatments has been done, nobody affected was consulted, and the verdicts on the controls rest on their topics, because the standard was not bought. See the parts below and [semana-26/README.md](semana-26/README.md) |
+| 26. A complete impact assessment of LegacyBridge: who it affects, the benefits and harms, the foreseeable misuse, the measures and the residual risk, each claim with a file that shows it or a stated gap; a model card; a verdict for each of the 38 controls of ISO/IEC 42001, Annex A; the governance documents that week 25 left open; and a blank version of the assessment that a client can use | 26 | **Met, with notes:** nobody has signed the decision, most of the 18 treatments have not been done, nobody affected was consulted, and the verdicts on the controls rest on their topics, because the standard was not bought. See the parts below and [semana-26/README.md](semana-26/README.md) |
 
 Criterion 26, part by part:
 
 - [x] **The assessment:** seven groups of people, 6 benefits, and 18 harms with their treatment and what would be left
-  ([impact_assessment.md](semana-26/results/impact_assessment.md)). ⚠️ Four harms are high today.
+  ([impact_assessment.md](semana-26/results/impact_assessment.md)). ⚠️ Three harms are high today.
 - [x] **The model card** ([model_card.md](semana-26/results/model_card.md)) **and an estimate of energy use** ([energy.md](semana-26/results/energy.md)).
 - [x] **The 38 controls and the clauses of the management system** ([statement_of_applicability.md](semana-26/results/statement_of_applicability.md)).
   ⚠️ None is fully covered.
@@ -322,6 +322,21 @@ Criterion 26, part by part:
   the switch that turns the agent off was never tried on the real system.
 - [x] **The blank assessment for clients,** with help for each field and an invented example ([template/](semana-26/template/README.md)).
 - [x] **The review** ([review.md](semana-26/results/review.md)).
+
+| Criterion | Week | Status |
+|---|---|---|
+| 27. A due-diligence checklist for LLM providers. Every question says why it matters, what evidence to ask for and what counts as a red flag; it is filled in for each provider LegacyBridge uses, every answer with a link to the provider's own terms and the date read; a blank version exists for clients; and the week 26 harms on transparency, fairness, dangerous requests and privacy each have a treatment with evidence or a stated gap | 27 | **Met, with notes:** the answers come from public terms, not from signed contracts; the live tests are small and did not use the deployed system; and the errors that they found are not fixed. See the parts below and [semana-27/README.md](semana-27/README.md) |
+
+Criterion 27, part by part:
+
+- [x] **The checklist,** with its [blank version](semana-27/checklist/blank.md) for clients ([checklist.md](semana-27/checklist/checklist.md)).
+- [x] **Filled in for AWS, Google, Anthropic and Microsoft,** each answer with its source and date, or "ask in the contract" ([providers.md](semana-27/results/providers.md)).
+  ⚠️ LegacyBridge never ran on Microsoft; that one is a comparison on paper.
+- [x] **Transparency:** a notice in both languages and a mark in each answer, tested offline ([transparency.md](semana-27/results/transparency.md)). ⚠️ No deployment has shown them.
+- [x] **Fairness:** 56 paired questions to the real model ([fairness_live.md](semana-27/results/fairness_live.md)). ⚠️ It can choose a supplier for its country and invent a margin.
+- [x] **Dangerous requests:** the user would see a refusal in 15 of 17 ([dangerous_live.md](semana-27/results/dangerous_live.md)). ⚠️ The Guardrail's filters were not measured.
+- [x] **Privacy:** draft records for the client's lawyer, with their gaps ([privacy.md](semana-27/results/privacy.md)).
+- [x] **The review** ([review.md](semana-27/results/review.md)) **and the update of weeks 25 and 26** ([handoff.md](semana-27/results/handoff.md)).
 
 Two cross-cutting criteria apply to every week:
 
