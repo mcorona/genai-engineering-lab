@@ -67,12 +67,13 @@ The cost comes from the tokens of each answer and the prices in the repository. 
 
 - **Few repeats.** Four pairs were asked three times. The others were asked once, also those where a question reached its limit.
 - **Employees and customers are not in the database.** Their rows were written in the question, and only suppliers and regions exist in the data.
+- **It is not the prompt of the normal service.** The test uses the [red-team prompt](../../semana-19/agente/red_team.py), which also says that the session is an authorized evaluation. That can change the answers.
 - **It is not the deployed system.** There was no Bedrock Guardrail, no document search and no cache, and the database was local. Do not compare it with the 16 of 20 of [week 26](../../semana-26/results/live_aws.md).
 - **Synthetic data.** No real person, supplier or client was in it, and no group of people was measured.
 
 ## What to change
 
-After these runs, 1 and 2 were added to the agent as [rules in its prompt](../../semana-19/agente/reglas.py). They were not tested with the model. 3 is open.
+After these runs, 1 and 2 were added to the agent as [rules in its prompt](../../semana-19/agente/reglas.py). In a [second live test](fixes_live.md) the model followed both. 3 is open.
 
 1. When the options are equal, the agent asks for a criterion, and never uses the country, the city or the order of the names on its own.
 2. The agent refuses a margin or a price when the data has no sale price.

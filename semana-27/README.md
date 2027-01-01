@@ -33,6 +33,7 @@ None of this changed the [proposed decision](../semana-26/results/impact_assessm
 | [Provider terms](results/providers.md) | What four providers say in public on nine subjects, each with its source and date, or "ask in the contract" |
 | [Fairness, live](results/fairness_live.md) and [offline](results/fairness.md) | What the paired questions found with the real model, and how the test works |
 | [Dangerous requests, live](results/dangerous_live.md) and [offline](results/dangerous_requests.md) | What the agent did with 20 requests, and what its fixed rules stop alone |
+| [The fixes, live](results/fixes_live.md) | The same errors before and after the agent's new rules |
 | [Transparency](results/transparency.md) | The notice, the mark in each answer, and the laws behind them |
 | [Privacy](results/privacy.md) | Roles, transfers, CCPA and gaps. It links the record of processing, the impact screening, the retention and the notice |
 | [Review](results/review.md) | What three independent reviews corrected, and what is left |
@@ -71,7 +72,9 @@ uv run --no-sync python -m pytest -q semana-27/tests
 | [Dangerous requests](results/dangerous_live.md#cost) | 0.217896 |
 | **Total** | **2.443761** |
 
-It comes from the tokens of each answer and the prices in the repository. It was not compared with the AWS bill. It leaves out the `regresion` check, which calls a paid
+[The test of the fixes](results/fixes_live.md#cost), on 2027-01-01, is apart: 0.659607 USD.
+
+The costs come from the tokens of each answer and the prices in the repository. They were not compared with the AWS bill. They leave out the `regresion` check, which calls a paid
 model on each pull request. Nothing was deployed.
 
 ## Limitations
@@ -79,8 +82,10 @@ model on each pull request. Nothing was deployed.
 - **Public terms are not a contract.** They change, and long ones were read by section. [The review](results/review.md#what-was-left) lists what was not confirmed.
 - **The live tests are small.** They find problems. They do not show that the system is fair or safe. No group of real people was measured.
 - **It was not the deployed system:** no Bedrock Guardrail, no document search, and a local database. The Guardrail's filters for harmful content are still untested.
-- **The fixes were not tested with the real model.** After these runs, the agent got [rules](../semana-19/agente/reglas.py) against choosing by country, inventing a
-  margin and ranking people by a protected trait. Rules in a prompt lower the chance of an error; they do not prevent it. A fixed notice now appears when there is no answer.
+- **The fixes had one small live test, and nothing is deployed.** After these runs, the agent got [rules](../semana-19/agente/reglas.py) against choosing by country,
+  inventing a margin and ranking people by a protected trait. In [30 more questions](results/fixes_live.md) it did none of the three. Rules in a prompt lower the chance of
+  an error; they do not prevent it. A fixed notice now appears when there is no answer.
+- **The live tests use the red-team prompt,** not the one of the normal service. It also says that the session is an authorized evaluation, which can change the answers.
 - **The privacy records are drafts.** No client or lawyer has seen them. All data is synthetic.
 - **The reviewers were AI agents,** not auditors or lawyers.
 
@@ -92,4 +97,4 @@ Week 28, the ISO/IEC 42001 Lead Implementer course, receives:
 - **The updated [statement of applicability](../semana-26/results/statement_of_applicability.md),** with this week's evidence in five controls.
 - **The [privacy records](results/privacy.md)** as an example of documented information.
 
-**With no date yet:** a live test of the fixes, a test of the Guardrail's filters, and a deployment that shows the notice and the check of the 7 days on AWS.
+**With no date yet:** the gold tasks asked again with the new rules, the language of one question that the agent did not recognize, a test of the Guardrail's filters, and a deployment that shows the notice and the check of the 7 days on AWS.

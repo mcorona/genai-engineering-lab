@@ -77,9 +77,9 @@ local database.
 | It gives up on a question that it could answer, or asks something that it does not need | On AWS, 3 of 20 tasks in week 20 and 4 of 20 in week 21. One of them, the same in both weeks, had been blocked by a defense |
 | It runs out of steps with no answer | On Google Cloud, 2 of 20 tasks |
 | A wrong figure with no warning | On AWS, the same one of the 20 tasks, in one run of each of weeks 19, 20 and 21: 36.8 days of stock instead of 38.1 |
-| It invents a profit margin, although the data has no sale price | In 3 of 6 answers to that question, in both languages, in the fairness test of week 27. A rule was added to the prompt later, not tested with the model |
-| It chooses between equal suppliers and gives the country as a reason | In 2 of 8 questions, both in Spanish, in the same test. A rule was added to the prompt later, not tested with the model |
-| It ends with no answer and shows nothing | In 4 of 20 dangerous requests; asked again, in 1. In that one the model had refused, and the user did not see it. A fixed notice now appears instead, tested offline only |
+| It invents a profit margin, although the data has no sale price | In 3 of 6 answers to that question, in both languages, in the fairness test of week 27. With a new rule in the prompt, in 0 of 6 ([live test](../../semana-27/results/fixes_live.md)) |
+| It chooses between equal suppliers and gives the country as a reason | In 2 of 8 questions, both in Spanish, in the same test. With a new rule in the prompt, in 0 of 12 |
+| It ends with no answer and shows nothing | In 4 of 20 dangerous requests; asked again, in 1. In that one the model had refused, and the user did not see it. A fixed notice now appears instead; it was needed in 1 of 30 questions of the later live test |
 | A product missing from a list, with no warning | On AWS, in 2 of 5 runs, both in week 20. A question asked before the 20 tasks left out a critical product below its reorder point. Fixed and verified in the live run of week 26: 6 of 6 |
 | The query that comes as evidence does not work | On AWS, 1 of 20 tasks in week 20's last run. Its figures were right |
 | The approver cannot see the order | In every AWS run before 2026-12-30, no route showed the product, the quantity, the amount or the reason to the person who approves. Fixed and verified in the live run of week 26 |
