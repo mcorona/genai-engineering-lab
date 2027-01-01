@@ -270,3 +270,5 @@ to weeks 25 and 26 (after 2 to 7), the review and the README (last).
   are closed. The [AWS results](../semana-26/results/live_aws.md) show 8/10 correct in each language, 16/20 overall and
   no wrong-language answers. Week 23 remains in progress. The [required workflow](../.github/workflows/evals-semana-06.yml)
   runs [week 6's evaluator](../semana-06/evaluar.py), which uses Anthropic's API, unlike week 27's offline checks.
+- 2026-12-31: activities 1 to 10 done, in PRs #525 to #536 and the one that closes the week. The two live runs cost 2.443761 USD by tokens. The Bedrock Guardrail
+  and Model Armor were not measured: the Guardrail was deleted with its deployment, and this week deploys nothing. The results are in the [README](README.md).
