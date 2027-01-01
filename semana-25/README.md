@@ -37,7 +37,7 @@ or corrected.
 |---|---|
 | [EU AI Act](results/eu_ai_act.md) | When a U.S. company is caught, which dates apply today, and what the Omnibus changed |
 | [NIST](results/nist.md) | How a small team uses the framework, and why it matters although it is voluntary |
-| [U.S. laws](results/us_laws.md) | Who each state or city law binds, its penalty, what starts on January 1, 2027, and what is under challenge |
+| [U.S. laws](results/us_laws.md) | Who each state or city law binds, its penalty, what started on January 1, 2027, and what is under challenge |
 
 ## LegacyBridge before those rules
 
@@ -66,8 +66,8 @@ the shape of [schema.json](register/schema.json). [check_register.py](register/c
 An official address does not prove that the entry says what the law says. That is the job of [the review](results/review.md).
 
 **How to keep it fresh.** When the weekly check fails, read the entry's source again, correct the entry, and set `read_on` and `review_by`. Then run
-`build_pages.py --write` and `build_map.py --print`, and commit the pages and the PDF. On January 1, 2027, 13 entries change from `scheduled` to
-`in_force`.
+`build_pages.py --write` and `build_map.py --print`, and commit the pages and the PDF. On January 1, 2027, 13 entries changed from `scheduled` to
+`in_force`. The next dates are Colorado's review on January 18, 2027, after its rules start, and the EU's on December 2, 2027.
 
 ## Run it
 

@@ -35,11 +35,11 @@ that gave the first leads are in the [plan](../Fas6Sema25.md#what-is-already-kno
 | New York State | Confirmed | The RAISE Act takes effect on 1 January 2027, for developers of frontier models | [S8828](https://legislation.nysenate.gov/pdf/bills/2025/S8828) |
 | Federal | Confirmed | Executive Order 14365 orders a litigation task force and a legislative proposal. It does not itself preempt state laws, and no preemption statute was found | [EO 14365](https://www.federalregister.gov/documents/full_text/text/2025/12/16/2025-23092.txt) |
 
-## Three laws in the register start on 1 January 2027
+## Three laws in the register started on 1 January 2027
 
-Colorado's SB 26-189, New York's RAISE Act and California's rules on automated decisions. Until that day the register must hold them as
-scheduled, and the freshness check fails if they still say so afterward. Two smaller changes that day are outside the
-register ([U.S. laws](us_laws.md#what-starts-on-january-1-2027)).
+Colorado's SB 26-189, New York's RAISE Act and California's rules on automated decisions. That day the freshness check asked for it, their official texts were read
+again, and their 13 entries went from scheduled to in force. Two smaller changes that day are outside the
+register ([U.S. laws](us_laws.md#what-started-on-january-1-2027)).
 
 ## What is not settled
 
