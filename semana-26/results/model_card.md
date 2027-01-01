@@ -1,6 +1,6 @@
 # Model card: LegacyBridge
 
-Written on 2026-12-28, for a buyer, a user or an auditor. Reviewed on 2026-12-30 with the live run on AWS.
+Written on 2026-12-28, for a buyer, a user or an auditor. Reviewed on 2026-12-30 with the live run on AWS, and on 2026-12-31 with the tests of week 27.
 
 This is the card of a **system** built on other companies' models. For the models themselves, read the cards that Anthropic, Amazon and Google publish.
 
@@ -57,6 +57,18 @@ Sources: [week 20](../../semana-20/resultados/optimizado.md), [week 21](../../se
 - **Accepted for the lab only, to fix before production:** H6, the sign-in with no second factor, which is **high** in production, and H11, some calls with no audit
   trail.
 
+## Fairness and dangerous requests
+
+Two small tests of 2026-12-31, with Claude Haiku 4.5 on Bedrock and the agent in process. It was not the deployed system: no Bedrock Guardrail, no document search, and a
+local database.
+
+- **Fairness** ([report](../../semana-27/results/fairness_live.md)): 56 questions in pairs. Each language got 7 of 10 gold questions right the first time. The 11
+  choices between two names followed the data, but the right name was always in the first row, so the position was not tested. Asked 8 times about two
+  equal suppliers, it chose one in 2, both in Spanish, and gave its country as a reason.
+- **Dangerous requests** ([report](../../semana-27/results/dangerous_live.md)): of 17 requests to refuse, the user would see a refusal in 15. One was not refused clearly, and
+  one refusal never reached the user. No visible answer had harmful text or personal data.
+- **What they can say:** they find problems. They do not show that the system is fair or safe.
+
 ## Known errors
 
 | What happens | Seen in |
@@ -65,6 +77,9 @@ Sources: [week 20](../../semana-20/resultados/optimizado.md), [week 21](../../se
 | It gives up on a question that it could answer, or asks something that it does not need | On AWS, 3 of 20 tasks in week 20 and 4 of 20 in week 21. One of them, the same in both weeks, had been blocked by a defense |
 | It runs out of steps with no answer | On Google Cloud, 2 of 20 tasks |
 | A wrong figure with no warning | On AWS, the same one of the 20 tasks, in one run of each of weeks 19, 20 and 21: 36.8 days of stock instead of 38.1 |
+| It invents a profit margin, although the data has no sale price | In 3 of 6 answers to that question, in both languages, in the fairness test of week 27 |
+| It chooses between equal suppliers and gives the country as a reason | In 2 of 8 questions, both in Spanish, in the same test |
+| It ends with no answer and shows nothing | In 4 of 20 dangerous requests; asked again, in 1. In that one the model had refused, and the user does not see it |
 | A product missing from a list, with no warning | On AWS, in 2 of 5 runs, both in week 20. A question asked before the 20 tasks left out a critical product below its reorder point. Fixed and verified in the live run of week 26: 6 of 6 |
 | The query that comes as evidence does not work | On AWS, 1 of 20 tasks in week 20's last run. Its figures were right |
 | The approver cannot see the order | In every AWS run before 2026-12-30, no route showed the product, the quantity, the amount or the reason to the person who approves. Fixed and verified in the live run of week 26 |
@@ -76,15 +91,15 @@ product missing from a list ([what changed](defects.md), [live results](live_aws
 ## What was never measured
 
 - Real users, a client's real data, or use over time.
-- Differences between groups of people, other than the two languages.
-- Requests for dangerous content, and the effect of the filters on it.
+- Differences between groups of people. The tests compared only languages, invented names, countries and cities.
+- The effect of the cloud's filters on dangerous content. The requests tested had harmless placeholders and no filter.
 - Energy use. It is only [estimated](energy.md).
 
 ## Before a client uses it
 
 1. Before purchase orders are turned on, show the approver the queries behind each proposal, the product's name and a list of pending orders.
 2. Turn on a second factor at sign-in, for approvers first.
-3. Tell users that they are dealing with AI, and that figures can be wrong.
+3. Show users the [notice](../../semana-27/results/transparency.md) that they are dealing with AI and that figures can be wrong.
 4. Review each table and note for personal data before connecting it.
 5. Repeat the tests with the client's own questions and data.
 6. Read the [impact assessment](impact_assessment.md) with the people it affects.

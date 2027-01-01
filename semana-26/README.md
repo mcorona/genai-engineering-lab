@@ -18,6 +18,8 @@ with its decisions and log, is [Fas6Sema26.md](Fas6Sema26.md).
   audits.
 - **The assessment found three defects that the pass rates had hidden:** the approver's missing view, English questions answered in Spanish, and a list of products to
   reorder that left one out, in two of five runs. The three are [fixed](results/defects.md) and [verified live on AWS on 2026-12-30](results/live_aws.md). That evidence lowered four ratings; the other fourteen stay as they were.
+- **Week 27 added evidence and lowered no rating.** The notice that it is AI is in the code, and two small live tests found new errors: a supplier chosen for its
+  country, and an invented profit margin. Seven harms and five controls cite it.
 
 ## What is here
 
@@ -77,6 +79,8 @@ requests.
 - the notice that it is AI and the mark on generated text;
 - the harms about bias, privacy and offensive text, and the tests that they need: fairness, and dangerous requests;
 - the review of suppliers and contracts, which controls A.4.4, A.10.2 and A.10.3 also ask for.
+
+Its [evidence](../semana-27/results/handoff.md) was added to this week's assessment and controls on 2026-12-31.
 
 **Week 28, the ISO/IEC 42001 Lead Implementer course,** receives the [38 controls and the clauses](results/statement_of_applicability.md), as a worked example to read
 again with the full text of the standard.

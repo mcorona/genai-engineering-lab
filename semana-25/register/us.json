@@ -8,13 +8,13 @@
     ],
     "trigger": "Doing business in Colorado and using technology that materially influences a decision about a person in education, jobs, housing, finance, insurance, health care or essential government services; HIPAA covered entities (except for jobs) and regulated insurers are mostly exempt",
     "obligation": "Before using the technology in such a decision, give the person a clear and conspicuous notice of its use, with instructions to get more information; a prominent public notice at the points of interaction is enough.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": true,
     "effective_date": "2027-01-01",
     "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-01-18"
   },
   {
     "id": "us-co-adverse-explanation",
@@ -25,13 +25,13 @@
     ],
     "trigger": "The same Colorado uses, when the decision ends in an adverse outcome for the person",
     "obligation": "Within 30 days of the decision, describe in plain language the decision and the role the technology played, how to request more information about it and its data, and the person's rights.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": true,
     "effective_date": "2027-01-01",
     "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-01-18"
   },
   {
     "id": "us-co-correction",
@@ -42,13 +42,13 @@
     ],
     "trigger": "The same Colorado uses, when the decision ends in an adverse outcome for the person",
     "obligation": "On request, give instructions to obtain the personal data used in the decision and to correct data that is factually incorrect or materially inaccurate. State rules, from 2027-01-14, require providing or correcting the data within 45 days, which can be extended once by 45. Opinions, predictions and scores need not be corrected.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": true,
     "effective_date": "2027-01-01",
     "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-01-18"
   },
   {
     "id": "us-co-human-review",
@@ -59,13 +59,13 @@
     ],
     "trigger": "The same Colorado uses, when the decision ends in an adverse outcome for the person",
     "obligation": "On request, offer meaningful human review and reconsideration of the decision, to the extent commercially reasonable, by a trained person with authority to change it.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": true,
     "effective_date": "2027-01-01",
     "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-01-18"
   },
   {
     "id": "us-co-records",
@@ -76,13 +76,13 @@
     ],
     "trigger": "Doing business in Colorado and using technology that materially influences a decision about a person in education, jobs, housing, finance, insurance, health care or essential government services; HIPAA covered entities (except for jobs) and regulated insurers are mostly exempt",
     "obligation": "Keep, for at least three years after each decision, the records reasonably necessary to show compliance.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": true,
     "effective_date": "2027-01-01",
     "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-01-18"
   },
   {
     "id": "us-co-developer-documentation",
@@ -93,13 +93,13 @@
     ],
     "trigger": "Doing business in Colorado and making or selling technology that is marketed, configured, contracted or licensed to materially influence such decisions; systems made only for internal use are excluded",
     "obligation": "Give each deployer understandable documentation: intended and known harmful uses, categories of training data, known limitations, and instructions for use, monitoring and human review.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": true,
     "effective_date": "2027-01-01",
     "source_url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-01-18"
   },
   {
     "id": "us-ca-sb53-framework",
@@ -229,13 +229,13 @@
     ],
     "trigger": "A business under the CCPA (by revenue or data volume) that uses technology to replace, or substantially replace, human decisions on finance, housing, education, jobs or health care",
     "obligation": "Before using the technology for such a decision, give consumers a prominent notice of its specific purpose, how it works, and their rights to opt out and to access information.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": false,
     "effective_date": "2027-01-01",
     "source_url": "https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-03-31"
   },
   {
     "id": "us-ca-ccpa-opt-out",
@@ -246,13 +246,13 @@
     ],
     "trigger": "A business under the CCPA (by revenue or data volume) that uses technology to replace, or substantially replace, human decisions on finance, housing, education, jobs or health care",
     "obligation": "Let consumers opt out of the technology for such decisions, unless an exception applies, such as an appeal to a human reviewer with authority to overturn the decision.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": false,
     "effective_date": "2027-01-01",
     "source_url": "https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-03-31"
   },
   {
     "id": "us-ca-ccpa-access",
@@ -263,13 +263,13 @@
     ],
     "trigger": "A business under the CCPA (by revenue or data volume) that uses technology to replace, or substantially replace, human decisions on finance, housing, education, jobs or health care",
     "obligation": "On a consumer's request, explain in plain language why the technology was used, its logic, and how its output was used in the decision.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": false,
     "effective_date": "2027-01-01",
     "source_url": "https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-03-31"
   },
   {
     "id": "us-ca-ccpa-risk-assessment",
@@ -469,13 +469,13 @@
     ],
     "trigger": "Developers of a model trained with more than 10^26 operations and, with affiliates, more than 500 million dollars of revenue in the prior year; models developed, deployed or operating in New York",
     "obligation": "Write, implement, comply with and publish a frontier AI framework that describes in detail how the company handles catastrophic risks.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": false,
     "effective_date": "2027-01-01",
     "source_url": "https://legislation.nysenate.gov/pdf/bills/2025/S8828",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-03-31"
   },
   {
     "id": "us-ny-raise-transparency-report",
@@ -486,13 +486,13 @@
     ],
     "trigger": "Any developer of a model trained with more than 10^26 operations that is developed, deployed or operating in New York, before or when it deploys a new or substantially modified one; large developers must add risk summaries",
     "obligation": "Publish a transparency report with the model's release date, languages, output types, intended uses and restrictions, and a way to contact the developer.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": false,
     "effective_date": "2027-01-01",
     "source_url": "https://legislation.nysenate.gov/pdf/bills/2025/S8828",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-03-31"
   },
   {
     "id": "us-ny-raise-incidents",
@@ -503,13 +503,13 @@
     ],
     "trigger": "Any developer of a model trained with more than 10^26 operations that is developed, deployed or operating in New York; accredited universities doing research are exempt",
     "obligation": "Report a critical safety incident to the state's office within 72 hours of determining, or reasonably believing, that it occurred, and to an appropriate authority within 24 hours if it poses an imminent risk of death or serious physical injury.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": false,
     "effective_date": "2027-01-01",
     "source_url": "https://legislation.nysenate.gov/pdf/bills/2025/S8828",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-03-31"
   },
   {
     "id": "us-ny-raise-disclosure-statement",
@@ -520,12 +520,12 @@
     ],
     "trigger": "Developers of a model trained with more than 10^26 operations and, with affiliates, more than 500 million dollars of revenue in the prior year; models developed, deployed or operating in New York",
     "obligation": "File a disclosure statement with the state's office, renew it every two years or on a material change, and pay the assessed share of the office's costs.",
-    "status": "scheduled",
+    "status": "in_force",
     "challenged": false,
     "effective_date": "2027-01-01",
     "source_url": "https://legislation.nysenate.gov/pdf/bills/2025/S8828",
     "verified": true,
-    "read_on": "2026-12-28",
-    "review_by": "2027-01-04"
+    "read_on": "2027-01-01",
+    "review_by": "2027-03-31"
   }
 ]

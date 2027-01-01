@@ -18,8 +18,15 @@ from jsonschema import Draft202012Validator
 FILE = WEEK / "handoff.json"
 PAGE = WEEK / "results/handoff.md"
 PLAN = WEEK / "Fas6Sema27.md"
-# The README also hands off bias and privacy without tagging every treatment by week.
-THEMES = {"unequal-quality", "supplier-ranking", "exposed-note", "staff-monitoring"}
+# What weeks 25 and 26 handed off. Four harms came from week 26's README; the other rows said "week 27" until activity 8 updated them.
+ASSIGNED = {
+    "harm": {"unequal-quality", "supplier-ranking", "exposed-note", "staff-monitoring", "not-told", "offensive-text"},
+    "description": {"6.5.5"},
+    "control": {"A.4.4", "A.5.4", "A.8.2", "A.10.2", "A.10.3"},
+    "rule": {"eu-art50-tell-people-it-is-ai", "eu-art50-mark-generated-content", "eu-art53-copyright-training-summary", "nist-rmf-govern",
+             "nist-genai-cbrn", "nist-genai-dangerous-content", "nist-genai-data-privacy", "nist-genai-harmful-bias", "nist-genai-human-ai",
+             "nist-genai-intellectual-property", "nist-genai-abusive-content", "nist-genai-value-chain", "us-ca-ccpa-risk-assessment"},
+}
 MARK = re.compile(r"\bweek 27\b", re.I)
 
 
@@ -48,15 +55,14 @@ def schedule():
 
 def defects(data):
     source = inputs()
-    required = {kind: marked(rows) for kind, rows in source.items()}
-    required["harm"].update(THEMES)
+    if gone := sorted(key for kind, keys in ASSIGNED.items() for key in keys - set(source[kind])):
+        return [f"missing assigned row: {key}" for key in gone]
+    required = {kind: ASSIGNED[kind] | marked(rows) for kind, rows in source.items()}
     activities = {"type": "array", "minItems": 1, "uniqueItems": True,
                   "items": {"type": "integer", "enum": list(schedule())}}
     groups = {kind: {"type": "object", "required": sorted(keys), "additionalProperties": False,
                      "properties": {key: activities for key in keys}} for kind, keys in required.items()}
     schema = {"type": "object", "required": list(groups), "properties": groups, "additionalProperties": False}
-    if not THEMES.issubset(source["harm"]):
-        return ["missing thematic harm"]
     return [f"invalid or missing assignment: {err.json_path}" for err in Draft202012Validator(schema).iter_errors(data)]
 
 
@@ -75,10 +81,11 @@ def content(data):
     return "\n".join([
         "# Week 27 hand-off", "", "Not legal advice. Assignments are not evidence of completion.", "",
         "The [plan](../Fas6Sema27.md) covers privacy (2), disclosure (3), fairness (4), dangerous requests (5), "
-        "provider terms (6) and the checklist (7). Activity 8 reviews the evidence, not just the assignments.", "",
-        "[Week 25](../../semana-25/systems/legacybridge.json) assigns ten register rows directly. Article 53, GOVERN "
-        "and the CCPA assessment are prose referrals, not changes in applicability. Use harmless placeholders only for CBRN.", "",
-        "[Week 26](../../semana-26/assessments/legacybridge.json) names two treatments directly. The other four come from "
+        "provider terms (6) and the checklist (7). Activity 8 updated every row with the week's evidence. The table shows what each row says "
+        "now: what is still missing, and not what week 27 received.", "",
+        "[Week 25](../../semana-25/systems/legacybridge.json) assigned ten register rows directly. Article 53, GOVERN "
+        "and the CCPA assessment were prose referrals, not changes in applicability. Use harmless placeholders only for CBRN.", "",
+        "[Week 26](../../semana-26/assessments/legacybridge.json) named two treatments directly. The other four come from "
         "the [bias and privacy hand-off](../../semana-26/README.md#hand-off-to-weeks-27-and-28). "
         "A.5.4 and A.8.2 are also in the [statement](../../semana-26/results/statement_of_applicability.md). "
         "A.10.2 still needs the client contract. No supplier review can sign it for the client.", "",

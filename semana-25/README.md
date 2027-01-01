@@ -37,15 +37,15 @@ or corrected.
 |---|---|
 | [EU AI Act](results/eu_ai_act.md) | When a U.S. company is caught, which dates apply today, and what the Omnibus changed |
 | [NIST](results/nist.md) | How a small team uses the framework, and why it matters although it is voluntary |
-| [U.S. laws](results/us_laws.md) | Who each state or city law binds, its penalty, what starts on January 1, 2027, and what is under challenge |
+| [U.S. laws](results/us_laws.md) | Who each state or city law binds, its penalty, what started on January 1, 2027, and what is under challenge |
 
 ## LegacyBridge before those rules
 
 - [The classification](results/legacybridge_classification.md): **not high-risk in the EU as it is used today.** 22 of the 74 entries apply, 34 would
   apply only if the use changed, and 18 do not apply.
-- [The crosswalk](results/evidence_crosswalk.md): what covers the 22 that apply. None is fully covered: 18 are partial and 4 are gaps. The first gap
-  to close is the notice that tells users that they are dealing with AI. [Week 26](../semana-26/README.md) wrote the documents that were missing, so two gaps
-  became partial.
+- [The crosswalk](results/evidence_crosswalk.md): what covers the 22 that apply. None is fully covered: the 22 are partial. [Week 26](../semana-26/README.md) wrote
+  the documents that were missing, and [week 27](../semana-27/Fas6Sema27.md) the notice that it is AI, the tests and the review of the providers' public terms. The first
+  thing to close is to show that notice in a deployed system.
 
 The verdicts are data, in [legacybridge.json](systems/legacybridge.json). [check_system.py](register/check_system.py) refuses an entry of the register without a
 verdict, a claim without a file that shows it, and a gap without a next step. Another system can be assessed with its own file.
@@ -66,8 +66,8 @@ the shape of [schema.json](register/schema.json). [check_register.py](register/c
 An official address does not prove that the entry says what the law says. That is the job of [the review](results/review.md).
 
 **How to keep it fresh.** When the weekly check fails, read the entry's source again, correct the entry, and set `read_on` and `review_by`. Then run
-`build_pages.py --write` and `build_map.py --print`, and commit the pages and the PDF. On January 1, 2027, 13 entries change from `scheduled` to
-`in_force`.
+`build_pages.py --write` and `build_map.py --print`, and commit the pages and the PDF. On January 1, 2027, 13 entries changed from `scheduled` to
+`in_force`. The next dates are Colorado's review on January 18, 2027, after its rules start, and the EU's on December 2, 2027.
 
 ## Run it
 

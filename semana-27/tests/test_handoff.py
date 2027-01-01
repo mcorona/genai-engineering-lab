@@ -120,3 +120,22 @@ def test_missing_thematic_harm_fails_even_without_a_week_tag(handoff, tmp_path, 
 def test_new_prose_assignment_is_discovered(handoff):
     rows = {"new": {"missing": "Supplier review by WEEK 27."}, "later": {"next": "week 270"}}
     assert handoff.marked(rows) == {"new"}
+
+
+def test_no_row_waits_for_week_27_any_more(handoff):
+    assert {kind: handoff.marked(rows) for kind, rows in handoff.inputs().items()} == {"harm": set(), "description": set(), "control": set(), "rule": set()}
+
+
+def test_a_row_marked_later_must_be_assigned(handoff, monkeypatch):
+    source = handoff.inputs()
+    source["rule"]["nist-rmf-map"]["missing"] = "Week 27 does it."
+    monkeypatch.setattr(handoff, "inputs", lambda: source)
+    assert handoff.defects(handoff.load(handoff.FILE))
+
+
+@pytest.mark.parametrize("kind,key", [("rule", "nist-genai-cbrn"), ("control", "A.10.3"), ("harm", "not-told"), ("description", "6.5.5")])
+def test_an_assigned_row_that_disappears_fails(handoff, monkeypatch, kind, key):
+    source = handoff.inputs()
+    del source[kind][key]
+    monkeypatch.setattr(handoff, "inputs", lambda: source)
+    assert handoff.defects(handoff.load(handoff.FILE)) == [f"missing assigned row: {key}"]
