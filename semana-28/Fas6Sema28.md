@@ -17,17 +17,17 @@ English, as in weeks 25 to 27.
 
 ## The exam, as PECB states it
 
-Read on 2027-01-01. The course page was read directly. The rows marked (*) come from search extracts of PECB's candidate handbook, certification scheme and exam
-rules, because the PDF could not be read. Activity 1 confirms them.
+Read on 2027-01-01. Activity 1 read the candidate handbook in full and corrected this table. The [exam page](results/exam_and_sources.md) has the details and the
+sources.
 
 | Item | Value |
 |---|---|
 | Domains | 1 principles and concepts; 2 requirements; 3 planning; 4 implementation; 5 monitoring and measurement; 6 continual improvement and preparation for the audit |
-| Questions (*) | 80, multiple choice, one right answer of three, many of them about a scenario |
-| Weight by domain (*) | 17, 5 and 20 questions for domains 1 to 3, and 10 for domain 6. Domains 4 and 5 share the other 28 |
-| Time and passing score (*) | 3 hours, 70%. People who take it in a language that is not their own can ask for 30 more minutes |
-| Open book (*) | The standard on paper, the course materials and the notes taken in the course |
-| Course | 5 days, the last one for the exam. It includes the materials, the exam, one retake within 12 months and the certification fees. It is not required for the exam (*) |
+| Questions | 80, multiple choice, one right answer of three, some of them about a scenario |
+| Weight by domain | 17, 5, 20, 18, 10 and 10 questions for domains 1 to 6 |
+| Time and passing score | 3 hours, 70%. People who take it in a language that is not their own can ask for 30 more minutes |
+| Open book | The standard on paper, the course materials and the notes taken in the course |
+| Course | 5 days, the last one for the exam. It includes the materials, the exam, one retake within 12 months and the certification fees. It is not required for the exam |
 | Level of the certificate | Provisional Implementer: no experience. Implementer: 2 years, 1 in AI, and 200 hours of AIMS projects. Lead Implementer: 5 years, 2 in AI, and 300 hours |
 
 Sources: [course page](https://pecb.com/en/education-and-certification-for-individuals/iso-iec-42001/iso-iec-42001-lead-implementer),
@@ -94,9 +94,9 @@ Activities 3, 5 and 7 can run at the same time.
 | Item | Cost | Who decides |
 |---|---|---|
 | Claude's work on the repository | No model and no cloud. About 0.032 USD for each PR (0.132 at most) for the `regresion` check | The usual permission for each PR |
-| The standard, ISO/IEC 42001:2023 | [225 CHF at ISO](https://www.iso.org/standard/42001), from a search extract. Confirm before buying | Manuel |
-| The exam without the course (*) | 1,000 USD for the exam and 500 USD for the application, from a search extract. Confirm with PECB | Manuel |
-| The course | PECB does not publish the price. It includes the exam and the certification fees. Ask for two quotes | Manuel |
+| The standard, ISO/IEC 42001:2023 | [225 CHF at the IEC store](https://webstore.iec.ch/en/publication/90574), read on 2027-01-01 | Manuel |
+| The exam without the course | 1,000 USD for the exam and 500 USD for the application. Each retake is paid | Manuel |
+| The course, or self-study through a partner | PECB does not publish the prices. Both include the exam, one free retake and the certification fees. Ask for two quotes of each | Manuel |
 
 ## Dates
 
@@ -108,7 +108,7 @@ Activities 3, 5 and 7 can run at the same time.
 ## Risks
 
 - **False confidence.** The same author writes the guides and the questions, so a high score shows recall. An official practice, or the quizzes of the course, decide.
-- **The standard was not read.** Without buying it, the clauses rest on their topics, as in week 26. For somebody who does not take the course, it is also the only text allowed in the exam (*).
+- **The standard was not read.** Without buying it, the clauses rest on their topics, as in week 26. For somebody who does not take the course, it is also the only text on AI management allowed in the exam.
 - **Examples taken as evidence.** The invented company could look like a real client. Every page of activity 3 will say that it is not, and a test will check it.
 - **Old figures.** Fees and rules change. Activity 1 reads them again and gives the date.
 
@@ -117,3 +117,5 @@ Activities 3, 5 and 7 can run at the same time.
 - 2027-01-01: plan written by Claude at Manuel's request, from the hand-offs of weeks 25 to 27 and PECB's public pages. The program plan gives the topic, the PECB certificate, and no
   practice or criterion, so Claude proposed both.
 - 2027-01-01: Manuel approved the plan and criterion 28. The choices of activity 8 (the course, the standard and the date) are still open.
+- 2027-01-01: activity 1 read the handbook. It confirmed the format, the length, the score, the materials and the fees, and gave the weights of domains 4 and 5. The free retake
+  needs a partner's course, and self-study through a partner is a third way to the exam.
