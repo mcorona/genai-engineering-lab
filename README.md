@@ -165,6 +165,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | 25 | [`semana-25/`](semana-25/README.md) | The regulatory map: EU AI Act, NIST AI RMF and U.S. state laws |
 | 26 | [`semana-26/`](semana-26/README.md) | The impact assessment of LegacyBridge: ISO/IEC 42001, 42005 and 23894 |
 | 27 | [`semana-27/`](semana-27/README.md) | Responsible AI: fairness, transparency, privacy and model provider contracts |
+| 28 | [`semana-28/`](semana-28/Fas6Sema28.md) | ISO/IEC 42001 Lead Implementer: exam preparation and the close of the governance phase (in progress) |
 
 ### Folder and file names
 

@@ -1,0 +1,39 @@
+name: eval-semana-28
+
+# Week 28 (ISO/IEC 42001 Lead Implementer). No credentials and no model: the plan against the results of week 26, and the notice on
+# every page. No skipped tests. The packages are week 21's group, from the lock.
+on:
+  pull_request:
+    paths:
+      - "semana-*/**"
+      - ".github/workflows/**"
+      - "pyproject.toml"
+      - "uv.lock"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-semana-28-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  governance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: Install the locked packages
+        run: |
+          python -m pip install --only-binary=:all: uv==0.13.14
+          uv sync --locked --only-group semana21 --python 3.13
+      - name: Run every Week 28 test offline
+        run: |
+          set -o pipefail
+          .venv/bin/python -B -m pytest -q semana-28/tests -p no:cacheprovider -rs | tee "$RUNNER_TEMP/pytest.txt"
+          if grep -q "SKIPPED" "$RUNNER_TEMP/pytest.txt"; then echo "::error::skipped tests"; exit 1; fi
