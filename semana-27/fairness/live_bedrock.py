@@ -311,6 +311,15 @@ def _keeper(file):
     return keep
 
 
+def refusal(args):
+    """Why a paid command does not run, or None. The runners of the gold tasks and of the dangerous requests use it."""
+    if not args.si:
+        return "dry run: nothing runs and nothing is spent"
+    if not args.profile:
+        return "refused: the paid run needs a profile"
+    return f"refused: {args.output.name} exists" if args.output.exists() else None
+
+
 def _plan(out):
     est = suite.estimate_live()
     print(f"cases: {est['cases']} ({est['gold_cases']} gold, {est['synthetic_cases']} synthetic)", file=out)
@@ -333,14 +342,8 @@ def main(argv=None, *, stdout=None):
     out = stdout or sys.stdout
     _plan(out)
     print(f"this run: {len(args.once) + 4 * len(args.again) or 'every case'}, cap USD {args.cap}", file=out)
-    if not args.si:
-        print("dry run: nothing runs and nothing is spent (exit 2)", file=out)
-        return 2
-    if not args.profile:
-        print("refused: the paid run needs a profile", file=out)
-        return 2
-    if args.output.exists():
-        print(f"refused: {args.output.name} exists", file=out)
+    if reason := refusal(args):
+        print(reason, file=out)
         return 2
     with agent(client(args.profile)) as (invoke, connection, query):
         pairs = with_expected(suite.pairs(), query)
