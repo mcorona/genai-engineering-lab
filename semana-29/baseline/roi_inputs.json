@@ -1,0 +1,56 @@
+{
+  "exceptions_per_week": {
+    "label": "Items a week whose demand rises sharply or stops",
+    "kind": "measured",
+    "values": [179.7, 179.7, 179.7],
+    "source": "[baseline.json](baseline.json)"
+  },
+  "minutes_per_exception": {
+    "label": "Minutes that a buyer spends on one of them today",
+    "kind": "assumption",
+    "values": [3, 5, 10],
+    "source": "Nobody measured it. Question 5 of the [interview guide](../discovery/interview_guide.md) asks for it. It also assumes that buyers look at every one"
+  },
+  "share_saved": {
+    "label": "Share of that time that the pilot saves",
+    "kind": "assumption",
+    "values": [0.2, 0.4, 0.6],
+    "source": "Nobody measured it. The pilot has to"
+  },
+  "wage_per_year": {
+    "label": "Median yearly wage of a buyer in wholesale trade, USD",
+    "kind": "official",
+    "values": [71640, 71640, 71640],
+    "source": "[BLS, May 2025](https://www.bls.gov/ooh/business-and-financial/purchasing-managers-buyers-and-purchasing-agents.htm), read on 2027-01-01"
+  },
+  "wage_share": {
+    "label": "Wages as a share of what an employee costs",
+    "kind": "official",
+    "values": [0.7, 0.7, 0.7],
+    "source": "[BLS, private industry, September 2026](https://www.bls.gov/news.release/ecec.htm), read on 2027-01-01"
+  },
+  "pilot_hours": {
+    "label": "Hours to build the pilot, paid once",
+    "kind": "assumption",
+    "values": [120, 100, 80],
+    "source": "The range in Manuel's study program, which is not in this repository. No pilot has been sold yet"
+  },
+  "rate": {
+    "label": "Price of an hour, USD",
+    "kind": "assumption",
+    "values": [200, 175, 150],
+    "source": "The [published range](../../README.md#work-with-me) and its middle"
+  },
+  "support_hours_per_month": {
+    "label": "Hours of support a month",
+    "kind": "assumption",
+    "values": [4, 2, 1],
+    "source": "Nobody measured it"
+  },
+  "cloud_per_month": {
+    "label": "Cloud and model a month, USD, for up to 100 questions a day",
+    "kind": "lab quote",
+    "values": [178.85, 178.85, 178.85],
+    "source": "[Week 22](../../semana-22/resultados/cotizacion_multinube.md), AWS, production, always on. It is a partial total"
+  }
+}

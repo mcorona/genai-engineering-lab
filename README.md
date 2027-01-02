@@ -167,6 +167,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | 26 | [`semana-26/`](semana-26/README.md) | The impact assessment of LegacyBridge: ISO/IEC 42001, 42005 and 23894 |
 | 27 | [`semana-27/`](semana-27/README.md) | Responsible AI: fairness, transparency, privacy and model provider contracts |
 | 28 | [`semana-28/`](semana-28/README.md) | ISO/IEC 42001 Lead Implementer: exam preparation, an example management system and its practice audit |
+| 29 | [`semana-29/`](semana-29/README.md) | Discovery for the capstone: a simulated client, public data, the baseline, the ROI formula and the scope of the pilot |
 
 ### Folder and file names
 
@@ -219,6 +220,7 @@ Run each week's test suite separately: each suite has its own `conftest.py`. Eva
 | 4. Agents, MCP and orchestration | 13–18 | In progress: weeks 13 to 17 complete (exit criteria 13 to 17 verified). Week 18: the LegacyBridge v1 scope, bring-up script and command are merged |
 | 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 22 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is complete: criterion 22 is met, with notes. Week 23 is in progress: the AIP-C01 coverage map and domains 1 and 2. Week 24 pending |
 | 6. AI governance | 25–28 | In progress: week 25 is complete and criterion 25 is met, with notes. Week 26 is complete and criterion 26 is met, with notes. Week 27 is complete and criterion 27 is met, with notes. Week 28 is complete and criterion 28 is met, with notes. The ISO/IEC 42001 certificate, which closes the phase, is pending. It runs in parallel with weeks 23 and 24 |
+| 7. Capstone and launch | 29–34 | In progress: week 29 is complete and criterion 29 is met, with notes. The client is simulated |
 
 The exit criteria of every phase, each with the PR that verified it, are listed in [docs/exit-criteria.md](docs/exit-criteria.md).
 
@@ -353,6 +355,14 @@ Criterion 28, part by part:
 - [x] **The governance offer on one page** ([governance_offer.md](semana-28/offer/governance_offer.md)). ⚠️ It has no price yet.
 - [x] **The review** ([review.md](semana-28/results/review.md)).
 - [ ] **The certificate.** It is apart from the criterion, and closes the phase by May 2027 at the latest.
+
+### Phase 7: Capstone and launch
+
+A project from end to end: discovery, assessment, pilot, evals, deployment, and the governance and ROI reports. **The client is simulated, and the data is public.**
+
+| Criterion | Week | Status |
+|---|---|---|
+| 29. The client is simulated, and every page says so; the data is public, with its license, its source and the date it was read; the baseline comes from that data with a program that anyone can run again; every figure of the ROI is measured, comes from an official source, or is marked as an assumption; and the pilot has a scope, success criteria and a stop rule written before it is built | 29 | **Met, with notes:** nobody was interviewed, the time of the buyers is an assumption, and the data has no stock on hand. See [semana-29/README.md](semana-29/README.md) |
 
 Two cross-cutting criteria apply to every week:
 

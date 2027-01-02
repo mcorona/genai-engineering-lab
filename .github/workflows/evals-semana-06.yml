@@ -30,6 +30,7 @@ on:
       - "semana-26/**"
       - "semana-27/**"
       - "semana-28/**"
+      - "semana-29/**"
       - "case-studies/**"
       - "README.md"
       - "pyproject.toml"
