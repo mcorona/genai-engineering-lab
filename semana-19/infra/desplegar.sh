@@ -23,13 +23,15 @@
 #                                    CloudFormation keeps the stack's value (or the default on the first deploy)
 #   S19_BUCKET_PLANTILLAS            temporary S3 bucket to stage the control template (> 51,200 bytes); created and
 #                                    deleted by the operator, never written to the repo
+#   S19_REGISTRO_TIEMPOS             the log of step times (default semana-19/resultados/tiempos_despliegue.jsonl); the
+#                                    tests set it, so a fake run never writes in the real log
 #
 # The account ID never appears in this file or in its output: it is resolved at run time and printed as <account>.
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 APP="$RAIZ/semana-19/infra/cdk/app.py"
-REGISTRO="$RAIZ/semana-19/resultados/tiempos_despliegue.jsonl"
+REGISTRO="${S19_REGISTRO_TIEMPOS:-$RAIZ/semana-19/resultados/tiempos_despliegue.jsonl}"
 PERFIL_ADMIN="${S19_PERFIL_ADMIN:-manuel-admin}"
 PERFIL_DESPLIEGUE="${S19_PERFIL_DESPLIEGUE:-semana19-despliegue}"
 PYTHON_CDK="${S19_PYTHON:-$RAIZ/.venv-cdk/bin/python}"

@@ -199,17 +199,10 @@ def _desplegar_lote(tmp_path: Path, *, computo_existe: bool) -> tuple[subprocess
         f.chmod(0o755)
     entorno = {k: v for k, v in os.environ.items() if k not in ("RUTEO", "CACHE_PROMPT", "LOTE", "COMPUTO")}
     entorno.update({"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "S19_PYTHON": sys.executable,
-                    "TMPDIR": str(tmp_path), "ALERTA_EMAIL": "alertas" + chr(64) + "ejemplo.invalid"})
-    registro = S19 / "resultados" / "tiempos_despliegue.jsonl"
-    antes = registro.read_bytes() if registro.exists() else None
-    try:
-        r = subprocess.run(["bash", str(SCRIPTS / "desplegar.sh"), "--solo-lote", "--si"], env=entorno,
-                           capture_output=True, text=True)
-    finally:
-        if antes is None:
-            registro.unlink(missing_ok=True)
-        else:
-            registro.write_bytes(antes)
+                    "TMPDIR": str(tmp_path), "ALERTA_EMAIL": "alertas" + chr(64) + "ejemplo.invalid",
+                    "S19_REGISTRO_TIEMPOS": str(tmp_path / "tiempos.jsonl")})   # never the repository's log of real deployments
+    r = subprocess.run(["bash", str(SCRIPTS / "desplegar.sh"), "--solo-lote", "--si"], env=entorno,
+                       capture_output=True, text=True)
     return r, (marcas.read_text().splitlines() if marcas.exists() else [])
 
 
