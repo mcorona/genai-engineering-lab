@@ -3,7 +3,8 @@
 > **Not legal advice, and not a certification.** Sample Distribution Co. is an invented company. Nothing here shows conformity with ISO/IEC 42001.
 > The dates, figures and approvals are examples.
 
-**Version:** 1.1, approved by the general manager on 2027-02-16. Version 1.0 was approved on 2027-02-01. **Owner:** AIMS coordinator. **Next review:** 2028-02-01, or after a
+**Version:** 1.2, approved by the general manager on 2027-05-21, with the last check of the inventory. Version 1.1, of 2027-02-16, added the EU office's tool. Version 1.0 is of
+2027-02-01. **Owner:** AIMS coordinator. **Next review:** 2028-02-01, or after a
 change of offices, AI tools or laws. "AIMS" is the management system for AI.
 
 ## What surrounds the company (4.1)
@@ -59,7 +60,7 @@ office. It includes choosing, approving, using, watching and retiring those tool
 |---|---|---|
 | The design and the code of LegacyBridge | The builder does that work and the company does not direct it | The contract, and the tests before each change |
 | The training of the models | Other companies make them | The [supplier checklist](../../semana-27/checklist/checklist.md) |
-| The filter of unwanted email (AI-06) | The company cannot set what it decides, and it is part of a security service | The security policy, and a yearly look at the inventory |
+| The filter of unwanted email (AI-06) | Its risk is low: it decides about messages and not about people, and anybody can ask IT for a blocked one. The AI policy still covers it | The security policy, and a yearly look at the inventory |
 | AI that carriers and customers use on their own | The company neither chooses nor sees it | The contracts, when it affects the company's data |
 
 Nothing is out because it is hard to control. If a tool that is out begins to affect people or orders, it comes in.

@@ -3,7 +3,8 @@
 > **Not legal advice, and not a certification.** Sample Distribution Co. is an invented company. Nothing here shows conformity with ISO/IEC 42001.
 > The dates, figures and approvals are examples.
 
-**Version:** 1.0, approved by the general manager on 2027-03-01, except the accepted level of risk, which was approved earlier. **Owner:** AIMS coordinator. **Next review:** 2028-03-01.
+**Version:** 1.1, approved by the general manager on 2027-04-02, after the assessment was signed and R2 was rated again. Version 1.0 is of 2027-03-01. The accepted level of risk was
+approved earlier. **Owner:** AIMS coordinator. **Next review:** 2028-03-01.
 
 ## The level of risk that the company accepts (6.1.2)
 
@@ -28,7 +29,7 @@ These are not the harms of a tool. They are what could make the system fail, or 
 | ID | Risk or opportunity | Level | What to do | Owner | By |
 |---|---|---|---|---|---|
 | R1 | Everything depends on the AIMS coordinator. If they are absent, reports stop | high | Name and train a deputy | General manager | 2027-08-02 |
-| R2 | People use tools that nobody approved, because asking takes too long | high | An answer in 10 working days, and a question to each office every three months | IT manager | 2027-02-26 |
+| R2 | People use tools that nobody approved, because asking takes too long | medium (high until 2027-02-26) | An answer in 10 working days, and a question to each office every three months | IT manager | 2027-02-26 |
 | R3 | The builder stops its service, or the model is retired | medium | 15 days of notice in the contract, and today's reports kept | Purchasing manager | 2027-03-15 |
 | R4 | The documents are written and nobody uses them | medium | Short documents by role. The audit asks people, not only papers | AIMS coordinator | 2027-09-13 |
 | R5 | A law changes and nobody notices | medium | Counsel reviews the list of laws every year, and the coordinator every three months | AIMS coordinator | 2027-06-30 |
@@ -36,7 +37,7 @@ These are not the harms of a tool. They are what could make the system fail, or 
 | O1 | Customers ask about AI, and a clear answer helps to keep them | – | One page for customers | Operations director | 2027-04-30 |
 | O2 | The security policy already has incidents and access control | – | Use the same forms, with no second system | IT manager | 2027-03-01 |
 
-R1 was above the accepted level. The general manager accepted it on 2027-03-01 until the review of 2027-07-15. R2 was treated before the pilot started, and is now medium.
+R1 was above the accepted level. The general manager accepted it on 2027-03-01 until the review of 2027-07-15. R2 was treated before the pilot started.
 
 ## From the gaps to the goals
 

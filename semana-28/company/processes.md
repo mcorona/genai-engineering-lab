@@ -3,7 +3,7 @@
 > **Not legal advice, and not a certification.** Sample Distribution Co. is an invented company. Nothing here shows conformity with ISO/IEC 42001.
 > The dates, figures and approvals are examples.
 
-**Version:** 1.0, approved by the general manager on 2027-03-01. **Owner:** AIMS coordinator. **Next review:** 2028-03-01.
+**Version:** 1.1, approved by the general manager on 2027-07-14. Version 1.0 was approved on 2027-03-01. **Owner:** AIMS coordinator. **Next review:** 2028-03-01.
 
 ## How the processes fit (4.4)
 
@@ -17,7 +17,7 @@ The system is a circle with four parts. What one process leaves is what the next
 | **Improve** | P12 incidents, P13 nonconformities | Changes to the plan, and the circle starts again |
 
 **An example of the circle:** the inventory (P2) found the public chat tool. It became a nonconformity (P13), which changed the scope (P1), the questions of the inventory (P2) and the
-training of the EU office (P6). The review by top management (P11) then looked at the result.
+training of the EU office (P6). The review by top management (P11) looks at the result.
 
 ## The map
 
@@ -41,11 +41,31 @@ training of the EU office (P6). The review by top management (P11) then looked a
 
 - **Nothing starts without P5.** IT opens no account and finance pays no AI tool without the approval form.
 - **LegacyBridge has written conditions:** questions only, 12 accounts, no free-text notes connected, and today's reports kept beside it.
-- **Before purchase orders are turned on,** five things have to be on record: the approver sees the product's name and the queries; there is a list of pending orders; real approvers tried it;
-  the approval levels are in U.S. dollars; and the record of who asked and who decided has an end date. Today the levels of LegacyBridge are in
-  [Mexican pesos](../../semana-26/results/impact_assessment.md), and that record has no end date.
+- **Before purchase orders are turned on,** six things have to be on record: the approver sees the product's name and the queries; there is a list of pending orders; real approvers tried it;
+  the approval levels are in U.S. dollars; each approver gets a notice of the orders approved with their account; and the record of who asked and who decided has an end date. Today the levels
+  of LegacyBridge are in [Mexican pesos](../../semana-26/results/impact_assessment.md), and that record has no end date.
+- **One treatment was due before the first use, and was moved:** the end date of that record. The general manager accepted it in writing on 2027-03-15, because the record stays empty
+  while purchase orders are off.
 - **A change** of model, data, tools or use goes back to P3, with the tests repeated. Nobody makes one on a Friday or during the count at the end of the month.
 - **Work done by others** stays under control through P8: the builder tells the company 15 days before each change.
+
+## Changes to the system itself (6.3)
+
+A change of the scope, the policy, a role or a process starts with four lines from whoever proposes it: why, what else it touches, who and how many hours it needs, and who has to know.
+The AIMS coordinator compares it with the other documents, and the general manager approves it with a date. An urgent change can go first, and gets its four lines within five working days.
+
+## What is communicated (7.4)
+
+The AIMS coordinator owns this table. It is looked at in each review by top management.
+
+| What | To whom | When | Who and how |
+|---|---|---|---|
+| The policy and its changes | Everybody | In the week of its approval | General manager, by email and in a short meeting |
+| New tools, conditions and known errors | The users of each tool | Before access, and after each change | Owner of the tool, in the training |
+| How the system works | General manager | Every three months | AIMS coordinator, in writing |
+| The use of AI, on one page | Customers and suppliers who ask | In 10 working days | Operations director |
+| An incident | Those in the [incident procedure](../../semana-26/governance/incident_procedure.md) | As it says | Operator, privacy lead |
+| The decisions of each review | Staff | In 5 working days | General manager, in a summary |
 
 ## Control of documents and records (7.5)
 

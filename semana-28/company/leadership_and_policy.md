@@ -4,6 +4,7 @@
 > The dates, figures and approvals are examples, and nobody signed them.
 
 **Version:** 1.0, approved by the general manager on 2027-02-01. **Owner:** AIMS coordinator. **Next review:** 2028-02-01, or after a serious incident.
+The column "What shows it" is a record that the coordinator keeps up to date, and it is not part of the approved text.
 
 ## What top management commits to (5.1)
 

@@ -3,6 +3,7 @@
 > **Not legal advice, and not a certification.** Sample Distribution Co. is an invented company. Nothing here shows conformity with ISO/IEC 42001.
 > None of this happened. The dates, figures and records are examples, with roles and never names of people.
 
+**Version of the procedure:** 1.0, approved by the general manager on 2027-02-08. **Next review:** 2028-02-08. The register and the training records are records, and have no version.
 **Owner of the register:** AIMS coordinator. **Owner of the training records:** people manager. **State shown:** 2027-07-15, the day of the [review](management_review.md).
 
 ## How a nonconformity is handled (10.2)
@@ -27,7 +28,8 @@ A nonconformity is something that does not meet a rule that the company took on:
 
 ### NC-01: a tool that nobody approved (not technical)
 
-- **Correction:** the tool was blocked on 2027-02-12. The five people deleted their conversations, and the privacy lead told counsel on the day it was found.
+- **Correction:** the tool was blocked on 2027-02-12. The privacy lead told counsel on the day it was found, and saved a list of the customers and the
+  kinds of data involved. Then, with counsel's consent, the five people deleted their conversations. It was rated as an incident of medium level.
 - **Cause, by asking why:** they used it to translate messages. Why that tool? They had no approved one. Why not? Nobody knew that they needed it. Why not? The first inventory asked only the units in the
   United States. Why? The project was planned from the head office, and **no step asked every office what it needs.**
 - **Elsewhere:** the other eight units were asked again by 2027-02-19. Nothing new was found.
@@ -42,12 +44,13 @@ A nonconformity is something that does not meet a rule that the company took on:
   **never gave it to the builder as a requirement.**
 - **Elsewhere:** the other two approved tools already keep their logs for 180 days or more.
 - **Action, on record on 2027-04-26:** the builder changed the setting to 180 days on 2027-05-10. The approval form now lists how long records are kept, and the operator checks it before each start.
-- **Check:** on 2027-06-15 the privacy lead asked for the logs of three dates since 2027-04-16. All three were there.
+- **Check:** on 2027-06-15 the privacy lead looked in the system itself, and not in the copies, for the logs of three dates after 2027-05-10. All three were there.
 
 ### NC-03: access before training
 
 - **Correction:** the account was suspended on 2027-04-20. The person had the training on 2027-04-26, and got the account back on that day.
 - **Cause:** the form to open an account does not ask for the training. IT trusted a list sent by email, and **the list was of people invited, not of people trained.**
+- **Elsewhere:** the other 11 accounts were compared with the training records on 2027-04-21. All had been trained first.
 - **Action, on record on 2027-04-28:** the form asks for the date of the training, and IT does not open the account without it. It was planned for 2027-05-31 and was not done. The review gave it a new date,
   2027-07-30.
 - **Check, planned for 2027-09-30:** the people manager looks at every account opened since the change.
@@ -56,7 +59,8 @@ A nonconformity is something that does not meet a rule that the company took on:
 
 - **Correction:** the report arrived on 2027-05-06, three weeks late.
 - **Cause, on record on 2027-05-12, after 20 days and not 14:** the AIMS coordinator was absent, and **nobody else could do the report.** It is risk R1, already known.
-- **Action:** a deputy, decided by the review on 2027-07-15 and due on 2027-08-02.
+- **Elsewhere:** the invoices and the alarms also depend on one person each. Both owners have until 2027-09-30 to name a second one.
+- **Action:** a deputy, decided by the review on 2027-07-15, after 84 days, and due on 2027-08-02.
 - **Check, planned for 2027-10-14:** the deputy prepares the report of that quarter.
 
 ## Training records (7.2)
@@ -70,13 +74,14 @@ They follow the [literacy plan](../../semana-26/governance/literacy_plan.md). Th
 | EU office | 8 | Approved tools, data of customers | 2027-02-26 | 45 minutes | 8 attended |
 | AIMS coordinator | 1 | Course on management systems for AI | 2027-01-25 to 2027-01-29 | 5 days | Certificate of attendance on file |
 | System owner and privacy lead | 2 | Forbidden uses, harms, the decision | 2027-03-12 | 1 hour | 2 explained them without help |
-| Users of LegacyBridge | 11 | What it can do, doubtful figures, how to report | 2027-03-23 | 45 minutes | 8 found both wrong answers, 2 found one, 1 found none and repeated it with help on 2027-03-24 |
-| Users of LegacyBridge | 1 | The same | 2027-04-26 | 45 minutes | Found both. Access had been opened before (NC-03) |
+| Users of LegacyBridge | 12 | What it can do, doubtful figures, how to report | 2027-03-23, and one on 2027-04-26 (NC-03) | 45 minutes | All passed. Some repeated the exercise with help |
+| Users of the office assistant (AI-02) | 60 | What it may be used for, which data never goes in | 2027-02-08 to 2027-02-12 | 30 minutes | 57 attended, and 3 wait for their license until they do |
+| Users of the invoice reader (AI-03) | 5 | Checking each field against the invoice | 2027-02-09 | 30 minutes | 5 found the planted error |
 | Approvers, all of them also users | 3 | Reviewing an order from its data | 2027-03-25 | 45 minutes | 3 rejected the order that could not be checked |
 | Approver: the operations director | 1 | Both parts, for users and approvers | Planned for 2027-09-21 | 90 minutes | Pending. It has to be done before purchase orders are turned on |
 | Operators | 3 | Alarms, the switch, writing down an incident | 2027-03-24 | 2 hours | 3 passed. They tried the switch on 2027-03-30, in 18 minutes |
 
-**What the records do not say:** who found which answer. With groups this small, people can guess it, so only the people team and the auditor see the
-detail, and it is never used to evaluate anybody.
+**What this table does not say:** who had to repeat the exercise, or how many. With groups this small, people could guess it. Only the people team and the auditor
+see that detail, and it is never used to evaluate anybody.
 
 **Next:** a shorter session for all users by 2028-03-31, or before a change of model.

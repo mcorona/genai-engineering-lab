@@ -23,7 +23,7 @@ closing them could look like. It does not change the verdicts of week 26, becaus
 | Document | What it holds | Clauses and controls |
 |---|---|---|
 | [Context and scope](context_and_scope.md) | What surrounds the company, who has a stake, what the system covers, and all its AI | 4.1, 4.2, 4.3 |
-| [Processes](processes.md) | The map of processes, and the control of documents | 4.4, 7.5, 8.1 |
+| [Processes](processes.md) | The map of processes, changes, communication, and the control of documents | 4.4, 6.3, 7.4, 7.5, 8.1 |
 | [Leadership and policy](leadership_and_policy.md) | What top management commits to, the roles, the AI policy, and how it fits the other policies | 5.1, 5.2, 5.3, A.2.3 |
 | [Risks and goals](risks_and_goals.md) | The accepted level of risk, the risks of the system itself, goals, measures and resources | 6.1.1, 6.1.2, 6.2, 7.1, 9.1 |
 | [Audit program](audit_program.md) | The internal audits of the year, and a blank report | 9.2 |
@@ -34,15 +34,15 @@ closing them could look like. It does not change the verdicts of week 26, becaus
 
 - **From the repository:** what LegacyBridge does, its known errors, its harms and their ratings. The links go to the files.
 - **Invented:** the company, its people, its other AI tools, and everything that happens in 2027.
-- **One difference matters most.** In the example, the company checked each treatment that the [impact assessment](../../semana-26/results/impact_assessment.md) asks for before the
-  first use, and then started a pilot. In the repository, most of those treatments have not been done, and its advice is still not to go ahead with a real client.
+- **One difference matters most.** In the example, the company checked the treatments that the [impact assessment](../../semana-26/results/impact_assessment.md) asks for before the
+  first use, accepted in writing that one waits, and then started a pilot. In the repository, most of those treatments have not been done, and its advice is still not to go ahead with a real client.
 
 ## What is not here
 
 - **A statement of applicability for the company** (6.1.3). Week 26 has a complete one for LegacyBridge, and a company would write its own.
 - **Impact assessments of its other tools** (6.1.4). The [blank template](../../semana-26/template/README.md) is the way to start.
-- **Plans for communication and for changes** (7.4, 6.3). The process map names them, and no full procedure is written.
-- **The result of an internal audit.** Activity 4 of this week audits these documents, as practice.
+- **The result of an audit of the company's program.** The [practice audit](../results/internal_audit.md) of these documents was done apart, by an AI agent. It rates the first two
+  points of this list as major nonconformities, and they stay open: a real company could not ask for a certificate with them.
 
 ## How to adapt them for a client
 
