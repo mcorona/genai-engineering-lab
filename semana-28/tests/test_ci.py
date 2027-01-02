@@ -34,6 +34,13 @@ def test_the_job_has_no_credentials_and_only_pinned_actions():
     assert checkout["with"]["persist-credentials"] == "false"
 
 
+def test_the_job_checks_the_exam_map_and_writes_nothing():
+    job, = load(WORKFLOW)["jobs"].values()
+    lines = [line.strip() for step in job["steps"] for line in step.get("run", "").splitlines()]
+    assert ".venv/bin/python -B semana-28/exam/build_exam_map.py" in lines
+    assert not any("--write" in line for line in lines)
+
+
 def test_the_job_cannot_pass_without_running_every_test():
     job, = load(WORKFLOW)["jobs"].values()
     assert "if" not in job
