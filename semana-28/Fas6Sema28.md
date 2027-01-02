@@ -121,3 +121,8 @@ Activities 3, 5 and 7 can run at the same time.
   needs a partner's course, and self-study through a partner is a third way to the exam.
 - 2027-01-01: Manuel authorized activities 2 to 7, 9 and 10 with their PRs and merges, up to 1.50 USD in checks.
 - 2027-01-01: activity 2 made the [map](results/exam_map.md) of the 47 competencies. It gives the work of activities 3 to 6.
+- 2027-01-01: activity 3 wrote the [example documents](company/README.md) of an invented company. In the example, purchase orders stay off, as the impact assessment
+  advises. Activity 7 wrote the [offer](offer/governance_offer.md). Its price is a decision of Manuel.
+- 2027-01-01: activity 4 was a [practice audit](results/internal_audit.md) by a separate agent: 2 major findings, 13 minor ones and 5 chances to improve. The five clauses that
+  week 26 left as gaps conform in the example. 13 findings were corrected, and 7 stay open with a reason.
+- 2027-01-01: activities 5 and 6 wrote the six [study guides](study/domain1.md) and 80 questions (#546).
