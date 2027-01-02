@@ -119,3 +119,5 @@ Activities 3, 5 and 7 can run at the same time.
 - 2027-01-01: Manuel approved the plan and criterion 28. The choices of activity 8 (the course, the standard and the date) are still open.
 - 2027-01-01: activity 1 read the handbook. It confirmed the format, the length, the score, the materials and the fees, and gave the weights of domains 4 and 5. The free retake
   needs a partner's course, and self-study through a partner is a third way to the exam.
+- 2027-01-01: Manuel authorized activities 2 to 7, 9 and 10 with their PRs and merges, up to 1.50 USD in checks.
+- 2027-01-01: activity 2 made the [map](results/exam_map.md) of the 47 competencies. It gives the work of activities 3 to 6.
