@@ -1,0 +1,30 @@
+{
+  "scenarios": {},
+  "questions": [
+    {"id": "d2-01", "skill": "2.1", "stem": "An organization wants a certificate. Which kind of document can lead to one?", "options": [
+      {"text": "A management system standard with requirements, such as ISO/IEC 42001", "correct": true, "why": "An auditor can check requirements one by one."},
+      {"text": "A guidance standard, such as ISO/IEC 23894 on AI risk, if it is followed in full", "correct": false, "why": "Guidance gives advice. It has no requirements to certify against."},
+      {"text": "The AI Risk Management Framework of NIST, which has four functions and many categories", "correct": false, "why": "It is a voluntary framework, and NIST does not certify organizations with it."}
+    ], "source": {"path": "semana-26/results/sources.md"}},
+    {"id": "d2-02", "skill": "2.2", "stem": "A company already has a system for the security of information. Why is it easier for it to add ISO/IEC 42001?", "options": [
+      {"text": "Because the controls of both standards are the same", "correct": false, "why": "The controls are different. What they share is the structure of the main clauses."},
+      {"text": "Because a certificate in security also covers the AI of the company", "correct": false, "why": "Each certificate covers its own standard and its own scope."},
+      {"text": "Because both share the same main clauses, from context to improvement", "correct": true, "why": "Audits, document control and the review by management can be done once for both."}
+    ], "source": {"path": "semana-28/study/domain2.md"}},
+    {"id": "d2-03", "skill": "2.3", "stem": "Which sentence describes best an AI management system?", "options": [
+      {"text": "A program that watches every AI model and stops the ones that fail", "correct": false, "why": "That is a tool. It can be a part of the system, and it is not the system."},
+      {"text": "The policies, goals, people and processes to develop or use AI responsibly", "correct": true, "why": "It is how the organization directs and controls its work with AI."},
+      {"text": "The set of technical documents that the provider of a model gives to each customer", "correct": false, "why": "Those documents are an input. The system belongs to the organization."}
+    ], "source": {"path": "semana-28/study/domain2.md"}},
+    {"id": "d2-04", "skill": "2.4", "stem": "In which part of ISO/IEC 42001 do you look for internal audit and the review by management?", "options": [
+      {"text": "Clause 9, about the evaluation of performance", "correct": true, "why": "It has measuring (9.1), internal audit (9.2) and review by management (9.3)."},
+      {"text": "Clause 10, about improvement", "correct": false, "why": "Clause 10 uses their results, to improve and to correct what does not conform."},
+      {"text": "Clause 5, about leadership", "correct": false, "why": "Clause 5 is about commitment, policy and roles."}
+    ], "source": {"path": "semana-26/results/statement_of_applicability.md"}},
+    {"id": "d2-05", "skill": "2.5", "stem": "You need help to put a control of Annex A into practice. Which annex do you open?", "options": [
+      {"text": "Annex C", "correct": false, "why": "It lists possible objectives and sources of risk."},
+      {"text": "Annex D", "correct": false, "why": "It is about using the system in different sectors and with other standards."},
+      {"text": "Annex B", "correct": true, "why": "It gives guidance to implement the controls of Annex A."}
+    ], "source": {"path": "semana-28/study/domain2.md"}}
+  ]
+}
