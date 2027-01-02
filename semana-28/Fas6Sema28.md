@@ -121,3 +121,5 @@ Activities 3, 5 and 7 can run at the same time.
   needs a partner's course, and self-study through a partner is a third way to the exam.
 - 2027-01-01: Manuel authorized activities 2 to 7, 9 and 10 with their PRs and merges, up to 1.50 USD in checks.
 - 2027-01-01: activity 2 made the [map](results/exam_map.md) of the 47 competencies. It gives the work of activities 3 to 6.
+- 2027-01-01: activity 3 wrote the [example documents](company/README.md) of an invented company. In the example, purchase orders stay off, as the impact assessment
+  advises. Activity 7 wrote the [offer](offer/governance_offer.md). Its price is a decision of Manuel.
