@@ -34,9 +34,11 @@ _PALABRAS = {
 # A short question may have no function words ("List critical suppliers"), so what people ask for counts too.
 _DE_PREGUNTA = {
     "es": {"muestra", "lista", "dame", "almacén", "almacen", "almacenes", "proveedor", "proveedores", "producto",
-           "productos", "crítico", "críticos", "criticos", "inventario", "órdenes", "ordenes", "compras", "ventas"},
+           "productos", "crítico", "críticos", "criticos", "inventario", "órdenes", "ordenes", "compras", "ventas",
+           "ordena", "dime", "explica", "quién", "quien", "dónde", "donde", "debe", "puedes"},
     "en": {"show", "list", "give", "below", "warehouse", "warehouses", "supplier", "suppliers", "product", "products",
-           "critical", "inventory", "orders", "purchase", "sales"},
+           "critical", "inventory", "orders", "purchase", "sales",
+           "rank", "sort", "tell", "explain", "who", "why", "where", "should", "could"},
 }
 PETICION = {"en": "\n\nWrite respuesta, supuestos and pregunta_aclaracion in English."}   # Spanish needs none: it was never wrong
 CORRECCION = {

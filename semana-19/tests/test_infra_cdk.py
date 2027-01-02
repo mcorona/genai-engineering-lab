@@ -556,7 +556,8 @@ def _entorno_falso(tmp_path: Path) -> tuple[dict, Path]:
         f.write_text(f'#!/usr/bin/env bash\necho "{nombre} $*" >> "{marcas}"\nexit 99\n', encoding="utf-8")
         f.chmod(0o755)
     entorno = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
-               "S19_PYTHON": sys.executable, "TMPDIR": str(tmp_path)}
+               "S19_PYTHON": sys.executable, "TMPDIR": str(tmp_path),
+               "S19_REGISTRO_TIEMPOS": str(tmp_path / "tiempos.jsonl")}   # never the repository's log of real deployments
     entorno.pop("ALERTA_EMAIL", None)
     return entorno, marcas
 
@@ -636,17 +637,13 @@ def test_solo_control_despliega_control_y_bootstrap_y_nada_mas(tmp_path):
         encoding="utf-8")
     entorno["ALERTA_EMAIL"] = "alertas" + chr(64) + "ejemplo.invalid"  # built, so the repo holds no address
     entorno["UMBRAL_GASTO_HORA_USD"] = "1.50"   # week 20, activity 8: reaches the control's parameters
-    registro = S19 / "resultados" / "tiempos_despliegue.jsonl"
-    antes = registro.read_bytes() if registro.exists() else None
-    try:
-        r = subprocess.run(["bash", str(SCRIPTS / "desplegar.sh"), "--solo-control", "--si"], env=entorno,
-                           capture_output=True, text=True)
-    finally:  # the fake run must not leave timing lines in the repo's log
-        if antes is None:
-            registro.unlink(missing_ok=True)
-        else:
-            registro.write_bytes(antes)
+    real = (S19 / "resultados" / "tiempos_despliegue.jsonl").read_bytes()
+    r = subprocess.run(["bash", str(SCRIPTS / "desplegar.sh"), "--solo-control", "--si"], env=entorno,
+                       capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-800:]
+    pasos = [json.loads(x)["paso"] for x in (tmp_path / "tiempos.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert pasos == ["control", "bootstrap"]      # a fake run keeps its times in its own file
+    assert (S19 / "resultados" / "tiempos_despliegue.jsonl").read_bytes() == real
     llamadas = marcas.read_text().splitlines()
     assert any("cloudformation deploy --stack-name semana19-control" in l for l in llamadas)
     assert any(l.startswith("cdk bootstrap") for l in llamadas)
@@ -664,16 +661,8 @@ def test_solo_control_sin_correo_conserva_el_del_stack(tmp_path):
         (tmp_path / "bin" / nombre).write_text(
             f'#!/usr/bin/env bash\necho "{nombre} $*" >> "{marcas}"\necho falso\nexit 0\n', encoding="utf-8")
     entorno.pop("ALERTA_EMAIL", None)
-    registro = S19 / "resultados" / "tiempos_despliegue.jsonl"
-    antes = registro.read_bytes() if registro.exists() else None
-    try:
-        r = subprocess.run(["bash", str(SCRIPTS / "desplegar.sh"), "--solo-control", "--si"], env=entorno,
-                           capture_output=True, text=True)
-    finally:
-        if antes is None:
-            registro.unlink(missing_ok=True)
-        else:
-            registro.write_bytes(antes)
+    r = subprocess.run(["bash", str(SCRIPTS / "desplegar.sh"), "--solo-control", "--si"], env=entorno,
+                       capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-800:]
     (deploy,) = [l for l in marcas.read_text().splitlines() if "cloudformation deploy --stack-name semana19-control" in l]
     assert "CorreoAlerta" not in deploy and "BootstrapCreado=true" in deploy
@@ -1171,17 +1160,11 @@ def test_destruir_actividad7_borra_la_comparacion_luego_el_gateway_y_nada_mas(tm
     boto.write_text(f'#!/usr/bin/env bash\necho "inventario $*" >> "{marcas}"\nexit 0\n', encoding="utf-8")
     boto.chmod(0o755)
     entorno["S19_PYTHON_BOTO"] = str(boto)
-    registro = S19 / "resultados" / "tiempos_despliegue.jsonl"
-    antes = registro.read_bytes() if registro.exists() else None
-    try:
-        r = subprocess.run(["bash", str(SCRIPTS / "destruir.sh"), "--si", "--solo-actividad7"], env=entorno,
-                           capture_output=True, text=True)
-    finally:
-        if antes is None:
-            registro.unlink(missing_ok=True)
-        else:
-            registro.write_bytes(antes)
+    real = (S19 / "resultados" / "tiempos_despliegue.jsonl").read_bytes()
+    r = subprocess.run(["bash", str(SCRIPTS / "destruir.sh"), "--si", "--solo-actividad7"], env=entorno,
+                       capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-800:]
+    assert (tmp_path / "tiempos.jsonl").exists() and (S19 / "resultados" / "tiempos_despliegue.jsonl").read_bytes() == real
     destroy = [l for l in marcas.read_text().splitlines() if l.startswith("cdk")]
     assert [l.split(" destroy ")[1].split()[0] for l in destroy] == ["semana19-agentes-comparacion", "semana19-gateway"]
     assert all("COMPUTO=1 SIN=1" in l and "--exclusively" in l and "--profile semana19-despliegue" in l for l in destroy)

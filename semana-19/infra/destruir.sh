@@ -27,6 +27,8 @@
 #   S19_PYTHON                       python with aws-cdk-lib 2.276.0 (default: .venv-cdk of the worktree)
 #   S19_PYTHON_BOTO                  python with boto3, for the inventory and the emptying scripts (default: .venv of
 #                                    the worktree); set it when the worktree has no .venv
+#   S19_REGISTRO_TIEMPOS             the log of step times (default semana-19/resultados/tiempos_despliegue.jsonl); the
+#                                    tests set it, so a fake run never writes in the real log
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -36,7 +38,7 @@ PERFIL_LECTURA="${S19_PERFIL_LECTURA:-semana19-lectura}"
 PYTHON_CDK="${S19_PYTHON:-$RAIZ/.venv-cdk/bin/python}"
 PYTHON_BOTO="${S19_PYTHON_BOTO:-$RAIZ/.venv/bin/python}"  # boto3: the inventory and the emptying (venv-cdk does not have it)
 APP="$RAIZ/semana-19/infra/cdk/app.py"
-REGISTRO="$RAIZ/semana-19/resultados/tiempos_despliegue.jsonl"
+REGISTRO="${S19_REGISTRO_TIEMPOS:-$RAIZ/semana-19/resultados/tiempos_despliegue.jsonl}"
 REGION="us-east-1"
 MODO="simulacion"
 TODO=0

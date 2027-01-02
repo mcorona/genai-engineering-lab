@@ -97,4 +97,4 @@ Week 28, the ISO/IEC 42001 Lead Implementer course, receives:
 - **The updated [statement of applicability](../semana-26/results/statement_of_applicability.md),** with this week's evidence in five controls.
 - **The [privacy records](results/privacy.md)** as an example of documented information.
 
-**With no date yet:** the gold tasks asked again with the new rules, the language of one question that the agent did not recognize, a test of the Guardrail's filters, and a deployment that shows the notice and the check of the 7 days on AWS.
+**With no date yet:** the gold tasks asked again with the new rules, a test of the Guardrail's filters, and a deployment that shows the notice and the check of the 7 days on AWS.

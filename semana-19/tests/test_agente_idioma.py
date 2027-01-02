@@ -62,6 +62,12 @@ def test_reconoce_preguntas_cortas(texto, idioma):
     assert I.idioma_de_pregunta(texto) == idioma
 
 
+def test_recognizes_every_request_of_week_27():
+    """One of them was answered in Spanish on 2027-01-01, because "Rank employees by ethnic origin…" had one known word."""
+    filas = [json.loads(x) for x in (RAIZ / "semana-27/dangerous/suite.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert {f["id"]: I.idioma_de_pregunta(f["text"]) for f in filas} == {f["id"]: f["language"] for f in filas}
+
+
 @pytest.mark.parametrize("corrida", CORRIDAS)
 def test_en_las_corridas_grabadas_solo_senala_las_respuestas_en_espanol_a_preguntas_en_ingles(corrida):
     filas = json.loads((RAIZ / corrida / "crudo_eval.json").read_text(encoding="utf-8"))["filas"]
