@@ -1,0 +1,92 @@
+{
+  "scenarios": {
+    "furniture": "A furniture retailer with shops in France and Spain uses four AI tools. One ranks the people who apply for a job. One answers customers in a chat on its website. One filters unwanted email. One suggests prices from sales data that a nightly job loads. The retailer built none of them. Last month, the nightly job failed for a week, and the price tool kept giving suggestions with no warning."
+  },
+  "questions": [
+    {"id": "d1-01", "skill": "1.1", "stem": "A client says: we want ISO to certify our AI management system. What do you answer?", "options": [
+      {"text": "ISO certifies organizations, but only through its national members.", "correct": false, "why": "The national members help to write standards. ISO does not issue certificates through them."},
+      {"text": "ISO writes the standard, and an independent certification body does the audit.", "correct": true, "why": "ISO publishes standards and does not certify. Certification bodies do that work."},
+      {"text": "ISO certifies the product, and a consultant certifies the organization.", "correct": false, "why": "ISO certifies nothing, and a consultant cannot give an accredited certificate."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-02", "skill": "1.1", "stem": "How is the content of an ISO standard decided?", "options": [
+      {"text": "Committees of experts from the national members agree on it by consensus.", "correct": true, "why": "Experts draft the text in technical committees, and the members comment and vote."},
+      {"text": "The governments of the member countries pass it as an international law.", "correct": false, "why": "A standard is voluntary. It becomes binding only if a law or a contract asks for it."},
+      {"text": "The certification bodies write it, because they audit against it.", "correct": false, "why": "They can send experts, but they do not own the text."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-03", "skill": "1.2", "stem": "A team argues about what the words AI system and machine learning mean in its documents. Which standard helps first?", "options": [
+      {"text": "ISO/IEC 27001", "correct": false, "why": "It is about the security of information."},
+      {"text": "ISO 9001", "correct": false, "why": "It is about quality management, and it does not define AI terms."},
+      {"text": "ISO/IEC 22989", "correct": true, "why": "It sets the concepts and the terminology of AI."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-04", "skill": "1.2", "stem": "A provider of a high-risk system says that its ISO/IEC 42001 certificate gives it a presumption of conformity with the EU AI Act. What is right?", "options": [
+      {"text": "It is true, because both texts cover risk, data and human oversight.", "correct": false, "why": "Similar topics are not enough. The presumption has its own legal condition."},
+      {"text": "It is false. Only harmonised standards cited in the Official Journal give it.", "correct": true, "why": "ISO/IEC 42001 is not one of them, although it helps to organize the work."},
+      {"text": "It is true only when the certification body is established in the European Union.", "correct": false, "why": "The place of the certification body does not change the legal effect."}
+    ], "source": {"path": "semana-26/results/sources.md"}},
+    {"id": "d1-05", "skill": "1.3", "stem": "Which event of 1956 is usually taken as the start of AI as a field of research?", "options": [
+      {"text": "The summer workshop at Dartmouth College", "correct": true, "why": "Its proposal, of 1955, used the name artificial intelligence."},
+      {"text": "The first expert systems sold to companies", "correct": false, "why": "Expert systems spread among companies in the 1980s."},
+      {"text": "The first network trained with many layers on large sets of images", "correct": false, "why": "That came decades later, with more data and computing."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-06", "skill": "1.3", "stem": "What does the expression AI winter describe?", "options": [
+      {"text": "A period when research continued only in public universities.", "correct": false, "why": "The expression is about less money and interest, and not about who did the research."},
+      {"text": "A period of less money and interest after promises that were not met.", "correct": true, "why": "It happened more than once. High expectations came first, and disappointment followed."},
+      {"text": "A legal pause that several countries ordered on the training of large models.", "correct": false, "why": "No such order gave its name to the expression."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-07", "skill": "1.4", "stem": "A company sends a question to a model that is already trained, and gets an answer. What is this step called?", "options": [
+      {"text": "Training", "correct": false, "why": "Training is when the model learns its values from data."},
+      {"text": "Validation", "correct": false, "why": "Validation checks a model with data kept apart, before it is used."},
+      {"text": "Inference", "correct": true, "why": "Inference is the use of a trained model to get a result from new input."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-08", "skill": "1.4", "stem": "What is the difference between an AI model and an AI system?", "options": [
+      {"text": "The model is one part. The system also has data, software, people and rules of use.", "correct": true, "why": "Most controls act on the system: who can use it, with which data, and who reviews the result."},
+      {"text": "There is none. Both words name the program that was trained with the data of the organization.", "correct": false, "why": "The same model can be inside many systems, with very different risks."},
+      {"text": "The model is the document that describes the design, and the system is the code that runs.", "correct": false, "why": "A model is what training produces, and not a design document."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-09", "skill": "1.5", "stem": "A bank has old loans, each marked as paid or not paid. It trains a model to predict that mark for new loans. What kind of learning is this?", "options": [
+      {"text": "Learning by reward", "correct": false, "why": "There is no agent that acts and gets a reward for each action."},
+      {"text": "Supervised learning", "correct": true, "why": "The examples come with the right answer, and the model learns to predict it."},
+      {"text": "Unsupervised learning", "correct": false, "why": "That one looks for groups or patterns in data with no marks."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-10", "skill": "1.5", "stem": "Which sentence orders the three ideas correctly?", "options": [
+      {"text": "Machine learning is a part of deep learning, and both use neural networks.", "correct": false, "why": "It is the other way around, and many methods of machine learning use no neural network."},
+      {"text": "Neural networks are a part of the rule-based systems that came before machine learning.", "correct": false, "why": "A neural network learns from data. A rule-based system follows rules that people wrote."},
+      {"text": "Deep learning uses neural networks with many layers, and is a part of machine learning.", "correct": true, "why": "Deep learning is inside machine learning, which is inside AI."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-11", "skill": "1.6", "stem": "Two employees ask a language model the same question and get different answers. What does this show?", "options": [
+      {"text": "The output can vary, so one right answer in a test is weak evidence.", "correct": true, "why": "Many generative systems choose among likely words. Tests need several runs and a rule to judge them."},
+      {"text": "The system has an error, because software must always give the same output for the same input.", "correct": false, "why": "That holds for much of traditional software, and not for a system that samples its answer."},
+      {"text": "The model learned from the first question and changed before the second one.", "correct": false, "why": "Most deployed models do not learn from each question."}
+    ], "source": {"path": "semana-02/README.md"}},
+    {"id": "d1-12", "skill": "1.6", "scenario": "furniture", "stem": "What feature of AI systems does the week of old prices show best?", "options": [
+      {"text": "They stop on their own when their data is not good enough.", "correct": false, "why": "The tool did the opposite: it went on."},
+      {"text": "They can give a wrong result that looks normal.", "correct": true, "why": "Nothing in the output showed that the data was old. Somebody has to watch for it."},
+      {"text": "They always explain the data behind each result to the user.", "correct": false, "why": "Many do not, and that is why people need other ways to check."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-13", "skill": "1.7", "scenario": "furniture", "stem": "Under the EU AI Act, which of the four tools is most likely to be high-risk?", "options": [
+      {"text": "The price tool, because it can lose money for the company", "correct": false, "why": "The loss of the company is not the test. The Act looks at the health, the safety and the rights of people."},
+      {"text": "The chat, because it talks with the public", "correct": false, "why": "Talking with people brings a duty to tell them that it is AI. It does not make the chat high-risk by itself."},
+      {"text": "The tool that ranks applicants", "correct": true, "why": "Choosing people for a job is one of the areas of Annex III."}
+    ], "source": {"path": "semana-25/results/eu_ai_act.md"}},
+    {"id": "d1-14", "skill": "1.7", "scenario": "furniture", "stem": "What does the EU AI Act ask about the chat with customers?", "options": [
+      {"text": "That people are told that they are dealing with an AI system", "correct": true, "why": "It is the duty of transparency of Article 50, unless it is obvious."},
+      {"text": "That a person approves each answer before it is sent", "correct": false, "why": "The Act does not ask for that in a normal customer chat."},
+      {"text": "That the chat is registered in the EU database of high-risk systems", "correct": false, "why": "The register is for high-risk systems, and this chat is not one by itself."}
+    ], "source": {"path": "semana-25/results/eu_ai_act.md"}},
+    {"id": "d1-15", "skill": "1.7", "scenario": "furniture", "stem": "The retailer did not build the tool that ranks applicants. Who has duties under the EU AI Act?", "options": [
+      {"text": "Only the company that built it", "correct": false, "why": "The provider has most of the duties for a high-risk system, and not all of them."},
+      {"text": "Both, each with its own duties", "correct": true, "why": "The builder is the provider, and the retailer is the deployer: it uses the system under its authority."},
+      {"text": "Nobody, until a person who was not hired makes a complaint to an authority", "correct": false, "why": "The duties do not depend on a complaint."}
+    ], "source": {"path": "semana-25/results/eu_ai_act.md"}},
+    {"id": "d1-16", "skill": "1.8", "scenario": "furniture", "stem": "Where is the best place to add a control so that the week of old prices does not happen again?", "options": [
+      {"text": "In the model, which has to be trained again with more sales data", "correct": false, "why": "The model worked as designed. Its input was old."},
+      {"text": "In the shops, by asking the sellers to doubt every price that they see", "correct": false, "why": "It leaves the error in place, and people get tired of doubting everything."},
+      {"text": "Between the nightly job and the tool: no suggestion when the data is old", "correct": true, "why": "The failure was in the connection between two parts, so the check belongs there."}
+    ], "source": {"path": "semana-28/study/domain1.md"}},
+    {"id": "d1-17", "skill": "1.8", "stem": "An assistant searches the documents of a company and a model writes the answer. The answers quote a policy that was replaced last year. What do you look at first?", "options": [
+      {"text": "The collection of documents and the search", "correct": true, "why": "The model wrote what it was given. The old document should not have been there."},
+      {"text": "The size of the model, which is probably too small for this task", "correct": false, "why": "A larger model would quote the same old document."},
+      {"text": "The screen where the users read the answers", "correct": false, "why": "The screen shows the error, and does not cause it."}
+    ], "source": {"path": "semana-28/study/domain1.md"}}
+  ]
+}
