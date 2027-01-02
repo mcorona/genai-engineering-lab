@@ -1,0 +1,25 @@
+{
+  "file": {
+    "rows": 2490620,
+    "fingerprint": "e6f45c046eaf7e215ff857bec1e2af118ebb5c73370c1d6c98711d9a8cb09f7d"
+  },
+  "sample": {
+    "county": "LINN",
+    "order_lines": 211317,
+    "stores": 146,
+    "items": 3731,
+    "vendors": 168,
+    "sales_usd": 36387789,
+    "items_for_80_percent_of_sales": 551,
+    "lines_without_cost": 103354
+  },
+  "weekly": {
+    "weeks_compared": 44,
+    "items_ordered": 1340.3,
+    "rises_total": 4950,
+    "stops_total": 2956,
+    "rises": 112.5,
+    "stops": 67.2,
+    "exceptions": 179.7
+  }
+}

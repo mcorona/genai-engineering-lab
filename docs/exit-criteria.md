@@ -127,6 +127,13 @@ Phase 6 covers weeks 25 to 28: AI governance. The criteria and their full eviden
   - [x] The study guides, the 80 questions and the practice program (#546).
   - [x] The independent review (`semana-28/results/review.md`).
 
+## Phase 7 exit criteria
+
+Phase 7 covers weeks 29 to 34: the capstone and the launch. The program numbers them 31 to 36.
+
+- [x] **29.** A simulated client, and every page says so; public data with its license, source and date; a baseline that anyone can compute again; an ROI whose figures are measured, official or marked as assumptions; and a pilot with its scope, success criteria and stop rule written before it is built. **Met, with notes:** nobody was interviewed, the time of the buyers is an assumption, and the data has no stock on hand.
+  - [x] The independent review (`semana-29/results/review.md`).
+
 ## Status
 
 - **Phase 1 (weeks 1 to 4): complete.** A mini-GPT in MLX (validation loss 1.72); tokens and variability by language; a documented decision not to fine-tune (the rules in the prompt of the 27B model are enough); local quantized inference vs. an API (the API is about 13 times faster at p50).

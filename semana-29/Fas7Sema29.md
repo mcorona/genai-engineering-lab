@@ -69,3 +69,7 @@ Three to five PRs, about 0.10 to 0.20 USD in `regresion` checks. Manuel's limit 
 
 - 2027-01-01: Manuel authorized the week with a simulated client and public data, its PRs and their merges when green, up to 0.50 USD. Claude wrote this plan from the
   program, which gives the steps of the phase and no practice or criterion for each week.
+- 2027-01-01: activity 1 confirmed the columns and the license of the Iowa orders, and chose the year 2025 and one county ([data](discovery/data.md)).
+- 2027-01-01: activities 2 to 5 wrote the interview guide, the client, the baseline with its ROI, and the pilot with a model statement of work.
+- 2027-01-01: activity 6, the [review](results/review.md), changed the baseline from 222.3 to 179.7 exceptions a week and gave each success criterion its number. Criterion 29 is met,
+  with notes. Activity 7 is open and is Manuel's.
