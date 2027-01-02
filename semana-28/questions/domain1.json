@@ -66,7 +66,7 @@
     {"id": "d1-13", "skill": "1.7", "scenario": "furniture", "stem": "Under the EU AI Act, which of the four tools is most likely to be high-risk?", "options": [
       {"text": "The price tool, because it can lose money for the company", "correct": false, "why": "The loss of the company is not the test. The Act looks at the health, the safety and the rights of people."},
       {"text": "The chat, because it talks with the public", "correct": false, "why": "Talking with people brings a duty to tell them that it is AI. It does not make the chat high-risk by itself."},
-      {"text": "The tool that ranks applicants", "correct": true, "why": "Choosing people for a job is one of the areas of Annex III."}
+      {"text": "The tool that ranks applicants", "correct": true, "why": "Choosing people for a job is one of the areas of Annex III. Its duties start on 2 December 2027."}
     ], "source": {"path": "semana-25/results/eu_ai_act.md"}},
     {"id": "d1-14", "skill": "1.7", "scenario": "furniture", "stem": "What does the EU AI Act ask about the chat with customers?", "options": [
       {"text": "That people are told that they are dealing with an AI system", "correct": true, "why": "It is the duty of transparency of Article 50, unless it is obvious."},
@@ -75,7 +75,7 @@
     ], "source": {"path": "semana-25/results/eu_ai_act.md"}},
     {"id": "d1-15", "skill": "1.7", "scenario": "furniture", "stem": "The retailer did not build the tool that ranks applicants. Who has duties under the EU AI Act?", "options": [
       {"text": "Only the company that built it", "correct": false, "why": "The provider has most of the duties for a high-risk system, and not all of them."},
-      {"text": "Both, each with its own duties", "correct": true, "why": "The builder is the provider, and the retailer is the deployer: it uses the system under its authority."},
+      {"text": "Both, each with its own duties", "correct": true, "why": "The builder is the provider, and the retailer is the deployer: it uses the system under its authority. The high-risk duties start on 2 December 2027."},
       {"text": "Nobody, until a person who was not hired makes a complaint to an authority", "correct": false, "why": "The duties do not depend on a complaint."}
     ], "source": {"path": "semana-25/results/eu_ai_act.md"}},
     {"id": "d1-16", "skill": "1.8", "scenario": "furniture", "stem": "Where is the best place to add a control so that the week of old prices does not happen again?", "options": [

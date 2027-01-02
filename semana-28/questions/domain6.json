@@ -21,12 +21,12 @@
     {"id": "d6-04", "skill": "6.3", "stem": "A company asks how to keep its system alive after the certificate. What do you advise?", "options": [
       {"text": "To keep everything as it was on the day of the audit", "correct": false, "why": "The AI, the laws and the risks will change."},
       {"text": "To write new documents every year, so that auditors see activity", "correct": false, "why": "More paper is not improvement."},
-      {"text": "To use its own results, audits and complaints to choose what to improve", "correct": true, "why": "Improvement comes from what the organization learns about itself."}
+      {"text": "To let its own results and audits say what to improve", "correct": true, "why": "Improvement comes from what the organization learns about itself."}
     ], "source": {"path": "semana-28/study/domain6.md"}},
     {"id": "d6-05", "skill": "6.4", "stem": "Which of these is continual improvement, and not only the correction of a failure?", "options": [
-      {"text": "Making a review that already works faster, after looking at its times", "correct": true, "why": "Nothing had failed. The organization made something better."},
+      {"text": "Making a process that already works take less time", "correct": true, "why": "Nothing had failed. The organization made something better."},
       {"text": "Fixing a tool that gave wrong figures to three customers", "correct": false, "why": "It is a correction, which is also needed."},
-      {"text": "Answering to a finding of the auditor before its deadline", "correct": false, "why": "It is the treatment of a nonconformity."}
+      {"text": "Answering a finding of the auditor a few weeks before its deadline", "correct": false, "why": "It is the treatment of a nonconformity."}
     ], "source": {"path": "semana-28/study/domain6.md"}},
     {"id": "d6-06", "skill": "6.5", "stem": "What happens after an organization gets its certificate?", "options": [
       {"text": "Nothing, until it decides to change its scope", "correct": false, "why": "A certificate is not for ever, and it is not left alone."},
@@ -36,10 +36,10 @@
     {"id": "d6-07", "skill": "6.5", "stem": "The auditor finds a major nonconformity in the certification audit. What does it mean?", "options": [
       {"text": "The organization can never ask for the certificate again", "correct": false, "why": "It can correct the problem and go on."},
       {"text": "The certificate is issued now, and the problem is corrected in the next cycle", "correct": false, "why": "A major one has to be solved before."},
-      {"text": "It has to be corrected, and the correction checked, before a certificate", "correct": true, "why": "The body needs evidence that the problem was solved before it decides."}
+      {"text": "It is corrected, and that is checked, before a certificate", "correct": true, "why": "The body needs evidence that the problem was solved before it decides."}
     ], "source": {"path": "semana-28/study/domain6.md"}},
     {"id": "d6-08", "skill": "6.6", "scenario": "factory", "stem": "What do you tell the factory about the offer of the consultant?", "options": [
-      {"text": "To say no: who prepares the system cannot certify it, and accreditation has to be checked", "correct": true, "why": "The body has to be impartial, and an accredited one cannot give consulting on the system that it certifies."},
+      {"text": "To say no: who prepares the system cannot certify it", "correct": true, "why": "The body has to be impartial, and an accredited one cannot give consulting on the system that it certifies."},
       {"text": "To say yes, because the consultant will already know the factory", "correct": false, "why": "Knowing it that well is the conflict of interest."},
       {"text": "To say yes only if the price includes the visits of the following years", "correct": false, "why": "The price does not solve the conflict of interest."}
     ], "source": {"path": "semana-28/study/domain6.md"}},

@@ -25,7 +25,7 @@
       {"text": "As a nonconformity, which has to be written in the register before the work starts", "correct": false, "why": "Nothing has failed yet. It is a risk."}
     ], "source": {"path": "semana-28/study/domain3.md"}},
     {"id": "d3-05", "skill": "3.3", "stem": "A risk was reduced with two controls, and a part of it is left. What comes next?", "options": [
-      {"text": "Whoever owns the risk decides whether to accept what is left", "correct": true, "why": "The owner approves the treatment plan and accepts the residual risk."},
+      {"text": "The managers designated for it decide whether to accept what is left", "correct": true, "why": "Designated management approves the treatment plan and accepts the residual risk. ISO/IEC 27001 speaks of risk owners. Confirm it in clause 6.1.3 of the standard."},
       {"text": "The project team adds controls until no risk is left", "correct": false, "why": "No risk at all is rarely possible, and each control has a cost."},
       {"text": "The risk is taken off the list, because it was already treated", "correct": false, "why": "It stays on the list, and somebody looks at it again."}
     ], "source": {"path": "semana-28/study/domain3.md"}},

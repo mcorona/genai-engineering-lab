@@ -3,7 +3,7 @@
 Assessed on 2026-12-28. Reviewed on 2026-12-30, after the live run on AWS, and on 2026-12-31, with the evidence of week 27 in five controls. The verdicts are data, in [controls.json](../assessments/controls.json), and
 [build_controls.py](../toolkit/build_controls.py) writes the tables.
 
-> **Not legal advice, and not a certification.** Only an accredited body can certify against ISO/IEC 42001, and it certifies an organization, not a
+> **Not legal advice, and not a certification.** An independent body, better if it is accredited, certifies against ISO/IEC 42001, and it certifies an organization, not a
 > system. This page is practice for that work.
 
 **In short:** the 38 controls apply, and none is fully covered. For 37 there is a part to show. The other one, how the AI policy fits a client's other

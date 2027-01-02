@@ -24,7 +24,7 @@ Each deliverable has an example made by the lab. The examples use synthetic data
 ## What it does not include
 
 - **Legal advice.** Your counsel decides which laws apply and signs off on the answers.
-- **A certificate.** Only an accredited body can give it, and whoever prepares a company should not be the one who certifies it.
+- **A certificate.** An independent certification body gives it, and it is better to choose an accredited one. Whoever prepares a company should not be the one who certifies it.
 - **The management system itself.** Its scope, goals, internal audit and review by management are work of your company over months. We can help, as a separate project.
 - **Fixing the system.** The plan says what to fix. Building the fix is a separate project.
 

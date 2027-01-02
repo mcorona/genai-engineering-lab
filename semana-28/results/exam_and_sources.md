@@ -18,7 +18,7 @@ The facts come from PECB's own documents and the IEC store, in our words. A row 
 | Result | Right away for the online exam | Handbook |
 | Without the course | Allowed. The Lead exam costs 1,000 USD and the application for the certificate 500 USD | Handbook |
 | With a partner's course | The price includes the first attempt, one free retake, the application and the first year of the maintenance fee, if all is done within 12 months. This also covers eLearning and self-study | Handbook |
-| Retake | 15 days of waiting before the first retake. Without a partner's course, each retake is paid | Exam rules |
+| Retake | With a partner's course: after 15 days. For the online exam taken directly with PECB, the retake policy does not apply: you book and pay again. Ask PECB whether there is a wait | Exam rules |
 | Keeping the certificate | It lasts three years. Lead Implementer: 90 hours of related work, training or study in that time. Implementer: 60 hours. Both pay 390 USD for the three years. Provisional: no hours and no fee | Handbook, scheme, maintenance policy |
 | The standard | ISO/IEC 42001:2023, first edition, December 18, 2023, 51 pages, 225 CHF. The page did not show whether it has amendments: look before you buy | IEC store |
 
@@ -26,7 +26,9 @@ The facts come from PECB's own documents and the IEC store, in our words. A row 
 
 ## The levels of the certificate
 
-All of them need the same exam. The level depends on the experience.
+All of them need the same exam and the signature of PECB's Code of Ethics. The level depends on the experience. For the Provisional level, PECB's
+[certification rules](https://pecb.com/en/certification-rules-and-policies) say that references do not apply, and the handbook asks for two in every application. The handbook sends the
+reader to the online rules for what is current, so the table follows them.
 
 | Level | Work experience | AI management | Hours of AIMS projects | References |
 |---|---|---|---|---|
@@ -64,6 +66,7 @@ Somebody has to confirm the work, so hours from this lab alone may not count. So
 |---|---|---|---|
 | [Candidate handbook, version 1.5, 2026](https://pecb.com/pdf/candidate-handbooks/pecb-candidate-handbook-iso-iec-42001-lead-implementer.pdf) | Format, domains, score, materials, levels, fees | 2027-01-01 | read in full |
 | [Exam rules and policies](https://pecb.com/en/exam-rules-and-policies) | Materials, retakes, confidentiality | 2027-01-01 | page read by a tool |
+| [Certification rules and policies](https://pecb.com/en/certification-rules-and-policies) | References, and which levels need them | 2027-01-01 | page read by a tool |
 | [Certification maintenance](https://pecb.com/en/certification-maintenance) | Hours and fee to keep the certificate | 2027-01-01 | page read by a tool |
 | [Course page](https://pecb.com/en/education-and-certification-for-individuals/iso-iec-42001/iso-iec-42001-lead-implementer) | The course, its agenda and what it includes | 2027-01-01 | page read by a tool |
 | [Course brochure](https://pecb.com/pdf/brochures/4/iso-iec-42001-lead%20implementer-4p.pdf) | Length of the exam, agenda | 2027-01-01 | read in full |

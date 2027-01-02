@@ -57,7 +57,7 @@
     {"id": "d4-11", "skill": "4.5", "stem": "What does a communication plan say?", "options": [
       {"text": "Only what to tell the press after a serious incident", "correct": false, "why": "It is one case. Most communication happens with no incident."},
       {"text": "Which marketing messages about AI go on the website", "correct": false, "why": "Marketing is not what clause 7.4 is about."},
-      {"text": "What is told, to whom, when, how and by whom", "correct": true, "why": "Clause 7.4 covers communication inside and outside the organization."}
+      {"text": "What is told, to whom, when, how and by whom", "correct": true, "why": "Clause 7.4 covers communication inside and outside the organization. Naming who says it is good practice."}
     ], "source": {"path": "semana-28/study/domain4.md"}},
     {"id": "d4-12", "skill": "4.6", "scenario": "travel", "stem": "The agency's training was one email. How would you show that training works?", "options": [
       {"text": "With an exercise by role, and a record of its results", "correct": true, "why": "Skills are shown by doing, and the record is the evidence that clause 7.2 needs."},
