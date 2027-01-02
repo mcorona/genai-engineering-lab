@@ -17,6 +17,7 @@ import random
 import re
 import string
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -123,11 +124,24 @@ def summary(results: list[tuple[str, bool]]) -> str:
     return "\n".join(lines + ([f"Review: {', '.join(review)}"] if review else []))
 
 
-def _save(results: list[tuple[str, bool]]) -> None:
-    LOG.parent.mkdir(parents=True, exist_ok=True)
+def _save(results: list[tuple[str, bool]], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     line = json.dumps({"date": datetime.date.today().isoformat(), "results": results})
-    with open(os.open(LOG, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a", encoding="utf-8") as log:
+    with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a", encoding="utf-8") as log:
         log.write(line + "\n")
+
+
+def session(chosen: list[Question], report: Callable[[list[tuple[str, bool]]], str], path: Path) -> None:
+    """Ask the questions, print the report and keep the results in `path`. Week 28's practice uses it too."""
+    results: list[tuple[str, bool]] = []
+    try:
+        for number, item in enumerate(chosen, 1):
+            results.append((item["skill"], ask(item, number, len(chosen))))
+    except (EOFError, KeyboardInterrupt):
+        print("\nStopped early.")
+    if results:
+        print("\n" + report(results))
+        _save(results, path)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -137,16 +151,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, help="repeat the same drill")
     args = parser.parse_args(argv)
     bank = [item for item in load() if args.domain in (None, item["skill"][0])]
-    chosen = pick(bank, max(args.questions, 1), random.Random(args.seed))
-    results: list[tuple[str, bool]] = []
-    try:
-        for number, item in enumerate(chosen, 1):
-            results.append((item["skill"], ask(item, number, len(chosen))))
-    except (EOFError, KeyboardInterrupt):
-        print("\nStopped early.")
-    if results:
-        print("\n" + summary(results))
-        _save(results)
+    session(pick(bank, max(args.questions, 1), random.Random(args.seed)), summary, LOG)
     return 0
 
 

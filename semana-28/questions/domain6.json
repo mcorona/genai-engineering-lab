@@ -1,0 +1,57 @@
+{
+  "scenarios": {
+    "factory": "A factory wants its certificate this year. In March, its AI tool approved parts with defects. The team deleted the wrong approvals the same day, and closed the case. In May it happened again. A consultant offers to prepare the factory and to certify it, in one package and at a low price. The first visit of the audit is in six weeks. Some employees learn answers by heart, in case the auditor asks."
+  },
+  "questions": [
+    {"id": "d6-01", "skill": "6.1", "scenario": "factory", "stem": "Why did the problem come back in May?", "options": [
+      {"text": "Because the team was too slow in March", "correct": false, "why": "It corrected the approvals on the same day."},
+      {"text": "Because AI tools repeat every error, and it cannot be avoided", "correct": false, "why": "Errors have causes, and many causes can be removed."},
+      {"text": "Because the effect was corrected, and the cause was not", "correct": true, "why": "Deleting the approvals is a correction. A corrective action acts on the cause."}
+    ], "source": {"path": "semana-28/study/domain6.md"}},
+    {"id": "d6-02", "skill": "6.1", "stem": "You ask why five times, and the last answer is: the operator was careless. What do you do?", "options": [
+      {"text": "Go on, and ask what in the process let it happen", "correct": true, "why": "Carelessness is not something that an action can remove. The process can be changed."},
+      {"text": "Stop there, because five questions are the limit of the method", "correct": false, "why": "Five is a guide. You stop when you reach a cause that you can act on."},
+      {"text": "Train the operator again, and close the case the same day", "correct": false, "why": "It may help, and another operator could do the same tomorrow."}
+    ], "source": {"path": "semana-28/study/domain6.md"}},
+    {"id": "d6-03", "skill": "6.2", "scenario": "factory", "stem": "When should the case of March have been closed?", "options": [
+      {"text": "When the wrong approvals were deleted", "correct": false, "why": "It was the correction. The cause was still there."},
+      {"text": "When a later check showed that the action on the cause worked", "correct": true, "why": "Closing needs evidence of the effect, and not only of the action."},
+      {"text": "When the manager of the team signed the form", "correct": false, "why": "A signature shows a decision. It does not show an effect."}
+    ], "source": {"path": "semana-28/study/domain6.md"}},
+    {"id": "d6-04", "skill": "6.3", "stem": "A company asks how to keep its system alive after the certificate. What do you advise?", "options": [
+      {"text": "To keep everything as it was on the day of the audit", "correct": false, "why": "The AI, the laws and the risks will change."},
+      {"text": "To write new documents every year, so that auditors see activity", "correct": false, "why": "More paper is not improvement."},
+      {"text": "To use its own results, audits and complaints to choose what to improve", "correct": true, "why": "Improvement comes from what the organization learns about itself."}
+    ], "source": {"path": "semana-28/study/domain6.md"}},
+    {"id": "d6-05", "skill": "6.4", "stem": "Which of these is continual improvement, and not only the correction of a failure?", "options": [
+      {"text": "Making a review that already works faster, after looking at its times", "correct": true, "why": "Nothing had failed. The organization made something better."},
+      {"text": "Fixing a tool that gave wrong figures to three customers", "correct": false, "why": "It is a correction, which is also needed."},
+      {"text": "Answering to a finding of the auditor before its deadline", "correct": false, "why": "It is the treatment of a nonconformity."}
+    ], "source": {"path": "semana-28/study/domain6.md"}},
+    {"id": "d6-06", "skill": "6.5", "stem": "What happens after an organization gets its certificate?", "options": [
+      {"text": "Nothing, until it decides to change its scope", "correct": false, "why": "A certificate is not for ever, and it is not left alone."},
+      {"text": "Regular visits check that the system still works, and later it is renewed", "correct": true, "why": "There are surveillance audits during the cycle, and a recertification audit at the end."},
+      {"text": "ISO visits the organization every year, and can withdraw the certificate", "correct": false, "why": "ISO does not audit. The certification body does."}
+    ], "source": {"path": "semana-28/study/domain6.md"}},
+    {"id": "d6-07", "skill": "6.5", "stem": "The auditor finds a major nonconformity in the certification audit. What does it mean?", "options": [
+      {"text": "The organization can never ask for the certificate again", "correct": false, "why": "It can correct the problem and go on."},
+      {"text": "The certificate is issued now, and the problem is corrected in the next cycle", "correct": false, "why": "A major one has to be solved before."},
+      {"text": "It has to be corrected, and the correction checked, before a certificate", "correct": true, "why": "The body needs evidence that the problem was solved before it decides."}
+    ], "source": {"path": "semana-28/study/domain6.md"}},
+    {"id": "d6-08", "skill": "6.6", "scenario": "factory", "stem": "What do you tell the factory about the offer of the consultant?", "options": [
+      {"text": "To say no: who prepares the system cannot certify it, and accreditation has to be checked", "correct": true, "why": "The body has to be impartial, and an accredited one cannot give consulting on the system that it certifies."},
+      {"text": "To say yes, because the consultant will already know the factory", "correct": false, "why": "Knowing it that well is the conflict of interest."},
+      {"text": "To say yes only if the price includes the visits of the following years", "correct": false, "why": "The price does not solve the conflict of interest."}
+    ], "source": {"path": "semana-28/study/domain6.md"}},
+    {"id": "d6-09", "skill": "6.7", "scenario": "factory", "stem": "What will the auditor look at, above all, in the first stage?", "options": [
+      {"text": "Whether each operator uses the tool as the procedure says", "correct": false, "why": "It belongs to stage 2, which looks at how the system works in practice."},
+      {"text": "Whether the documents and the preparation are enough for stage 2", "correct": true, "why": "Stage 1 looks at the design of the system and whether the organization is ready."},
+      {"text": "Whether the corrections of the last yearly visit were done", "correct": false, "why": "There has been no yearly visit yet."}
+    ], "source": {"path": "semana-28/study/domain6.md"}},
+    {"id": "d6-10", "skill": "6.8", "scenario": "factory", "stem": "Some employees learn answers by heart. What do you recommend?", "options": [
+      {"text": "To go on, and to practice the same answers every day", "correct": false, "why": "An auditor asks how the work is done, and sees the difference."},
+      {"text": "To keep those employees away from the auditor during the visits", "correct": false, "why": "The auditor chooses whom to talk to. Hiding people creates doubt."},
+      {"text": "To practice showing their real work, and to say so when they do not know", "correct": true, "why": "Honest answers with records are what an auditor needs."}
+    ], "source": {"path": "semana-28/study/domain6.md"}}
+  ]
+}

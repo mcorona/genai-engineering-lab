@@ -1,0 +1,108 @@
+{
+  "scenarios": {
+    "insurer": "An insurance company with 400 employees starts an AI management system. The general manager asked the IT manager to do it alone and in two months. The IT manager wrote a policy from a template, which says that every AI decision is reviewed by a person. The claims team uses a tool that closes small claims with no review. Nobody asked the claims team. The risks were rated last week, and today the company is deciding which level of risk it accepts.",
+    "bakery": "A chain of bakeries uses AI to forecast how much bread to make, and plans to use AI to choose the shifts of its employees. It has a list of 14 gaps against ISO/IEC 42001. Its first draft of goals says: use AI better, and be ethical. Its statement of controls leaves out five controls of Annex A and gives no reason."
+  },
+  "questions": [
+    {"id": "d3-01", "skill": "3.1", "stem": "You begin to plan an AI management system. What information do you collect first?", "options": [
+      {"text": "The price of the tools that watch AI models", "correct": false, "why": "It matters later, when you know what has to be watched."},
+      {"text": "The aims of the organization, its AI and how it works today", "correct": true, "why": "Without them you cannot set the scope, the gaps or the priorities."},
+      {"text": "The reports of certification audits of other companies in the same sector", "correct": false, "why": "They are not public as a rule, and they describe other organizations."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-02", "skill": "3.2", "scenario": "bakery", "stem": "How would you improve the first draft of goals?", "options": [
+      {"text": "Give each goal a figure, an owner, a date and a way to measure it", "correct": true, "why": "Nobody can check whether the company uses AI better. A figure with a date can be checked."},
+      {"text": "Move both sentences to the policy, and work with no separate goals", "correct": false, "why": "The policy gives the direction. Goals are still needed (6.2)."},
+      {"text": "Add more goals of the same kind, one for each control of Annex A, before asking for approval", "correct": false, "why": "More goals that cannot be measured do not help."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-03", "skill": "3.2", "stem": "Which of these is a goal that can be checked?", "options": [
+      {"text": "The company will become a leader in responsible AI in its sector.", "correct": false, "why": "There is no figure, no date and no way to measure it."},
+      {"text": "All employees will understand the risks of AI as soon as possible.", "correct": false, "why": "Understand is not defined, and there is no date."},
+      {"text": "By June 30, every user of the tool has done the training.", "correct": true, "why": "It has a date, and the records of training can show it."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-04", "skill": "3.3", "scenario": "insurer", "stem": "Everything depends on the IT manager, who works alone. How should the plan treat this?", "options": [
+      {"text": "As a matter for the people team, outside the management system", "correct": false, "why": "It can stop the system, so the system has to deal with it."},
+      {"text": "As a risk of the management system itself, with an action and an owner", "correct": true, "why": "Clause 6.1.1 looks at what could keep the whole system from working, and not only at the risks of each tool."},
+      {"text": "As a nonconformity, which has to be written in the register before the work starts", "correct": false, "why": "Nothing has failed yet. It is a risk."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-05", "skill": "3.3", "stem": "A risk was reduced with two controls, and a part of it is left. What comes next?", "options": [
+      {"text": "Whoever owns the risk decides whether to accept what is left", "correct": true, "why": "The owner approves the treatment plan and accepts the residual risk."},
+      {"text": "The project team adds controls until no risk is left", "correct": false, "why": "No risk at all is rarely possible, and each control has a cost."},
+      {"text": "The risk is taken off the list, because it was already treated", "correct": false, "why": "It stays on the list, and somebody looks at it again."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-06", "skill": "3.4", "stem": "Which one belongs to the external context of an organization?", "options": [
+      {"text": "Its culture, and how its people take decisions", "correct": false, "why": "It is internal."},
+      {"text": "The skills of its IT team and the age of its systems", "correct": false, "why": "They are internal too."},
+      {"text": "A new law on automated decisions", "correct": true, "why": "It comes from outside, and the organization does not control it."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-07", "skill": "3.4", "scenario": "bakery", "stem": "The chain plans to use AI for shifts. Whose needs does it have to learn, above all, for that use?", "options": [
+      {"text": "Those of the employees whose shifts will be chosen", "correct": true, "why": "They are affected directly, and clause 4.2 asks what interested parties need."},
+      {"text": "Those of the customers who buy bread in the morning", "correct": false, "why": "They matter for the forecast of bread, and much less for the shifts."},
+      {"text": "Those of the other chains, which may copy the idea", "correct": false, "why": "Competitors are part of the market. They are not the people affected."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-08", "skill": "3.5", "stem": "Which list of resources is the most complete for an AI management system?", "options": [
+      {"text": "Servers, licenses and storage", "correct": false, "why": "It has only technology."},
+      {"text": "People and their skills, data, tools, computing, time and money", "correct": true, "why": "The system needs all of them, and people are often the scarce one."},
+      {"text": "The fee of the certification body, the fee of the consultant and the price of the standard", "correct": false, "why": "These are costs of the certificate. They do not run the system."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-09", "skill": "3.6", "stem": "Halfway through the project, 80% of the hours are used and 40% of the work is done. What do you do?", "options": [
+      {"text": "Go on, and explain the difference in the final report", "correct": false, "why": "At the end nobody can correct it."},
+      {"text": "Stop measuring the hours, because the estimate was wrong", "correct": false, "why": "A wrong estimate is a reason to look closer."},
+      {"text": "Tell the sponsor now, with options on scope, time or resources", "correct": true, "why": "Following the use of resources has value only if somebody can still decide."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-10", "skill": "3.7", "scenario": "insurer", "stem": "The general manager gave the whole task to the IT manager. What is missing?", "options": [
+      {"text": "Nothing. A manager can hand over any task, and the result is what counts.", "correct": false, "why": "Tasks can be handed over. The commitment of top management cannot."},
+      {"text": "The general manager still has to set direction, give resources and take part in the review", "correct": true, "why": "Clause 5.1 is about what top management itself has to show."},
+      {"text": "The task belongs to the legal team, because the standard is a legal text", "correct": false, "why": "The standard is voluntary, and no clause gives it to the legal team."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-11", "skill": "3.7", "stem": "The person who builds an AI system also signs the decision to start using it. What is the problem?", "options": [
+      {"text": "Nobody independent looks at the risks before the decision", "correct": true, "why": "Roles should be separate when one of them checks the other."},
+      {"text": "None, if the person has enough experience with similar systems", "correct": false, "why": "Experience does not remove the conflict of interest."},
+      {"text": "The decision belongs to the certification body, which has to approve each new system", "correct": false, "why": "A certification body audits. It does not decide for the organization."}
+    ], "source": {"path": "semana-26/governance/ai_policy.md"}},
+    {"id": "d3-12", "skill": "3.8", "scenario": "insurer", "stem": "Before the work goes on, what does the project need most?", "options": [
+      {"text": "A date for the certification audit, so that everybody hurries", "correct": false, "why": "A date with no agreed work adds pressure, and not a plan."},
+      {"text": "A tool to write the documents faster than the IT manager can", "correct": false, "why": "The problem is not the speed of writing."},
+      {"text": "A plan with scope, phases, people and dates, approved by top management", "correct": true, "why": "One person and two months were never checked against the work to do."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-13", "skill": "3.9", "stem": "What does a gap analysis compare?", "options": [
+      {"text": "How the organization works today with what the standard asks", "correct": true, "why": "The difference is the work to do."},
+      {"text": "The results of this year's audit with those of last year", "correct": false, "why": "That is a trend. A gap analysis can be done with no audit before it."},
+      {"text": "The organization with its strongest competitor", "correct": false, "why": "That is a comparison of the market."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-14", "skill": "3.9", "scenario": "bakery", "stem": "The chain has 14 gaps and money for five this year. How does it choose?", "options": [
+      {"text": "It closes the five cheapest ones, to show progress", "correct": false, "why": "The cheap gaps may be the ones that matter least."},
+      {"text": "It starts with the gaps behind the highest risks, and gives dates to the rest", "correct": true, "why": "Priorities follow the risks, and the other gaps stay visible with a plan."},
+      {"text": "It waits until it can close all of them in the same year", "correct": false, "why": "The highest risks would stay open without need."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-15", "skill": "3.10", "scenario": "insurer", "stem": "What is the main problem of the policy?", "options": [
+      {"text": "It is too short for a company with 400 employees", "correct": false, "why": "A policy can be short. Its length is not the problem."},
+      {"text": "It started from a template, and the standard forbids templates", "correct": false, "why": "No clause forbids templates. The text has to fit the organization."},
+      {"text": "It promises something that the company does not do", "correct": true, "why": "The claims tool closes small claims with no review. An auditor would find the contradiction."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-16", "skill": "3.10", "scenario": "bakery", "stem": "The chain's AI policy says that purchases proposed by AI need two people. Its purchasing policy lets one person approve small ones. What do you do?", "options": [
+      {"text": "Compare the two policies, decide which rule holds, and change the text", "correct": true, "why": "Control A.2.3 is about how the AI policy fits the other policies."},
+      {"text": "Leave both, because each policy has its own owner", "correct": false, "why": "An employee with a small purchase would have two opposite rules."},
+      {"text": "Withdraw the purchasing policy, because the AI policy is newer", "correct": false, "why": "It covers much more than AI. Only the contradiction has to go."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-17", "skill": "3.11", "scenario": "insurer", "stem": "What is wrong with the order in which the company works on its risks?", "options": [
+      {"text": "Nothing. The accepted level is easier to choose when the results are known.", "correct": false, "why": "That is the danger: the results can decide the rule."},
+      {"text": "The accepted level of risk should be set before the rating", "correct": true, "why": "Criteria come first. Otherwise they can be fitted to the results."},
+      {"text": "The treatment should have been chosen before the risks were rated", "correct": false, "why": "You treat a risk after you know it and compare it with the criteria."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-18", "skill": "3.11", "stem": "What is the right order of a risk assessment?", "options": [
+      {"text": "Evaluate, identify, analyze", "correct": false, "why": "You cannot evaluate a risk that was not identified."},
+      {"text": "Analyze, treat, identify", "correct": false, "why": "Treatment comes after the assessment."},
+      {"text": "Identify, analyze, evaluate", "correct": true, "why": "Find the risks, see how likely and how serious they are, and compare them with the criteria."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-19", "skill": "3.12", "scenario": "bakery", "stem": "The statement of controls leaves out five controls with no reason. Is that acceptable?", "options": [
+      {"text": "No. It can leave controls out, and it has to say why", "correct": true, "why": "The Statement of Applicability gives a reason for what is included and for what is left out."},
+      {"text": "Yes. Annex A is a list of ideas, and each company takes what it likes", "correct": false, "why": "The choice is free only as far as it follows the risks and is explained."},
+      {"text": "No. Every organization has to apply the 38 controls, whatever its risks are", "correct": false, "why": "Controls can be left out with a reason."}
+    ], "source": {"path": "semana-28/study/domain3.md"}},
+    {"id": "d3-20", "skill": "3.12", "stem": "Where do the controls in the Statement of Applicability come from?", "options": [
+      {"text": "From the budget that is left after the rest of the project", "correct": false, "why": "Money sets the dates. It does not decide which risks exist."},
+      {"text": "From the treatment of the risks, compared with Annex A", "correct": true, "why": "The organization chooses what its risks need, and uses Annex A to see that nothing was forgotten."},
+      {"text": "From the certification body, which sends the list before the first visit", "correct": false, "why": "The body audits the statement. It does not write it."}
+    ], "source": {"path": "semana-28/study/domain3.md"}}
+  ]
+}

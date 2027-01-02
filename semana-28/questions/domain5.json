@@ -1,0 +1,57 @@
+{
+  "scenarios": {
+    "bank": "A small bank finished the first year of its AI management system. It measured how many people did the training: 98%. It did not measure whether they can find a wrong answer. Its internal auditor is the same person who wrote the procedures. The review by management took ten minutes, and its minutes say only: everything is fine. In the sample, two of 20 impact assessments have no signature, and the other 18 are complete."
+  },
+  "questions": [
+    {"id": "d5-01", "skill": "5.1", "scenario": "bank", "stem": "What is the limit of the 98% that the bank measured?", "options": [
+      {"text": "It is too low, because the standard asks for 100%", "correct": false, "why": "The standard sets no such figure. The bank sets its goals."},
+      {"text": "It shows that the training was done, and not that it works", "correct": true, "why": "It measures activity. The bank needs a measure of the effect too."},
+      {"text": "It is not valid until the certification body repeats the count", "correct": false, "why": "The bank measures its own system. The body looks at a sample of evidence."}
+    ], "source": {"path": "semana-28/study/domain5.md"}},
+    {"id": "d5-02", "skill": "5.1", "stem": "What has to be decided before measuring?", "options": [
+      {"text": "What is measured, how, when, and who judges the result", "correct": true, "why": "Clause 9.1 is about this. Otherwise each result can be read as good news."},
+      {"text": "Which results would look best in the report to management", "correct": false, "why": "It would turn measuring into advertising."},
+      {"text": "Which tool will draw the charts of the dashboard", "correct": false, "why": "The tool comes after the questions."}
+    ], "source": {"path": "semana-28/study/domain5.md"}},
+    {"id": "d5-03", "skill": "5.2", "scenario": "bank", "stem": "One goal of the bank was that its AI tool gives 14 right answers of 15. The result was 13. What do you write?", "options": [
+      {"text": "Met, because 13 is very close to 14", "correct": false, "why": "Close is not met. The figure was fixed to avoid this discussion."},
+      {"text": "Nothing yet, until the next period gives a better figure", "correct": false, "why": "Hiding a result takes the decision away from management."},
+      {"text": "Not met, with the cause and what will be done", "correct": true, "why": "A goal that was missed is useful information when it leads to a decision."}
+    ], "source": {"path": "semana-28/study/domain5.md"}},
+    {"id": "d5-04", "skill": "5.3", "scenario": "bank", "stem": "What is the problem with the internal auditor?", "options": [
+      {"text": "Nobody can audit their own work with independence", "correct": true, "why": "Clause 9.2 needs auditors who are objective and impartial."},
+      {"text": "An internal audit must always be done by an outside company", "correct": false, "why": "An employee can do it, if the work audited is not their own."},
+      {"text": "The auditor needs a certificate as Lead Auditor from PECB", "correct": false, "why": "The auditor needs competence. The standard names no certificate."}
+    ], "source": {"path": "semana-28/study/domain5.md"}},
+    {"id": "d5-05", "skill": "5.3", "stem": "How does an audit program decide which areas to audit more often?", "options": [
+      {"text": "All areas get the same time, so that nobody complains", "correct": false, "why": "It is simple, and it spends time where the risk is low."},
+      {"text": "By the importance of each process and the results of earlier audits", "correct": true, "why": "More risk and more past problems mean more attention."},
+      {"text": "By the order of the clauses in the standard, from the first to the last one", "correct": false, "why": "The order of the text says nothing about the risk."}
+    ], "source": {"path": "semana-28/study/domain5.md"}},
+    {"id": "d5-06", "skill": "5.4", "stem": "The AI policy has not been looked at for three years. Meanwhile, the company began to use AI in hiring. What is the risk?", "options": [
+      {"text": "None, if nobody has reported an incident", "correct": false, "why": "No report does not mean that the policy still fits."},
+      {"text": "The policy expires by law after two years", "correct": false, "why": "There is no such general rule."},
+      {"text": "The policy may no longer fit what the company does", "correct": true, "why": "Reviews at planned times, and after changes, check that it still fits (A.2.4)."}
+    ], "source": {"path": "semana-28/study/domain5.md"}},
+    {"id": "d5-07", "skill": "5.5", "scenario": "bank", "stem": "What is missing in the review by management?", "options": [
+      {"text": "Decisions, based on results of goals, audits and risks", "correct": true, "why": "Clause 9.3 needs inputs and results. The minutes show neither."},
+      {"text": "The presence of the certification body at the meeting", "correct": false, "why": "The review belongs to the organization."},
+      {"text": "A longer meeting, of at least two hours with the whole staff", "correct": false, "why": "The standard sets no length, and the whole staff does not take part."}
+    ], "source": {"path": "semana-28/study/domain5.md"}},
+    {"id": "d5-08", "skill": "5.5", "stem": "Which of these is an output of the review by management?", "options": [
+      {"text": "The list of the goals and their results", "correct": false, "why": "It is an input: what management looks at."},
+      {"text": "A decision to give more people to the program", "correct": true, "why": "Outputs are decisions on improvement and on changes, with who and when."},
+      {"text": "The report of the last internal audit", "correct": false, "why": "It is an input too."}
+    ], "source": {"path": "semana-28/study/domain5.md"}},
+    {"id": "d5-09", "skill": "5.6", "scenario": "bank", "stem": "How would you classify the two impact assessments with no signature?", "options": [
+      {"text": "As a major nonconformity, because any missing signature is serious", "correct": false, "why": "The process works in 18 of 20 cases. It did not collapse."},
+      {"text": "As a comment with no record, because most of them are right", "correct": false, "why": "A requirement was not met, so it has to be on record."},
+      {"text": "As a minor nonconformity: a failure in part of a process that works", "correct": true, "why": "It would be major if the process were absent, or if the failure put the whole system in doubt."}
+    ], "source": {"path": "semana-28/study/domain5.md"}},
+    {"id": "d5-10", "skill": "5.6", "stem": "What makes a good nonconformity report?", "options": [
+      {"text": "The requirement, what was found and the evidence", "correct": true, "why": "Whoever reads it can check it, and can start to look for the cause."},
+      {"text": "The name of the person who made the mistake", "correct": false, "why": "It is about the system. Blame hides the cause."},
+      {"text": "The solution that the auditor would like to see in place", "correct": false, "why": "The owner of the process finds the cause and the action."}
+    ], "source": {"path": "semana-28/study/domain5.md"}}
+  ]
+}

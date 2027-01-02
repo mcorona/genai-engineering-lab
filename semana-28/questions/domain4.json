@@ -1,0 +1,98 @@
+{
+  "scenarios": {
+    "travel": "A travel agency approved three AI tools. A survey finds that 30 employees also use a free translation tool, with the names and passports of customers. The agency's training was one email with the policy attached. Last Friday, the supplier of its booking assistant changed the model and told nobody at the agency. On Monday, the assistant offered trips to places that are closed.",
+    "hospital": "A hospital uses AI to order its stock of supplies. It wrote a procedure of 60 pages, and the staff keeps an older version on paper in the store room. Nobody knows who approved the last change. A nurse noticed that the tool had ordered ten times the usual gloves, and did not know whom to tell. The supplier of the tool says that its logs are deleted after seven days."
+  },
+  "questions": [
+    {"id": "d4-01", "skill": "4.1", "scenario": "travel", "stem": "What does the free translation tool show about the agency's inventory of AI?", "options": [
+      {"text": "That the inventory is right, because it lists only what was approved", "correct": false, "why": "An inventory with only the approved tools hides the risk that matters here."},
+      {"text": "That it missed the AI that people use without approval", "correct": true, "why": "The inventory has to look for what is in use, and not only for what was bought."},
+      {"text": "That free tools are outside the management system, because the agency has no contract for them", "correct": false, "why": "They process the agency's data, with or without a contract."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-02", "skill": "4.1", "stem": "Which question helps most to find AI that nobody declared?", "options": [
+      {"text": "Did you read the AI policy?", "correct": false, "why": "It says nothing about the tools in use."},
+      {"text": "Is your computer up to date with its security patches?", "correct": false, "why": "It is a useful question, for another purpose."},
+      {"text": "Which tools help you to write, translate, rank or predict?", "correct": true, "why": "People often do not know that a tool has AI. Asking about the task finds it."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-03", "skill": "4.2", "scenario": "travel", "stem": "What is the best first answer to the use of the free translation tool?", "options": [
+      {"text": "Stop that use, and give people an approved tool for the same need", "correct": true, "why": "It limits the harm and removes the reason to go around the rule."},
+      {"text": "Punish the 30 employees, so that the others stop too", "correct": false, "why": "People would hide the next tool, and the need would still be there."},
+      {"text": "Add the tool to the list of approved ones, because many people use it", "correct": false, "why": "Use by many people is not an assessment. The passports are still at risk."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-04", "skill": "4.2", "stem": "A control is written, and its owner says that it works. What is still needed?", "options": [
+      {"text": "Nothing, because the owner is the one who knows it best", "correct": false, "why": "A statement is not evidence that the control works."},
+      {"text": "Evidence of its use and of its effect", "correct": true, "why": "A control counts when records show that it runs and that it does what it is for."},
+      {"text": "A second document, which explains the first one to the auditor", "correct": false, "why": "More text does not show that the control works."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-05", "skill": "4.2", "stem": "Two controls reduce the same risk. One stops the error before it happens. The other finds it a day later. How do you use them?", "options": [
+      {"text": "Keep only the second one, because it is usually cheaper", "correct": false, "why": "For a day, the error can do harm."},
+      {"text": "Keep only the first one, because a stopped error cannot happen", "correct": false, "why": "Controls fail. With nothing behind it, nobody would notice."},
+      {"text": "Use both if the risk is high, because each one covers the failures of the other", "correct": true, "why": "To prevent and to detect are different functions, and they work well together."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-06", "skill": "4.3", "stem": "What does the description of a process need, at least, to be useful?", "options": [
+      {"text": "Owner, input, steps, output and the record that it leaves", "correct": true, "why": "With these, somebody can follow it and somebody else can check it."},
+      {"text": "A diagram made with the official symbols of the standard", "correct": false, "why": "ISO/IEC 42001 does not ask for any drawing."},
+      {"text": "The signature of every employee who takes part in it", "correct": false, "why": "Approval belongs to whoever is responsible. Not everybody signs."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-07", "skill": "4.3", "scenario": "hospital", "stem": "What would improve the 60-page procedure most?", "options": [
+      {"text": "Longer explanations, so that no case is left out", "correct": false, "why": "The staff already does not use the long one."},
+      {"text": "Short steps for each role, tried with the people who do the work", "correct": true, "why": "A process that nobody follows controls nothing."},
+      {"text": "A translation of the document into the words of the standard", "correct": false, "why": "The staff needs its own words, and not those of the auditor."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-08", "skill": "4.4", "scenario": "hospital", "stem": "The staff keeps an older version on paper, and nobody knows who approved the last change. Which part of the standard is this about?", "options": [
+      {"text": "The goals for AI (6.2)", "correct": false, "why": "Goals say what to reach, and by when."},
+      {"text": "The impact assessment (6.1.4)", "correct": false, "why": "It looks at the effects on people and society."},
+      {"text": "The control of documents (7.5)", "correct": true, "why": "Documents need approval, a version, and a way to take the old ones out of use."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-09", "skill": "4.4", "scenario": "hospital", "stem": "The supplier deletes the logs after seven days. What should the hospital do first?", "options": [
+      {"text": "Decide how long it needs them, and ask the supplier for it", "correct": true, "why": "The need comes from the hospital's risks, laws and audits. Then the contract has to follow it."},
+      {"text": "Accept it, because the supplier is the expert in its own tool", "correct": false, "why": "The supplier does not know the duties of the hospital."},
+      {"text": "Keep every log for ever, so that nothing is missing in an audit", "correct": false, "why": "It costs money, and it can go against the rules on personal data."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-10", "skill": "4.5", "scenario": "hospital", "stem": "The nurse noticed the error and did not know whom to tell. What was missing?", "options": [
+      {"text": "A more exact model, which would not make such an error", "correct": false, "why": "Errors will happen again. The question is who hears about them."},
+      {"text": "A known way to report a concern, with somebody who answers", "correct": true, "why": "Control A.3.3 is about it. People have to know it before they need it."},
+      {"text": "A rule that only the IT team may look at the orders of the tool", "correct": false, "why": "It would remove the person who saw the problem."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-11", "skill": "4.5", "stem": "What does a communication plan say?", "options": [
+      {"text": "Only what to tell the press after a serious incident", "correct": false, "why": "It is one case. Most communication happens with no incident."},
+      {"text": "Which marketing messages about AI go on the website", "correct": false, "why": "Marketing is not what clause 7.4 is about."},
+      {"text": "What is told, to whom, when, how and by whom", "correct": true, "why": "Clause 7.4 covers communication inside and outside the organization."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-12", "skill": "4.6", "scenario": "travel", "stem": "The agency's training was one email. How would you show that training works?", "options": [
+      {"text": "With an exercise by role, and a record of its results", "correct": true, "why": "Skills are shown by doing, and the record is the evidence that clause 7.2 needs."},
+      {"text": "With the list of people who received the email", "correct": false, "why": "It shows that the email was sent. It does not show that anybody read it."},
+      {"text": "With a longer email, and a second one a month later", "correct": false, "why": "The same method would have the same problem."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-13", "skill": "4.6", "stem": "What is the difference between competence and awareness?", "options": [
+      {"text": "Competence is for technical people, and awareness is for the rest", "correct": false, "why": "An approver with no technical job needs competence too."},
+      {"text": "Competence is being able to do a task. Awareness is knowing why the rules matter", "correct": true, "why": "Clause 7.2 is about the skills for a task, and 7.3 about the policy and each person's part in it."},
+      {"text": "There is none, and one course for everybody covers both of them", "correct": false, "why": "They ask for different content and different evidence."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-14", "skill": "4.7", "scenario": "travel", "stem": "The supplier changed the model and told nobody. Which control would have helped most?", "options": [
+      {"text": "A yearly satisfaction survey among the customers", "correct": false, "why": "It would show the problem months later."},
+      {"text": "A larger budget for the booking assistant", "correct": false, "why": "Money does not bring the notice."},
+      {"text": "A contract that asks for notice before a change, and a test after it", "correct": true, "why": "The agency controls work done by others through the contract and its own checks."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-15", "skill": "4.7", "scenario": "travel", "stem": "It is Monday, and the assistant offers trips to closed places. What is done first?", "options": [
+      {"text": "Limit the harm: pause the assistant, and use the manual way", "correct": true, "why": "Correct first. The cause is looked for right after, with less pressure."},
+      {"text": "Look for the cause, and keep the assistant on until it is found", "correct": false, "why": "More customers would get wrong offers."},
+      {"text": "Write to the certification body, and wait for its answer", "correct": false, "why": "It does not run the operation of the agency."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-16", "skill": "4.7", "stem": "A team wants to use its approved tool for a new purpose, with other data. What has to happen?", "options": [
+      {"text": "Nothing, because the tool was already approved", "correct": false, "why": "The approval was for one use and one kind of data."},
+      {"text": "The assessment is looked at again before the new use", "correct": true, "why": "The risks and the impact depend on the use. A change of use is a change."},
+      {"text": "The tool has to be bought again under another contract", "correct": false, "why": "The contract may need a change. The risk is the first question."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-17", "skill": "4.8", "stem": "Why would an organization talk with the people affected before it uses a new AI system?", "options": [
+      {"text": "Because the law always asks for their signed consent", "correct": false, "why": "It depends on the law and on the case. It is not a general rule."},
+      {"text": "Because then they cannot complain later", "correct": false, "why": "Talking with them does not take away any right."},
+      {"text": "Because they know harms that the project team does not see", "correct": true, "why": "Their view makes the impact assessment better, and trust grows with it."}
+    ], "source": {"path": "semana-28/study/domain4.md"}},
+    {"id": "d4-18", "skill": "4.8", "scenario": "hospital", "stem": "Who should take part when the hospital corrects its ordering process?", "options": [
+      {"text": "The store room staff, the nurses, IT and the supplier", "correct": true, "why": "Each one sees a different part of the problem."},
+      {"text": "Only the supplier, because the tool is theirs", "correct": false, "why": "The process belongs to the hospital."},
+      {"text": "Only top management, because it signs the final document", "correct": false, "why": "It approves. It does not know how the work is done every day."}
+    ], "source": {"path": "semana-28/study/domain4.md"}}
+  ]
+}
