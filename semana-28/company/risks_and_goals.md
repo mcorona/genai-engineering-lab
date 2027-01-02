@@ -88,4 +88,4 @@ zero. G3 is strict on purpose: in the lab, [16 of 20 test tasks passed](../../se
 | General manager | 24 | | | |
 | **Total** | **1,015** | | **Total** | **20,000** |
 
-The price of each AI tool is in the budget of the unit that uses it, and is not counted here. The finance director follows both columns every three months.
+The price of each AI tool, and the hours of training on the tools other than LegacyBridge, are in the budget of the unit that uses them, and are not counted here. The finance director follows both columns every three months.

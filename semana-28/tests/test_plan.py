@@ -19,6 +19,12 @@ def test_the_plan_names_exactly_the_gaps_of_week_26():
     assert set(re.findall(r"(?:A\.)?\d+(?:\.\d+)+", paragraph)) == gaps()
 
 
+def test_the_readme_links_every_result_and_guide():
+    readme = (WEEK / "README.md").read_text(encoding="utf-8")
+    pages = [page.relative_to(WEEK).as_posix() for folder in ("results", "study", "offer") for page in (WEEK / folder).glob("*.md")]
+    assert [page for page in pages if f"({page}" not in readme] == []
+
+
 @pytest.mark.parametrize("page", sorted(WEEK.rglob("*.md")), ids=lambda page: page.name)
 def test_every_page_says_that_it_is_not_legal_advice(page):
     assert "not legal advice" in page.read_text(encoding="utf-8").lower()

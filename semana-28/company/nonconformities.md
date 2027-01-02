@@ -29,7 +29,7 @@ A nonconformity is something that does not meet a rule that the company took on:
 ### NC-01: a tool that nobody approved (not technical)
 
 - **Correction:** the tool was blocked on 2027-02-12. The privacy lead told counsel on the day it was found, and saved a list of the customers and the
-  kinds of data involved. Then, with counsel's consent, the five people deleted their conversations. It was rated as an incident of medium level.
+  kinds of data involved. Then, with counsel's consent, the five people deleted their conversations. It was rated as a serious incident.
 - **Cause, by asking why:** they used it to translate messages. Why that tool? They had no approved one. Why not? Nobody knew that they needed it. Why not? The first inventory asked only the units in the
   United States. Why? The project was planned from the head office, and **no step asked every office what it needs.**
 - **Elsewhere:** the other eight units were asked again by 2027-02-19. Nothing new was found.
@@ -44,7 +44,8 @@ A nonconformity is something that does not meet a rule that the company took on:
   **never gave it to the builder as a requirement.**
 - **Elsewhere:** the other two approved tools already keep their logs for 180 days or more.
 - **Action, on record on 2027-04-26:** the builder changed the setting to 180 days on 2027-05-10. The approval form now lists how long records are kept, and the operator checks it before each start.
-- **Check:** on 2027-06-15 the privacy lead looked in the system itself, and not in the copies, for the logs of three dates after 2027-05-10. All three were there.
+- **Check:** on 2027-06-15 the privacy lead looked in the system itself, and not in the copies, for the logs of three dates
+  between 2027-05-10 and 2027-06-01. All three were there, and all were older than 7 days.
 
 ### NC-03: access before training
 
@@ -75,7 +76,7 @@ They follow the [literacy plan](../../semana-26/governance/literacy_plan.md). Th
 | AIMS coordinator | 1 | Course on management systems for AI | 2027-01-25 to 2027-01-29 | 5 days | Certificate of attendance on file |
 | System owner and privacy lead | 2 | Forbidden uses, harms, the decision | 2027-03-12 | 1 hour | 2 explained them without help |
 | Users of LegacyBridge | 12 | What it can do, doubtful figures, how to report | 2027-03-23, and one on 2027-04-26 (NC-03) | 45 minutes | All passed. Some repeated the exercise with help |
-| Users of the office assistant (AI-02) | 60 | What it may be used for, which data never goes in | 2027-02-08 to 2027-02-12 | 30 minutes | 57 attended, and 3 wait for their license until they do |
+| Users of the office assistant (AI-02) | 60 | What it may be used for, which data never goes in | 2027-02-08 to 2027-02-12 | 30 minutes | 60 attended |
 | Users of the invoice reader (AI-03) | 5 | Checking each field against the invoice | 2027-02-09 | 30 minutes | 5 found the planted error |
 | Approvers, all of them also users | 3 | Reviewing an order from its data | 2027-03-25 | 45 minutes | 3 rejected the order that could not be checked |
 | Approver: the operations director | 1 | Both parts, for users and approvers | Planned for 2027-09-21 | 90 minutes | Pending. It has to be done before purchase orders are turned on |

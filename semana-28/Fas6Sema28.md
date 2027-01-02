@@ -28,7 +28,7 @@ sources.
 | Time and passing score | 3 hours, 70%. People who take it in a language that is not their own can ask for 30 more minutes |
 | Open book | The standard on paper, the course materials and the notes taken in the course |
 | Course | 5 days, the last one for the exam. It includes the materials, the exam, one retake within 12 months and the certification fees. It is not required for the exam |
-| Level of the certificate | Provisional Implementer: no experience. Implementer: 2 years, 1 in AI, and 200 hours of AIMS projects. Lead Implementer: 5 years, 2 in AI, and 300 hours |
+| Level of the certificate | Provisional Implementer: no experience. Implementer: 2 years, 1 in AI management, and 200 hours of AIMS projects. Lead Implementer: 5 years, 2 in AI management, and 300 hours |
 
 Sources: [course page](https://pecb.com/en/education-and-certification-for-individuals/iso-iec-42001/iso-iec-42001-lead-implementer),
 [candidate handbook](https://pecb.com/pdf/candidate-handbooks/pecb-candidate-handbook-iso-iec-42001-lead-implementer.pdf),
@@ -126,3 +126,5 @@ Activities 3, 5 and 7 can run at the same time.
 - 2027-01-01: activity 4 was a [practice audit](results/internal_audit.md) by a separate agent: 2 major findings, 13 minor ones and 5 chances to improve. The five clauses that
   week 26 left as gaps conform in the example. 13 findings were corrected, and 7 stay open with a reason.
 - 2027-01-01: activities 5 and 6 wrote the six [study guides](study/domain1.md) and 80 questions (#546).
+- 2027-01-01: activity 9, the [review](results/review.md), corrected who accepts a risk, the wait before a retake, who can certify, four corrections of the audit, and the map.
+- 2027-01-01: activity 10 closed the week. Criterion 28 is met, with notes. The exam has no date: the quotes and the purchase of the standard come first, and both are Manuel's.

@@ -40,7 +40,7 @@ supplier used the contact on the website, to ask whether AI ranks suppliers. It 
 
 | Goal | Expected | Result | Met? |
 |---|---|---|---|
-| G1 Inventory | 100% of the tools found, with an owner | 6 of 6 on the list on 2027-05-20. The five tools that may be used have an owner. AI-04 is blocked, so nobody owns its use | Yes |
+| G1 Inventory | 100% of the tools found, with an owner | 6 of 6 on the list on 2027-05-20, and 5 of 6 with an owner. AI-04 is blocked and has none | **No** |
 | G2 Training before access | 100% of accounts | 11 of 12 | **No.** One account was opened first ([NC-03](nonconformities.md)) |
 | G3 Right answers | At least 14 of 15 | 13 of 15. Both errors were found before anybody acted on them | **No** |
 | G4 Stop the system | 30 minutes or less | 18 minutes, on 2027-03-30 | Yes |
@@ -50,8 +50,8 @@ supplier used the contact on the website, to ask whether AI ranks suppliers. It 
 Other measures: one of the two quarterly reports was late (NC-04). One action is past its date (NC-03). No document is past its review.
 9 of 10 requests for a tool were answered in 10 working days.
 
-**5. Nonconformities and incidents.** Four nonconformities: two closed and two open. No serious incident in LegacyBridge. The use of the public chat tool was a privacy incident of medium level, and counsel
-was told the same day. Counsel concluded on 2027-02-15 that no notice to an authority was due, and the sales manager told the customers named in the messages.
+**5. Nonconformities and incidents.** Four nonconformities: two closed and two open. No serious incident in LegacyBridge. The use of the public chat tool was a serious privacy incident, and counsel
+was told the same day. Our own rule asked for a review within 15 days, and nobody called it. Counsel concluded on 2027-02-15 that no notice to an authority was due, and the sales manager told the customers named in the messages.
 
 **6. Audits.** There are no results yet: the first internal audit is on 2027-09-13. Top management decides today without that information, and says so here.
 The results go to the review of 2027-12-09.
@@ -65,7 +65,7 @@ whether this is within the 10%. The auditor has not been paid yet.
 
 ### Conclusion
 
-The system fits the company, and it works in part. It finds problems, and it is slow to correct them. Three of the six goals were missed and one was met late,
+The system fits the company, and it works in part. It finds problems, and it is slow to correct them. Four of the six goals were missed and one was met late,
 so nothing new is opened this summer.
 
 ### Decisions

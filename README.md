@@ -23,7 +23,7 @@ Services: an AI Opportunity & Risk Assessment, agent and MCP architecture, and d
 | Security review and red teaming on AWS | **16** findings (14 from week 19's review, 2 from week 21), each with a status: 8 fixed, 1 partially mitigated, 5 open, 2 accepted for the lab; **609** attack records run again offline in CI | [report](semana-21/reporte/red_teaming.md), [case study](case-studies/red-teaming.md) |
 | The same system on a second cloud | **18 of 20** golden tasks on Google Cloud with Gemini, against 16 on AWS with Claude: no regression, at about twice the model cost. A **38**-row AWS ↔ Azure ↔ Google Cloud matrix, and a quote per cloud | [corrida_gcp.md](semana-22/resultados/corrida_gcp.md), [matriz.md](semana-22/resultados/matriz.md), [cotizacion_multinube.md](semana-22/resultados/cotizacion_multinube.md) |
 | The AI rules that reach a U.S. company with operations in Europe | **74** obligations, 73 of them confirmed in an official text, on [one printed page](semana-25/map/regulatory_map.pdf). For LegacyBridge: not high-risk in the EU as it is used today, **22** entries apply and none is fully covered yet | [map](semana-25/map/regulatory_map.md), [classification](semana-25/results/legacybridge_classification.md), [case study](case-studies/regulatory-map.md) |
-| Who the system can harm, and what to do about it | **18** harms and 6 benefits for seven groups of people, each with a file behind it or a stated gap: 4 harms are high today. The proposed decision is not to go ahead with a real client yet | [impact assessment](semana-26/results/impact_assessment.md), [model card](semana-26/results/model_card.md), [38 controls](semana-26/results/statement_of_applicability.md), [blank form](semana-26/template/README.md) |
+| Who the system can harm, and what to do about it | **18** harms and 6 benefits for seven groups of people, each with a file behind it or a stated gap: 3 harms are high today. The proposed decision is not to go ahead with a real client yet | [impact assessment](semana-26/results/impact_assessment.md), [model card](semana-26/results/model_card.md), [38 controls](semana-26/results/statement_of_applicability.md), [blank form](semana-26/template/README.md) |
 
 The full table, with every capability, is under [Detailed results](#detailed-results).
 
@@ -134,6 +134,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | LLMOps and multicloud production | [19](semana-19/README.md) · [20](semana-20/README.md) · [21](semana-21/README.md) · [22](semana-22/README.md) · [23](semana-23/README.md) | The AWS reference architecture for LegacyBridge, deployed with infrastructure as code, evaluated against the deployed endpoint, reviewed for security and torn down; costs and performance on AWS; security and red teaming: an attack corpus, two live rounds, the report and its CI suite; the equivalents on Azure and Google Cloud, a deployment on Google Cloud, and a quote per cloud checked against the bill |
 | AI governance | [25](semana-25/README.md) | The regulatory map for AI systems (EU AI Act, NIST AI RMF, U.S. state laws), applied to LegacyBridge, and a client questionnaire |
 | Impact on people | [26](semana-26/README.md) | A complete impact assessment of LegacyBridge, a model card, the 38 controls of ISO/IEC 42001, four governance documents, and a blank assessment for clients |
+| AI management system | [28](semana-28/README.md) | An example for an invented company with its practice audit, study guides and questions for the ISO/IEC 42001 Lead Implementer exam, and the governance offer |
 
 ### Weeks at a glance
 
@@ -165,7 +166,7 @@ Each folder `semana-NN` is week NN of the lab's study program (*semana* is Spani
 | 25 | [`semana-25/`](semana-25/README.md) | The regulatory map: EU AI Act, NIST AI RMF and U.S. state laws |
 | 26 | [`semana-26/`](semana-26/README.md) | The impact assessment of LegacyBridge: ISO/IEC 42001, 42005 and 23894 |
 | 27 | [`semana-27/`](semana-27/README.md) | Responsible AI: fairness, transparency, privacy and model provider contracts |
-| 28 | [`semana-28/`](semana-28/Fas6Sema28.md) | ISO/IEC 42001 Lead Implementer: exam preparation and the close of the governance phase (in progress) |
+| 28 | [`semana-28/`](semana-28/README.md) | ISO/IEC 42001 Lead Implementer: exam preparation, an example management system and its practice audit |
 
 ### Folder and file names
 
@@ -217,7 +218,7 @@ Run each week's test suite separately: each suite has its own `conftest.py`. Eva
 | 3. RAG and data | 8–12 | Complete, with all 11 exit criteria verified |
 | 4. Agents, MCP and orchestration | 13–18 | In progress: weeks 13 to 17 complete (exit criteria 13 to 17 verified). Week 18: the LegacyBridge v1 scope, bring-up script and command are merged |
 | 5. LLMOps and multicloud production | 19–24 | In progress: weeks 19 to 22 complete. Criterion 19 is met except for the mini eval (regression: 9/20, 16/20 after week 20's correction); its KMS part was closed in week 20. Criterion 20 is met except for the batch inference job, which AWS refused for the account. Criterion 21 is met, with open findings (H3, H7, H13's residual, H15 and H16) and a partial second live round. Week 22 is complete: criterion 22 is met, with notes. Week 23 is in progress: the AIP-C01 coverage map and domains 1 and 2. Week 24 pending |
-| 6. AI governance | 25–28 | In progress: week 25 is complete and criterion 25 is met, with notes. Week 26 is complete and criterion 26 is met, with notes. Week 27 is complete and criterion 27 is met, with notes. Week 28 is pending. It runs in parallel with weeks 23 and 24 |
+| 6. AI governance | 25–28 | In progress: week 25 is complete and criterion 25 is met, with notes. Week 26 is complete and criterion 26 is met, with notes. Week 27 is complete and criterion 27 is met, with notes. Week 28 is complete and criterion 28 is met, with notes. The ISO/IEC 42001 certificate, which closes the phase, is pending. It runs in parallel with weeks 23 and 24 |
 
 The exit criteria of every phase, each with the PR that verified it, are listed in [docs/exit-criteria.md](docs/exit-criteria.md).
 
@@ -338,6 +339,20 @@ Criterion 27, part by part:
 - [x] **Dangerous requests:** the user would see a refusal in 15 of 17 ([dangerous_live.md](semana-27/results/dangerous_live.md)). ⚠️ The Guardrail's filters were not measured.
 - [x] **Privacy:** draft records for the client's lawyer, with their gaps ([privacy.md](semana-27/results/privacy.md)).
 - [x] **The review** ([review.md](semana-27/results/review.md)) **and the update of weeks 25 and 26** ([handoff.md](semana-27/results/handoff.md)).
+
+| Criterion | Week | Status |
+|---|---|---|
+| 28. Every competency of the ISO/IEC 42001 Lead Implementer exam has a status backed by a file of this repository or a stated gap; the five clauses that week 26 left as gaps have a worked example that an internal audit has checked; the study guides and the question bank cover the six domains, in our own words and with sources; the governance offer fits on one page with links to its evidence; and the exam has a date, or a written reason why not | 28 | **Met, with notes:** the standard was not bought, so everything rests on the topics of its clauses; the company of the example is invented; AI agents did the practice audit and the review; and the exam has no date yet, with its reason written. See the parts below and [semana-28/README.md](semana-28/README.md) |
+
+Criterion 28, part by part:
+
+- [x] **The 47 competencies:** 1 covered and 46 partial ([exam_map.md](semana-28/results/exam_map.md)). ⚠️ Most of them need a real organization to be complete.
+- [x] **An example management system** for an invented company ([company/](semana-28/company/README.md)) **and its practice audit** ([internal_audit.md](semana-28/results/internal_audit.md)).
+  The five clauses conform in the example. ⚠️ Two major findings stay open.
+- [x] **Six study guides and 80 original questions** ([guides](semana-28/study/domain1.md)). ⚠️ The same author wrote both, so a high score shows recall.
+- [x] **The governance offer on one page** ([governance_offer.md](semana-28/offer/governance_offer.md)). ⚠️ It has no price yet.
+- [x] **The review** ([review.md](semana-28/results/review.md)).
+- [ ] **The certificate.** It is apart from the criterion, and closes the phase by May 2027 at the latest.
 
 Two cross-cutting criteria apply to every week:
 

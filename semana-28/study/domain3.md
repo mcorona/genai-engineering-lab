@@ -89,7 +89,7 @@ These phases are ours. The standard asks for results, and not for one method (to
 |---|---|---|---|
 | 1. Start | Reasons, sponsor, first scope, budget | The business case and the mandate | Top management |
 | 2. Know | Context, inventory of AI, gap analysis | The scope and the report of gaps | Top management |
-| 3. Design | Policy, roles, risks, impacts, controls, goals | Policy, treatment plan, Statement of Applicability | Top management, and the owner of each risk |
+| 3. Design | Policy, roles, risks, impacts, controls, goals | Policy, treatment plan, Statement of Applicability | Top management, or the managers that it designates |
 | 4. Put in place | Controls, processes, documents, training | Records that show that they work | Owner of the AIMS |
 | 5. Check | Measures, internal audit, review by management | Audit report and minutes of the review | Top management |
 | 6. Improve | Corrections, and the certification audit if it is wanted | Nonconformities closed, and the decision to apply | Top management |
@@ -131,7 +131,8 @@ effort, and turn them into goals. The topics of the clauses do not mention level
 2. **Find** the risks: what could happen, from which source, and to whom.
 3. **Analyze** them: how likely and how serious, with the measures that exist today.
 4. **Evaluate** them: compare with the criteria, and decide which ones need action first.
-5. **Treat** them (6.1.3 and 8.3): avoid, reduce, share or accept. Write down what is left, and who accepts it.
+5. **Treat** them (6.1.3 and 8.3): avoid, reduce, share or accept. Write down what is left. The managers designated for it accept it, while
+   ISO/IEC 27001 speaks of risk owners (to confirm in 6.1.3).
 6. **Watch and repeat** (8.2): on planned dates and after a change.
 
 **How to decide:** steps 2 to 4 are the assessment, and step 5 is the treatment. **Avoid** a use that is too harmful. **Reduce** with a control. **Share** with a contract or an insurance, but the

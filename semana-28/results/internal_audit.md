@@ -143,7 +143,8 @@ Nothing fails here, so there is no nonconformity.
 The auditor wrote everything above, and nobody changed it. The author of the documents filled this table on the same day. **The auditor has not checked the corrections,** and the
 line numbers above are those of the documents before them. "Corrected" means that the example changed: in a real company, a record of the past is not rewritten.
 
-**13 corrected and 7 open, with both major findings among the open ones.**
+**12 corrected, 1 corrected in part and 7 open, with both major findings among the open ones.** The [review of the week](review.md) looked at this table later, and found that F9, F10, F14
+and F20 were not well corrected. They were corrected again.
 
 | Finding | Decision | Where, or why |
 |---|---|---|
@@ -155,7 +156,7 @@ line numbers above are those of the documents before them. "Corrected" means tha
 | F6 | Corrected | [Processes](../company/processes.md), a table of communication, and the README |
 | F7 | Corrected | New versions in the documents, and a line that separates the approved text from the records |
 | F8 | **Open** | The three drafts belong to week 26, and a client completes and approves them |
-| F9 | Corrected | [Review](../company/management_review.md) and [NC-01](../company/nonconformities.md): level, conclusion and what was kept. One procedure for every tool is still missing |
+| F9 | Corrected in part | [Review](../company/management_review.md) and [NC-01](../company/nonconformities.md): level, conclusion and what was kept. The incident was serious, so a review was due in 15 days. It was not held, and nobody registered that. One procedure for every tool is also missing |
 | F10 | Corrected | [Training records](../company/nonconformities.md#training-records-72) of the other two tools |
 | F11 | Corrected | The same table joins that person to the group |
 | F12 | Corrected | [NC-03 and NC-04](../company/nonconformities.md): where else they looked, and the 84 days |

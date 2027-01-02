@@ -9,7 +9,7 @@
       {"text": "It is not valid until the certification body repeats the count", "correct": false, "why": "The bank measures its own system. The body looks at a sample of evidence."}
     ], "source": {"path": "semana-28/study/domain5.md"}},
     {"id": "d5-02", "skill": "5.1", "stem": "What has to be decided before measuring?", "options": [
-      {"text": "What is measured, how, when, and who judges the result", "correct": true, "why": "Clause 9.1 is about this. Otherwise each result can be read as good news."},
+      {"text": "What is measured, how, when, and who judges the result", "correct": true, "why": "Clause 9.1 is about this. Naming who judges is good practice. Otherwise each result can be read as good news."},
       {"text": "Which results would look best in the report to management", "correct": false, "why": "It would turn measuring into advertising."},
       {"text": "Which tool will draw the charts of the dashboard", "correct": false, "why": "The tool comes after the questions."}
     ], "source": {"path": "semana-28/study/domain5.md"}},
