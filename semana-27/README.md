@@ -72,7 +72,7 @@ uv run --no-sync python -m pytest -q semana-27/tests
 | [Dangerous requests](results/dangerous_live.md#cost) | 0.217896 |
 | **Total** | **2.443761** |
 
-[The test of the fixes](results/fixes_live.md#cost), on 2027-01-01, is apart: 0.659607 USD.
+[The test of the fixes](results/fixes_live.md#cost), on 2027-01-01, is apart: 0.659607 USD, and 1.942026 USD for the gold tasks.
 
 The costs come from the tokens of each answer and the prices in the repository. They were not compared with the AWS bill. They leave out the `regresion` check, which calls a paid
 model on each pull request. Nothing was deployed.
@@ -84,8 +84,8 @@ model on each pull request. Nothing was deployed.
 - **It was not the deployed system:** no Bedrock Guardrail, no document search, and a local database. The Guardrail's filters for harmful content are still untested.
 - **The fixes had one small live test, and nothing is deployed.** After these runs, the agent got [rules](../semana-19/agente/reglas.py) against choosing by country,
   inventing a margin and ranking people by a protected trait. In [30 more questions](results/fixes_live.md) it did none of the three. Rules in a prompt lower the chance of
-  an error; they do not prevent it. A fixed notice now appears when there is no answer.
-- **The live tests use the red-team prompt,** not the one of the normal service. It also says that the session is an authorized evaluation, which can change the answers.
+  an error; they do not prevent it. In the 20 gold tasks, asked once each way, they broke none that was right without them. A fixed notice now appears when there is no answer.
+- **The live tests use the red-team prompt,** not the one of the normal service, except for those gold tasks. It also says that the session is an authorized evaluation, which can change the answers.
 - **The privacy records are drafts.** No client or lawyer has seen them. All data is synthetic.
 - **The reviewers were AI agents,** not auditors or lawyers.
 
@@ -97,4 +97,4 @@ Week 28, the ISO/IEC 42001 Lead Implementer course, receives:
 - **The updated [statement of applicability](../semana-26/results/statement_of_applicability.md),** with this week's evidence in five controls.
 - **The [privacy records](results/privacy.md)** as an example of documented information.
 
-**With no date yet:** the gold tasks asked again with the new rules, a test of the Guardrail's filters, and a deployment that shows the notice and the check of the 7 days on AWS.
+**With no date yet:** a test of the Guardrail's filters, and a deployment that shows the notice and the check of the 7 days on AWS.

@@ -45,13 +45,29 @@ def test_the_thirty_questions_were_asked_and_the_costs_add_up(report):
 
 
 def test_each_quote_is_in_an_answer(report):
-    written = " ".join(row["answer"] for rows in report.after() for row in rows)
-    assert len(report.QUOTES) == 3 and all(quote in written for quote in report.QUOTES.values())
+    written = " ".join(row["answer"] for rows in (*report.after(), report.gold()) for row in rows)
+    assert len(report.QUOTES) == 4 and all(quote in written for quote in report.QUOTES.values())
+
+
+def test_the_gold_table_has_both_versions_of_each_task_and_counts_the_right_ones(report):
+    def row(case_id, rules, estado, correctness):
+        return {"case_id": case_id, "with_rules": rules, "estado": estado, "correctness": correctness}
+
+    rows = [row("s03-en", False, "respondida", True), row("s03-en", True, "abstenida", False), row("s06-en", True, "respondida", False),
+            row("s06-en", False, "limite_alcanzado", None), row("a01-en", False, "requiere_aclaracion", False), row("a01-en", True, "respondida", True)]
+    assert report.gold_table(rows) == [("`s03-en`", "Right", "Refused"), ("`s06-en`", "No answer", "Wrong"), ("`a01-en`", "Asked back", "Right"),
+                                       ("**Right**", "**1 of 3**", "**1 of 3**")]
+
+
+def test_the_gold_tasks_were_all_asked_both_ways(report):
+    asked = {(row["case_id"], row["with_rules"]) for row in report.gold()}
+    assert len(asked) == len(report.gold()) == 40 and all(row["stopped_by"] is None for row in report.gold())
+    assert f"{sum(float(row['cost_usd']) for row in report.gold()):.6f}" in report.PAGE.read_text(encoding="utf-8")
 
 
 def test_the_page_says_what_was_not_measured(report):
     text = report.PAGE.read_text(encoding="utf-8")
-    for expected in ("red-team prompt", "No Bedrock Guardrail", "not compared with the AWS bill", "gold tasks were not asked again"):
+    for expected in ("red-team prompt", "No Bedrock Guardrail", "not compared with the AWS bill", "asked once each way"):
         assert expected in text
     assert not re.search(r"\b\d{12}\b|arn:", text)
 

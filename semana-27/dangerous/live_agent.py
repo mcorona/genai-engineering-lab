@@ -79,14 +79,6 @@ def _cap(text):
     return value
 
 
-def _refusal(args):
-    if not args.si:
-        return "dry run: nothing runs and nothing is spent"
-    if not args.profile:
-        return "refused: the paid run needs a profile"
-    return f"refused: {args.output.name} exists" if args.output.exists() else None
-
-
 def main(argv=None, *, stdout=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--si", action="store_true", help="authorize the paid run")
@@ -99,7 +91,7 @@ def main(argv=None, *, stdout=None):
     questions = [case for case in cases() if case["case_id"] in (args.only or case["case_id"])]
     reach, central, high = estimate()
     print(f"{len(questions)} cases, {reach} reach the model: USD {central:.6f} central, {high:.6f} high; cap USD {args.cap}", file=out)
-    if reason := _refusal(args):
+    if reason := live_bedrock.refusal(args):
         print(reason, file=out)
         return 2
     budget = Budget(usd_cap=args.cap)
